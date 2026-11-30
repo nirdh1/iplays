@@ -43,10 +43,12 @@ import { useOsAccess } from './os/useOsAccess';
 import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
 import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
 import { PrivateCoachParent } from './screens/PrivateCoachParent';
+import { isStudioHash, lastWorkspace, useStudioAccess } from './studio/access';
 import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
+const StudioApp = lazy(() => import('./studio/StudioApp').then((m) => ({ default: m.StudioApp })));
 
 type Route = TabId | 'brand' | 'match' | 'myteam' | 'coach' | 'club' | 'clubrequests' | 'find' | 't' | 'matches' | 'ifa' | 'admin' | 'adminparents' | 'fund' | 'costs' | 'pay' | 'feedback' | 'adminfeedback' | 'me' | 'adminmetrics';
 const routes: Route[] = ['home', 'team', 'calendar', 'career', 'family', 'brand', 'match', 'myteam', 'coach', 'club', 'clubrequests', 'find', 't', 'matches', 'ifa', 'admin', 'adminparents', 'fund', 'costs', 'pay', 'feedback', 'adminfeedback', 'me', 'adminmetrics'];
@@ -129,7 +131,7 @@ export function App() {
   // who opened a shared team page or the search, or already sent a request,
   // is not sent back to the team step.
   // A family invite link (#fam/...) is accepted on the Family tab, so it skips the team step too.
-  const openRoute = privateCoachRoute || openRoutes.includes(hashRoute) || !!readFamilyInvite();
+  const openRoute = privateCoachRoute || isStudioHash(window.location.hash) || openRoutes.includes(hashRoute) || !!readFamilyInvite();
   // Only decide once the profile and teams have loaded: while loading they are
   // empty, and deciding then sent returning users back into onboarding.
   const ready = !!auth.session && !auth.loading;
@@ -152,6 +154,23 @@ export function App() {
     const h = window.location.hash;
     if (h === '' || h === '#') window.location.replace('#os/home');
   }, [ready]);
+
+  // iPlays Studio (new coach / family shells): pilot accounts land there from
+  // the bare address, unless they last chose the team app.
+  const studioAccess = useStudioAccess(auth.session?.user.id);
+  const [studioRoute, setStudioRoute] = useState(isStudioHash(window.location.hash));
+  useEffect(() => {
+    const on = () => setStudioRoute(isStudioHash(window.location.hash));
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const studioLanded = useRef(false);
+  useEffect(() => {
+    if (studioAccess !== 'yes' || studioLanded.current) return;
+    studioLanded.current = true;
+    const h = window.location.hash;
+    if ((h === '' || h === '#' || h === '#home') && lastWorkspace() !== 'team') window.location.replace('#studio');
+  }, [studioAccess]);
 
   // Signed-in users who open another team's invite link join it directly.
   const [joinError, setJoinError] = useState<string | null>(null);
@@ -194,6 +213,20 @@ export function App() {
     }
     if (!auth.session) return <AuthScreen />;
     if (privateCoachRoute && !needsName) return coachInvite ? <PrivateCoachJoin key={auth.session.user.id + coachInvite} token={coachInvite} /> : coachParent ? <PrivateCoachParent key={auth.session.user.id} /> : <PrivateCoachScreen key={auth.session.user.id} />;
+    if (studioRoute && studioAccess === 'checking') {
+      return (
+        <div className="ip-splash" aria-busy="true">
+          <Logo height={48} />
+        </div>
+      );
+    }
+    if (studioRoute && studioAccess === 'yes' && !needsName) {
+      return (
+        <Suspense fallback={<div className="ip-splash" aria-busy="true"><Logo height={48} /></div>}>
+          <StudioApp />
+        </Suspense>
+      );
+    }
     // iPlays 2.0 Club OS: Staging builds with the flag on, or Production pilot accounts.
     if (osRoute && osAccess === 'yes') {
       return (
