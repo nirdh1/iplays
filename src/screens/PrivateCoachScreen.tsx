@@ -47,7 +47,7 @@ export function PrivateCoachScreen() {
         {error && <p role="alert">{error}</p>}
         {businesses.map(b => <section key={b.id} style={{ border: '1px solid currentColor', borderRadius: 12, padding: 16, marginBlock: 12 }}>
           <h2>{b.name}</h2>
-          <p>העסק נפתח. ניהול מתאמנים, יומן וגבייה יתווספו בהמשך.</p>
+          <CoachingRoster businessId={b.id} />
         </section>)}
         {!error && <form onSubmit={e => { e.preventDefault(); void createBusiness(); }}>
           <label htmlFor="coaching-name">שם העסק</label>
@@ -57,4 +57,41 @@ export function PrivateCoachScreen() {
       </>}
     </main>
   );
+}
+
+type Trainee = { player_id: string; first_name: string; last_name: string };
+function CoachingRoster({ businessId }: { businessId: string }) {
+ const [players,setPlayers] = useState<Trainee[]>([]);
+ const [loaded,setLoaded] = useState(false);
+ const [error,setError] = useState('');
+ const [link,setLink] = useState('');
+ const [busy,setBusy] = useState(false);
+ useEffect(() => {
+   let active = true;
+   setLoaded(false);
+   if (!supabase) return;
+   void supabase.rpc('coaching_roster',{p_business:businessId}).then(({data,error})=>{
+     if (!active) return;
+     if (error) setError('טעינת המתאמנים נכשלה');
+     else {setPlayers(data ?? []);setLoaded(true);}
+   });
+   return ()=>{active=false;};
+ },[businessId]);
+ async function invite() {
+   if (!supabase || busy) return;
+   setBusy(true);setError('');
+   try {
+     const {data,error}=await supabase.rpc('create_coaching_invite',{p_business:businessId});
+     if(error || !data) throw error;
+     setLink(window.location.origin+window.location.pathname+'#private-coach/join/'+data);
+   } catch {setError('יצירת הזמנה נכשלה');} finally {setBusy(false);}
+ }
+ return <div>
+   <h3>מתאמנים {loaded ? '· '+players.length : ''}</h3>
+   {loaded && players.length===0 && <p>עדיין אין מתאמנים בעסק.</p>}
+   {players.map(p=><p key={p.player_id}>{p.first_name} {p.last_name}</p>)}
+   {error && <p role="alert">{error}</p>}
+   <button type="button" disabled={busy} onClick={()=>void invite()}>יצירת קישור הזמנה להורה</button>
+   {link && <p><label>קישור בתוקף לשבעה ימים<input readOnly value={link} onFocus={e=>e.target.select()} style={{width:'100%'}} /></label></p>}
+ </div>;
 }
