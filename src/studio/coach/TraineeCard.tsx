@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   addDev, addTask, devFor, endRelationship, fmtDay, roster, tasksFor, traineeHistory,
   type Business, type DevEntry, type DevKind, type HomeTask, type Trainee,
+  setGoalAchieved,
 } from '../data';
 import { DevList, MeasurementCharts } from '../Progress';
 import { Empty, ErrorLine, Jersey, Loading } from '../ui';
@@ -74,7 +75,11 @@ export function TraineeCard({ business, playerId }: { business: Business; player
         <>
           <AddDev business={business} playerId={playerId} onAdded={(e) => setDev((o) => [e, ...(o ?? [])])} />
           <section className="st-card"><h2>מדידות</h2>{dev ? <MeasurementCharts entries={dev} /> : <Loading />}</section>
-          <section className="st-card"><h2>יעדים, חוזקות ומשובים</h2>{dev ? <DevList entries={dev} kinds={['goal', 'strength', 'improvement', 'feedback']} /> : <Loading />}</section>
+          <section className="st-card"><h2>יעדים, חוזקות ומשובים</h2>{dev ? <DevList entries={dev} kinds={['goal', 'strength', 'improvement', 'feedback']} onAchieve={async (e) => {
+            const on = !e.achieved_at;
+            setDev((o) => o && o.map((x) => (x.id === e.id ? { ...x, achieved_at: on ? new Date().toISOString() : null } : x)));
+            try { await setGoalAchieved(e.id, on); } catch { setError('השמירה נכשלה'); load(); }
+          }} /> : <Loading />}</section>
         </>
       )}
       {tab === 'tasks' && (
