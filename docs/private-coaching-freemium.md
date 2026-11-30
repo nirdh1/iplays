@@ -1,0 +1,5 @@
+# Parent Freemium
+Free: basic player profile, training calendar, bookings, navigation, coach payments, messages, basic coach feedback, rides.
+Premium: objective measurements, longitudinal charts, personal goals and development plans, private video uploads and feedback, career page, match and achievement history.
+Coach can record professional observations independently of family subscription. Parent premium gates advanced presentation and premium actions, not coach access or basic service. Do not delete historical records on downgrade. Preserve existing user rights until migration policy is approved. Never make a minor's career page public by default.
+Entitlements must be enforced server-side, with verified payment-provider webhooks and private video storage. No client-only paywall. Subscription price, family versus per-player billing, storage quotas, and coach commercial terms remain undecided. Do not activate billing or restrict existing users until these decisions and entitlement tests are complete.
