@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Applies EVERY migration from zero, in file-name order (the order Supabase uses),
+# then runs the private coaching tests, the booking race test, and the rollback
+# of the newest coaching migration followed by a re-apply.
+# run.sh keeps the older feature tests; this script catches migrations that
+# run.sh does not list. Usage: PGHOST=... PGPORT=... PGUSER=postgres supabase/tests/run_all.sh
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+export DB=iplays_all
+# roles are cluster-wide: drop the other test database too so they can be recreated
+psql -q -X -d postgres -c "drop database if exists iplays_test" -c "drop database if exists $DB" -c "create database $DB"
+run() { psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f "$1"; }
+for r in anon authenticated service_role; do psql -q -X -d postgres -c "drop role if exists $r" 2>/dev/null || true; done
+run supabase/tests/supabase_shim.sql
+n=0
+for m in $(ls supabase/migrations/*.sql | sort); do run "$m"; n=$((n + 1)); done
+echo "applied $n migrations from zero"
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_private_coaching.sql
+bash supabase/tests/test_private_coaching_race.sh
+run supabase/rollback/20261130180000_coaching_stabilize.down.sql
+run supabase/migrations/20261130180000_coaching_stabilize.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_private_coaching.sql
+echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=iplays_test
-psql -q -d postgres -c "drop database if exists $DB" -c "create database $DB"
+psql -q -d postgres -c "drop database if exists iplays_all" -c "drop database if exists $DB" -c "create database $DB"
 run() { psql -q -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f "$1"; }
 for r in anon authenticated service_role; do psql -q -d postgres -c "drop role if exists $r" 2>/dev/null || true; done
 run supabase/tests/supabase_shim.sql

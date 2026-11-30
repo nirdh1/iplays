@@ -59,6 +59,8 @@ export function UserMenuSheet({ open, onClose, name }: { open: boolean; onClose:
             <ListRow icon="user" iconTone="blue" title="הפרטים שלי" subtitle="טלפון, WhatsApp, דוא״ל וכתובת, ומה הורים אחרים רואים" onClick={() => go('me')} />
             <ListRow icon="family" iconTone="blue" title="החשבון והמשפחה" subtitle="ילדים, בני משפחה, קבוצות וסיסמה" onClick={() => go('family')} />
             {kinds.includes('club') && <ListRow icon="shield" iconTone="navy" title="ניהול מועדון" subtitle="קבוצות, שחקנים וצוות" onClick={() => go('club')} />}
+            <ListRow icon="calendar" iconTone="blue" title="האימונים האישיים שלי" subtitle="הרשמה לאימונים אצל מאמן פרטי" onClick={() => go('private-coach/parent')} />
+            <ListRow icon="whistle" iconTone="navy" title="אני מאמן · ניהול העסק שלי" subtitle="מתאמנים, אימונים ונוכחות" onClick={() => go('private-coach')} />
             {superAdmin && <ListRow icon="shield" iconTone="lime" title="פאנל ניהול על" subtitle="מנהלי מערכת בלבד" onClick={() => go('admin')} />}
             <ListRow icon="chat" iconTone="lime" title="צור קשר · דיווח על תקלה" subtitle="או הצעת ייעול. התשובה תגיע להתראות" onClick={() => go('feedback')} />
           </Card>

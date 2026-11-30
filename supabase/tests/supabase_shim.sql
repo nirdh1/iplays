@@ -8,7 +8,10 @@ create table auth.users (
   id uuid primary key,
   email text,
   phone text,
-  raw_user_meta_data jsonb default '{}'::jsonb
+  raw_user_meta_data jsonb default '{}'::jsonb,
+  created_at timestamptz default now(),
+  last_sign_in_at timestamptz,
+  deleted_at timestamptz
 );
 create function auth.uid() returns uuid language sql stable as $$
   select coalesce(
@@ -33,7 +36,9 @@ create table storage.objects (
   bucket_id text references storage.buckets (id),
   name text not null,
   owner uuid default auth.uid(),
-  created_at timestamptz default now()
+  created_at timestamptz default now(),
+  last_sign_in_at timestamptz,
+  deleted_at timestamptz
 );
 alter table storage.objects enable row level security;
 grant usage on schema storage to anon, authenticated;
