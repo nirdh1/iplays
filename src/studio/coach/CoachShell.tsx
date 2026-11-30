@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
-import { Shell, Loading, ErrorLine, Empty, Jersey, Todo, type NavItem } from '../ui';
+import { Shell, Loading, ErrorLine, Empty, Fill, Jersey, Ring, Todo, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSession, fmtDay, fmtTime,
@@ -262,7 +262,11 @@ function CoachToday({ business }: { business: Business }) {
       const d = addDays(wk0, i);
       return { d, n: live.filter((s) => sameDay(new Date(s.starts_at), d)).length };
     });
-    return { next, booked, unmarked, toReport, fresh, often, week };
+    const weekCount = week.reduce((n, w) => n + w.n, 0);
+    const marked = data.bookings.filter((b) => b.status === 'booked' && b.attendance !== 'pending');
+    const came = marked.filter((b) => b.attendance === 'present' || b.attendance === 'late').length;
+    const rate = marked.length ? Math.round((came / marked.length) * 100) : null;
+    return { next, booked, unmarked, toReport, fresh, often, week, weekCount, rate };
   }, [data]);
 
   if (error) return <ErrorLine text={error} />;
@@ -271,39 +275,55 @@ function CoachToday({ business }: { business: Business }) {
   const who = (id: string) => data.trainees.find((t) => t.player_id === id);
   const nextBooked = next ? view.booked(next.id) : [];
   const todos = view.unmarked.length + view.toReport.length + view.often.length + (view.fresh.length ? 1 : 0) + (data.trainees.length ? 0 : 1);
+  const soon = next ? new Date(next.starts_at).getTime() - Date.now() < 2 * 3600000 : false;
+  const seats = next ? Math.min(Math.max(next.capacity, nextBooked.length), 8) : 0;
+  const more = next ? Math.max(next.capacity, nextBooked.length) - seats : 0;
+  const mins = next ? Math.round((new Date(next.ends_at).getTime() - new Date(next.starts_at).getTime()) / 60000) : 0;
 
   return (
     <div className="st-cols">
       <div>
         {next ? (
-          <section className="st-hero vio st-stripes">
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span className="st-tag gold">{untilLabel(next)}</span>
-              <small>{next.venue}</small>
+          <section className="st-hero vio">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <Ring value={next.capacity ? nextBooked.length / next.capacity : 0} size={92}>
+                <b className="st-num" style={{ fontSize: 28 }}>{nextBooked.length}/{next.capacity}</b>
+                <span className="st-k" style={{ fontSize: 11 }}>נרשמו</span>
+              </Ring>
+              <div style={{ display: 'grid', gap: 4, flex: 1 }}>
+                <span className="st-tag gold" style={{ justifySelf: 'start' }}>{untilLabel(next)}</span>
+                <b style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
+                <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue}{mins ? ` · ${mins} דק׳` : ''}</span>
+              </div>
             </div>
-            <div className="st-big" style={{ marginTop: 10 }}><span className="st-num">{fmtTime(next.starts_at)}</span> · {next.title}</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12 }}>
-              {nextBooked.length > 0 && (
-                <div className="st-stack">
-                  {nextBooked.slice(0, 6).map((b) => {
-                    const t = who(b.player_id);
-                    return <Jersey key={b.player_id} number={t?.shirt_number} name={`${t?.first_name ?? ''} ${t?.last_name ?? ''}`} />;
-                  })}
-                </div>
-              )}
-              <b>{nextBooked.length ? `${nextBooked.length} מתוך ${next.capacity} מגיעים` : 'עוד אין נרשמים'}</b>
-            </div>
-            <a className="st-btn big light" style={{ marginTop: 16 }} href={`#studio/coach/live/${next.id}`}>
-              {new Date(next.starts_at).getTime() - Date.now() < 2 * 3600000 ? 'מתחילים אימון' : 'מי נרשם'}
+            {seats > 0 && (
+              <div className="st-stack" style={{ marginTop: 14 }} aria-label={`${nextBooked.length} שחקנים רשומים`}>
+                {Array.from({ length: seats }, (_, k) => {
+                  const b = nextBooked[k];
+                  const t = b ? who(b.player_id) : undefined;
+                  return b
+                    ? <span key={k} className="st-jersey in" title={t?.first_name}>{t?.shirt_number ?? initials(`${t?.first_name ?? ''} ${t?.last_name ?? ''}`)}</span>
+                    : <span key={k} className="st-jersey wait" aria-hidden="true" />;
+                })}
+                {more > 0 && <span className="st-k" style={{ alignSelf: 'center' }}>+{more} מקומות</span>}
+              </div>
+            )}
+            <a className="st-btn big" style={{ marginTop: 14 }} href={`#studio/coach/live/${next.id}`}>
+              <Icon name="bolt" size={20} /> {soon ? 'פתח אימון' : 'מי נרשם'}
             </a>
           </section>
         ) : (
-          <section className="st-hero st-stripes">
+          <section className="st-hero vio">
             <div className="st-big">אין אימונים קרובים</div>
             <p className="st-mut" style={{ margin: '6px 0 14px' }}>צור אימון קבוע ושלח להורים קישור הרשמה.</p>
-            <a className="st-btn big" href="#studio/coach/calendar/new">אימון חדש</a>
+            <a className="st-btn big" href="#studio/coach/calendar/new"><Icon name="plus" size={20} /> אימון חדש</a>
           </section>
         )}
+        <div className="st-kpis">
+          <div className="st-kpi"><small>אימונים השבוע</small><b>{view.weekCount}</b></div>
+          <div className="st-kpi"><small>נוכחות</small><b>{view.rate != null ? `${view.rate}%` : '–'}</b>{view.rate != null && <Fill value={view.rate} max={100} />}</div>
+          <div className="st-kpi"><small>שחקנים</small><b>{data.trainees.length}</b></div>
+        </div>
         <section className="st-sec">
           <h2>השבוע</h2>
           <div className="st-week">
@@ -322,7 +342,7 @@ function CoachToday({ business }: { business: Business }) {
           {todos === 0 && <div className="st-card st-mut" style={{ textAlign: 'center' }}>הכול מסודר. אין משימות פתוחות.</div>}
           {data.trainees.length === 0 && <Todo icon="plus" title="הזמן את השחקנים הראשונים" sub="קישור אחד לקבוצת הוואטסאפ" href="#studio/coach/share" />}
           {view.toReport.slice(0, 2).map((s) => (
-            <Todo key={'r' + s.id} icon="star" tone="gold" title={`דוח אימון · ${s.title}`} sub={`${fmtDay(s.starts_at)} · השחקנים מחכים לנתונים שלהם`} href={`#studio/coach/report/${s.id}`} />
+            <Todo key={'r' + s.id} icon="star" tone="gold" title={`דוח אימון · ${s.title}`} sub={`${fmtDay(s.starts_at)} · ${view.booked(s.id).filter((b) => b.attendance === 'present' || b.attendance === 'late').length} שחקנים מחכים לנתונים · כדקה וחצי`} href={`#studio/coach/report/${s.id}`} />
           ))}
           {view.unmarked.slice(0, 3).map((s) => (
             <Todo key={'u' + s.id} icon="check" tone="red" title="נוכחות לא סומנה" sub={`${s.title} · ${fmtDay(s.starts_at)}`} href={`#studio/coach/live/${s.id}`} />

@@ -44,7 +44,6 @@ function Welcome() {
     <div className="st" dir="rtl">
       <div className="st-welcome">
         <svg className="field" viewBox="0 0 390 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-          <rect width="390" height="470" fill="#0b1430" />
           <g stroke="#fff" strokeOpacity="0.07" strokeWidth="2" fill="none">
             <rect x="-40" y="40" width="470" height="520" />
             <line x1="-40" y1="300" x2="430" y2="300" />
@@ -54,11 +53,11 @@ function Welcome() {
           <path d="M0 0 L390 0 L390 120 L0 260z" fill="#6d3bff" opacity="0.18" />
         </svg>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, padding: 'calc(env(safe-area-inset-top, 0px) + 22px) 24px 0', maxWidth: 520, margin: '0 auto', width: '100%' }}>
-          <span style={{ width: 38, height: 38, borderRadius: 10, background: '#6d3bff', display: 'grid', placeItems: 'center', fontWeight: 900, fontStyle: 'italic', fontSize: 22 }}>i</span>
+          <span style={{ width: 38, height: 38, borderRadius: 10, background: 'linear-gradient(135deg, #8a5cff, #3ec5ff)', display: 'grid', placeItems: 'center', fontWeight: 900, fontStyle: 'italic', fontSize: 22 }}>i</span>
           <b style={{ fontSize: 21 }}>iPlays</b>
         </div>
         <div className="cards" aria-hidden="true">
-          <div className="st-pcard" style={{ position: 'absolute', width: 190, height: 270, top: 46, left: 30, transform: 'rotate(-8deg)', background: '#121c3d', flexDirection: 'column', gap: 4, opacity: 0.9 }}>
+          <div className="st-pcard" style={{ position: 'absolute', width: 190, height: 270, top: 46, left: 30, transform: 'rotate(-8deg)', background: 'linear-gradient(160deg, #0f2a44, #0a1430)', borderColor: 'rgba(62,197,255,.35)', flexDirection: 'column', gap: 4, opacity: 0.9 }}>
             <span className="st-num" style={{ fontSize: 60, color: '#3ec5ff' }}>10</span>
             <b style={{ fontSize: 17 }}>קשרית · 2013</b>
             <span style={{ flex: 1 }} />
@@ -73,8 +72,8 @@ function Welcome() {
             <b style={{ fontSize: 20, marginTop: 6 }}>חלוץ · 2014</b>
             <span style={{ flex: 1 }} />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <div style={{ background: 'rgba(11,20,48,.35)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>ספרינט 20 מ׳</small><b className="st-num" style={{ fontSize: 20 }}>3.42</b></div>
-              <div style={{ background: 'rgba(11,20,48,.35)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>רצף אימונים</small><b className="st-num" style={{ fontSize: 20 }}>12</b></div>
+              <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>ספרינט 20 מ׳</small><b className="st-num" style={{ fontSize: 20 }}>3.42</b></div>
+              <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>רצף אימונים</small><b className="st-num" style={{ fontSize: 20 }}>12</b></div>
             </div>
           </div>
         </div>

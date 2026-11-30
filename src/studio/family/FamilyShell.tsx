@@ -64,7 +64,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
         <button key={k.player_id} type="button" role="tab" aria-selected={child?.player_id === k.player_id}
           className={child?.player_id === k.player_id ? 'st-chip on' : 'st-chip'}
           onClick={() => { setChildId(k.player_id); saveChild(k.player_id); }}>
-          {k.shirt_number != null && <b className="st-num">{k.shirt_number}</b>}
+          {k.shirt_number != null && <b className="st-num" style={{ fontSize: 18 }}>{k.shirt_number}</b>}
           {k.is_self ? 'אני' : k.first_name}
         </button>
       ))}
@@ -75,15 +75,22 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   const first = profile?.full_name?.split(' ')[0];
   return (
     <Shell
-      title={active === 'home' ? `שלום${first ? ` ${first}` : ''}` : active === 'card' ? 'כרטיס שחקן' : 'יומן'}
+      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : 'יומן'}
+      subtitle={active === 'home' && first ? `שלום ${first}` : undefined}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
       nav={nav}
       active={active}
       base="studio/family"
-      dark={active === 'card'}
     >
-      {active !== 'calendar' && (kids.length > 1 || active === 'home') && chips}
+      {active !== 'calendar' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>{(kids.length > 1 || active === 'home') && chips}</div>
+          <a className="st-chip" style={{ flex: 'none' }} href={active === 'card' ? '#studio/family/home' : '#studio/family/card'}>
+            <Icon name="sync" size={15} /> {active === 'card' ? 'תצוגת הורה' : 'תצוגת שחקן'}
+          </a>
+        </div>
+      )}
       {active === 'calendar' ? <FamilyCalendar sessions={sessions} onChanged={reload} />
         : active === 'card' ? child && <PlayerCard key={child.player_id} child={child} onChanged={reload} />
         : child && <FamilyHome child={child} sessions={sessions} onChanged={reload} />}
@@ -118,6 +125,39 @@ function BookButton({ s, onChanged, label, className }: { s: OpenSession; onChan
   );
 }
 
+/** Coming / not coming, one tap. "Not coming" frees the seat for someone else. */
+function Attend({ s, onChanged }: { s: OpenSession; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <>
+      <div className="st-seg" role="group" aria-label="הגעה לאימון">
+        <button type="button" className="yes" aria-pressed="true"><Icon name="check" size={17} /> מגיע</button>
+        <button type="button" aria-pressed="false" disabled={busy} onClick={async () => {
+          setBusy(true);
+          setError('');
+          try {
+            await book(s.session_id, s.player_id, false);
+            onChanged();
+          } catch (e) {
+            setError(friendly(e));
+          } finally {
+            setBusy(false);
+          }
+        }}>{busy ? 'מעדכן…' : 'לא מגיע'}</button>
+      </div>
+      <ErrorLine text={error} />
+    </>
+  );
+}
+
+function whenLabel(iso: string) {
+  const d = new Date(iso);
+  const min = Math.round((d.getTime() - Date.now()) / 60000);
+  if (sameDay(d, new Date())) return min <= 0 ? 'עכשיו' : min < 60 ? `היום · בעוד ${min} דק׳` : `היום · בעוד ${Math.round(min / 60)} שע׳`;
+  return fmtDay(iso);
+}
+
 function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: OpenSession[] | null; onChanged: () => void }) {
   const [tasks, setTasks] = useState<HomeTask[] | null>(null);
   const [dev, setDev] = useState<DevEntry[] | null>(null);
@@ -142,23 +182,20 @@ function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: Op
     <div className="st-cols">
       <div>
         {next ? (
-          <section className="st-hero st-stripes" style={{ display: 'grid', gap: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <small>האימון הבא{who}</small>
-              <span className="st-tag gold">{sameDay(new Date(next.starts_at), new Date()) ? 'היום' : fmtDay(next.starts_at)}</span>
+          <section className="st-hero" style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+              <div style={{ display: 'grid', gap: 4 }}>
+                <span className="st-tag sky" style={{ justifySelf: 'start' }}>{whenLabel(next.starts_at)}</span>
+                <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
+                <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue} · {next.business_name}</span>
+              </div>
+              <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>
             </div>
-            <div style={{ display: 'grid' }}>
-              <b className="st-num" style={{ fontSize: 32 }}>{fmtTime(next.starts_at)}</b>
-              <span style={{ fontSize: 16 }}>{next.title} · {next.business_name}</span>
-              <small>{next.venue}</small>
-            </div>
-            <div className="st-actions">
-              <a className="st-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={18} /> ניווט</a>
-              <BookButton s={next} onChanged={onChanged} label="לא מגיע" className="st-btn line-dark" />
-            </div>
+            <Attend s={next} onChanged={onChanged} />
           </section>
         ) : (
-          <section className="st-hero st-stripes">
+          <section className="st-hero">
             <div className="st-big">אין אימון קרוב{who}</div>
             <small>{mine.length ? 'אפשר להירשם לאחד האימונים כאן למטה.' : 'כשהמאמן ישלח קישור, האימונים שלו יופיעו כאן.'}</small>
           </section>
@@ -170,7 +207,7 @@ function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: Op
               const left = s.capacity - s.booked;
               return (
                 <div key={s.session_id} className="st-card" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <span style={{ display: 'grid', flex: 1, minWidth: 160 }}>
+                  <span style={{ display: 'grid', flex: 1, minWidth: 140 }}>
                     <b style={{ fontSize: 16 }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
                     <span className="st-mut">{s.title} · {s.business_name}</span>
                   </span>
@@ -186,21 +223,20 @@ function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: Op
         {(report || pb) && (
           <a className="st-card" href="#studio/family/card" style={{ display: 'grid', gap: 10, textDecoration: 'none', color: 'inherit' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <b style={{ fontSize: 17 }}>דוח אימון אחרון</b>
+              <b style={{ fontSize: 16 }}>מהמאמן</b>
               {report && <span className="st-mut">{new Date(report.recorded_at).toLocaleDateString('he-IL')}</span>}
             </div>
             {pb && latest && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--st-gold-soft)', borderRadius: 16, padding: 12 }}>
-                <span style={{ display: 'grid', flex: 1 }}>
-                  <small style={{ color: 'var(--st-gold-ink)' }}>שיא אישי · {latest.title}</small>
-                  <b className="st-num" style={{ fontSize: 26 }}>{latest.measured_value} {latest.unit}</b>
-                </span>
-                <Icon name="trophy" size={26} />
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+                <span className="st-mut">{latest.title}</span>
+                <b className="st-num" style={{ fontSize: 30 }}>{latest.measured_value}</b>
+                <span className="st-mut">{latest.unit}</span>
+                <span className="st-pb" style={{ marginInlineStart: 'auto' }}><Icon name="trophy" size={15} /> שיא אישי</span>
               </div>
             )}
             {report && <ReportNotes notes={report.notes} />}
             {todo[0] && <div style={{ fontSize: 15 }}><b>לשבוע הבא:</b> {todo[0].title}</div>}
-            <b style={{ color: 'var(--st-vio-ink)', fontSize: 14 }}>לכרטיס השחקן</b>
+            <b style={{ color: 'var(--st-vio-ink)', fontSize: 14 }}>לכרטיס השחקן ←</b>
           </a>
         )}
         <section className="st-card">

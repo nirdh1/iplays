@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
-import { Flow, Loading, ErrorLine, Empty } from '../ui';
+import { Flow, Loading, ErrorLine, Empty, Ring } from '../ui';
 import {
   addDays, addDev, addTask, attendance, devFor, fmtDay, fmtTime, focusTags, friendly, lowerIsBetter, markAttendance, measures,
   REPORT_PREFIX, roster, sessionById, type Business, type DevEntry, type Session, type Trainee,
@@ -43,7 +43,7 @@ function useSessionPlayers(business: Business, sessionId: string) {
 }
 
 const cycle: Record<string, string> = { pending: 'present', present: 'late', late: 'absent', absent: 'pending' };
-const labels: Record<string, string> = { pending: 'לחץ לסימון', present: 'הגיע', late: 'איחר', absent: 'לא הגיע' };
+const labels: Record<string, string> = { pending: 'לחצו', present: 'הגיע', late: 'איחר', absent: 'לא הגיע' };
 
 /* ------------------------------------------------------------ live check-in */
 export function LiveCheckin({ business, sessionId }: { business: Business; sessionId: string }) {
@@ -61,17 +61,17 @@ export function LiveCheckin({ business, sessionId }: { business: Business; sessi
       setFail(friendly(e));
     }
   };
+  const count = (k: string) => (rows ?? []).filter((r) => r.attendance === k).length;
+  const started = s ? new Date(s.starts_at) <= new Date() : false;
   return (
-    <Flow dark back="#studio/coach/today" label={s ? `${s.title} · ${fmtTime(s.starts_at)}` : ''}>
+    <Flow back="#studio/coach/today" label={undefined} right={started ? <Clock from={s!.starts_at} /> : <span style={{ width: 44 }} />}>
       <ErrorLine text={error || fail} />
-      {!rows ? <Loading /> : (
-        <>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ display: 'grid' }}>
-              <b style={{ fontSize: 28, fontWeight: 900 }}>מי הגיע?</b>
-              <span className="st-mut">לחיצה: הגיע · שוב: איחר · שוב: לא הגיע</span>
-            </div>
-            <span className="st-count st-num" aria-live="polite" aria-label={`${here} מתוך ${rows.length} הגיעו`}>{here}/{rows.length}</span>
+      {!rows || !s ? <Loading /> : (
+        <div className="st-live" style={{ display: 'contents' }}>
+          <div style={{ display: 'grid', gap: 4 }}>
+            {started ? <span className="st-live-dot">LIVE</span> : <span className="st-tag" style={{ justifySelf: 'start' }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</span>}
+            <b style={{ fontSize: 24, fontWeight: 800 }}>{s.title}</b>
+            <span className="st-mut">לחיצה על שחקן: הגיע, איחר, לא הגיע</span>
           </div>
           {rows.length === 0 ? <Empty>אף אחד לא נרשם לאימון הזה</Empty> : (
             <div className="grid">
@@ -84,15 +84,35 @@ export function LiveCheckin({ business, sessionId }: { business: Business; sessi
               ))}
             </div>
           )}
+          <div className="st-count3" aria-live="polite">
+            <div><b style={{ color: 'var(--st-sky)' }}>{count('present')}</b><small>הגיעו</small></div>
+            <div><b style={{ color: 'var(--st-gold)' }}>{count('late')}</b><small>איחרו</small></div>
+            <div><b style={{ color: 'var(--st-mut)' }}>{count('absent') + count('pending')}</b><small>חסרים</small></div>
+          </div>
           <span className="fill" />
-          {here > 0 && s && new Date(s.starts_at) <= new Date() && (
-            <a className="st-btn big" href={`#studio/coach/report/${sessionId}`}>סיימנו, לדוח האימון</a>
+          {here > 0 && started ? (
+            <a className="st-btn big" href={`#studio/coach/report/${sessionId}`}>סיום אימון ומעבר לדוח</a>
+          ) : (
+            <a className="st-btn big" href="#studio/coach/today">{started ? 'שמור וחזור' : 'חזרה למרכז השליטה'}</a>
           )}
-          <a className="st-btn line-dark" href="#studio/coach/today">שמור וחזור</a>
-        </>
+          {here > 0 && started && <a className="st-btn plain" href="#studio/coach/today">שמור, אכתוב דוח אחר כך</a>}
+        </div>
       )}
     </Flow>
   );
+}
+
+/** Elapsed time since the session started, ticking every second. */
+function Clock({ from }: { from: string }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const sec = Math.max(0, Math.floor((now - new Date(from).getTime()) / 1000));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return <b className="st-num" style={{ fontSize: 22 }} aria-label="זמן מתחילת האימון">{h > 9 ? '9+' : p(h)}:{p(m)}:{p(x)}</b>;
 }
 
 /* ------------------------------------------------------------ training report */
@@ -108,6 +128,8 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
   const [history, setHistory] = useState<DevEntry[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState('');
+  const [stats, setStats] = useState({ pbs: 0, measured: 0, tasks: 0 });
+  const [finished, setFinished] = useState(false);
   const cur = players[i];
   useEffect(() => {
     if (!cur) return;
@@ -125,14 +147,21 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
         <a className="st-btn big" href={`#studio/coach/live/${sessionId}`}>לנוכחות</a>
       </Flow>
     );
-  if (done.length >= players.length || !cur)
+  if (finished || done.length >= players.length || !cur)
     return (
-      <Flow back="#studio/coach/today" label="דוח אימון">
-        <span style={{ width: 56, height: 56, borderRadius: 18, background: 'var(--st-vio-soft)', color: 'var(--st-vio)', display: 'grid', placeItems: 'center' }}><Icon name="check" size={28} /></span>
-        <h1>הדוח נשלח</h1>
-        <p className="st-mut" style={{ fontSize: 16 }}>{done.length} שחקנים וההורים שלהם רואים עכשיו את הנתונים והמשימה לשבוע.</p>
+      <Flow label="דוח אימון">
+        <div style={{ display: 'grid', justifyItems: 'center', gap: 10, textAlign: 'center', paddingTop: 20 }}>
+          <Ring value={1} size={110} stroke={8} color="var(--st-sky)"><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={36} /></span></Ring>
+          <h1>נשלח ל-{done.length} משפחות</h1>
+          <p className="st-mut" style={{ margin: 0, fontSize: 15 }}>כל שחקן רואה עכשיו את הנתונים והמשימה שלו בכרטיס השחקן.</p>
+        </div>
+        <div className="st-count3">
+          <div><b style={{ color: 'var(--st-gold)' }}>{stats.pbs}</b><small>שיאים אישיים</small></div>
+          <div><b>{stats.measured}</b><small>מדידות</small></div>
+          <div><b>{stats.tasks}</b><small>משימות לבית</small></div>
+        </div>
         <span className="fill" />
-        <a className="st-btn big" href="#studio/coach/today">לדף הבית</a>
+        <a className="st-btn big" href="#studio/coach/today">חזרה למרכז השליטה</a>
       </Flow>
     );
 
@@ -162,6 +191,7 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
       if (draft.task.trim()) {
         await addTask({ business_id: business.id, player_id: cur.player_id, title: draft.task.trim().slice(0, 120), instructions: '', repetitions: '', due_date: addDays(new Date(), 7).toISOString().slice(0, 10) });
       }
+      setStats((o) => ({ pbs: o.pbs + (isPb ? 1 : 0), measured: o.measured + (valid ? 1 : 0), tasks: o.tasks + (draft.task.trim() ? 1 : 0) }));
       const nextDone = [...done.filter((x) => x !== cur.player_id), cur.player_id];
       setDone(nextDone);
       if (nextDone.length >= players.length) markReported(sessionId);
@@ -176,74 +206,88 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
     }
   };
 
+  const step = (dir: 1 | -1) => {
+    const base = valid ? v : best ?? 0;
+    const inc = m.unit === 'שנ׳' || lb ? 0.01 : 1;
+    const nv = Math.max(0, Math.round((base + dir * inc) * 100) / 100);
+    setDraft({ ...draft, value: String(nv) });
+  };
+  const nextName = (() => {
+    const k = players.findIndex((p, j) => j > i && !done.includes(p.player_id));
+    const p = k >= 0 ? players[k] : players.find((x) => x.player_id !== cur.player_id && !done.includes(x.player_id));
+    return p ? p.player_name.split(' ')[0] : '';
+  })();
+  const last = done.length + 1 >= players.length && !done.includes(cur.player_id);
+
   return (
-    <div className="st" dir="rtl">
-      <div className="st-live" style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 18px 16px' }}>
-        <div style={{ maxWidth: 520, margin: '0 auto', display: 'grid', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <a href="#studio/coach/today" aria-label="חזרה" style={{ color: '#fff', width: 44, height: 44, display: 'grid', placeItems: 'center' }}><Icon name="back" size={22} /></a>
-            <span style={{ color: 'var(--st-on-dark)', fontSize: 14 }}>דוח אימון · {s.title} · {fmtDay(s.starts_at)}</span>
-            <b style={{ color: 'var(--st-gold)' }}>{done.length}/{players.length}</b>
-          </div>
-          <div className="st-rail" role="tablist" aria-label="שחקנים">
-            {players.map((p, k) => (
-              <button key={p.player_id} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : done.includes(p.player_id) ? 'done' : ''}
-                onClick={() => { setI(k); setDraft((d) => ({ ...emptyDraft(), measure: d.measure })); }}>
-                <b>{numberOf(p.player_id) ?? p.player_name.trim()[0]}</b>
-                <span>{p.player_name.split(' ')[0]}</span>
-              </button>
+    <Flow back="#studio/coach/today" label={`${s.title} · ${fmtDay(s.starts_at)}`} right={<span className="st-k">שחקן <b className="st-num" style={{ color: '#fff', fontSize: 16 }}>{Math.min(done.length + 1, players.length)}/{players.length}</b></span>}>
+      <div className="st-rail" role="tablist" aria-label="שחקנים">
+        {players.map((p, k) => (
+          <button key={p.player_id} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : done.includes(p.player_id) ? 'done' : ''}
+            onClick={() => { setI(k); setDraft((d) => ({ ...emptyDraft(), measure: d.measure })); }}>
+            <b>{numberOf(p.player_id) ?? p.player_name.trim()[0]}</b>
+            <span>{p.player_name.split(' ')[0]}</span>
+          </button>
+        ))}
+      </div>
+
+      <section className="st-card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        {numberOf(cur.player_id) != null && <span className="st-num" style={{ fontSize: 60, fontStyle: 'italic', fontWeight: 800, lineHeight: 0.8, color: 'var(--st-vio-2)' }}>{numberOf(cur.player_id)}</span>}
+        <div style={{ display: 'grid' }}>
+          <b style={{ fontSize: 20 }}>{cur.player_name}</b>
+          <span className="st-mut">{cur.attendance === 'late' ? 'איחר' : 'הגיע'}</span>
+        </div>
+      </section>
+
+      <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+        <div>
+          <div className="st-chips">
+            {measures.map((x, k) => (
+              <button key={x.title} type="button" className={k === draft.measure ? 'st-chip on' : 'st-chip'} aria-pressed={k === draft.measure}
+                onClick={() => setDraft({ ...draft, measure: k, value: '' })}>{x.title}</button>
             ))}
           </div>
         </div>
+        <div className="st-stepper">
+          <button type="button" aria-label="פחות" onClick={() => step(-1)}>−</button>
+          <input inputMode="decimal" aria-label={`תוצאה ב${m.unit}`} placeholder={best != null ? String(best) : '0'} value={draft.value} onChange={(e) => setDraft({ ...draft, value: e.target.value })} />
+          <button type="button" aria-label="יותר" onClick={() => step(1)}>+</button>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, minHeight: 30 }}>
+          <span className="st-mut">{m.unit}{best != null ? ` · שיא קודם ${best}` : ' · מדידה ראשונה'}</span>
+          {isPb && <span className="st-pb"><Icon name="trophy" size={15} /> שיא אישי · {lb ? '-' : '+'}{diff}</span>}
+        </div>
+      </section>
+
+      <section style={{ display: 'grid', gap: 8 }}>
+        <span className="st-k">במה עבד היום</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {focusTags.map((t) => {
+            const on = draft.tags.includes(t);
+            return (
+              <button key={t} type="button" className={on ? 'st-toggle on' : 'st-toggle'} aria-pressed={on}
+                onClick={() => setDraft({ ...draft, tags: on ? draft.tags.filter((x) => x !== t) : [...draft.tags, t] })}>{on && <Icon name="check" size={14} />}{t}</button>
+            );
+          })}
+        </div>
+      </section>
+      <div className="st-form">
+        <input aria-label="מילה אישית" maxLength={300} placeholder="מילה אישית לשחקן (לא חובה)" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+        <input aria-label="משימה לשבוע הבא" maxLength={120} placeholder="משימה לבית, למשל 50 נגיעות ברגל שמאל" value={draft.task} onChange={(e) => setDraft({ ...draft, task: e.target.value })} />
       </div>
-      <div className="st-flow" style={{ minHeight: 0, paddingTop: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          {numberOf(cur.player_id) != null && <b className="st-num" style={{ fontSize: 28, color: 'var(--st-vio)' }}>{numberOf(cur.player_id)}</b>}
-          <b style={{ fontSize: 22, fontWeight: 800 }}>{cur.player_name}</b>
-          <span className="st-mut">{cur.attendance === 'late' ? 'איחר' : 'הגיע'}</span>
-        </div>
-
-        <section className="st-card st-form">
-          <b>מדידה היום (לא חובה)</b>
-          <div className="st-grid2">
-            <label>מה מדדנו<select value={draft.measure} onChange={(e) => setDraft({ ...draft, measure: Number(e.target.value), value: '' })}>
-              {measures.map((x, k) => <option key={x.title} value={k}>{x.title}</option>)}
-            </select></label>
-            <label>תוצאה ({m.unit})<input inputMode="decimal" dir="ltr" style={{ textAlign: 'center', fontWeight: 900, fontStyle: 'italic', fontSize: 20 }} value={draft.value} onChange={(e) => setDraft({ ...draft, value: e.target.value })} /></label>
-          </div>
-          {best != null && <span className="st-mut">שיא קודם: {best} {m.unit}</span>}
-          {isPb && <span className="st-pb"><Icon name="trophy" size={18} /> שיא אישי חדש · {lb ? '-' : '+'}{diff} {m.unit}</span>}
-        </section>
-
-        <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-          <b>על מה עבדנו</b>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {focusTags.map((t) => {
-              const on = draft.tags.includes(t);
-              return (
-                <button key={t} type="button" className={on ? 'st-toggle on' : 'st-toggle'} aria-pressed={on}
-                  onClick={() => setDraft({ ...draft, tags: on ? draft.tags.filter((x) => x !== t) : [...draft.tags, t] })}>{t}</button>
-              );
-            })}
-          </div>
-          <div className="st-form">
-            <label>מילה אישית (לא חובה)<input maxLength={300} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} /></label>
-            <label>משימה לשבוע הבא (לא חובה)<input maxLength={120} placeholder="50 נגיעות ברגל שמאל ביום" value={draft.task} onChange={(e) => setDraft({ ...draft, task: e.target.value })} /></label>
-          </div>
-        </section>
-        <ErrorLine text={fail} />
-        <div className="st-actions">
-          <button type="button" className="st-btn big" disabled={busy || (!valid && !draft.tags.length && !draft.note.trim() && !draft.task.trim())} onClick={() => void save()}>
-            {busy ? 'שומר…' : done.length + 1 >= players.length && !done.includes(cur.player_id) ? 'שמור וסיים' : 'שמור והבא'}
-          </button>
-        </div>
+      <ErrorLine text={fail} />
+      <span className="fill" />
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button type="button" className="st-btn big" style={{ flex: 1 }} disabled={busy || (!valid && !draft.tags.length && !draft.note.trim() && !draft.task.trim())} onClick={() => void save()}>
+          {busy ? 'שומר…' : last ? 'שמור ושלח' : `שמור והבא${nextName ? ` · ${nextName}` : ''}`}
+        </button>
         {done.length > 0 && (
-          <button type="button" className="st-btn plain" onClick={() => { markReported(sessionId); window.location.hash = 'studio/coach/today'; }}>
-            סיימתי את הדוח
+          <button type="button" className="st-btn line" style={{ minHeight: 56 }} onClick={() => { markReported(sessionId); setFinished(true); }}>
+            סיימתי
           </button>
         )}
-        <span className="st-mut" style={{ textAlign: 'center' }}>השחקן וההורים רואים את הדוח מיד. אין ציונים, רק נתונים ומה עבדנו.</span>
       </div>
-    </div>
+      <span className="st-k" style={{ textAlign: 'center' }}>השחקן וההורים רואים את הדוח מיד. בלי ציונים, רק נתונים ומה עבדנו.</span>
+    </Flow>
   );
 }

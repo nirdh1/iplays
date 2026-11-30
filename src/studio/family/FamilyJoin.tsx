@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icon } from '../../components/Icon';
 import { clearPendingCoachInvite } from '../../lib/coachInvite';
 import { rememberWorkspace } from '../access';
 import { Flow, Loading, ErrorLine, Empty } from '../ui';
@@ -84,11 +85,11 @@ export function FamilyJoin({ token }: { token: string }) {
 
   return (
     <div className="st" dir="rtl">
-      <div className="st-hero st-stripes" style={{ borderRadius: 0, padding: 'calc(env(safe-area-inset-top, 0px) + 22px) 20px 24px' }}>
-        <div style={{ maxWidth: 520, margin: '0 auto', display: 'grid', gap: 8 }}>
-          <small>הוזמנת על ידי</small>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span className="st-jersey lg" style={{ borderRadius: 16, background: 'var(--st-vio)', width: 56, height: 56 }}>{initials(biz)}</span>
+      <div style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 18px) 18px 0', maxWidth: 520, margin: '0 auto', width: '100%' }}>
+        <div className="st-hero vio" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <span className="st-jersey lg" style={{ borderRadius: 18, background: 'linear-gradient(135deg, var(--st-vio), var(--st-sky))', border: 0, width: 58, height: 58, fontFamily: 'Rubik', fontSize: 20, fontWeight: 800 }}>{initials(biz)}</span>
+          <div style={{ display: 'grid', gap: 2 }}>
+            <small>הוזמנתם לאימון אישי</small>
             <b style={{ fontSize: 20 }}>{biz}</b>
           </div>
         </div>
@@ -96,7 +97,7 @@ export function FamilyJoin({ token }: { token: string }) {
       <div className="st-flow" style={{ minHeight: 0, paddingTop: 18 }}>
         {!joined ? (
           <>
-            <b style={{ fontSize: 18 }}>1 · מי מתאמן?</b>
+            <span className="st-k">שלב 1 מתוך 2 · מי מתאמן?</span>
             {kids.length > 0 && (
               <div className="st-chips" style={{ flexWrap: 'wrap' }}>
                 {kids.map((k) => (
@@ -110,33 +111,37 @@ export function FamilyJoin({ token }: { token: string }) {
             {adding && (
               <QuickChild onAdded={(c) => { setKids((o) => [...(o ?? []), c]); setKid(c.player_id); setAdding(false); }} />
             )}
-            <p className="st-mut" style={{ margin: 0 }}>המאמן יראה את שם השחקן ברשימה שלו, ואת ההרשמות והנוכחות אצלו בלבד.</p>
+            <div className="st-card" style={{ display: 'grid', gap: 8, padding: '12px 14px' }}>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>חינם בתקופת ההשקה, בלי כרטיס אשראי</span>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>המאמן רואה רק את השם, ההרשמות והנוכחות אצלו</span>
+            </div>
             <ErrorLine text={error} />
             <span className="fill" />
             <button type="button" className="st-btn big" disabled={!kid || busy} onClick={() => void join()}>{busy ? 'מצטרף…' : kid ? `הצטרפות עם ${child?.is_self ? 'הפרופיל שלי' : child?.first_name}` : 'בחרו מי מתאמן'}</button>
           </>
         ) : (
           <>
-            <b style={{ fontSize: 18 }}>2 · באיזה אימון?</b>
+            <span className="st-k">שלב 2 מתוך 2 · אימון ראשון</span>
             {!sessions ? <Loading /> : sessions.length === 0 ? <Empty>המאמן עוד לא פתח אימונים. נעדכן כשייפתחו.</Empty> : sessions.map((s) => {
               const left = s.capacity - s.booked;
               const full = left <= 0;
               const on = pick === s.session_id;
               return (
                 <button key={s.session_id} type="button" disabled={full} aria-pressed={on} onClick={() => setPick(s.session_id)}
-                  className="st-card" style={{ display: 'flex', alignItems: 'center', gap: 12, border: on ? '2px solid var(--st-vio)' : '2px solid #fff', cursor: full ? 'default' : 'pointer', textAlign: 'right', boxShadow: on ? '0 6px 18px rgba(109,59,255,.18)' : 'none', color: 'inherit' }}>
+                  className="st-card" style={{ display: 'flex', alignItems: 'center', gap: 12, borderColor: on ? 'var(--st-vio)' : undefined, background: on ? 'var(--st-vio-soft)' : undefined, cursor: full ? 'default' : 'pointer', textAlign: 'right', boxShadow: on ? '0 0 0 1px var(--st-vio), 0 10px 24px rgba(138,92,255,.25)' : 'none', color: 'inherit', opacity: full ? 0.5 : 1 }}>
                   <span style={{ display: 'grid', flex: 1 }}>
-                    <b style={{ fontSize: 17 }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
+                    <span className="st-k">{fmtDay(s.starts_at)}</span>
+                    <b className="st-num" style={{ fontSize: 28 }}>{fmtTime(s.starts_at)}</b>
                     <span className="st-mut">{s.title} · {s.venue}</span>
                   </span>
-                  <span className={full ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{full ? 'מלא' : `נשארו ${left}`}</span>
+                  <span className={full ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag sky'}>{full ? 'מלא' : `נשארו ${left}`}</span>
                 </button>
               );
             })}
             <ErrorLine text={error} />
             <span className="fill" />
             {sessions && sessions.length > 0 && (
-              <button type="button" className="st-btn big" disabled={!pick || busy} onClick={() => void confirm()}>{busy ? 'רושם…' : `3 · רשום ${name}`}</button>
+              <button type="button" className="st-btn big" disabled={!pick || busy} onClick={() => void confirm()}>{busy ? 'רושם…' : `רשמו ${name}${pick ? ` · ${(() => { const x = sessions.find((q) => q.session_id === pick); return x ? `${fmtDay(x.starts_at)} ${fmtTime(x.starts_at)}` : ''; })()}` : ''}`}</button>
             )}
             <button type="button" className="st-btn plain" onClick={home}>{sessions?.length ? 'אחר כך' : 'לדף הבית'}</button>
           </>
