@@ -1,3 +1,4 @@
+import { PrivateCoachDevelopment } from './PrivateCoachDevelopment';
 import {useCallback,useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 type Item={session_id:string;player_id:string;player_name:string;business_name:string;title:string;starts_at:string;ends_at:string;venue:string;capacity:number;booked:number;is_booked:boolean};
@@ -34,5 +35,5 @@ export function PrivateCoachParent(){
  <p>הרשמה מראש · כל הקודם זוכה</p>
  <a href={'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.venue)} target="_blank" rel="noreferrer">ניווט למגרש</a>
  <button type="button" disabled={busy||(!s.is_booked&&s.booked>=s.capacity)} onClick={()=>void book(s)}>{s.is_booked?'ביטול הרשמה':s.booked>=s.capacity?'האימון מלא':'הרשמה לאימון'}</button>
- </article>)}</main>;
+ </article>)}<PrivateCoachDevelopment /></main>;
 }
