@@ -1,3 +1,4 @@
+import {PrivateCoachHomeTasks} from './PrivateCoachHomeTasks';
 import {useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 const kinds={strength:'חוזקה',improvement:'נקודה לשיפור',goal:'יעד אישי',measurement:'מדידה',feedback:'משוב'};
@@ -52,5 +53,6 @@ export function PrivateCoachDevelopment({businessId}:{businessId?:string}){
  {error&&<p role="alert">{error}</p>}
  {ready&&!entries.length&&<p>עדיין אין רשומות התפתחות.</p>}
  {entries.map(e=><article key={e.id} style={{border:'1px solid currentColor',borderRadius:12,padding:12,marginBlock:8}}><small>{kinds[e.kind]} · {new Date(e.recorded_at).toLocaleDateString('he-IL')}</small><h3>{e.title}</h3>{e.kind==='measurement'&&<strong>{e.measured_value} {e.unit}</strong>}<p>{e.notes}</p></article>)}
+ {player&&<PrivateCoachHomeTasks key={player} playerId={player} businessId={businessId}/>}
  </section>;
 }
