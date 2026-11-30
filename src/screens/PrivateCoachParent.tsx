@@ -29,8 +29,10 @@ export function PrivateCoachParent(){
  {loaded&&!items.length&&<p>אין אימונים זמינים כרגע.</p>}
  {items.map(s=><article key={s.session_id+s.player_id} style={{border:'1px solid currentColor',borderRadius:12,padding:16,marginBlock:12}}>
  <h2>{s.title}</h2><p>{s.business_name} · {s.player_name}</p><p>{new Date(s.starts_at).toLocaleString('he-IL')} · {s.venue}</p>
- <p>{s.booked} מתוך {s.capacity} מקומות · {s.is_booked?'רשום':'לא רשום'}</p>
+ <p>{s.booked} מתוך {s.capacity} מקומות · {s.is_booked?'הרשמתך אושרה':s.booked>=s.capacity?'האימון מלא':`נותרו ${Math.max(0,s.capacity-s.booked)} מקומות`}</p>
+ <progress aria-label="תפוסת האימון" value={s.booked} max={s.capacity} style={{width:'100%'}} />
+ <p>הרשמה מראש · כל הקודם זוכה</p>
  <a href={'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.venue)} target="_blank" rel="noreferrer">ניווט למגרש</a>
- <button type="button" disabled={busy||(!s.is_booked&&s.booked>=s.capacity)} onClick={()=>void book(s)}>{s.is_booked?'ביטול הרשמה':'הרשמה לאימון'}</button>
+ <button type="button" disabled={busy||(!s.is_booked&&s.booked>=s.capacity)} onClick={()=>void book(s)}>{s.is_booked?'ביטול הרשמה':s.booked>=s.capacity?'האימון מלא':'הרשמה לאימון'}</button>
  </article>)}</main>;
 }
