@@ -41,6 +41,7 @@ import { friendlyError, joinTeam } from './lib/api';
 import { backendHost, isOsHash, v2Enabled, v2OffReason } from './os/env';
 import { useOsAccess } from './os/useOsAccess';
 import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
+import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
@@ -104,12 +105,14 @@ export function App() {
   const [onboarding, setOnboarding] = useState(false);
   const [hashRoute, setHashRoute] = useState(readHash().route);
   const [osRoute, setOsRoute] = useState(isOsHash());
-  const [privateCoachRoute, setPrivateCoachRoute] = useState(window.location.hash === '#private-coach');
+  const [privateCoachRoute, setPrivateCoachRoute] = useState(window.location.hash.startsWith('#private-coach'));
+  const [coachInvite, setCoachInvite] = useState(() => window.location.hash.match(/^#private-coach\/join\/([0-9a-f-]{36})$/i)?.[1] ?? '');
   useEffect(() => {
     const onHash = () => {
       setHashRoute(readHash().route);
       setOsRoute(isOsHash());
-      setPrivateCoachRoute(window.location.hash === '#private-coach');
+      setPrivateCoachRoute(window.location.hash.startsWith('#private-coach'));
+      setCoachInvite(window.location.hash.match(/^#private-coach\/join\/([0-9a-f-]{36})$/i)?.[1] ?? '');
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -175,7 +178,7 @@ export function App() {
       );
     }
     if (!auth.session) return <AuthScreen />;
-    if (privateCoachRoute && !needsName) return <PrivateCoachScreen key={auth.session.user.id} />;
+    if (privateCoachRoute && !needsName) return coachInvite ? <PrivateCoachJoin key={auth.session.user.id + coachInvite} token={coachInvite} /> : <PrivateCoachScreen key={auth.session.user.id} />;
     // iPlays 2.0 Club OS: Staging builds with the flag on, or Production pilot accounts.
     if (osRoute && osAccess === 'yes') {
       return (
