@@ -43,6 +43,7 @@ import { useOsAccess } from './os/useOsAccess';
 import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
 import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
 import { PrivateCoachParent } from './screens/PrivateCoachParent';
+import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
@@ -71,6 +72,10 @@ function captureInviteFromHash() {
     history.replaceState(null, '', '#club');
   }
   // Family invites (second parent, grandparents): #fam/ABCDE23456
+  // Private-coach invites: #private-coach/join/<uuid>. Kept on the device so the
+  // invite survives the email login link; the hash stays so this tab continues.
+  const coach = coachInviteFromHash(window.location.hash);
+  if (coach) savePendingCoachInvite(coach);
   const f = window.location.hash.match(/^#fam\/([A-Za-z0-9]{10})$/);
   if (f) {
     saveFamilyInvite(f[1]);
@@ -171,6 +176,13 @@ export function App() {
       }))
       .catch((e) => setJoinError(clubError(e) ?? friendlyError(e)));
   }, [auth]);
+
+  // Back from the email login link (no hash): continue a saved coach invite.
+  useEffect(() => {
+    if (!ready) return;
+    const t = pendingCoachInvite();
+    if (t && coachInviteFromHash(window.location.hash) !== t) window.location.hash = `private-coach/join/${t}`;
+  }, [ready]);
 
   if (auth.enabled && !auth.demo) {
     if (auth.loading) {
@@ -320,7 +332,6 @@ function MainApp({ joinError }: { joinError: string | null }) {
         onOpenMenu={() => setMenuOpen(true)}
       />
       <main className="ip-main">
-        {signedIn && !auth.demo && route === "home" && <section dir="rtl" style={{display:"grid",gap:10,marginBottom:16,padding:16,borderRadius:20,background:"var(--ip-card, #fff)"}}><h2 style={{margin:0,fontSize:20}}>אימונים אישיים</h2><a href="#private-coach/parent" style={{padding:12,borderRadius:12,background:"#e0f2fe",color:"#075985",fontWeight:700}}>האימונים האישיים שלי</a><a href="#private-coach" style={{padding:12,borderRadius:12,background:"#eef2ff",color:"#3730a3",fontWeight:700}}>אני מאמן · ניהול העסק שלי</a></section>}
         {joinError && (
           <p className="ip-error" role="alert">
             {joinError}
