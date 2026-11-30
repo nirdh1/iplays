@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
+import { PrivateCoachSchedule } from './PrivateCoachSchedule';
 
 type Business = { id: string; name: string };
 export function PrivateCoachScreen() {
@@ -48,6 +49,7 @@ export function PrivateCoachScreen() {
         {businesses.map(b => <section key={b.id} style={{ border: '1px solid currentColor', borderRadius: 12, padding: 16, marginBlock: 12 }}>
           <h2>{b.name}</h2>
           <CoachingRoster businessId={b.id} />
+          <PrivateCoachSchedule businessId={b.id} />
         </section>)}
         {!error && <form onSubmit={e => { e.preventDefault(); void createBusiness(); }}>
           <label htmlFor="coaching-name">שם העסק</label>
