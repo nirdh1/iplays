@@ -42,6 +42,7 @@ import { backendHost, isOsHash, v2Enabled, v2OffReason } from './os/env';
 import { useOsAccess } from './os/useOsAccess';
 import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
 import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
+import { PrivateCoachParent } from './screens/PrivateCoachParent';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
@@ -106,12 +107,14 @@ export function App() {
   const [hashRoute, setHashRoute] = useState(readHash().route);
   const [osRoute, setOsRoute] = useState(isOsHash());
   const [privateCoachRoute, setPrivateCoachRoute] = useState(window.location.hash.startsWith('#private-coach'));
+  const [coachParent, setCoachParent] = useState(window.location.hash === '#private-coach/parent');
   const [coachInvite, setCoachInvite] = useState(() => window.location.hash.match(/^#private-coach\/join\/([0-9a-f-]{36})$/i)?.[1] ?? '');
   useEffect(() => {
     const onHash = () => {
       setHashRoute(readHash().route);
       setOsRoute(isOsHash());
       setPrivateCoachRoute(window.location.hash.startsWith('#private-coach'));
+      setCoachParent(window.location.hash === '#private-coach/parent');
       setCoachInvite(window.location.hash.match(/^#private-coach\/join\/([0-9a-f-]{36})$/i)?.[1] ?? '');
     };
     window.addEventListener('hashchange', onHash);
@@ -178,7 +181,7 @@ export function App() {
       );
     }
     if (!auth.session) return <AuthScreen />;
-    if (privateCoachRoute && !needsName) return coachInvite ? <PrivateCoachJoin key={auth.session.user.id + coachInvite} token={coachInvite} /> : <PrivateCoachScreen key={auth.session.user.id} />;
+    if (privateCoachRoute && !needsName) return coachInvite ? <PrivateCoachJoin key={auth.session.user.id + coachInvite} token={coachInvite} /> : coachParent ? <PrivateCoachParent key={auth.session.user.id} /> : <PrivateCoachScreen key={auth.session.user.id} />;
     // iPlays 2.0 Club OS: Staging builds with the flag on, or Production pilot accounts.
     if (osRoute && osAccess === 'yes') {
       return (
@@ -206,6 +209,7 @@ export function App() {
   return (
     <>
       {auth.session && !auth.demo && <a className="ip-os-entry" href="#private-coach">העסק שלי · אימונים אישיים</a>}
+      {auth.session && !auth.demo && <a href="#private-coach/parent">האימונים האישיים שלי</a>}
       {osAccess === 'yes' && auth.session && (
         <a className="ip-os-entry" href="#os/home">
           Club OS
