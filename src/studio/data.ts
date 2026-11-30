@@ -11,19 +11,23 @@ async function must<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Prom
 }
 
 /* ------------------------------------------------------------ coach */
-export type Business = { id: string; name: string };
+export type Sport = 'football' | 'basketball' | 'tennis' | 'swimming' | 'athletics' | 'other';
+export const sports: [Sport, string][] = [
+  ['football', 'כדורגל'], ['basketball', 'כדורסל'], ['tennis', 'טניס'], ['swimming', 'שחייה'], ['athletics', 'אתלטיקה'], ['other', 'אחר'],
+];
+export type Business = { id: string; name: string; sport: Sport };
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
   status: 'scheduled' | 'cancelled'; group_id: string | null;
 };
-export type Booking = { session_id: string; player_id: string; status: 'booked' | 'cancelled'; attendance: string; cancelled_at: string | null };
-export type Trainee = { player_id: string; first_name: string; last_name: string };
+export type Booking = { session_id: string; player_id: string; status: 'booked' | 'cancelled'; attendance: string; cancelled_at: string | null; booked_at: string | null };
+export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
 export type Group = { id: string; name: string };
 
 export const myBusinesses = (userId: string) =>
-  must<Business[]>(db().from('coaching_businesses').select('id,name').eq('owner_id', userId).order('created_at'));
-export const createBusiness = (name: string) =>
-  must<Business>(db().from('coaching_businesses').insert({ name: name.trim() }).select('id,name').single());
+  must<Business[]>(db().from('coaching_businesses').select('id,name,sport').eq('owner_id', userId).order('created_at'));
+export const createBusiness = (name: string, sport: Sport) =>
+  must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
 
 export const sessionsBetween = (business: string, from: Date, to: Date) =>
   must<Session[]>(
@@ -32,10 +36,12 @@ export const sessionsBetween = (business: string, from: Date, to: Date) =>
   );
 export const bookingsFor = (business: string, sessionIds: string[]) =>
   sessionIds.length
-    ? must<Booking[]>(db().from('coaching_bookings').select('session_id,player_id,status,attendance,cancelled_at')
+    ? must<Booking[]>(db().from('coaching_bookings').select('session_id,player_id,status,attendance,cancelled_at,booked_at')
         .eq('business_id', business).in('session_id', sessionIds))
     : Promise.resolve([] as Booking[]);
-export const roster = (business: string) => must<Trainee[]>(db().rpc('coaching_roster', { p_business: business }));
+export const sessionById = (id: string) =>
+  must<Session>(db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id').eq('id', id).single());
+export const roster = (business: string) => must<Trainee[]>(db().rpc('studio_roster', { p_business: business }));
 export const groups = (business: string) =>
   must<Group[]>(db().from('coaching_groups').select('id,name').eq('business_id', business).order('name'));
 
@@ -81,17 +87,41 @@ export const setTaskDone = (task: string, done: boolean) =>
   done ? must<null>(db().from('coaching_home_completions').insert({ task_id: task })) : must<null>(db().from('coaching_home_completions').delete().eq('task_id', task));
 
 /* ------------------------------------------------------------ family */
-export type Child = { player_id: string; first_name: string; last_name: string; birth_year: number | null; team_names: string[]; is_self: boolean };
+export type Child = {
+  player_id: string; first_name: string; last_name: string; birth_year: number | null; team_names: string[]; is_self: boolean;
+  shirt_number: number | null; position: string;
+};
 export type OpenSession = {
   session_id: string; player_id: string; player_name: string; business_name: string; title: string;
   starts_at: string; ends_at: string; venue: string; capacity: number; booked: number; is_booked: boolean;
 };
-export const myChildren = () => must<Child[]>(db().rpc('my_children'));
+export const myChildren = () => must<Child[]>(db().rpc('studio_children'));
+export const setPlayerCard = (player: string, num: number | null, position: string) =>
+  must<null>(db().rpc('studio_set_player_card', { p_player: player, p_number: num, p_position: position }));
+export type Summary = { attended: number; past_sessions: number; streak: number };
+export const playerSummary = async (player: string) =>
+  (await must<Summary[]>(db().rpc('studio_player_summary', { p_player: player })))[0] ?? { attended: 0, past_sessions: 0, streak: 0 };
+export type Band = { title: string; unit: string; band: 'top10' | 'top25' | 'top50' | 'progress'; cohort: number };
+export const cohortBands = (player: string) => must<Band[]>(db().rpc('studio_cohort_bands', { p_player: player }));
+export const teamPrivateCount = (player: string) => must<number | null>(db().rpc('studio_team_private_count', { p_player: player }));
+export const inviteName = (token: string) => must<string | null>(db().rpc('coaching_invite_name', { p_token: token }));
+export const acceptInvite = (token: string, player: string) => must<null>(db().rpc('accept_coaching_invite', { p_token: token, p_player: player }));
 export const addChild = (first: string, last: string, birthYear: number | null) =>
   must<string>(db().rpc('add_family_child', { p_first: first, p_last: last, p_birth_year: birthYear }));
 export const familySessions = () => must<OpenSession[]>(db().rpc('parent_coaching_sessions'));
 export const book = (session: string, player: string, on: boolean) =>
   must<null>(db().rpc('set_coaching_booking', { p_session: session, p_player: player, p_book: on }));
+
+/* ------------------------------------------------------------ training report */
+/** Coach-recorded objective tests. Lower is better for times. Never body measurements. */
+export const measures: { title: string; unit: string }[] = [
+  { title: 'ספרינט 10 מ׳', unit: 'שנ׳' }, { title: 'ספרינט 20 מ׳', unit: 'שנ׳' }, { title: 'ספרינט 30 מ׳', unit: 'שנ׳' },
+  { title: 'זריזות 5-10-5', unit: 'שנ׳' }, { title: 'קפיצה לרוחק', unit: 'ס״מ' }, { title: 'ג׳אגלינג', unit: 'נגיעות' },
+  { title: 'קליעות מ-10', unit: 'קליעות' },
+];
+export const focusTags = ['קבלה בסיבוב', 'רגל חלשה', 'סיום מול שוער', 'מסירה לעומק', 'לחץ על הכדור', 'משחק ראש', 'החלטה מהירה', 'כדרור במהירות', 'עמידה הגנתית'];
+export const REPORT_PREFIX = 'דוח אימון';
+export const lowerIsBetter = (unit: string | null | undefined) => /^(s|sec|שנ)/i.test((unit ?? '').trim());
 
 /* ------------------------------------------------------------ helpers */
 export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
@@ -112,13 +142,14 @@ export function friendly(e: unknown): string {
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
   if (m.includes('capacity below')) return 'יש יותר נרשמים מהמספר החדש';
   if (m.includes('not authorized')) return 'אין הרשאה לפעולה הזו';
+  if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
   return 'משהו השתבש. נסו שוב.';
 }
 
 /** A trainee's bookings in one business, with the session each belongs to. */
 export async function traineeHistory(business: string, player: string) {
   const bookings = await must<Booking[]>(
-    db().from('coaching_bookings').select('session_id,player_id,status,attendance,cancelled_at').eq('business_id', business).eq('player_id', player),
+    db().from('coaching_bookings').select('session_id,player_id,status,attendance,cancelled_at,booked_at').eq('business_id', business).eq('player_id', player),
   );
   const ids = bookings.map((b) => b.session_id);
   const sessions = ids.length
@@ -134,7 +165,7 @@ export function measurementSeries(entries: DevEntry[]) {
   return [...by.entries()].map(([title, list]) => {
     const pts = [...list].sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
     const unit = pts[pts.length - 1].unit ?? '';
-    const lowerBetter = /^(s|sec|שנ|שניות|שנ')/i.test(unit.trim());
+    const lowerBetter = lowerIsBetter(unit);
     const vals = pts.map((p) => p.measured_value!);
     const best = lowerBetter ? Math.min(...vals) : Math.max(...vals);
     const first = vals[0], last = vals[vals.length - 1];

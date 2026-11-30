@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext';
-import { Shell, Loading, ErrorLine, Empty, Soon, Fill, type NavItem } from '../ui';
+import { Icon } from '../../components/Icon';
+import { Shell, Loading, ErrorLine, Empty, Flow, Jersey, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  addChild, book, devFor, familySessions, fmtDay, fmtTime, friendly, myChildren, sameDay, setTaskDone, tasksFor,
+  book, devFor, familySessions, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay, setTaskDone, tasksFor,
   type Child, type DevEntry, type HomeTask, type OpenSession,
 } from '../data';
-import { DevList, MeasurementCharts } from '../Progress';
+import { QuickChild } from './FamilyJoin';
+import { PlayerCard } from './PlayerCard';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -34,105 +36,69 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   const [rev, setRev] = useState(0);
   const reload = useCallback(() => setRev((r) => r + 1), []);
   useEffect(() => {
-    myChildren().then(setKids).catch(() => setError('טעינת הילדים נכשלה'));
+    myChildren().then(setKids).catch(() => setError('טעינת הפרופילים נכשלה'));
     familySessions().then(setSessions).catch(() => setError('טעינת האימונים נכשלה'));
   }, [rev]);
   const child = kids?.find((k) => k.player_id === childId) ?? kids?.[0] ?? null;
-  const name = child ? (child.is_self ? 'שלי' : `של ${child.first_name}`) : '';
   const nav: NavItem[] = [
     { id: 'home', label: 'בית', icon: 'home' },
     { id: 'calendar', label: 'יומן', icon: 'calendar' },
-    { id: 'file', label: child ? `התיק ${name}` : 'התיק', icon: 'career' },
-    { id: 'messages', label: 'הודעות', icon: 'chat' },
+    { id: 'card', label: 'כרטיס שחקן', icon: 'card' },
   ];
-  const active = nav.some((n) => n.id === tab) ? tab : 'home';
+  const active = nav.some((n) => n.id === tab) ? tab : tab === 'file' ? 'card' : 'home';
 
-  let body;
-  if (error) body = <ErrorLine text={error} />;
-  else if (!kids) body = <Loading />;
-  else if (!kids.length || tab === 'add-child') body = <AddChild first={!kids.length} onAdded={(id) => { saveChild(id); setChildId(id); reload(); window.location.hash = 'studio/family/home'; }} />;
-  else if (active === 'calendar') body = <FamilyCalendar sessions={sessions} onChanged={reload} />;
-  else if (active === 'file') body = child && <ChildFile child={child} />;
-  else if (active === 'messages')
-    body = (
-      <>
-        <Soon title="הודעות מהמאמנים">שרשור עם כל מאמן והודעות לקבוצת האימון, במקום קבוצות WhatsApp.</Soon>
-        <section className="st-card"><p className="st-mut" style={{ margin: 0 }}>עד אז, ביטולים ושינויים באימונים מגיעים כהתראה בפעמון של האפליקציה.</p></section>
-      </>
+  if (error) return <Flow><ErrorLine text={error} /></Flow>;
+  if (!kids) return <Flow><Loading /></Flow>;
+  if (!kids.length || tab === 'add-child')
+    return (
+      <Flow back={kids.length ? '#studio/family/home' : '#studio'} label="פרופיל שחקן">
+        <h1>{kids.length ? 'שחקן נוסף' : 'נתחיל בפרופיל של השחקן'}</h1>
+        <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>הפרופיל שייך למשפחה ונשמר לאורך השנים, גם כשמחליפים מאמן או קבוצה.</p>
+        <QuickChild onAdded={(c) => { saveChild(c.player_id); setChildId(c.player_id); reload(); window.location.hash = 'studio/family/home'; }} />
+      </Flow>
     );
-  else body = child && <FamilyHome child={child} sessions={sessions} onChanged={reload} />;
 
+  const chips = (
+    <div className="st-chips" role="tablist" aria-label="בחירת שחקן">
+      {kids.map((k) => (
+        <button key={k.player_id} type="button" role="tab" aria-selected={child?.player_id === k.player_id}
+          className={child?.player_id === k.player_id ? 'st-chip on' : 'st-chip'}
+          onClick={() => { setChildId(k.player_id); saveChild(k.player_id); }}>
+          {k.shirt_number != null && <b className="st-num">{k.shirt_number}</b>}
+          {k.is_self ? 'אני' : k.first_name}
+        </button>
+      ))}
+      <a className="st-chip add" href="#studio/family/add-child">+ שחקן</a>
+    </div>
+  );
+
+  const first = profile?.full_name?.split(' ')[0];
   return (
     <Shell
-      title={active === 'home' ? `שלום ${profile?.full_name?.split(' ')[0] ?? ''}` : nav.find((n) => n.id === active)!.label}
+      title={active === 'home' ? `שלום${first ? ` ${first}` : ''}` : active === 'card' ? 'כרטיס שחקן' : 'יומן'}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
       nav={nav}
       active={active}
       base="studio/family"
+      dark={active === 'card'}
     >
-      {kids && kids.length > 0 && tab !== 'add-child' && active !== 'calendar' && active !== 'messages' && (
-        <div className="st-chips" role="tablist" aria-label="בחירת ילד">
-          {kids.map((k) => (
-            <button key={k.player_id} type="button" role="tab" aria-selected={child?.player_id === k.player_id}
-              className={child?.player_id === k.player_id ? 'st-chip on' : 'st-chip'}
-              onClick={() => { setChildId(k.player_id); saveChild(k.player_id); }}>
-              {k.is_self ? 'אני' : k.first_name}
-            </button>
-          ))}
-          <a className="st-chip" href="#studio/family/add-child" style={{ textDecoration: 'none' }}>+ ילד</a>
-        </div>
-      )}
-      {body}
+      {active !== 'calendar' && (kids.length > 1 || active === 'home') && chips}
+      {active === 'calendar' ? <FamilyCalendar sessions={sessions} onChanged={reload} />
+        : active === 'card' ? child && <PlayerCard key={child.player_id} child={child} onChanged={reload} />
+        : child && <FamilyHome child={child} sessions={sessions} onChanged={reload} />}
       {menu && <WorkspaceMenu current="family" onClose={() => setMenu(false)} />}
     </Shell>
   );
 }
 
-function AddChild({ first, onAdded }: { first: boolean; onAdded: (id: string) => void }) {
-  const [f, setF] = useState({ first: '', last: '', year: '' });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  return (
-    <section className={first ? 'st-card hero' : 'st-card'}>
-      <div className="st-big">{first ? 'נתחיל בפרופיל של הילד' : 'הוספת ילד'}</div>
-      <p className="st-mut">הפרופיל שייך למשפחה ונשמר לאורך השנים, גם כשמחליפים מאמן או קבוצה.</p>
-      <form className="st-form" onSubmit={async (e) => {
-        e.preventDefault();
-        const y = f.year ? Number(f.year) : null;
-        if (!f.first.trim() || (y !== null && (!Number.isInteger(y) || y < 2000 || y > new Date().getFullYear()))) {
-          setError('יש למלא שם פרטי ושנת לידה תקינה');
-          return;
-        }
-        setBusy(true);
-        setError('');
-        try {
-          onAdded(await addChild(f.first.trim(), f.last.trim(), y));
-        } catch {
-          setError('השמירה נכשלה');
-          setBusy(false);
-        }
-      }}>
-        <div className="st-grid2">
-          <label>שם פרטי<input maxLength={40} value={f.first} onChange={(e) => setF({ ...f, first: e.target.value })} /></label>
-          <label>שם משפחה<input maxLength={40} value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} /></label>
-        </div>
-        <label>שנת לידה<input inputMode="numeric" maxLength={4} placeholder="2015" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })} /></label>
-        <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
-        <ErrorLine text={error} />
-        {!first && <a href="#studio/family/home" className="st-btn plain" style={{ textAlign: 'center' }}>ביטול</a>}
-      </form>
-    </section>
-  );
-}
-
-function BookButton({ s, onChanged }: { s: OpenSession; onChanged: () => void }) {
+function BookButton({ s, onChanged, label, className }: { s: OpenSession; onChanged: () => void; label?: string; className?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const full = !s.is_booked && s.booked >= s.capacity;
   return (
     <>
-      <button type="button" className={s.is_booked ? 'st-btn ghost' : 'st-btn'} disabled={busy || full}
+      <button type="button" className={className ?? (s.is_booked ? 'st-btn ghost' : 'st-btn')} disabled={busy || full}
         onClick={async () => {
           setBusy(true);
           setError('');
@@ -145,7 +111,7 @@ function BookButton({ s, onChanged }: { s: OpenSession; onChanged: () => void })
             setBusy(false);
           }
         }}>
-        {s.is_booked ? 'ביטול הרשמה' : full ? 'מלא' : 'הרשמה'}
+        {label ?? (s.is_booked ? 'ביטול הרשמה' : full ? 'מלא' : 'הרשמה')}
       </button>
       <ErrorLine text={error} />
     </>
@@ -163,77 +129,118 @@ function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: Op
   }, [child.player_id]);
   const mine = useMemo(() => (sessions ?? []).filter((s) => s.player_id === child.player_id), [sessions, child.player_id]);
   const next = mine.find((s) => s.is_booked);
-  const open = mine.filter((s) => !s.is_booked).slice(0, 6);
-  const todo = (tasks ?? []).filter((t) => !t.done).slice(0, 5);
-  const feedback = (dev ?? []).find((d) => d.kind === 'feedback' || d.kind === 'strength' || d.kind === 'improvement');
+  const open = mine.filter((s) => !s.is_booked).slice(0, 5);
+  const todo = (tasks ?? []).filter((t) => !t.done).slice(0, 4);
+  const report = (dev ?? []).find((d) => d.kind === 'feedback' && d.title.startsWith(REPORT_PREFIX)) ?? (dev ?? []).find((d) => d.kind === 'feedback');
+  const latest = (dev ?? []).find((d) => d.kind === 'measurement');
+  const series = latest ? measurementSeries(dev ?? []).find((s) => s.title === latest.title) : undefined;
+  const pb = series && series.pts.length > 1 && latest && latest.measured_value === series.best ? series : undefined;
   const who = child.is_self ? '' : ` של ${child.first_name}`;
 
   if (!sessions) return <Loading />;
   return (
     <div className="st-cols">
-      <div style={{ display: 'grid', gap: 12 }}>
+      <div>
         {next ? (
-          <section className="st-card hero">
-            <small>האימון הבא{who} · {sameDay(new Date(next.starts_at), new Date()) ? 'היום' : fmtDay(next.starts_at)}</small>
-            <div className="st-big">{fmtTime(next.starts_at)} · {next.title}</div>
-            <small>{next.business_name} · {next.venue}</small>
-            <div className="st-actions" style={{ marginTop: 12 }}>
-              <a className="st-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer">ניווט</a>
-              <BookButton s={next} onChanged={onChanged} />
+          <section className="st-hero st-stripes" style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <small>האימון הבא{who}</small>
+              <span className="st-tag gold">{sameDay(new Date(next.starts_at), new Date()) ? 'היום' : fmtDay(next.starts_at)}</span>
+            </div>
+            <div style={{ display: 'grid' }}>
+              <b className="st-num" style={{ fontSize: 32 }}>{fmtTime(next.starts_at)}</b>
+              <span style={{ fontSize: 16 }}>{next.title} · {next.business_name}</span>
+              <small>{next.venue}</small>
+            </div>
+            <div className="st-actions">
+              <a className="st-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={18} /> ניווט</a>
+              <BookButton s={next} onChanged={onChanged} label="לא מגיע" className="st-btn line-dark" />
             </div>
           </section>
         ) : (
-          <section className="st-card hero">
+          <section className="st-hero st-stripes">
             <div className="st-big">אין אימון קרוב{who}</div>
-            <small>{mine.length ? 'אפשר להירשם לאחד האימונים הפתוחים.' : 'כשהמאמן ישלח לכם קישור הזמנה, האימונים שלו יופיעו כאן.'}</small>
+            <small>{mine.length ? 'אפשר להירשם לאחד האימונים כאן למטה.' : 'כשהמאמן ישלח קישור, האימונים שלו יופיעו כאן.'}</small>
           </section>
         )}
-        <section className="st-card">
-          <h2>פתוח להרשמה</h2>
-          {open.length === 0 ? <Empty>אין כרגע אימונים פתוחים</Empty> : open.map((s) => (
-            <div key={s.session_id} className="st-row" style={{ flexWrap: 'wrap' }}>
-              <span className="grow">
-                <b>{fmtDay(s.starts_at)} {fmtTime(s.starts_at)}</b> · {s.title}
-                <br />
-                <span className="st-mut">{s.business_name} · {s.venue}</span>
-                <Fill value={s.booked} max={s.capacity} />
-              </span>
-              <span className={s.capacity - s.booked <= 2 ? 'st-tag amber' : 'st-tag'}>
-                {s.booked >= s.capacity ? 'מלא' : `נותרו ${s.capacity - s.booked}`}
-              </span>
-              <BookButton s={s} onChanged={onChanged} />
+        {open.length > 0 && (
+          <section className="st-sec">
+            <h2>פתוח להרשמה</h2>
+            {open.map((s) => {
+              const left = s.capacity - s.booked;
+              return (
+                <div key={s.session_id} className="st-card" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <span style={{ display: 'grid', flex: 1, minWidth: 160 }}>
+                    <b style={{ fontSize: 16 }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
+                    <span className="st-mut">{s.title} · {s.business_name}</span>
+                  </span>
+                  <span className={left <= 0 ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{left <= 0 ? 'מלא' : `נשארו ${left}`}</span>
+                  <BookButton s={s} onChanged={onChanged} />
+                </div>
+              );
+            })}
+          </section>
+        )}
+      </div>
+      <div>
+        {(report || pb) && (
+          <a className="st-card" href="#studio/family/card" style={{ display: 'grid', gap: 10, textDecoration: 'none', color: 'inherit' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <b style={{ fontSize: 17 }}>דוח אימון אחרון</b>
+              {report && <span className="st-mut">{new Date(report.recorded_at).toLocaleDateString('he-IL')}</span>}
             </div>
+            {pb && latest && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--st-gold-soft)', borderRadius: 16, padding: 12 }}>
+                <span style={{ display: 'grid', flex: 1 }}>
+                  <small style={{ color: 'var(--st-gold-ink)' }}>שיא אישי · {latest.title}</small>
+                  <b className="st-num" style={{ fontSize: 26 }}>{latest.measured_value} {latest.unit}</b>
+                </span>
+                <Icon name="trophy" size={26} />
+              </div>
+            )}
+            {report && <ReportNotes notes={report.notes} />}
+            {todo[0] && <div style={{ fontSize: 15 }}><b>לשבוע הבא:</b> {todo[0].title}</div>}
+            <b style={{ color: 'var(--st-vio-ink)', fontSize: 14 }}>לכרטיס השחקן</b>
+          </a>
+        )}
+        <section className="st-card">
+          <h2>תרגול בבית</h2>
+          {!tasks ? <Loading /> : todo.length === 0 ? <Empty>אין משימות פתוחות</Empty> : todo.map((t) => (
+            <TaskRow key={t.id} t={t} onDone={() => setTasks((o) => o!.map((x) => (x.id === t.id ? { ...x, done: true } : x)))} />
           ))}
         </section>
       </div>
-      <div style={{ display: 'grid', gap: 12 }}>
-        <section className="st-card">
-          <h2>תרגול בבית</h2>
-          {!tasks ? <Loading /> : todo.length === 0 ? <Empty>אין משימות פתוחות</Empty> : todo.map((t) => <TaskRow key={t.id} t={t} onDone={() => setTasks((o) => o!.map((x) => (x.id === t.id ? { ...x, done: true } : x)))} />)}
-        </section>
-        <section className="st-card">
-          <h2>מהמאמן</h2>
-          {!dev ? <Loading /> : feedback ? (
-            <>
-              <b>{feedback.title}</b>
-              {feedback.notes && <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{feedback.notes}</p>}
-              <div className="st-mut">{new Date(feedback.recorded_at).toLocaleDateString('he-IL')}</div>
-            </>
-          ) : <Empty>עוד אין משוב</Empty>}
-          <a href="#studio/family/file" className="st-btn ghost" style={{ display: 'inline-block', marginTop: 8 }}>לתיק המלא</a>
-        </section>
-        <Soon title="תשלומים">יתרת כרטיסייה ותשלומים פתוחים למאמן יופיעו כאן.</Soon>
-      </div>
     </div>
+  );
+}
+
+/** Report notes: first line is the focus tags ("a · b · c"), the rest is the coach's own words. */
+export function ReportNotes({ notes, dark }: { notes: string; dark?: boolean }) {
+  const [tags, ...rest] = notes.split('\n');
+  const list = tags.includes(' · ') || rest.length ? tags.split(' · ').filter(Boolean) : [];
+  const text = list.length ? rest.join('\n') : notes;
+  return (
+    <>
+      {list.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {list.map((t) => <span key={t} className="st-tag navy" style={dark ? { background: 'rgba(255,255,255,.1)' } : undefined}>{t}</span>)}
+        </div>
+      )}
+      {text && <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{text}</p>}
+    </>
   );
 }
 
 function TaskRow({ t, onDone }: { t: HomeTask; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   return (
-    <label className="st-row" style={{ cursor: 'pointer' }}>
-      <input type="checkbox" checked={t.done} disabled={busy || t.done} style={{ width: 22, height: 22 }}
-        onChange={async () => {
+    <div className="st-row">
+      <span className="grow" style={{ display: 'grid' }}>
+        <b>{t.title}</b>
+        {(t.repetitions || t.instructions) && <span className="st-mut">{[t.repetitions, t.instructions].filter(Boolean).join(' · ')}</span>}
+      </span>
+      <button type="button" className={t.done ? 'st-btn line' : 'st-btn'} disabled={busy || t.done}
+        onClick={async () => {
           setBusy(true);
           try {
             await setTaskDone(t.id, true);
@@ -241,9 +248,8 @@ function TaskRow({ t, onDone }: { t: HomeTask; onDone: () => void }) {
           } finally {
             setBusy(false);
           }
-        }} />
-      <span className="grow"><b>{t.title}</b>{t.repetitions && <span className="st-mut"> · {t.repetitions}</span>}{t.instructions && <div className="st-mut">{t.instructions}</div>}</span>
-    </label>
+        }}>{t.done ? 'בוצע' : 'עשיתי'}</button>
+    </div>
   );
 }
 
@@ -251,72 +257,18 @@ function FamilyCalendar({ sessions, onChanged }: { sessions: OpenSession[] | nul
   if (!sessions) return <Loading />;
   const booked = sessions.filter((s) => s.is_booked);
   return (
-    <>
-      <section className="st-card">
-        <h2>האימונים שנרשמתם אליהם</h2>
-        {booked.length === 0 ? <Empty>אין הרשמות קרובות</Empty> : booked.map((s) => (
-          <div key={s.session_id + s.player_id} className="st-row" style={{ flexWrap: 'wrap' }}>
-            <span className="grow">
-              <b>{fmtDay(s.starts_at)} {fmtTime(s.starts_at)}</b> · {s.title}
-              <br />
-              <span className="st-mut">{s.player_name} · {s.business_name} · {s.venue}</span>
-            </span>
-            <BookButton s={s} onChanged={onChanged} />
-          </div>
-        ))}
-      </section>
-      <Soon title="יומן מאוחד">משחקי ליגה ואימוני הקבוצה מהאפליקציה הקיימת יצטרפו ליומן הזה.</Soon>
-    </>
-  );
-}
-
-function ChildFile({ child }: { child: Child }) {
-  const [dev, setDev] = useState<DevEntry[] | null>(null);
-  const [tasks, setTasks] = useState<HomeTask[] | null>(null);
-  const [tab, setTab] = useState<'progress' | 'goals' | 'practice' | 'career'>('progress');
-  useEffect(() => {
-    setDev(null);
-    setTasks(null);
-    devFor(child.player_id).then(setDev).catch(() => setDev([]));
-    tasksFor(child.player_id).then(setTasks).catch(() => setTasks([]));
-  }, [child.player_id]);
-  const done = (tasks ?? []).filter((t) => t.done).length;
-  return (
-    <>
-      <div className="st-seg" role="tablist">
-        {([['progress', 'התקדמות'], ['goals', 'יעדים ומשובים'], ['practice', 'תרגול'], ['career', 'קריירה']] as const).map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
-        ))}
-      </div>
-      {tab === 'progress' && (
-        <section className="st-card">
-          <h2>מדידות</h2>
-          <p className="st-mut" style={{ marginTop: 0 }}>{child.is_self ? 'אתה מושווה' : `${child.first_name} מושווה`} רק לעצמו. החץ למעלה תמיד אומר שיפור.</p>
-          {dev ? <MeasurementCharts entries={dev} /> : <Loading />}
-        </section>
-      )}
-      {tab === 'goals' && <section className="st-card">{dev ? <DevList entries={dev} kinds={['goal', 'strength', 'improvement', 'feedback']} /> : <Loading />}</section>}
-      {tab === 'practice' && (
-        <section className="st-card">
-          <h2>תרגול בבית {tasks ? `· ${done}/${tasks.length} בוצעו` : ''}</h2>
-          {!tasks ? <Loading /> : tasks.length === 0 ? <Empty>אין משימות</Empty> : tasks.map((t) => (
-            <div key={t.id} className="st-row">
-              <span className="grow"><b>{t.title}</b>{t.repetitions && <span className="st-mut"> · {t.repetitions}</span>}</span>
-              <span className={t.done ? 'st-tag green' : 'st-tag'}>{t.done ? 'בוצע' : 'פתוח'}</span>
-            </div>
-          ))}
-        </section>
-      )}
-      {tab === 'career' && (
-        <>
-          <section className="st-card">
-            <h2>קבוצות</h2>
-            {child.team_names.length ? child.team_names.map((n) => <div key={n} className="st-row">{n}</div>) : <Empty>לא משויך לקבוצה</Empty>}
-            <a href={`#career/${child.player_id}`} className="st-btn ghost" style={{ display: 'inline-block', marginTop: 8 }}>דף הקריירה הקיים</a>
-          </section>
-          <Soon title="ציר זמן של הקריירה">קבוצות, מאמנים, עונות, משחקים והישגים בציר אחד, שנשמר גם כשמחליפים מאמן או מועדון.</Soon>
-        </>
-      )}
-    </>
+    <section className="st-card">
+      <h2>האימונים שנרשמתם אליהם</h2>
+      {booked.length === 0 ? <Empty>אין הרשמות קרובות</Empty> : booked.map((s) => (
+        <div key={s.session_id + s.player_id} className="st-row" style={{ flexWrap: 'wrap' }}>
+          <Jersey number={null} name={s.player_name} />
+          <span className="grow" style={{ display: 'grid' }}>
+            <b>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
+            <span className="st-mut">{s.player_name.split(' ')[0]} · {s.title} · {s.venue}</span>
+          </span>
+          <BookButton s={s} onChanged={onChanged} label="ביטול" className="st-btn line" />
+        </div>
+      ))}
+    </section>
   );
 }

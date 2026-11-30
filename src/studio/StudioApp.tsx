@@ -3,13 +3,16 @@ import { useAuth } from '../auth/AuthContext';
 import { lastWorkspace, readStudioHash, rememberWorkspace, type Workspace } from './access';
 import { CoachShell } from './coach/CoachShell';
 import { FamilyShell } from './family/FamilyShell';
+import { FamilyJoin } from './family/FamilyJoin';
+import { initialsOf } from './ui';
 import './studio.css';
 
 /**
  * iPlays Studio: one app, a workspace per role. #studio opens the last
- * workspace (or asks), #studio/coach/... and #studio/family/... open one.
+ * workspace (or the welcome screen), #studio/coach/... and #studio/family/... open one.
+ * A coach's invite link (#private-coach/join/<token>) opens the family join flow.
  */
-export function StudioApp() {
+export function StudioApp({ joinToken }: { joinToken?: string }) {
   const [route, setRoute] = useState(readStudioHash());
   useEffect(() => {
     const on = () => setRoute(readStudioHash());
@@ -18,43 +21,70 @@ export function StudioApp() {
   }, []);
 
   useEffect(() => {
+    if (joinToken) return;
     if (route.ws) rememberWorkspace(route.ws);
     else {
       const last = lastWorkspace();
       if (last === 'coach' || last === 'family') window.location.replace(`#studio/${last}`);
     }
-  }, [route.ws]);
+  }, [route.ws, joinToken]);
 
+  if (joinToken) return <FamilyJoin token={joinToken} />;
   if (route.ws === 'coach') return <CoachShell tab={route.tab} param={route.param} />;
   if (route.ws === 'family') return <FamilyShell tab={route.tab} param={route.param} />;
-  return <ChooseWorkspace />;
+  return <Welcome />;
 }
 
-function ChooseWorkspace() {
-  const { profile } = useAuth();
+function Welcome() {
   const pick = (w: Workspace) => {
     rememberWorkspace(w);
     window.location.hash = w === 'team' ? 'home' : `studio/${w}`;
   };
-  const first = profile?.full_name?.split(' ')[0];
   return (
     <div className="st" dir="rtl">
-      <div className="st-choose">
-        <div className="box">
-          <h1>{first ? `שלום ${first},` : 'שלום,'} איך נמשיך?</h1>
-          <p style={{ margin: 0, color: '#b8bee3' }}>אפשר לעבור בין הסביבות בכל רגע מתפריט האווטאר.</p>
-          <button type="button" className="opt" onClick={() => pick('coach')}>
-            <b>אני מאמן</b>
-            <span>אימונים, מתאמנים, נוכחות והתקדמות</span>
-          </button>
-          <button type="button" className="opt" onClick={() => pick('family')}>
-            <b>אני הורה או מתאמן</b>
-            <span>הרשמה לאימונים, תרגול בבית וההתקדמות של הילד</span>
-          </button>
-          <button type="button" className="opt" onClick={() => pick('team')}>
-            <b>הקבוצה שלי (האפליקציה הקיימת)</b>
-            <span>משחקי ליגה, הסעות וקבוצת הכדורגל</span>
-          </button>
+      <div className="st-welcome">
+        <svg className="field" viewBox="0 0 390 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <rect width="390" height="470" fill="#0b1430" />
+          <g stroke="#fff" strokeOpacity="0.07" strokeWidth="2" fill="none">
+            <rect x="-40" y="40" width="470" height="520" />
+            <line x1="-40" y1="300" x2="430" y2="300" />
+            <circle cx="195" cy="300" r="70" />
+            <rect x="95" y="40" width="200" height="90" />
+          </g>
+          <path d="M0 0 L390 0 L390 120 L0 260z" fill="#6d3bff" opacity="0.18" />
+        </svg>
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, padding: 'calc(env(safe-area-inset-top, 0px) + 22px) 24px 0', maxWidth: 520, margin: '0 auto', width: '100%' }}>
+          <span style={{ width: 38, height: 38, borderRadius: 10, background: '#6d3bff', display: 'grid', placeItems: 'center', fontWeight: 900, fontStyle: 'italic', fontSize: 22 }}>i</span>
+          <b style={{ fontSize: 21 }}>iPlays</b>
+        </div>
+        <div className="cards" aria-hidden="true">
+          <div className="st-pcard" style={{ position: 'absolute', width: 190, height: 270, top: 46, left: 30, transform: 'rotate(-8deg)', background: '#121c3d', flexDirection: 'column', gap: 4, opacity: 0.9 }}>
+            <span className="st-num" style={{ fontSize: 60, color: '#3ec5ff' }}>10</span>
+            <b style={{ fontSize: 17 }}>קשרית · 2013</b>
+            <span style={{ flex: 1 }} />
+            <span style={{ fontSize: 13, color: '#aeb6ce' }}>מסירות מדויקות</span>
+            <b className="st-num" style={{ fontSize: 22 }}>18/20</b>
+          </div>
+          <div className="st-pcard st-stripes" style={{ position: 'absolute', width: 214, height: 306, top: 28, right: 28, transform: 'rotate(5deg)', flexDirection: 'column', gap: 4, boxShadow: '0 24px 50px rgba(0,0,0,.45)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <span className="no">7</span>
+              <span className="st-tag gold">שיא אישי</span>
+            </div>
+            <b style={{ fontSize: 20, marginTop: 6 }}>חלוץ · 2014</b>
+            <span style={{ flex: 1 }} />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div style={{ background: 'rgba(11,20,48,.35)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>ספרינט 20 מ׳</small><b className="st-num" style={{ fontSize: 20 }}>3.42</b></div>
+              <div style={{ background: 'rgba(11,20,48,.35)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>רצף אימונים</small><b className="st-num" style={{ fontSize: 20 }}>12</b></div>
+            </div>
+          </div>
+        </div>
+        <div className="copy">
+          <h1>מתאמנים כמו מקצוענים.<br /><span className="accent">ורואים כל שיפור.</span></h1>
+          <p>המאמן מנהל הרשמה ונוכחות בלחיצה. השחקן וההורים רואים את הנתונים, השיאים וההתקדמות.</p>
+          <span style={{ flex: 1, minHeight: 12 }} />
+          <button type="button" className="st-btn big" onClick={() => pick('coach')}>אני מאמן, בוא נתחיל</button>
+          <button type="button" className="st-btn big line-dark" onClick={() => pick('family')}>אני הורה או שחקן</button>
+          <button type="button" className="st-btn plain" style={{ color: '#aeb6ce' }} onClick={() => pick('team')}>לאפליקציית הקבוצה</button>
         </div>
       </div>
     </div>
@@ -73,18 +103,15 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
     <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         {current !== 'coach' && <button type="button" onClick={() => go('studio/coach', 'coach')}>מעבר לסביבת המאמן</button>}
-        {current !== 'family' && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה</button>}
-        <button type="button" onClick={() => go('home', 'team')}>הקבוצה שלי (האפליקציה הקיימת)</button>
+        {current !== 'family' && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
+        <button type="button" onClick={() => go('home', 'team')}>אפליקציית הקבוצה</button>
         <button type="button" onClick={() => go('me')}>הפרטים שלי</button>
         <button type="button" onClick={() => go('feedback')}>צור קשר · דיווח על תקלה</button>
         <button type="button" onClick={() => void signOut()}>יציאה</button>
-        <button type="button" onClick={onClose} style={{ color: 'var(--st-mut)' }}>סגירה</button>
+        <button type="button" onClick={onClose} style={{ color: '#4a5170' }}>סגירה</button>
       </div>
     </div>
   );
 }
 
-export function initials(name: string | undefined | null) {
-  const p = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  return (p[0]?.[0] ?? '') + (p[1]?.[0] ?? '') || '·';
-}
+export const initials = initialsOf;

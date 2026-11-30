@@ -85,7 +85,7 @@ export function InstallHint() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     // not inside the iPlays 2.0 Club OS preview (#os/...)
-    if (isStandalone() || isSnoozed() || window.location.hash.startsWith('#os')) return;
+    if (isStandalone() || isSnoozed() || window.location.hash.startsWith('#os') || window.location.hash.startsWith('#studio')) return;
     const l = () => force((n) => n + 1);
     listeners.add(l);
     const t = window.setTimeout(() => setOpen(true), SHOW_DELAY_MS);
@@ -95,7 +95,7 @@ export function InstallHint() {
     };
   }, []);
 
-  if (!open || isStandalone() || isSnoozed()) return null;
+  if (!open || isStandalone() || isSnoozed() || /^#(studio|os)/.test(window.location.hash)) return null;
 
   const p = platform();
   // Where the arrow points: iPhone Safari's toolbar is at the bottom; iPad's share
