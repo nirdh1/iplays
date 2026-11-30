@@ -45,7 +45,7 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
   return (
     <div className="st-cols">
       <div>
-        <section className="st-pcard st-stripes">
+        <section className="st-pcard st-stripes" style={{ alignItems: 'flex-end' }}>
           <span className="no">{child.shirt_number ?? '·'}</span>
           <div className="who">
             <b>{child.is_self ? 'אני' : `${child.first_name} ${child.last_name}`}</b>
@@ -129,6 +129,7 @@ function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) 
   const x = (i: number) => (vals.length === 1 ? W / 2 : pad + (i / (vals.length - 1)) * (W - pad * 2));
   const first = s.pts[0], last = s.pts[s.pts.length - 1];
   const date = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'short' });
+  const gid = s.title.replace(/[^\p{L}\p{N}]/gu, '');
   return (
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -136,14 +137,15 @@ function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) 
         {s.improved ? <span className="st-tag gold">השתפר</span> : <span className="st-mut">{s.pts.length} מדידות</span>}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`${s.title}: מ-${s.first} ל-${s.last} ${s.unit}. ${s.lowerBetter ? 'פחות זה טוב יותר' : 'יותר זה טוב יותר'}`} style={{ direction: 'ltr' }}>
-        <line x1="0" y1={H - 4} x2={W} y2={H - 4} stroke="currentColor" strokeOpacity="0.12" />
-        <polyline fill="none" stroke="#a98bff" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" points={vals.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
+        <defs><linearGradient id={`g-${gid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a5cff" stopOpacity=".45" /><stop offset="1" stopColor="#8a5cff" stopOpacity="0" /></linearGradient></defs>
+        {vals.length > 1 && <path d={`M${x(0)},${H} ${vals.map((v, i) => `L${x(i)},${y(v)}`).join(' ')} L${x(vals.length - 1)},${H} Z`} fill={`url(#g-${gid})`} />}
+        <polyline fill="none" stroke="#a98bff" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" points={vals.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
         {vals.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={v === s.best ? 6 : 4} fill={v === s.best ? '#ffc53d' : '#a98bff'} />)}
       </svg>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }} className="st-mut">
-        <span>{date(first.recorded_at)}: {s.first}</span>
-        <span>שיא {s.best} {s.unit}</span>
-        <span style={{ color: 'var(--st-gold)', fontWeight: 700 }}>{date(last.recorded_at)}: {s.last}</span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, direction: 'ltr' }} className="st-mut">
+        <span dir="rtl">{date(first.recorded_at)}: {s.first}</span>
+        <span dir="rtl">שיא {s.best} {s.unit}</span>
+        <span dir="rtl" style={{ color: 'var(--st-gold)', fontWeight: 700 }}>{date(last.recorded_at)}: {s.last}</span>
       </div>
     </section>
   );

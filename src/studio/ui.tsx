@@ -99,3 +99,22 @@ export function initialsOf(name: string | undefined | null) {
   const p = (name ?? '').trim().split(/\s+/).filter(Boolean);
   return (p[0]?.[0] ?? '') + (p[1]?.[0] ?? '') || '·';
 }
+
+/** A glowing progress ring with content in the middle (countdowns, completion). */
+export function Ring({ value, size = 92, stroke = 7, color = 'var(--st-vio)', children }: {
+  value: number; size?: number; stroke?: number; color?: string; children?: ReactNode;
+}) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(1, value));
+  return (
+    <div className="st-ring" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
+          strokeDasharray={`${c * v} ${c}`} style={{ filter: `drop-shadow(0 0 6px ${color})` }} />
+      </svg>
+      <div className="in">{children}</div>
+    </div>
+  );
+}
