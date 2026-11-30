@@ -1,0 +1,36 @@
+import {useCallback,useEffect,useState} from 'react';
+import {supabase} from '../lib/supabase';
+type Item={session_id:string;player_id:string;player_name:string;business_name:string;title:string;starts_at:string;ends_at:string;venue:string;capacity:number;booked:number;is_booked:boolean};
+export function PrivateCoachParent(){
+ const [items,setItems]=useState<Item[]>([]);
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [loaded,setLoaded]=useState(false);
+ const load=useCallback(async()=>{
+  if(!supabase)return;
+  const {data,error}=await supabase.rpc('parent_coaching_sessions');
+  if(error)throw error;
+  setItems(data??[]);setLoaded(true);
+ },[]);
+ useEffect(()=>{void load().catch(()=>setError('טעינת האימונים נכשלה'));},[load]);
+ async function book(s:Item){
+  if(!supabase||busy)return;
+  setBusy(true);setError('');
+  try{
+   const {error}=await supabase.rpc('set_coaching_booking',{p_session:s.session_id,p_player:s.player_id,p_book:!s.is_booked});
+   if(error)throw error;
+   await load();
+  }catch{setError('לא ניתן לעדכן הרשמה. ייתכן שהאימון מלא או אינו זמין.');}finally{setBusy(false);}
+ }
+ return <main className="ip-app" dir="rtl" style={{padding:24}}>
+ <a href="#home">חזרה לבית</a><h1>האימונים שלי</h1>
+ {error&&<p role="alert">{error}</p>}
+ {!loaded&&!error&&<p>טוען...</p>}
+ {loaded&&!items.length&&<p>אין אימונים זמינים כרגע.</p>}
+ {items.map(s=><article key={s.session_id+s.player_id} style={{border:'1px solid currentColor',borderRadius:12,padding:16,marginBlock:12}}>
+ <h2>{s.title}</h2><p>{s.business_name} · {s.player_name}</p><p>{new Date(s.starts_at).toLocaleString('he-IL')} · {s.venue}</p>
+ <p>{s.booked} מתוך {s.capacity} מקומות · {s.is_booked?'רשום':'לא רשום'}</p>
+ <a href={'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.venue)} target="_blank" rel="noreferrer">ניווט למגרש</a>
+ <button type="button" disabled={busy||(!s.is_booked&&s.booked>=s.capacity)} onClick={()=>void book(s)}>{s.is_booked?'ביטול הרשמה':'הרשמה לאימון'}</button>
+ </article>)}</main>;
+}
