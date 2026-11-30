@@ -47,12 +47,12 @@ export function PrivateCoachSchedule({businessId}:{businessId:string}){
  }
  return <section dir="rtl">
  <h3>קבוצות אימון</h3>
- {groups.map(g=><p key={g.id}>{g.name}</p>)}
+ {groups.map(g=><GroupMembers key={g.id} group={g} businessId={businessId}/>)}
  <form onSubmit={e=>{e.preventDefault();void addGroup();}}>
  <label>שם קבוצה <input required maxLength={120} value={groupName} onChange={e=>setGroupName(e.target.value)}/></label>
  <button disabled={!ready||busy}>הוספת קבוצה</button></form>
  <h3>יומן אימונים</h3>
- {sessions.map(s=><article key={s.id}><strong>{s.title}</strong><p>{new Date(s.starts_at).toLocaleString('he-IL')} – {new Date(s.ends_at).toLocaleTimeString('he-IL')} · {s.venue} · עד {s.capacity} משתתפים</p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.venue)} target="_blank" rel="noreferrer">מיקום במפה</a></article>)}
+ {sessions.map(s=><article key={s.id}><strong>{s.title}</strong><p>{new Date(s.starts_at).toLocaleString('he-IL')} – {new Date(s.ends_at).toLocaleTimeString('he-IL')} · {s.venue} · עד {s.capacity} משתתפים</p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.venue)} target="_blank" rel="noreferrer">מיקום במפה</a><Attendance sessionId={s.id}/></article>)}
  <form onSubmit={e=>{e.preventDefault();void addSession();}} style={{display:'grid',gap:8}}>
  <label>שם האימון <input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
  <label>קבוצה <select value={group} onChange={e=>setGroup(e.target.value)}><option value="">ללא קבוצה קבועה</option>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
@@ -63,4 +63,41 @@ export function PrivateCoachSchedule({businessId}:{businessId:string}){
  <button disabled={!ready||busy}>יצירת אימון</button></form>
  {error&&<p role="alert">{error}</p>}
  </section>;
+}
+
+type Person={player_id:string;first_name:string;last_name:string};
+function GroupMembers({group,businessId}:{group:Group;businessId:string}){
+ const [people,setPeople]=useState<Person[]>([]);
+ const [members,setMembers]=useState<string[]>([]);
+ const [selected,setSelected]=useState('');
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ useEffect(()=>{
+  let active=true;if(!supabase)return;
+  void Promise.all([supabase.rpc('coaching_roster',{p_business:businessId}),supabase.from('coaching_group_members').select('player_id').eq('group_id',group.id)]).then(([p,m])=>{
+   if(!active)return;if(p.error||m.error){setError('טעינת הקבוצה נכשלה');return;}
+   setPeople(p.data??[]);setMembers((m.data??[]).map(x=>x.player_id));
+  });return()=>{active=false;};
+ },[businessId,group.id]);
+ async function add(){
+  if(!supabase||!selected||busy)return;setBusy(true);
+  try{const {error}=await supabase.from('coaching_group_members').insert({group_id:group.id,business_id:businessId,player_id:selected});if(error)throw error;setMembers(old=>[...old,selected]);setSelected('');}catch{setError('השיוך נכשל');}finally{setBusy(false);}
+ }
+ return <div><strong>{group.name}</strong><p>{people.filter(p=>members.includes(p.player_id)).map(p=>p.first_name+' '+p.last_name).join(', ')||'אין מתאמנים משויכים'}</p><select aria-label="מתאמן לשיוך" value={selected} onChange={e=>setSelected(e.target.value)}><option value="">בחירת מתאמן</option>{people.filter(p=>!members.includes(p.player_id)).map(p=><option key={p.player_id} value={p.player_id}>{p.first_name} {p.last_name}</option>)}</select><button type="button" disabled={!selected||busy} onClick={()=>void add()}>שיוך לקבוצה</button>{error&&<p role="alert">{error}</p>}</div>;
+}
+type AttendanceRow={player_id:string;player_name:string;attendance:string};
+function Attendance({sessionId}:{sessionId:string}){
+ const [rows,setRows]=useState<AttendanceRow[]>([]);
+ const [open,setOpen]=useState(false);
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ async function load(){
+  if(!supabase||busy)return;setBusy(true);setError('');
+  try{const {data,error}=await supabase.rpc('coaching_attendance',{p_session:sessionId});if(error)throw error;setRows(data??[]);setOpen(true);}catch{setError('טעינת נוכחות נכשלה');}finally{setBusy(false);}
+ }
+ async function mark(id:string,status:string){
+  if(!supabase||busy)return;setBusy(true);setError('');
+  try{const {error}=await supabase.rpc('set_coaching_attendance',{p_session:sessionId,p_player:id,p_status:status});if(error)throw error;setRows(old=>old.map(r=>r.player_id===id?{...r,attendance:status}:r));}catch{setError('עדכון נוכחות נכשל');}finally{setBusy(false);}
+ }
+ return <div><button type="button" disabled={busy} onClick={()=>void load()}>רשימת נוכחות</button>{open&&(!rows.length?<p>אין נרשמים</p>:rows.map(r=><label key={r.player_id} style={{display:'block'}}>{r.player_name}<select disabled={busy} value={r.attendance} onChange={e=>void mark(r.player_id,e.target.value)}><option value="pending">טרם סומן</option><option value="present">נוכח</option><option value="absent">נעדר</option></select></label>))}{error&&<p role="alert">{error}</p>}</div>;
 }
