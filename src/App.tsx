@@ -40,6 +40,7 @@ import { acceptClubInvite, clubError } from './lib/clubApi';
 import { friendlyError, joinTeam } from './lib/api';
 import { backendHost, isOsHash, v2Enabled, v2OffReason } from './os/env';
 import { useOsAccess } from './os/useOsAccess';
+import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
@@ -103,10 +104,12 @@ export function App() {
   const [onboarding, setOnboarding] = useState(false);
   const [hashRoute, setHashRoute] = useState(readHash().route);
   const [osRoute, setOsRoute] = useState(isOsHash());
+  const [privateCoachRoute, setPrivateCoachRoute] = useState(window.location.hash === '#private-coach');
   useEffect(() => {
     const onHash = () => {
       setHashRoute(readHash().route);
       setOsRoute(isOsHash());
+      setPrivateCoachRoute(window.location.hash === '#private-coach');
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -115,7 +118,7 @@ export function App() {
   // who opened a shared team page or the search, or already sent a request,
   // is not sent back to the team step.
   // A family invite link (#fam/...) is accepted on the Family tab, so it skips the team step too.
-  const openRoute = openRoutes.includes(hashRoute) || !!readFamilyInvite();
+  const openRoute = privateCoachRoute || openRoutes.includes(hashRoute) || !!readFamilyInvite();
   // Only decide once the profile and teams have loaded: while loading they are
   // empty, and deciding then sent returning users back into onboarding.
   const ready = !!auth.session && !auth.loading;
@@ -172,6 +175,7 @@ export function App() {
       );
     }
     if (!auth.session) return <AuthScreen />;
+    if (privateCoachRoute && !needsName) return <PrivateCoachScreen key={auth.session.user.id} />;
     // iPlays 2.0 Club OS: Staging builds with the flag on, or Production pilot accounts.
     if (osRoute && osAccess === 'yes') {
       return (
@@ -198,6 +202,7 @@ export function App() {
   }
   return (
     <>
+      {auth.session && !auth.demo && <a className="ip-os-entry" href="#private-coach">העסק שלי · אימונים אישיים</a>}
       {osAccess === 'yes' && auth.session && (
         <a className="ip-os-entry" href="#os/home">
           Club OS
