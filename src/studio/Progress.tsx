@@ -40,7 +40,7 @@ export function MeasurementCharts({ entries }: { entries: DevEntry[] }) {
   );
 }
 
-export function DevList({ entries, kinds }: { entries: DevEntry[]; kinds: DevEntry['kind'][] }) {
+export function DevList({ entries, kinds, onAchieve }: { entries: DevEntry[]; kinds: DevEntry['kind'][]; onAchieve?: (e: DevEntry) => void }) {
   const list = entries.filter((e) => kinds.includes(e.kind));
   if (!list.length) return <Empty>אין עדיין רשומות</Empty>;
   return (
@@ -53,7 +53,13 @@ export function DevList({ entries, kinds }: { entries: DevEntry[]; kinds: DevEnt
             {e.visibility === 'staff' && <span className="st-tag amber" style={{ marginInlineStart: 6 }}>פנימי</span>}
             {e.notes && <div className="st-mut" style={{ whiteSpace: 'pre-wrap' }}>{e.notes}</div>}
           </span>
-          <span className="st-mut" style={{ whiteSpace: 'nowrap' }}>{new Date(e.recorded_at).toLocaleDateString('he-IL')}</span>
+          {e.kind === 'goal' && e.achieved_at ? (
+            <button type="button" className="st-tag gold" style={{ border: 0, cursor: onAchieve ? 'pointer' : 'default' }} disabled={!onAchieve} onClick={() => onAchieve?.(e)} title={onAchieve ? 'ביטול הסימון' : undefined}>הושג ✓</button>
+          ) : e.kind === 'goal' && onAchieve ? (
+            <button type="button" className="st-toggle" style={{ minHeight: 32 }} onClick={() => onAchieve(e)}>סמן שהושג</button>
+          ) : (
+            <span className="st-mut" style={{ whiteSpace: 'nowrap' }}>{new Date(e.recorded_at).toLocaleDateString('he-IL')}</span>
+          )}
         </div>
       ))}
     </>

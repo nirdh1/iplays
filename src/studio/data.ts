@@ -60,12 +60,12 @@ export const endRelationship = (business: string, player: string, reason: string
 export type DevKind = 'strength' | 'improvement' | 'goal' | 'measurement' | 'feedback';
 export type DevEntry = {
   id: string; business_id: string; player_id: string; kind: DevKind; title: string; notes: string;
-  measured_value: number | null; unit: string | null; recorded_at: string; visibility: 'family' | 'staff';
+  measured_value: number | null; unit: string | null; recorded_at: string; visibility: 'family' | 'staff'; achieved_at: string | null;
 };
 export const devKinds: Record<DevKind, string> = {
   measurement: 'מדידה', goal: 'יעד', strength: 'חוזקה', improvement: 'לשיפור', feedback: 'משוב',
 };
-const devCols = 'id,business_id,player_id,kind,title,notes,measured_value,unit,recorded_at,visibility';
+const devCols = 'id,business_id,player_id,kind,title,notes,measured_value,unit,recorded_at,visibility,achieved_at';
 export const devFor = (player: string, business?: string) => {
   let q = db().from('coaching_development').select(devCols).eq('player_id', player);
   if (business) q = q.eq('business_id', business);
@@ -85,6 +85,34 @@ export const addTask = (t: { business_id: string; player_id: string; title: stri
   must<null>(db().from('coaching_home_tasks').insert(t));
 export const setTaskDone = (task: string, done: boolean) =>
   done ? must<null>(db().from('coaching_home_completions').insert({ task_id: task })) : must<null>(db().from('coaching_home_completions').delete().eq('task_id', task));
+
+export const setGoalAchieved = (entry: string, on: boolean) => must<null>(db().rpc('studio_set_goal_achieved', { p_entry: entry, p_on: on }));
+
+/* ------------------------------------------------------------ coach ledger (income and expenses, owner only) */
+export type LedgerKind = 'income' | 'expense';
+export type LedgerCategory = 'lesson' | 'package' | 'other_income' | 'coach' | 'equipment' | 'venue' | 'transport' | 'other_expense';
+export const ledgerCategories: { id: LedgerCategory; kind: LedgerKind; label: string }[] = [
+  { id: 'lesson', kind: 'income', label: 'תשלום על אימון' }, { id: 'package', kind: 'income', label: 'חבילה / מנוי' },
+  { id: 'other_income', kind: 'income', label: 'הכנסה אחרת' },
+  { id: 'coach', kind: 'expense', label: 'מאמנים' }, { id: 'venue', kind: 'expense', label: 'השכרת מגרש' },
+  { id: 'equipment', kind: 'expense', label: 'ציוד' }, { id: 'transport', kind: 'expense', label: 'נסיעות' },
+  { id: 'other_expense', kind: 'expense', label: 'הוצאה אחרת' },
+];
+export type LedgerEntry = {
+  id: string; business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null;
+};
+const ledgerCols = 'id,business_id,kind,category,amount,occurred_on,note,player_id';
+export const ledgerBetween = async (business: string, from: Date, to: Date) =>
+  (await must<LedgerEntry[]>(db().from('coaching_ledger').select(ledgerCols).eq('business_id', business)
+    .gte('occurred_on', isoDay(from)).lt('occurred_on', isoDay(to)).order('occurred_on', { ascending: false }).limit(2000)))
+    .map((e) => ({ ...e, amount: Number(e.amount) }));
+export const addLedger = (e: { business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null }) =>
+  must<LedgerEntry>(db().from('coaching_ledger').insert(e).select(ledgerCols).single());
+export const deleteLedger = (id: string) => must<null>(db().from('coaching_ledger').delete().eq('id', id));
+export function isoDay(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+export const money = (n: number) => `₪${Math.round(n).toLocaleString('he-IL')}`;
 
 /* ------------------------------------------------------------ family */
 export type Child = {

@@ -10,13 +10,16 @@ import {
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
+import { CoachDashboard } from './Dashboard';
+import { CoachMoney } from './Money';
 import { Flow } from '../ui';
 
 const nav: NavItem[] = [
-  { id: 'today', label: 'היום', icon: 'home' },
+  { id: 'dash', label: 'לוח', icon: 'grid' },
+  { id: 'today', label: 'היום', icon: 'whistle' },
   { id: 'calendar', label: 'יומן', icon: 'calendar' },
   { id: 'players', label: 'שחקנים', icon: 'team' },
-  { id: 'business', label: 'העסק', icon: 'whistle' },
+  { id: 'money', label: 'כסף', icon: 'wallet' },
 ];
 
 export function CoachShell({ tab, param }: { tab: string; param: string }) {
@@ -38,7 +41,7 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
 
-  const active = nav.some((n) => n.id === tab) ? tab : tab === 'trainees' ? 'players' : 'today';
+  const active = nav.some((n) => n.id === tab) ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : 'dash';
   const first = profile?.full_name?.split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'בוקר טוב' : hour < 18 ? 'צהריים טובים' : 'ערב טוב';
@@ -48,13 +51,14 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
   if (active === 'calendar') body = <CoachCalendar business={business} openNew={param === 'new'} />;
   else if (active === 'players')
     body = param && param !== 'invite' ? <TraineeCard business={business} playerId={param} /> : <Players business={business} />;
-  else if (active === 'business') body = <BusinessTab business={business} />;
-  else body = <CoachToday business={business} />;
+  else if (active === 'money') body = <CoachMoney business={business} openNew={param === 'new'} />;
+  else if (active === 'today') body = <CoachToday business={business} />;
+  else body = <CoachDashboard business={business} />;
 
   return (
     <Shell
-      title={active === 'today' ? `${greet}${first ? `, ${first}` : ''}` : nav.find((n) => n.id === active)!.label}
-      subtitle={active === 'today' ? today : business.name}
+      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'today' ? 'היום שלך' : nav.find((n) => n.id === active)!.label}
+      subtitle={active === 'dash' || active === 'today' ? today : business.name}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
       nav={nav}
@@ -559,28 +563,5 @@ export function InviteCard() {
       <span className="st-mut">קישור אחד לקבוצת הוואטסאפ. כל הורה בוחר ילד, נרשם לאימון, ואתה רואה מי מגיע.</span>
       <a className="st-btn light" href="#studio/coach/share">ליצירת קישור</a>
     </section>
-  );
-}
-
-function BusinessTab({ business }: { business: Business }) {
-  return (
-    <div className="st-cols">
-      <div>
-        <section className="st-card" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          <span className="st-jersey lg" style={{ borderRadius: 14 }}>{initials(business.name)}</span>
-          <div style={{ display: 'grid' }}>
-            <b style={{ fontSize: 18 }}>{business.name}</b>
-            <span className="st-mut">{sports.find(([k]) => k === business.sport)?.[1]}</span>
-          </div>
-        </section>
-        <section className="st-card">
-          <h2>תקופת ההשקה</h2>
-          <p className="st-mut" style={{ margin: 0 }}>כל היכולות פתוחות בחינם, בלי כרטיס אשראי ובלי חיוב אוטומטי.</p>
-        </section>
-      </div>
-      <div>
-        <InviteCard />
-      </div>
-    </div>
   );
 }

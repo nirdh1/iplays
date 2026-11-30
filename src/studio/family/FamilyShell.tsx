@@ -9,6 +9,7 @@ import {
 } from '../data';
 import { QuickChild } from './FamilyJoin';
 import { PlayerCard } from './PlayerCard';
+import { PlayerDashboard } from './Dashboard';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -181,6 +182,7 @@ function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: Op
   return (
     <div className="st-cols">
       <div>
+        <PlayerDashboard child={child} dev={dev} tasks={tasks} />
         {next ? (
           <section className="st-hero" style={{ display: 'grid', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
