@@ -1,0 +1,3 @@
+# Approved launch policy
+
+All parents and coaches receive full feature access free of charge during launch. No trial expiration date, payment card, or automatic billing. Future parent plans are Trial, Free and Premium, with per-player subscriptions and potential family discounts. Super Admin controls launch trial termination, pricing, individual complimentary access and extensions. Preserve historical data on downgrade. No paywall or billing activation until explicitly approved and server-side entitlements are implemented and tested. This document supersedes conflicting launch assumptions in private-coaching-freemium.md.
