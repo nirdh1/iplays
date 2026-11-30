@@ -208,8 +208,6 @@ export function App() {
   }
   return (
     <>
-      {auth.session && !auth.demo && <a className="ip-os-entry" href="#private-coach">העסק שלי · אימונים אישיים</a>}
-      {auth.session && !auth.demo && <a href="#private-coach/parent">האימונים האישיים שלי</a>}
       {osAccess === 'yes' && auth.session && (
         <a className="ip-os-entry" href="#os/home">
           Club OS
@@ -322,6 +320,7 @@ function MainApp({ joinError }: { joinError: string | null }) {
         onOpenMenu={() => setMenuOpen(true)}
       />
       <main className="ip-main">
+        {signedIn && !auth.demo && route === "home" && <section dir="rtl" style={{display:"grid",gap:10,marginBottom:16,padding:16,borderRadius:20,background:"var(--ip-card, #fff)"}}><h2 style={{margin:0,fontSize:20}}>אימונים אישיים</h2><a href="#private-coach/parent" style={{padding:12,borderRadius:12,background:"#e0f2fe",color:"#075985",fontWeight:700}}>האימונים האישיים שלי</a><a href="#private-coach" style={{padding:12,borderRadius:12,background:"#eef2ff",color:"#3730a3",fontWeight:700}}>אני מאמן · ניהול העסק שלי</a></section>}
         {joinError && (
           <p className="ip-error" role="alert">
             {joinError}
