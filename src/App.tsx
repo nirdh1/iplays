@@ -212,6 +212,20 @@ export function App() {
       );
     }
     if (!auth.session) return <AuthScreen />;
+    if (privateCoachRoute && coachInvite && !needsName && studioAccess === 'checking') {
+      return (
+        <div className="ip-splash" aria-busy="true">
+          <Logo height={48} />
+        </div>
+      );
+    }
+    if (privateCoachRoute && coachInvite && !needsName && studioAccess === 'yes') {
+      return (
+        <Suspense fallback={<div className="ip-splash" aria-busy="true"><Logo height={48} /></div>}>
+          <StudioApp key={auth.session.user.id + coachInvite} joinToken={coachInvite} />
+        </Suspense>
+      );
+    }
     if (privateCoachRoute && !needsName) return coachInvite ? <PrivateCoachJoin key={auth.session.user.id + coachInvite} token={coachInvite} /> : coachParent ? <PrivateCoachParent key={auth.session.user.id} /> : <PrivateCoachScreen key={auth.session.user.id} />;
     if (studioRoute && studioAccess === 'checking') {
       return (

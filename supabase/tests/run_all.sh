@@ -20,4 +20,8 @@ bash supabase/tests/test_private_coaching_race.sh
 run supabase/rollback/20261130180000_coaching_stabilize.down.sql
 run supabase/migrations/20261130180000_coaching_stabilize.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_private_coaching.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_pro.sql
+run supabase/rollback/20261130200000_studio_pro.down.sql
+run supabase/migrations/20261130200000_studio_pro.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_pro.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

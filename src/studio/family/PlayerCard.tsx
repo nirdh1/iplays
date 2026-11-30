@@ -1,0 +1,206 @@
+import { useEffect, useState } from 'react';
+import { Icon } from '../../components/Icon';
+import { Loading, ErrorLine, Empty } from '../ui';
+import {
+  cohortBands, devFor, measurementSeries, playerSummary, REPORT_PREFIX, setPlayerCard, setTaskDone, tasksFor, teamPrivateCount,
+  type Band, type Child, type DevEntry, type HomeTask, type Summary,
+} from '../data';
+import { ReportNotes } from './FamilyShell';
+
+const bandText: Record<Band['band'], string> = { top10: '10% העליונים', top25: 'רבע עליון', top50: 'חצי עליון', progress: '' };
+const bandCells: Record<Band['band'], number> = { top10: 3, top25: 3, top50: 2, progress: -1 };
+
+/** The player's own screen: a pro player card. Only the player's own figures, plus anonymous bands. */
+export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () => void }) {
+  const [dev, setDev] = useState<DevEntry[] | null>(null);
+  const [tasks, setTasks] = useState<HomeTask[] | null>(null);
+  const [sum, setSum] = useState<Summary | null>(null);
+  const [bands, setBands] = useState<Band[]>([]);
+  const [mates, setMates] = useState<number | null>(null);
+  const [edit, setEdit] = useState(false);
+  useEffect(() => {
+    devFor(child.player_id).then(setDev).catch(() => setDev([]));
+    tasksFor(child.player_id).then(setTasks).catch(() => setTasks([]));
+    playerSummary(child.player_id).then(setSum).catch(() => setSum({ attended: 0, past_sessions: 0, streak: 0 }));
+    cohortBands(child.player_id).then(setBands).catch(() => setBands([]));
+    teamPrivateCount(child.player_id).then(setMates).catch(() => setMates(null));
+  }, [child.player_id]);
+
+  const series = measurementSeries(dev ?? []);
+  const pbs = series.reduce((n, s) => {
+    let best = s.pts[0]?.measured_value ?? 0;
+    let c = 0;
+    s.pts.slice(1).forEach((p) => {
+      const v = p.measured_value!;
+      if (s.lowerBetter ? v < best : v > best) { c++; best = v; }
+    });
+    return n + c;
+  }, 0);
+  const reports = (dev ?? []).filter((d) => d.kind === 'feedback' && d.visibility === 'family').slice(0, 3);
+  const open = (tasks ?? []).filter((t) => !t.done).slice(0, 3);
+  const pct = sum && sum.past_sessions ? Math.round((sum.attended / sum.past_sessions) * 100) : null;
+  const headline = series[0];
+  const meta = [child.position, child.birth_year ? `שנתון ${child.birth_year}` : '', child.team_names[0]].filter(Boolean).join(' · ');
+
+  return (
+    <div className="st-cols">
+      <div>
+        <section className="st-pcard st-stripes">
+          <span className="no">{child.shirt_number ?? '·'}</span>
+          <div className="who">
+            <b>{child.is_self ? 'אני' : `${child.first_name} ${child.last_name}`}</b>
+            <span>{meta || 'הוסיפו עמדה ומספר חולצה'}</span>
+            <span style={{ flex: 1 }} />
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+              {pbs > 0 && <span className="st-tag gold">{pbs === 1 ? 'שיא אישי' : `${pbs} שיאים אישיים`}</span>}
+              {sum && sum.streak > 1 && <span className="st-tag" style={{ background: 'rgba(11,20,48,.4)', color: '#fff' }}>רצף {sum.streak}</span>}
+            </div>
+          </div>
+          <button type="button" onClick={() => setEdit((e) => !e)} aria-label="עריכת כרטיס" style={{ position: 'absolute', top: 12, left: 12, width: 40, height: 40, borderRadius: 12, border: 0, background: 'rgba(11,20,48,.3)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
+            <Icon name="edit" size={18} />
+          </button>
+        </section>
+        {edit && <EditCard child={child} onSaved={() => { setEdit(false); onChanged(); }} />}
+
+        <div className="st-stats">
+          <div className="st-stat"><b>{sum ? sum.attended : '–'}</b><small>אימונים</small></div>
+          <div className="st-stat"><b>{pct != null ? `${pct}%` : '–'}</b><small>נוכחות</small></div>
+          <div className="st-stat"><b>{headline ? headline.best : '–'}</b><small>{headline ? `שיא · ${headline.title}` : 'שיא אישי'}</small></div>
+        </div>
+
+        {!dev ? <Loading /> : series.length === 0 ? (
+          <section className="st-card"><Empty>אחרי המדידה הראשונה אצל המאמן, הנתונים והשיאים יופיעו כאן.</Empty></section>
+        ) : series.map((s) => <SeriesCard key={s.title} s={s} />)}
+      </div>
+
+      <div>
+        {(bands.some((b) => b.band !== 'progress') || mates != null) && (
+          <section className="st-card" style={{ display: 'grid', gap: 12 }}>
+            <b style={{ fontSize: 16 }}>איפה {child.is_self ? 'אתה' : child.first_name} {child.birth_year ? `בשנתון ${child.birth_year}` : ''}</b>
+            {bands.filter((b) => b.band !== 'progress').map((b) => (
+              <div key={b.title} style={{ display: 'grid', gap: 6 }}>
+                <div className="st-band" aria-hidden="true">
+                  {[0, 1, 2, 3].map((k) => <i key={k} className={k === bandCells[b.band] ? 'on' : ''} />)}
+                </div>
+                <span><b style={{ color: 'var(--st-gold)' }}>{bandText[b.band]}</b> ב{b.title}, מתוך {b.cohort} שחקנים שנמדדו.</span>
+              </div>
+            ))}
+            {mates != null && (
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
+                <Icon name="team" size={18} />
+                <span className="st-mut">עוד {mates} שחקנים מהקבוצה שלך התאמנו אימון אישי בשבועיים האחרונים</span>
+              </div>
+            )}
+            <small className="st-mut">בלי שמות ובלי דירוג. רק אתם רואים את זה.</small>
+          </section>
+        )}
+
+        <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+          <b style={{ fontSize: 16 }}>משימות מהמאמן</b>
+          {!tasks ? <Loading /> : open.length === 0 ? <span className="st-mut">אין משימות פתוחות</span> : open.map((t) => (
+            <TaskDo key={t.id} t={t} onDone={() => setTasks((o) => o!.map((x) => (x.id === t.id ? { ...x, done: true } : x)))} />
+          ))}
+        </section>
+
+        {reports.length > 0 && (
+          <section className="st-card" style={{ display: 'grid', gap: 12 }}>
+            <b style={{ fontSize: 16 }}>מהמאמן</b>
+            {reports.map((r) => (
+              <div key={r.id} style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
+                <span className="st-mut">{r.title.startsWith(REPORT_PREFIX) ? r.title.slice(REPORT_PREFIX.length + 3) || 'דוח אימון' : r.title} · {new Date(r.recorded_at).toLocaleDateString('he-IL')}</span>
+                <ReportNotes notes={r.notes} dark />
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) {
+  const W = 320, H = 76, pad = 10;
+  const vals = s.pts.map((p) => p.measured_value!);
+  const min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
+  const y = (v: number) => {
+    const t = (v - min) / span;
+    return pad + (s.lowerBetter ? t : 1 - t) * (H - pad * 2);
+  };
+  const x = (i: number) => (vals.length === 1 ? W / 2 : pad + (i / (vals.length - 1)) * (W - pad * 2));
+  const first = s.pts[0], last = s.pts[s.pts.length - 1];
+  const date = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'short' });
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+        <b style={{ fontSize: 16 }}>{s.title}</b>
+        {s.improved ? <span className="st-tag gold">השתפר</span> : <span className="st-mut">{s.pts.length} מדידות</span>}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`${s.title}: מ-${s.first} ל-${s.last} ${s.unit}. ${s.lowerBetter ? 'פחות זה טוב יותר' : 'יותר זה טוב יותר'}`} style={{ direction: 'ltr' }}>
+        <line x1="0" y1={H - 4} x2={W} y2={H - 4} stroke="currentColor" strokeOpacity="0.12" />
+        <polyline fill="none" stroke="#a98bff" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" points={vals.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
+        {vals.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={v === s.best ? 6 : 4} fill={v === s.best ? '#ffc53d' : '#a98bff'} />)}
+      </svg>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }} className="st-mut">
+        <span>{date(first.recorded_at)}: {s.first}</span>
+        <span>שיא {s.best} {s.unit}</span>
+        <span style={{ color: 'var(--st-gold)', fontWeight: 700 }}>{date(last.recorded_at)}: {s.last}</span>
+      </div>
+    </section>
+  );
+}
+
+function TaskDo({ t, onDone }: { t: HomeTask; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <span style={{ flex: 1, display: 'grid' }}>
+        <b>{t.title}</b>
+        {t.repetitions && <span className="st-mut">{t.repetitions}</span>}
+      </span>
+      <button type="button" className="st-btn" disabled={busy} onClick={async () => {
+        setBusy(true);
+        try {
+          await setTaskDone(t.id, true);
+          onDone();
+        } finally {
+          setBusy(false);
+        }
+      }}>עשיתי</button>
+    </div>
+  );
+}
+
+function EditCard({ child, onSaved }: { child: Child; onSaved: () => void }) {
+  const [pos, setPos] = useState(child.position);
+  const [num, setNum] = useState(child.shirt_number?.toString() ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const hasTeam = child.team_names.length > 0;
+  return (
+    <form className="st-card st-form" onSubmit={async (e) => {
+      e.preventDefault();
+      const n = num.trim() === '' ? null : Number(num);
+      if (n !== null && (!Number.isInteger(n) || n < 0 || n > 99)) {
+        setError('מספר חולצה בין 0 ל-99');
+        return;
+      }
+      setBusy(true);
+      setError('');
+      try {
+        await setPlayerCard(child.player_id, n, pos.trim());
+        onSaved();
+      } catch {
+        setError('השמירה נכשלה');
+        setBusy(false);
+      }
+    }}>
+      <div className="st-grid2">
+        <label>עמדה<input maxLength={30} placeholder="חלוץ, רכז, שוער" value={pos} onChange={(e) => setPos(e.target.value)} /></label>
+        <label>מספר חולצה<input inputMode="numeric" maxLength={2} disabled={hasTeam} value={num} onChange={(e) => setNum(e.target.value)} /></label>
+      </div>
+      {hasTeam && <small className="st-mut">מספר החולצה מגיע מהקבוצה.</small>}
+      <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
+      <ErrorLine text={error} />
+    </form>
+  );
+}

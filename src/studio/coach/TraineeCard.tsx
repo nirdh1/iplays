@@ -4,8 +4,7 @@ import {
   type Business, type DevEntry, type DevKind, type HomeTask, type Trainee,
 } from '../data';
 import { DevList, MeasurementCharts } from '../Progress';
-import { initials } from '../StudioApp';
-import { Empty, ErrorLine, Loading } from '../ui';
+import { Empty, ErrorLine, Jersey, Loading } from '../ui';
 
 type Tab = 'overview' | 'dev' | 'tasks';
 const attLabel: Record<string, string> = { pending: 'לא סומן', present: 'הגיע', late: 'איחר', absent: 'לא הגיע' };
@@ -37,7 +36,7 @@ export function TraineeCard({ business, playerId }: { business: Business; player
   return (
     <>
       <section className="st-card hero" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <span className="st-av" style={{ width: 52, height: 52, fontSize: 18 }}>{initials(name)}</span>
+        <Jersey lg number={t?.shirt_number} name={name} />
         <div className="grow">
           <div className="st-big">{name}</div>
           <small>{business.name}</small>
