@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
 import {
-  childProfile, fmtDay, fmtTime, footLabel, friendly, playerAlbums, positionsFor, setPlayerProfile,
+  childProfile, ifaTeamIds, fmtDay, fmtTime, footLabel, friendly, playerAlbums, positionsFor, setPlayerProfile,
   type Child, type ChildProfile, type Foot, type PlayerAlbum, type TeamEvent,
 } from '../data';
-import { findTeams, requestJoinWithChild, teamYearLabel, type FoundTeam } from '../../lib/joinApi';
+import { findPlayers, findTeams, foundBirthLabel, requestJoinWithChild, teamYearLabel, type FoundPlayer, type FoundTeam } from '../../lib/joinApi';
+import { ifaTeamGamesUrl } from '../../lib/leagueApi';
 import {
   directionLabel, getEventRides, joinRide, leaveRide, offerRide, rideError, setRideNeed, summaryLabel,
   type EventRides, type RideDirection,
@@ -49,6 +50,7 @@ export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: (
               {t.member ? <span className="st-tag sky">מחובר</span> : <span className="st-tag muted">לא מחובר</span>}
             </div>
           ))}
+          {p.teams.map((t) => <IfaLinks key={'ifa' + t.team_id} teamId={t.team_id} name={p.teams.length > 1 ? t.name : ''} />)}
           {p.pending.map((r) => (
             <div key={r.id} className="st-row">
               <span className="grow"><b>{r.name}</b><br /><span className="st-mut">נשלחה בקשת הצטרפות</span></span>
@@ -158,49 +160,102 @@ function ProfileForm({ child, foot, sport, onSaved }: { child: Child; foot: Foot
   );
 }
 
+/** Links to the team's own pages on football.org.il. Nothing is fetched from the IFA site. */
+function IfaLinks({ teamId, name }: { teamId: string; name: string }) {
+  const [ids, setIds] = useState<{ team: number; season: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    ifaTeamIds(teamId).then((x) => live && setIds(x)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [teamId]);
+  if (!ids) return null;
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <a className="st-btn line" style={{ minHeight: 40, flex: 1 }} href={`https://www.football.org.il/team-details/?team_id=${ids.team}&season_id=${ids.season}`} target="_blank" rel="noopener noreferrer">
+        <Icon name="external" size={16} /> {name ? `${name} · ` : ''}דף הקבוצה בהתאחדות
+      </a>
+      <a className="st-btn line" style={{ minHeight: 40, flex: 1 }} href={ifaTeamGamesUrl(ids.team, ids.season)} target="_blank" rel="noopener noreferrer">
+        <Icon name="ball" size={16} /> משחקים ותוצאות
+      </a>
+    </div>
+  );
+}
+
+type Mode = 'player' | 'team';
+
 function JoinTeam({ child, sport, onJoined }: { child: Child; sport: string | null; onJoined: () => void }) {
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<Mode>('player');
   const [q, setQ] = useState('');
-  const [hits, setHits] = useState<FoundTeam[] | null>(null);
+  const [teams, setTeams] = useState<FoundTeam[] | null>(null);
+  const [players, setPlayers] = useState<FoundPlayer[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
-    if (!open || q.trim().length < 2) {
-      setHits(null);
-      return;
-    }
+    setTeams(null);
+    setPlayers(null);
+    if (!open || q.trim().length < 2) return;
     const t = setTimeout(() => {
-      findTeams(q.trim(), child.birth_year, sport).then(setHits).catch(() => setError('החיפוש נכשל'));
+      setError('');
+      if (mode === 'team') findTeams(q.trim(), child.birth_year, sport).then(setTeams).catch(() => setError('החיפוש נכשל'));
+      else findPlayers(q.trim(), child.birth_year).then(setPlayers).catch(() => setError('החיפוש נכשל'));
     }, 300);
     return () => clearTimeout(t);
-  }, [q, open, child.birth_year, sport]);
-  if (!open) return <button type="button" className="st-btn ghost" onClick={() => setOpen(true)}><Icon name="search" size={18} /> חיפוש קבוצה</button>;
+  }, [q, open, mode, child.birth_year, sport]);
+  const join = async (teamId: string) => {
+    setBusy(teamId);
+    setError('');
+    try {
+      await requestJoinWithChild(teamId, child.player_id, '');
+      setOpen(false);
+      setQ('');
+      onJoined();
+    } catch (e) {
+      const m = (e as { message?: string })?.message ?? '';
+      setError(m.includes('already linked') ? 'כבר בקבוצה הזו' : /duplicate|pending/.test(m) ? 'כבר נשלחה בקשה לקבוצה הזו' : friendly(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  const joinBtn = (teamId: string, label = 'הצטרפות') => (
+    <button type="button" className="st-btn" style={{ minHeight: 40 }} disabled={!!busy} onClick={() => join(teamId)}>{busy === teamId ? 'שולח…' : label}</button>
+  );
+  if (!open) return (
+    <button type="button" className="st-btn ghost" onClick={() => { setOpen(true); setMode('player'); setQ(`${child.first_name} ${child.last_name}`.trim()); }}>
+      <Icon name="search" size={18} /> חיפוש בסגלי ההתאחדות
+    </button>
+  );
   return (
     <div className="st-form" style={{ display: 'grid', gap: 8 }}>
-      <label>שם הקבוצה או המועדון<input autoFocus value={q} placeholder="למשל: הפועל רמת גן" onChange={(e) => setQ(e.target.value)} /></label>
-      {child.birth_year && <small className="st-mut">מציג קבוצות של שנתון {child.birth_year}</small>}
+      <div className="st-seg" role="tablist" aria-label="סוג חיפוש">
+        <button type="button" role="tab" aria-selected={mode === 'player'} className={mode === 'player' ? 'on' : ''}
+          onClick={() => { setMode('player'); setQ(`${child.first_name} ${child.last_name}`.trim()); }}>לפי שם השחקן</button>
+        <button type="button" role="tab" aria-selected={mode === 'team'} className={mode === 'team' ? 'on' : ''}
+          onClick={() => { setMode('team'); setQ(''); }}>לפי שם הקבוצה</button>
+      </div>
+      <label>{mode === 'player' ? 'שם השחקן כפי שמופיע בהתאחדות' : 'שם הקבוצה או המועדון'}
+        <input autoFocus value={q} placeholder={mode === 'player' ? 'שם פרטי ושם משפחה' : 'למשל: הפועל רמת גן'} onChange={(e) => setQ(e.target.value)} />
+      </label>
+      {child.birth_year && <small className="st-mut">מחפש בשנתון {child.birth_year}. הסגלים יובאו מאתר ההתאחדות.</small>}
       <ErrorLine text={error} />
-      {hits && (hits.length === 0 ? <Empty>לא נמצאה קבוצה. נסו שם אחר או שם המועדון.</Empty> : hits.slice(0, 8).map((t) => (
+      {mode === 'player' && players && (players.length === 0 ? <Empty>לא מצאנו שחקן בשם הזה. נסו לכתוב את השם אחרת, או לחפש לפי שם הקבוצה.</Empty> : players.slice(0, 8).map((x) => (
+        <div key={x.player_id + x.team_id} className="st-row">
+          <span className="grow" style={{ display: 'grid' }}>
+            <b>{x.first_name} {x.last_name}{x.from_ifa && <span className="st-tag" style={{ marginInlineStart: 6 }}>התאחדות</span>}</b>
+            <span className="st-mut">{[x.team_name, x.club_name, foundBirthLabel(x)].filter(Boolean).join(' · ') || ' '}</span>
+          </span>
+          {joinBtn(x.team_id, 'זה אני/הילד שלי')}
+        </div>
+      )))}
+      {mode === 'team' && teams && (teams.length === 0 ? <Empty>לא נמצאה קבוצה. נסו שם אחר או שם המועדון.</Empty> : teams.slice(0, 8).map((t) => (
         <div key={t.team_id} className="st-row">
           <span className="grow" style={{ display: 'grid' }}>
             <b>{t.name}</b>
             <span className="st-mut">{[t.club_name, t.city, teamYearLabel(t)].filter(Boolean).join(' · ') || ' '}</span>
           </span>
-          <button type="button" className="st-btn" style={{ minHeight: 40 }} disabled={!!busy} onClick={async () => {
-            setBusy(t.team_id);
-            setError('');
-            try {
-              await requestJoinWithChild(t.team_id, child.player_id, '');
-              setOpen(false);
-              setQ('');
-              onJoined();
-            } catch (e) {
-              const m = (e as { message?: string })?.message ?? '';
-              setError(m.includes('already linked') ? 'כבר בקבוצה הזו' : /duplicate|pending/.test(m) ? 'כבר נשלחה בקשה לקבוצה הזו' : friendly(e));
-            } finally {
-              setBusy(null);
-            }
-          }}>{busy === t.team_id ? 'שולח…' : 'הצטרפות'}</button>
+          {joinBtn(t.team_id)}
         </div>
       )))}
       <button type="button" className="st-btn plain" onClick={() => setOpen(false)}>סגירה</button>
