@@ -2,11 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
 import {
-  childProfile, ifaTeamIds, fmtDay, fmtTime, footLabel, friendly, playerAlbums, positionsFor, setPlayerProfile,
+  childProfile, fmtDay, fmtTime, footLabel, friendly, playerAlbums, positionsFor, setPlayerProfile,
   type Child, type ChildProfile, type Foot, type PlayerAlbum, type TeamEvent,
 } from '../data';
 import { findPlayers, findTeams, foundBirthLabel, requestJoinWithChild, teamYearLabel, type FoundPlayer, type FoundTeam } from '../../lib/joinApi';
-import { ifaTeamGamesUrl } from '../../lib/leagueApi';
 import {
   directionLabel, getEventRides, joinRide, leaveRide, offerRide, rideError, setRideNeed, summaryLabel,
   type EventRides, type RideDirection,
@@ -50,7 +49,6 @@ export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: (
               {t.member ? <span className="st-tag sky">מחובר</span> : <span className="st-tag muted">לא מחובר</span>}
             </div>
           ))}
-          {p.teams.map((t) => <IfaLinks key={'ifa' + t.team_id} teamId={t.team_id} name={p.teams.length > 1 ? t.name : ''} />)}
           {p.pending.map((r) => (
             <div key={r.id} className="st-row">
               <span className="grow"><b>{r.name}</b><br /><span className="st-mut">נשלחה בקשת הצטרפות</span></span>
@@ -157,29 +155,6 @@ function ProfileForm({ child, foot, sport, onSaved }: { child: Child; foot: Foot
       {msg && <span className="st-tag sky" role="status" style={{ justifySelf: 'start' }}>{msg}</span>}
       <ErrorLine text={error} />
     </form>
-  );
-}
-
-/** Links to the team's own pages on football.org.il. Nothing is fetched from the IFA site. */
-function IfaLinks({ teamId, name }: { teamId: string; name: string }) {
-  const [ids, setIds] = useState<{ team: number; season: number } | null>(null);
-  useEffect(() => {
-    let live = true;
-    ifaTeamIds(teamId).then((x) => live && setIds(x)).catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [teamId]);
-  if (!ids) return null;
-  return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      <a className="st-btn line" style={{ minHeight: 40, flex: 1 }} href={`https://www.football.org.il/team-details/?team_id=${ids.team}&season_id=${ids.season}`} target="_blank" rel="noopener noreferrer">
-        <Icon name="external" size={16} /> {name ? `${name} · ` : ''}דף הקבוצה בהתאחדות
-      </a>
-      <a className="st-btn line" style={{ minHeight: 40, flex: 1 }} href={ifaTeamGamesUrl(ids.team, ids.season)} target="_blank" rel="noopener noreferrer">
-        <Icon name="ball" size={16} /> משחקים ותוצאות
-      </a>
-    </div>
   );
 }
 
