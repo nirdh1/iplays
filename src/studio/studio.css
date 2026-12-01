@@ -269,3 +269,13 @@
   .st-tile:active, .st-btn:active { transform: scale(.98); }
 }
 .st a.st-todo, .st a.st-row, .st a.st-card { color: var(--st-ink); }
+
+/* ------------------------------------------------------------ team vs private: two kinds of training, two looks */
+.st-ev { position: relative; border-inline-start: 4px solid var(--st-line); }
+.st-ev.team { border-inline-start-color: var(--st-sky); }
+.st-ev.solo { border-inline-start-color: var(--st-vio); }
+.st-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; }
+.st-kind.team { background: var(--st-sky-soft); color: var(--st-sky); }
+.st-kind.solo { background: var(--st-vio-soft); color: var(--st-vio-ink); }
+.st-ev.off { opacity: .55; }
+.st-next2 { display: grid; gap: 12px; }
