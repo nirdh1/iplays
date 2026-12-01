@@ -10,6 +10,7 @@ import {
 import { QuickChild } from './FamilyJoin';
 import { PlayerCard } from './PlayerCard';
 import { PlayerDashboard } from './Dashboard';
+import { PlayerProfile } from './Profile';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -45,6 +46,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
     { id: 'home', label: 'בית', icon: 'home' },
     { id: 'calendar', label: 'יומן', icon: 'calendar' },
     { id: 'card', label: 'כרטיס שחקן', icon: 'card' },
+    { id: 'profile', label: 'פרופיל', icon: 'user' },
   ];
   const active = nav.some((n) => n.id === tab) ? tab : tab === 'file' ? 'card' : 'home';
 
@@ -76,7 +78,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   const first = profile?.full_name?.split(' ')[0];
   return (
     <Shell
-      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : 'יומן'}
+      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : active === 'profile' ? 'פרופיל וקבוצה' : 'יומן'}
       subtitle={active === 'home' && first ? `שלום ${first}` : undefined}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
@@ -87,12 +89,13 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
       {active !== 'calendar' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ flex: 1, minWidth: 0 }}>{(kids.length > 1 || active === 'home') && chips}</div>
-          <a className="st-chip" style={{ flex: 'none' }} href={active === 'card' ? '#studio/family/home' : '#studio/family/card'}>
+          {active !== 'profile' && <a className="st-chip" style={{ flex: 'none' }} href={active === 'card' ? '#studio/family/home' : '#studio/family/card'}>
             <Icon name="sync" size={15} /> {active === 'card' ? 'תצוגת הורה' : 'תצוגת שחקן'}
-          </a>
+          </a>}
         </div>
       )}
       {active === 'calendar' ? <FamilyCalendar sessions={sessions} onChanged={reload} />
+        : active === 'profile' ? child && <PlayerProfile key={child.player_id} child={child} onChanged={reload} />
         : active === 'card' ? child && <PlayerCard key={child.player_id} child={child} onChanged={reload} />
         : child && <FamilyHome child={child} sessions={sessions} onChanged={reload} />}
       {menu && <WorkspaceMenu current="family" onClose={() => setMenu(false)} />}

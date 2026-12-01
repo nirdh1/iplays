@@ -79,7 +79,7 @@ export function CoachDashboard({ business }: { business: Business }) {
             <div className="st-kpis">
               <Kpi label="אימונים שהתקיימו" value={String(m.held)} delta={<Delta now={m.held} before={m.heldPrev} />} />
               <Kpi label="מתאמנים פעילים" value={String(m.active)} delta={<Delta now={m.active} before={m.activePrev} unit="" abs />} />
-              <Kpi label="מתאמנים חדשים" value={m.fresh ? `+${m.fresh}` : '0'} />
+              <Kpi label="מתאמנים חדשים" value={m.fresh ? `+${m.fresh}` : '0'} delta={<Delta now={m.fresh} before={m.freshPrev} unit="" abs />} />
             </div>
             <div className="st-kpis">
               <Kpi label="נוכחות" value={m.rate != null ? `${m.rate}%` : '–'} extra={m.rate != null && <Fill value={m.rate} max={100} />} />
@@ -92,6 +92,20 @@ export function CoachDashboard({ business }: { business: Business }) {
       <div>
         {m && (
           <>
+            <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <h2 style={{ margin: 0 }}>הרשמה לאימונים</h2>
+                <Delta now={m.regs} before={m.regsPrev} label="הרשמות" />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+                <Mini value={String(m.regs)} label="הרשמות בתקופה" />
+                <Mini value={m.fill != null ? `${m.fill}%` : '–'} label="תפוסה באימונים" />
+                <Mini value={String(m.upcoming)} label="רשומים לשבועיים" />
+              </div>
+              {m.fill != null && <Fill value={m.fill} max={100} />}
+              <RegBars weeks={m.regWeeks} />
+              <span className="st-k">הרשמות חדשות בכל שבוע, 12 שבועות אחרונים. {trendText(m.regWeeks)}</span>
+            </section>
             <section className="st-card" style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h2 style={{ margin: 0 }}>6 חודשים אחרונים</h2>
@@ -167,6 +181,35 @@ function MonthBars({ months }: { months: { label: string; income: number; expens
   );
 }
 
+function Mini({ value, label }: { value: string; label: string }) {
+  return (
+    <div style={{ background: 'var(--st-bg)', borderRadius: 12, padding: '8px 6px', display: 'grid', justifyItems: 'center', textAlign: 'center' }}>
+      <b className="st-num" style={{ fontSize: 24 }}><bdi dir="ltr">{value}</bdi></b>
+      <span className="st-mut" style={{ fontSize: 12, lineHeight: 1.2 }}>{label}</span>
+    </div>
+  );
+}
+
+/** Last 4 weeks against the 4 before them. */
+function trendText(w: number[]) {
+  const a = w.slice(-4).reduce((n, x) => n + x, 0), b = w.slice(-8, -4).reduce((n, x) => n + x, 0);
+  if (!a && !b) return '';
+  if (!b) return 'מגמה: עלייה.';
+  const pct = Math.round(((a - b) / b) * 100);
+  return pct > 5 ? `מגמה: עלייה של ${pct}% בחודש האחרון.` : pct < -5 ? `מגמה: ירידה של ${-pct}% בחודש האחרון.` : 'מגמה: יציבה.';
+}
+
+function RegBars({ weeks }: { weeks: number[] }) {
+  const max = Math.max(1, ...weeks);
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 60, direction: 'ltr' }} role="img" aria-label={`הרשמות לפי שבוע: ${weeks.join(', ')}`}>
+      {weeks.map((n, k) => (
+        <i key={k} style={{ flex: 1, height: `${Math.max(4, (n / max) * 100)}%`, borderRadius: 4, background: k === weeks.length - 1 ? 'var(--st-sky)' : 'rgba(62,197,255,.35)' }} />
+      ))}
+    </div>
+  );
+}
+
 function WeekBars({ weeks }: { weeks: number[] }) {
   const max = Math.max(1, ...weeks);
   return (
@@ -195,6 +238,18 @@ function compute({ sessions, bookings, ledger }: { sessions: Session[]; bookings
     if (!f || d < f) firstSeen.set(x.player_id, d);
   });
   const fresh = [...firstSeen.values()].filter((d) => d >= from).length;
+  const freshPrev = [...firstSeen.values()].filter((d) => d >= prevFrom && d < from).length;
+  // registrations: a booking counts on the day it was made
+  const madeAt = (b: Booking) => (b.booked_at ? new Date(b.booked_at) : startOf.get(b.session_id));
+  const regs = bookings.filter((b) => inWin(madeAt(b), from, addDays(now, 1))).length;
+  const regsPrev = bookings.filter((b) => inWin(madeAt(b), prevFrom, from)).length;
+  const heldIn = done.filter((s) => inWin(new Date(s.starts_at), from, now));
+  const heldIds = new Set(heldIn.map((s) => s.id));
+  const seats = heldIn.reduce((n, s) => n + s.capacity, 0);
+  const filled = bookings.filter((b) => b.status === 'booked' && heldIds.has(b.session_id)).length;
+  const upcomingIds = new Set(sessions.filter((s) => s.status === 'scheduled' && new Date(s.starts_at) > now).map((s) => s.id));
+  const upcoming = bookings.filter((b) => b.status === 'booked' && upcomingIds.has(b.session_id)).length;
+  const regWeeks = Array.from({ length: 12 }, (_, k) => bookings.filter((b) => inWin(madeAt(b), addDays(now, -7 * (12 - k)), addDays(now, -7 * (11 - k)))).length);
   const attendances = came.filter((x) => inWin(startOf.get(x.session_id), from, now)).length;
 
   const day = (s: string) => new Date(`${s}T12:00:00`);
@@ -216,7 +271,8 @@ function compute({ sessions, bookings, ledger }: { sessions: Session[]; bookings
   return {
     held: done.filter((s) => inWin(new Date(s.starts_at), from, now)).length,
     heldPrev: done.filter((s) => inWin(new Date(s.starts_at), prevFrom, from)).length,
-    active: cur.size, activePrev: prev.size, fresh, attendances,
+    active: cur.size, activePrev: prev.size, fresh, freshPrev, attendances,
+    regs, regsPrev, fill: seats ? Math.round((filled / seats) * 100) : null, upcoming, regWeeks,
     rate: marked.length ? Math.round((marked.filter((b) => b.attendance === 'present' || b.attendance === 'late').length / marked.length) * 100) : null,
     income, expense, net: income - expense, incomePrev: sum(prevL, 'income'), byCategory, months, weeks,
     ledgerEmpty: ledger.length === 0,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
-import { Shell, Loading, ErrorLine, Empty, Fill, Jersey, Ring, Todo, type NavItem } from '../ui';
+import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSession, fmtDay, fmtTime,
@@ -12,6 +12,8 @@ import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
 import { CoachDashboard } from './Dashboard';
 import { CoachMoney } from './Money';
+import { Squad } from './Squad';
+import { SessionAlbums } from './Albums';
 import { Flow } from '../ui';
 
 const nav: NavItem[] = [
@@ -50,7 +52,7 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
   let body;
   if (active === 'calendar') body = <CoachCalendar business={business} openNew={param === 'new'} />;
   else if (active === 'players')
-    body = param && param !== 'invite' ? <TraineeCard business={business} playerId={param} /> : <Players business={business} />;
+    body = param && param !== 'invite' ? <TraineeCard business={business} playerId={param} /> : <Squad business={business} />;
   else if (active === 'money') body = <CoachMoney business={business} openNew={param === 'new'} />;
   else if (active === 'today') body = <CoachToday business={business} />;
   else body = <CoachDashboard business={business} />;
@@ -432,6 +434,7 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
         <a className="st-btn" href={`#studio/coach/live/${session.id}`}>נוכחות</a>
         {started && <a className="st-btn ghost" href={`#studio/coach/report/${session.id}`}>דוח אימון</a>}
       </div>
+      <SessionAlbums sessionId={session.id} />
       {!started && (!cancelOpen ? (
         <button type="button" className="st-btn plain" onClick={() => setCancelOpen(true)}>ביטול האימון</button>
       ) : (
@@ -518,44 +521,6 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
 }
 
 /* ------------------------------------------------------------ players */
-function Players({ business }: { business: Business }) {
-  const [list, setList] = useState<Trainee[] | null>(null);
-  const [q, setQ] = useState('');
-  const [error, setError] = useState('');
-  useEffect(() => {
-    roster(business.id).then(setList).catch(() => setError('טעינת השחקנים נכשלה'));
-  }, [business.id]);
-  const shown = (list ?? []).filter((t) => `${t.first_name} ${t.last_name} ${t.shirt_number ?? ''}`.includes(q.trim()));
-  return (
-    <div className="st-cols">
-      <div>
-        <section className="st-card">
-          <h2>{list ? `${list.length} שחקנים` : 'שחקנים'}</h2>
-          {(list?.length ?? 0) > 6 && (
-            <div className="st-form" style={{ marginBottom: 6 }}>
-              <input aria-label="חיפוש שחקן" placeholder="חיפוש לפי שם או מספר" value={q} onChange={(e) => setQ(e.target.value)} />
-            </div>
-          )}
-          <ErrorLine text={error} />
-          {!list ? <Loading /> : shown.length === 0 ? <Empty>{list.length ? 'לא נמצא' : 'עדיין אין שחקנים. שלח להורים קישור הרשמה.'}</Empty> : shown.map((t) => (
-            <a key={t.player_id} className="st-row" href={`#studio/coach/players/${t.player_id}`}>
-              <Jersey number={t.shirt_number} name={`${t.first_name} ${t.last_name}`} />
-              <span className="grow" style={{ display: 'grid' }}>
-                <b>{t.first_name} {t.last_name}</b>
-                <span className="st-mut">{[t.position, t.birth_year].filter(Boolean).join(' · ') || ' '}</span>
-              </span>
-              <Icon name="chevron" size={18} />
-            </a>
-          ))}
-        </section>
-      </div>
-      <div>
-        <InviteCard />
-      </div>
-    </div>
-  );
-}
-
 export function InviteCard() {
   return (
     <section className="st-hero st-stripes" style={{ display: 'grid', gap: 10 }}>
