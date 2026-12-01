@@ -12,6 +12,7 @@ export function Shell({
   return (
     <div className={dark ? 'st dark' : 'st'} dir="rtl">
       <nav className="st-nav" aria-label="ניווט ראשי">
+        <a className="brand" href={`#${base}`}><i>i</i>iPlays</a>
         {nav.map((n) => (
           <a key={n.id} href={`#${base}/${n.id}`} className={n.id === active ? 'on' : ''} aria-current={n.id === active ? 'page' : undefined}>
             <Icon name={n.icon} size={24} />
@@ -36,10 +37,10 @@ export function Shell({
 }
 
 /** Full-screen step (setup, live check-in, report): no navigation, one job. */
-export function Flow({ back, label, right, dark, children }: { back?: string; label?: string; right?: ReactNode; dark?: boolean; children: ReactNode }) {
+export function Flow({ back, label, right, dark, wide, children }: { back?: string; label?: string; right?: ReactNode; dark?: boolean; wide?: boolean; children: ReactNode }) {
   return (
     <div className={dark ? 'st dark st-live' : 'st'} dir="rtl">
-      <div className="st-flow">
+      <div className={wide ? 'st-flow wide' : 'st-flow'}>
         <div className="bar">
           {back ? (
             <a className="back" href={back} aria-label="חזרה"><Icon name="back" size={22} /></a>

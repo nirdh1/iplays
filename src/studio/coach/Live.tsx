@@ -64,7 +64,7 @@ export function LiveCheckin({ business, sessionId }: { business: Business; sessi
   const count = (k: string) => (rows ?? []).filter((r) => r.attendance === k).length;
   const started = s ? new Date(s.starts_at) <= new Date() : false;
   return (
-    <Flow back="#studio/coach/today" label={undefined} right={started ? <Clock from={s!.starts_at} /> : <span style={{ width: 44 }} />}>
+    <Flow wide back="#studio/coach/today" label={undefined} right={started ? <Clock from={s!.starts_at} /> : <span style={{ width: 44 }} />}>
       <ErrorLine text={error || fail} />
       {!rows || !s ? <Loading /> : (
         <div className="st-live" style={{ display: 'contents' }}>

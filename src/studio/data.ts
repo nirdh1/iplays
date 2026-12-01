@@ -140,6 +140,48 @@ export const familySessions = () => must<OpenSession[]>(db().rpc('parent_coachin
 export const book = (session: string, player: string, on: boolean) =>
   must<null>(db().rpc('set_coaching_booking', { p_session: session, p_player: player, p_book: on }));
 
+/* ------------------------------------------------------------ player profile, team, rides */
+export type Foot = 'right' | 'left' | 'both';
+export const footLabel: Record<Foot, string> = { right: 'ימין', left: 'שמאל', both: 'שתי הרגליים' };
+/** Same lists as position_list() in the database. Other sports: free text. */
+export const positionsFor = (sport: string | null | undefined): string[] =>
+  sport === 'basketball' ? ['רכז', 'קלע', 'סמול פורוורד', 'פאוור פורוורד', 'סנטר']
+    : sport === 'football' || !sport ? ['שוער', 'בלם', 'מגן ימני', 'מגן שמאלי', 'קשר אחורי', 'קשר מרכזי', 'קשר התקפי', 'כנף ימין', 'כנף שמאל', 'חלוץ']
+    : [];
+/** Football lines for the coach's squad mix. */
+export function lineOf(position: string): 'gk' | 'def' | 'mid' | 'att' | null {
+  const p = position.trim();
+  if (!p) return null;
+  if (p.includes('שוער')) return 'gk';
+  if (/בלם|מגן|הגנה/.test(p)) return 'def';
+  if (/קשר|רכז/.test(p)) return 'mid';
+  if (/חלוץ|כנף|התקפה|קלע|פורוורד|סנטר/.test(p)) return 'att';
+  return null;
+}
+export type ProfileTeam = { team_id: string; name: string; club: string | null; sport: string; age_group: string; member: boolean };
+export type TeamEvent = {
+  kind: 'training' | 'match'; id: string; team_id: string; team_name: string; title: string; starts_at: string; venue: string;
+  drivers: number; free_seats: number; needs: number; seated: boolean; needs_ride: boolean;
+};
+export type ChildProfile = { strong_foot: Foot | null; teams: ProfileTeam[]; pending: { id: string; team_id: string; name: string }[]; events: TeamEvent[] };
+export const childProfile = (player: string) => must<ChildProfile>(db().rpc('studio_child_profile', { p_player: player }));
+export const setPlayerProfile = (player: string, num: number | null, position: string, foot: Foot | null) =>
+  must<null>(db().rpc('studio_set_player_profile', { p_player: player, p_number: num, p_position: position, p_strong_foot: foot }));
+
+export type RosterProfile = { player_id: string; strong_foot: Foot | null; secondary_positions: string[]; team_names: string[]; sport: string | null };
+export const rosterProfile = (business: string) => must<RosterProfile[]>(db().rpc('studio_roster_profile', { p_business: business }));
+export type RosterGame = { player_id: string; match_id: string; team_name: string; starts_at: string; opponent: string; home: boolean; competition: string };
+export const rosterGames = (business: string, days = 14) => must<RosterGame[]>(db().rpc('studio_roster_games', { p_business: business, p_days: days }));
+
+/* ------------------------------------------------------------ training photo albums (links only) */
+export type SessionAlbum = { id: string; session_id: string; title: string; provider: string; url: string; created_at: string };
+export type PlayerAlbum = { id: string; session_id: string; session_title: string; starts_at: string; title: string; provider: string; url: string };
+export const sessionAlbums = (session: string) => must<SessionAlbum[]>(db().rpc('studio_session_albums', { p_session: session }));
+export const playerAlbums = (player: string) => must<PlayerAlbum[]>(db().rpc('studio_player_albums', { p_player: player }));
+export const addSessionAlbum = (session: string, title: string, provider: string, url: string, consentVersion: string) =>
+  must<string>(db().rpc('studio_add_session_album', { p_session: session, p_title: title, p_provider: provider, p_url: url, p_consent: true, p_consent_version: consentVersion }));
+export const removeSessionAlbum = (album: string) => must<null>(db().rpc('studio_remove_session_album', { p_album: album }));
+
 /* ------------------------------------------------------------ training report */
 /** Coach-recorded objective tests. Lower is better for times. Never body measurements. */
 export const measures: { title: string; unit: string }[] = [

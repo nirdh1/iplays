@@ -71,7 +71,7 @@ function Row({ e, title, who, onDeleted }: { e: LedgerEntry; title: string; who:
         <b>{title}{who ? ` · ${who}` : ''}</b>
         <span className="st-mut">{new Date(`${e.occurred_on}T12:00:00`).toLocaleDateString('he-IL')}{e.note ? ` · ${e.note}` : ''}</span>
       </span>
-      <b className="st-num" style={{ fontSize: 20, color: inc ? 'var(--st-sky)' : '#ff8f9a' }}>{inc ? '+' : '−'}{money(e.amount)}</b>
+      <b className="st-num" style={{ fontSize: 20, color: inc ? 'var(--st-sky)' : '#ff8f9a' }}><bdi dir="ltr">{inc ? '+' : '−'}{money(e.amount)}</bdi></b>
       {ask ? (
         <button type="button" className="st-btn line" style={{ minHeight: 36, padding: '0 10px' }} disabled={busy}
           onClick={async () => { setBusy(true); try { await deleteLedger(e.id); onDeleted(); } finally { setBusy(false); } }}>מחק</button>
