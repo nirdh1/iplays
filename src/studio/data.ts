@@ -173,12 +173,6 @@ export const rosterProfile = (business: string) => must<RosterProfile[]>(db().rp
 export type RosterGame = { player_id: string; match_id: string; team_name: string; starts_at: string; opponent: string; home: boolean; competition: string };
 export const rosterGames = (business: string, days = 14) => must<RosterGame[]>(db().rpc('studio_roster_games', { p_business: business, p_days: days }));
 
-/** The team's ids on football.org.il, or null when the team is not in the IFA catalog. */
-export const ifaTeamIds = async (team: string) => {
-  const rows = await must<{ ifa_team_id: number; ifa_season_id: number }[]>(db().rpc('team_ifa_link', { p_team: team }));
-  return rows[0] ? { team: rows[0].ifa_team_id, season: rows[0].ifa_season_id } : null;
-};
-
 /* ------------------------------------------------------------ team schedule (next to private sessions) */
 export type TeamItem = TeamEvent & { player_id: string; first_name: string; minutes: number; canceled: boolean; absent: boolean };
 export const familyTeamEvents = (days = 21) => must<TeamItem[]>(db().rpc('studio_family_team_events', { p_days: days }));
