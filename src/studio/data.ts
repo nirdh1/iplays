@@ -173,6 +173,13 @@ export const rosterProfile = (business: string) => must<RosterProfile[]>(db().rp
 export type RosterGame = { player_id: string; match_id: string; team_name: string; starts_at: string; opponent: string; home: boolean; competition: string };
 export const rosterGames = (business: string, days = 14) => must<RosterGame[]>(db().rpc('studio_roster_games', { p_business: business, p_days: days }));
 
+/* ------------------------------------------------------------ team schedule (next to private sessions) */
+export type TeamItem = TeamEvent & { player_id: string; first_name: string; minutes: number; canceled: boolean; absent: boolean };
+export const familyTeamEvents = (days = 21) => must<TeamItem[]>(db().rpc('studio_family_team_events', { p_days: days }));
+/** 'range' = still absent because of a longer report (e.g. a vacation). */
+export const setTeamAttendance = (player: string, kind: 'training' | 'match', event: string, coming: boolean) =>
+  must<'ok' | 'range'>(db().rpc('studio_set_team_attendance', { p_player: player, p_kind: kind, p_event: event, p_coming: coming }));
+
 /* ------------------------------------------------------------ training photo albums (links only) */
 export type SessionAlbum = { id: string; session_id: string; title: string; provider: string; url: string; created_at: string };
 export type PlayerAlbum = { id: string; session_id: string; session_title: string; starts_at: string; title: string; provider: string; url: string };

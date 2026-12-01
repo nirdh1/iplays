@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
-import { Shell, Loading, ErrorLine, Empty, Flow, Jersey, type NavItem } from '../ui';
+import { Shell, Loading, ErrorLine, Empty, Flow, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  book, devFor, familySessions, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay, setTaskDone, tasksFor,
-  type Child, type DevEntry, type HomeTask, type OpenSession,
+  book, devFor, familySessions, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
+  setTaskDone, setTeamAttendance, tasksFor,
+  type Child, type DevEntry, type HomeTask, type OpenSession, type TeamItem,
 } from '../data';
 import { QuickChild } from './FamilyJoin';
 import { PlayerCard } from './PlayerCard';
@@ -33,6 +34,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   const [kids, setKids] = useState<Child[] | null>(null);
   const [childId, setChildId] = useState<string | null>(readChild());
   const [sessions, setSessions] = useState<OpenSession[] | null>(null);
+  const [team, setTeam] = useState<TeamItem[]>([]);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
   const [rev, setRev] = useState(0);
@@ -40,6 +42,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   useEffect(() => {
     myChildren().then(setKids).catch(() => setError('טעינת הפרופילים נכשלה'));
     familySessions().then(setSessions).catch(() => setError('טעינת האימונים נכשלה'));
+    familyTeamEvents(28).then(setTeam).catch(() => setTeam([]));
   }, [rev]);
   const child = kids?.find((k) => k.player_id === childId) ?? kids?.[0] ?? null;
   const nav: NavItem[] = [
@@ -94,10 +97,10 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
           </a>}
         </div>
       )}
-      {active === 'calendar' ? <FamilyCalendar sessions={sessions} onChanged={reload} />
+      {active === 'calendar' ? <FamilyCalendar sessions={sessions} team={team} onChanged={reload} />
         : active === 'profile' ? child && <PlayerProfile key={child.player_id} child={child} onChanged={reload} />
         : active === 'card' ? child && <PlayerCard key={child.player_id} child={child} onChanged={reload} />
-        : child && <FamilyHome child={child} sessions={sessions} onChanged={reload} />}
+        : child && <FamilyHome child={child} sessions={sessions} team={team} onChanged={reload} />}
       {menu && <WorkspaceMenu current="family" onClose={() => setMenu(false)} />}
     </Shell>
   );
@@ -162,7 +165,7 @@ function whenLabel(iso: string) {
   return fmtDay(iso);
 }
 
-function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: OpenSession[] | null; onChanged: () => void }) {
+function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessions: OpenSession[] | null; team: TeamItem[]; onChanged: () => void }) {
   const [tasks, setTasks] = useState<HomeTask[] | null>(null);
   const [dev, setDev] = useState<DevEntry[] | null>(null);
   useEffect(() => {
@@ -173,6 +176,7 @@ function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: Op
   }, [child.player_id]);
   const mine = useMemo(() => (sessions ?? []).filter((s) => s.player_id === child.player_id), [sessions, child.player_id]);
   const next = mine.find((s) => s.is_booked);
+  const nextTeam = team.find((e) => e.player_id === child.player_id && !e.canceled && new Date(e.starts_at).getTime() > Date.now() - 2 * 3600e3);
   const open = mine.filter((s) => !s.is_booked).slice(0, 5);
   const todo = (tasks ?? []).filter((t) => !t.done).slice(0, 4);
   const report = (dev ?? []).find((d) => d.kind === 'feedback' && d.title.startsWith(REPORT_PREFIX)) ?? (dev ?? []).find((d) => d.kind === 'feedback');
@@ -186,28 +190,45 @@ function FamilyHome({ child, sessions, onChanged }: { child: Child; sessions: Op
     <div className="st-cols">
       <div>
         <PlayerDashboard child={child} dev={dev} tasks={tasks} />
-        {next ? (
-          <section className="st-hero" style={{ display: 'grid', gap: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-              <div style={{ display: 'grid', gap: 4 }}>
-                <span className="st-tag sky" style={{ justifySelf: 'start' }}>{whenLabel(next.starts_at)}</span>
-                <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
-                <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue} · {next.business_name}</span>
+        <div className="st-next2">
+          {[
+            { k: 'team' as const, at: nextTeam?.starts_at },
+            { k: 'solo' as const, at: next?.starts_at },
+          ].sort((x, y) => (x.at ?? '9') < (y.at ?? '9') ? -1 : 1).map(({ k }) => k === 'team' ? (
+            nextTeam ? <TeamHero key="team" e={nextTeam} onChanged={onChanged} /> : (
+              <section key="team" className="st-card st-ev team" style={{ display: 'grid', gap: 6 }}>
+                <span className="st-kind team" style={{ justifySelf: 'start' }}><Icon name="shield" size={13} /> קבוצה</span>
+                <b>אין אימון או משחק קבוצתי קרוב{who}</b>
+                <a href="#studio/family/profile" style={{ fontSize: 14, fontWeight: 700 }}>{child.team_names.length ? 'לפרטי הקבוצה' : 'חיבור לקבוצה ←'}</a>
+              </section>
+            )
+          ) : next ? (
+            <section key="solo" className="st-hero vio" style={{ display: 'grid', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <span className="st-kind solo" style={{ background: 'rgba(0,0,0,.3)', color: '#d9ccff' }}><Icon name="whistle" size={13} /> אימון אישי</span>
+                    <span className="st-tag sky">{whenLabel(next.starts_at)}</span>
+                  </div>
+                  <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
+                  <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue} · {next.business_name}</span>
+                </div>
+                <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>
               </div>
-              <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
-                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>
-            </div>
-            <Attend s={next} onChanged={onChanged} />
-          </section>
-        ) : (
-          <section className="st-hero">
-            <div className="st-big">אין אימון קרוב{who}</div>
-            <small>{mine.length ? 'אפשר להירשם לאחד האימונים כאן למטה.' : 'כשהמאמן ישלח קישור, האימונים שלו יופיעו כאן.'}</small>
-          </section>
-        )}
+              <Attend s={next} onChanged={onChanged} />
+            </section>
+          ) : (
+            <section key="solo" className="st-card st-ev solo" style={{ display: 'grid', gap: 6 }}>
+              <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} /> אימון אישי</span>
+              <b>אין אימון אישי קרוב{who}</b>
+              <span className="st-mut">{mine.length ? 'אפשר להירשם לאחד האימונים כאן למטה.' : 'כשהמאמן ישלח קישור, האימונים שלו יופיעו כאן.'}</span>
+            </section>
+          ))}
+        </div>
         {open.length > 0 && (
           <section className="st-sec">
-            <h2>פתוח להרשמה</h2>
+            <h2>אימונים אישיים פתוחים להרשמה</h2>
             {open.map((s) => {
               const left = s.capacity - s.booked;
               return (
@@ -294,22 +315,116 @@ function TaskRow({ t, onDone }: { t: HomeTask; onDone: () => void }) {
   );
 }
 
-function FamilyCalendar({ sessions, onChanged }: { sessions: OpenSession[] | null; onChanged: () => void }) {
+type Filter = 'all' | 'team' | 'solo';
+type CalItem = { type: 'team'; at: string; e: TeamItem } | { type: 'solo'; at: string; s: OpenSession };
+
+function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[] | null; team: TeamItem[]; onChanged: () => void }) {
+  const [filter, setFilter] = useState<Filter>('all');
   if (!sessions) return <Loading />;
-  const booked = sessions.filter((s) => s.is_booked);
+  const items: CalItem[] = [
+    ...team.map((e) => ({ type: 'team' as const, at: e.starts_at, e })),
+    ...sessions.filter((s) => s.is_booked).map((s) => ({ type: 'solo' as const, at: s.starts_at, s })),
+  ].filter((x) => filter === 'all' || x.type === filter).sort((a, b) => (a.at < b.at ? -1 : 1));
+  const days = items.reduce((m, x) => {
+    const k = new Date(x.at).toDateString();
+    m.set(k, [...(m.get(k) ?? []), x]);
+    return m;
+  }, new Map<string, CalItem[]>());
+  const counts = { team: team.length, solo: sessions.filter((s) => s.is_booked).length };
   return (
-    <section className="st-card">
-      <h2>האימונים שנרשמתם אליהם</h2>
-      {booked.length === 0 ? <Empty>אין הרשמות קרובות</Empty> : booked.map((s) => (
-        <div key={s.session_id + s.player_id} className="st-row" style={{ flexWrap: 'wrap' }}>
-          <Jersey number={null} name={s.player_name} />
-          <span className="grow" style={{ display: 'grid' }}>
-            <b>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
-            <span className="st-mut">{s.player_name.split(' ')[0]} · {s.title} · {s.venue}</span>
-          </span>
-          <BookButton s={s} onChanged={onChanged} label="ביטול" className="st-btn line" />
-        </div>
+    <div style={{ display: 'grid', gap: 12, maxWidth: 820 }}>
+      <div className="st-seg" role="tablist" aria-label="סוג אימון">
+        {([['all', 'הכל'], ['team', `קבוצה · ${counts.team}`], ['solo', `אישי · ${counts.solo}`]] as [Filter, string][]).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <span className="st-kind team"><Icon name="shield" size={13} /> קבוצה: אימונים ומשחקים של הקבוצה</span>
+        <span className="st-kind solo"><Icon name="whistle" size={13} /> אישי: אימונים אצל המאמן האישי</span>
+      </div>
+      {items.length === 0 ? (
+        <section className="st-card"><Empty>{filter === 'team' ? 'אין אימונים או משחקים של הקבוצה בארבעת השבועות הקרובים. מחברים קבוצה בלשונית פרופיל.' : filter === 'solo' ? 'אין הרשמות קרובות לאימונים אישיים' : 'אין אימונים קרובים'}</Empty></section>
+      ) : [...days.entries()].map(([k, list]) => (
+        <section key={k} className="st-sec" style={{ display: 'grid', gap: 8 }}>
+          <h2 style={{ margin: 0 }}>{sameDay(new Date(list[0].at), new Date()) ? 'היום' : fmtDay(list[0].at)}</h2>
+          {list.map((x) => x.type === 'team' ? <TeamRow key={'t' + x.e.kind + x.e.id + x.e.player_id} e={x.e} onChanged={onChanged} /> : (
+            <div key={'s' + x.s.session_id + x.s.player_id} className="st-card st-ev solo" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(x.s.starts_at)}</b>
+              <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
+                <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} /> אישי · {x.s.business_name}</span>
+                <b>{x.s.title}</b>
+                <span className="st-mut">{x.s.player_name.split(' ')[0]} · {x.s.venue}</span>
+              </span>
+              <BookButton s={x.s} onChanged={onChanged} label="ביטול" className="st-btn line" />
+            </div>
+          ))}
+        </section>
       ))}
+    </div>
+  );
+}
+
+function TeamRow({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
+  return (
+    <div className={e.canceled ? 'st-card st-ev team off' : 'st-card st-ev team'} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(e.starts_at)}</b>
+      <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
+        <span className="st-kind team" style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'ball' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'קבוצה'} · {e.team_name}</span>
+        <b>{e.title}</b>
+        <span className="st-mut">{[e.first_name, e.venue, e.drivers ? `${e.drivers} טרמפים` : e.needs ? `${e.needs} מחפשים טרמפ` : ''].filter(Boolean).join(' · ')}</span>
+      </span>
+      {e.canceled ? <span className="st-tag red">בוטל</span> : <TeamAttend e={e} onChanged={onChanged} compact />}
+    </div>
+  );
+}
+
+/** Coming / not coming to a team training or game. The team's coach sees it as an absence report. */
+function TeamAttend({ e, onChanged, compact }: { e: TeamItem; onChanged: () => void; compact?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const set = async (coming: boolean) => {
+    setBusy(true);
+    setError('');
+    try {
+      const r = await setTeamAttendance(e.player_id, e.kind, e.id, coming);
+      if (r === 'range') setError('יש דיווח היעדרות לכמה ימים (למשל חופשה). אפשר לשנות אותו באפליקציית הקבוצה.');
+      onChanged();
+    } catch (x) {
+      setError(friendly(x));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ display: 'grid', gap: 4, minWidth: compact ? 200 : undefined, flex: compact ? 'none' : undefined }}>
+      <div className="st-seg" role="group" aria-label="הגעה">
+        <button type="button" className={!e.absent ? 'yes' : ''} aria-pressed={!e.absent} disabled={busy} onClick={() => e.absent && set(true)}><Icon name="check" size={16} /> מגיע</button>
+        <button type="button" className={e.absent ? 'no' : ''} aria-pressed={e.absent} disabled={busy} onClick={() => !e.absent && set(false)}>{busy ? 'מעדכן…' : 'לא מגיע'}</button>
+      </div>
+      <ErrorLine text={error} />
+    </div>
+  );
+}
+
+function TeamHero({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
+  return (
+    <section className="st-hero" style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+        <div style={{ display: 'grid', gap: 6 }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <span className="st-kind team" style={{ background: 'rgba(0,0,0,.3)', color: '#9fe3ff' }}><Icon name={e.kind === 'match' ? 'ball' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'}</span>
+            <span className="st-tag sky">{whenLabel(e.starts_at)}</span>
+          </div>
+          <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(e.starts_at)}</span> · {e.title}</b>
+          <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="shield" size={15} />{e.team_name}{e.venue ? ` · ${e.venue}` : ''}</span>
+        </div>
+        {e.venue && <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
+          href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>}
+      </div>
+      <TeamAttend e={e} onChanged={onChanged} />
+      <a href="#studio/family/profile" style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#9fe3ff', fontWeight: 700, fontSize: 14 }}>
+        <Icon name="car" size={16} /> {e.seated ? 'יש לכם טרמפ' : e.drivers ? `${e.drivers} הורים נוסעים · ${e.free_seats} מקומות פנויים` : e.needs_ride ? 'ביקשתם טרמפ' : 'טרמפים עם חברי הקבוצה'}
+      </a>
     </section>
   );
 }
