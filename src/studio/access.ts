@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-/**
- * Team parts inside the studio (team trainings and games, rides, joining a team,
- * IFA links). Off for now: the studio is focused on the player and the private
- * coach. Turning it back on is this one line; no data was removed.
- */
-export const TEAM_IN_STUDIO = false;
-
 export type StudioAccess = 'yes' | 'no' | 'checking';
 
 /** Staging/dev builds can open the shells for everyone with VITE_STUDIO=1. */

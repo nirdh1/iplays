@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
-import { TEAM_IN_STUDIO } from '../access';
 import {
   childProfile, ifaTeamIds, fmtDay, fmtTime, footLabel, friendly, playerAlbums, positionsFor, setPlayerProfile,
   type Child, type ChildProfile, type Foot, type PlayerAlbum, type TeamEvent,
@@ -36,7 +35,6 @@ export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: (
     <div className="st-cols">
       <div>
         <ProfileForm child={child} foot={p.strong_foot} sport={sport} onSaved={() => { onChanged(); reload(); }} />
-        {TEAM_IN_STUDIO && (
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <h2 style={{ margin: 0 }}>הקבוצה {who}</h2>
           {p.teams.length === 0 && p.pending.length === 0 && (
@@ -61,10 +59,8 @@ export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: (
           ))}
           <JoinTeam child={child} sport={p.teams.length ? sport : null} onJoined={reload} />
         </section>
-        )}
       </div>
       <div>
-        {TEAM_IN_STUDIO && (
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Icon name="car" size={20} />
@@ -77,7 +73,6 @@ export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: (
           ) : p.events.map((e) => <RideRow key={e.kind + e.id} e={e} child={child} onChanged={reload} />)}
           <small className="st-mut">רק חברי הקבוצה רואים את הטרמפים. ילדים מופיעים בשם פרטי בלבד.</small>
         </section>
-        )}
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Icon name="photo" size={20} />
