@@ -38,7 +38,7 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
 function Welcome() {
   const pick = (w: Workspace) => {
     rememberWorkspace(w);
-    window.location.hash = w === 'team' ? 'home' : `studio/${w}`;
+    window.location.hash = `studio/${w}`;
   };
   return (
     <div className="st" dir="rtl">
@@ -83,14 +83,13 @@ function Welcome() {
           <span style={{ flex: 1, minHeight: 12 }} />
           <button type="button" className="st-btn big" onClick={() => pick('coach')}>אני מאמן, בוא נתחיל</button>
           <button type="button" className="st-btn big line-dark" onClick={() => pick('family')}>אני הורה או שחקן</button>
-          <button type="button" className="st-btn plain" style={{ color: '#aeb6ce' }} onClick={() => pick('team')}>לאפליקציית הקבוצה</button>
         </div>
       </div>
     </div>
   );
 }
 
-/** Avatar menu shared by both shells: switch workspace, back to the team app, sign out. */
+/** Avatar menu shared by both shells: switch workspace, own details, sign out. The team app is not linked from here for now. */
 export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family'; onClose: () => void }) {
   const { signOut } = useAuth();
   const go = (hash: string, w?: Workspace) => {
@@ -103,7 +102,6 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         {current !== 'coach' && <button type="button" onClick={() => go('studio/coach', 'coach')}>מעבר לסביבת המאמן</button>}
         {current !== 'family' && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
-        <button type="button" onClick={() => go('home', 'team')}>אפליקציית הקבוצה</button>
         <button type="button" onClick={() => go('me')}>הפרטים שלי</button>
         <button type="button" onClick={() => go('feedback')}>צור קשר · דיווח על תקלה</button>
         <button type="button" onClick={() => void signOut()}>יציאה</button>

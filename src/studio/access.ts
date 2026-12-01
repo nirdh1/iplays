@@ -32,7 +32,7 @@ const WS_KEY = 'iplays.studio.workspace';
 export function lastWorkspace(): Workspace | null {
   try {
     const v = localStorage.getItem(WS_KEY);
-    return v === 'coach' || v === 'family' || v === 'team' ? v : null;
+    return v === 'coach' || v === 'family' ? v : null;
   } catch {
     return null;
   }

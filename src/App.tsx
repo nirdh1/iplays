@@ -43,7 +43,7 @@ import { useOsAccess } from './os/useOsAccess';
 import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
 import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
 import { PrivateCoachParent } from './screens/PrivateCoachParent';
-import { isStudioHash, lastWorkspace, useStudioAccess } from './studio/access';
+import { isStudioHash, useStudioAccess } from './studio/access';
 import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
@@ -156,7 +156,8 @@ export function App() {
   }, [ready]);
 
   // iPlays Studio (new coach / family shells): pilot accounts land there from
-  // the bare address, unless they last chose the team app.
+  // the bare address. The team app is disconnected from the studio for now, so a
+  // remembered 'team' choice no longer keeps them there.
   const studioAccess = useStudioAccess(auth.session?.user.id);
   const [studioRoute, setStudioRoute] = useState(isStudioHash(window.location.hash));
   useEffect(() => {
@@ -169,7 +170,7 @@ export function App() {
     if (studioAccess !== 'yes' || studioLanded.current) return;
     studioLanded.current = true;
     const h = window.location.hash;
-    if ((h === '' || h === '#' || h === '#home') && lastWorkspace() !== 'team') window.location.replace('#studio');
+    if (h === '' || h === '#' || h === '#home') window.location.replace('#studio');
   }, [studioAccess]);
 
   // Signed-in users who open another team's invite link join it directly.
