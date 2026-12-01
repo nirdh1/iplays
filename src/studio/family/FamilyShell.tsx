@@ -12,6 +12,7 @@ import { QuickChild } from './FamilyJoin';
 import { PlayerCard } from './PlayerCard';
 import { PlayerDashboard } from './Dashboard';
 import { PlayerProfile } from './Profile';
+import { TEAM_IN_STUDIO } from '../access';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -42,7 +43,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   useEffect(() => {
     myChildren().then(setKids).catch(() => setError('טעינת הפרופילים נכשלה'));
     familySessions().then(setSessions).catch(() => setError('טעינת האימונים נכשלה'));
-    familyTeamEvents(28).then(setTeam).catch(() => setTeam([]));
+    if (TEAM_IN_STUDIO) familyTeamEvents(28).then(setTeam).catch(() => setTeam([]));
   }, [rev]);
   const child = kids?.find((k) => k.player_id === childId) ?? kids?.[0] ?? null;
   const nav: NavItem[] = [
@@ -81,7 +82,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   const first = profile?.full_name?.split(' ')[0];
   return (
     <Shell
-      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : active === 'profile' ? 'פרופיל וקבוצה' : 'יומן'}
+      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : active === 'profile' ? 'פרופיל' : 'יומן'}
       subtitle={active === 'home' && first ? `שלום ${first}` : undefined}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
@@ -194,7 +195,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
           {[
             { k: 'team' as const, at: nextTeam?.starts_at },
             { k: 'solo' as const, at: next?.starts_at },
-          ].sort((x, y) => (x.at ?? '9') < (y.at ?? '9') ? -1 : 1).map(({ k }) => k === 'team' ? (
+          ].filter((x) => TEAM_IN_STUDIO || x.k !== 'team').sort((x, y) => (x.at ?? '9') < (y.at ?? '9') ? -1 : 1).map(({ k }) => k === 'team' ? (
             nextTeam ? <TeamHero key="team" e={nextTeam} onChanged={onChanged} /> : (
               <section key="team" className="st-card st-ev team" style={{ display: 'grid', gap: 6 }}>
                 <span className="st-kind team" style={{ justifySelf: 'start' }}><Icon name="shield" size={13} /> קבוצה</span>
@@ -333,6 +334,8 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
   const counts = { team: team.length, solo: sessions.filter((s) => s.is_booked).length };
   return (
     <div style={{ display: 'grid', gap: 12, maxWidth: 820 }}>
+      {TEAM_IN_STUDIO && (
+        <>
       <div className="st-seg" role="tablist" aria-label="סוג אימון">
         {([['all', 'הכל'], ['team', `קבוצה · ${counts.team}`], ['solo', `אישי · ${counts.solo}`]] as [Filter, string][]).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
@@ -342,6 +345,8 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
         <span className="st-kind team"><Icon name="shield" size={13} /> קבוצה: אימונים ומשחקים של הקבוצה</span>
         <span className="st-kind solo"><Icon name="whistle" size={13} /> אישי: אימונים אצל המאמן האישי</span>
       </div>
+        </>
+      )}
       {items.length === 0 ? (
         <section className="st-card"><Empty>{filter === 'team' ? 'אין אימונים או משחקים של הקבוצה בארבעת השבועות הקרובים. מחברים קבוצה בלשונית פרופיל.' : filter === 'solo' ? 'אין הרשמות קרובות לאימונים אישיים' : 'אין אימונים קרובים'}</Empty></section>
       ) : [...days.entries()].map(([k, list]) => (

@@ -14,12 +14,20 @@ const lines = [
   { id: 'att', label: 'התקפה', color: '#ff8f9a' },
 ] as const;
 
-type Data = { list: Trainee[]; prof: Map<string, RosterProfile>; games: RosterGame[]; sessions: Session[]; bookings: Booking[] };
+type Data = { list: Trainee[]; prof: Map<string, RosterProfile>; games: RosterGame[]; sessions: Session[]; bookings: Booking[]; came: Map<string, { n: number; last: number }> };
+type Line = 'all' | 'gk' | 'def' | 'mid' | 'att' | 'none';
+type Sort = 'name' | 'number' | 'attendance';
 
 /** The coach's squad: who plays where, strong foot, who is coming next, and when they play with their teams. */
 export function Squad({ business }: { business: Business }) {
   const [d, setD] = useState<Data | null>(null);
   const [q, setQ] = useState('');
+  const [line, setLine] = useState<Line>('all');
+  const [year, setYear] = useState<number | 0>(0);
+  const [foot, setFoot] = useState<'' | 'right' | 'left' | 'both'>('');
+  const [gameSoon, setGameSoon] = useState(false);
+  const [away, setAway] = useState(false);
+  const [sort, setSort] = useState<Sort>('name');
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
@@ -29,11 +37,21 @@ export function Squad({ business }: { business: Business }) {
         roster(business.id),
         rosterProfile(business.id).catch(() => [] as RosterProfile[]),
         rosterGames(business.id, 14).catch(() => [] as RosterGame[]),
-        sessionsBetween(business.id, addDays(now, -1), addDays(now, 14)),
+        sessionsBetween(business.id, addDays(now, -60), addDays(now, 14)),
       ]);
-      const upcoming = sessions.filter((s) => s.status === 'scheduled' && new Date(s.ends_at) > now);
-      const bookings = await bookingsFor(business.id, upcoming.map((s) => s.id));
-      if (live) setD({ list, prof: new Map(prof.map((p) => [p.player_id, p])), games, sessions: upcoming, bookings });
+      const live2 = sessions.filter((s) => s.status === 'scheduled');
+      const upcoming = live2.filter((s) => new Date(s.ends_at) > now);
+      const all = await bookingsFor(business.id, live2.map((s) => s.id));
+      const startOf = new Map(live2.map((s) => [s.id, new Date(s.starts_at).getTime()]));
+      const came = new Map<string, { n: number; last: number }>();
+      all.forEach((b) => {
+        if (b.status !== 'booked' || (b.attendance !== 'present' && b.attendance !== 'late')) return;
+        const t = startOf.get(b.session_id) ?? 0;
+        const c = came.get(b.player_id) ?? { n: 0, last: 0 };
+        came.set(b.player_id, { n: c.n + 1, last: Math.max(c.last, t) });
+      });
+      const upIds = new Set(upcoming.map((s) => s.id));
+      if (live) setD({ list, prof: new Map(prof.map((p) => [p.player_id, p])), games, sessions: upcoming, bookings: all.filter((b) => upIds.has(b.session_id)), came });
     })().catch(() => live && setError('טעינת הסגל נכשלה'));
     return () => {
       live = false;
@@ -66,7 +84,20 @@ export function Squad({ business }: { business: Business }) {
     const t = d.list.find((x) => x.player_id === id);
     return t ? `${t.first_name} ${t.last_name}`.trim() : '';
   };
-  const shown = d.list.filter((t) => `${t.first_name} ${t.last_name} ${t.shirt_number ?? ''} ${t.position}`.includes(q.trim()));
+  const needle = q.trim();
+  const weekAhead = Date.now() + 7 * 864e5;
+  const awayCut = Date.now() - 21 * 864e5;
+  const shown = d.list
+    .filter((t) => !needle || `${t.first_name} ${t.last_name} ${t.shirt_number ?? ''} ${t.position} ${d.prof.get(t.player_id)?.team_names.join(' ') ?? ''}`.includes(needle))
+    .filter((t) => line === 'all' || (line === 'none' ? !lineOf(t.position) : lineOf(t.position) === line))
+    .filter((t) => !year || t.birth_year === year)
+    .filter((t) => !foot || d.prof.get(t.player_id)?.strong_foot === foot)
+    .filter((t) => !gameSoon || d.games.some((g) => g.player_id === t.player_id && new Date(g.starts_at).getTime() < weekAhead))
+    .filter((t) => !away || (d.came.get(t.player_id)?.last ?? 0) < awayCut)
+    .sort((a, b) => sort === 'number' ? (a.shirt_number ?? 999) - (b.shirt_number ?? 999)
+      : sort === 'attendance' ? (d.came.get(b.player_id)?.n ?? 0) - (d.came.get(a.player_id)?.n ?? 0)
+      : `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`, 'he'));
+  const filtered = line !== 'all' || !!year || !!foot || gameSoon || away || !!needle;
   const total = d.list.length;
 
   return (
@@ -145,10 +176,38 @@ export function Squad({ business }: { business: Business }) {
         )}
 
         <section className="st-card">
-          <h2>{total ? `${total} שחקנים` : 'שחקנים'}</h2>
-          {total > 6 && (
-            <div className="st-form" style={{ marginBottom: 6 }}>
-              <input aria-label="חיפוש שחקן" placeholder="חיפוש לפי שם, מספר או עמדה" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+            <h2 style={{ margin: 0 }}>{total ? `${total} שחקנים` : 'שחקנים'}</h2>
+            {filtered && <span className="st-mut">מציג {shown.length} מתוך {total}</span>}
+          </div>
+          {total > 0 && (
+            <div className="st-form" style={{ display: 'grid', gap: 8, margin: '10px 0 6px' }}>
+              <input type="search" aria-label="חיפוש שחקן" placeholder="חיפוש לפי שם, מספר, עמדה או קבוצה" value={q} onChange={(e) => setQ(e.target.value)} />
+              <div className="st-chips" role="group" aria-label="סינון לפי עמדה">
+                {([['all', 'כולם'], ['gk', 'שוערים'], ['def', 'הגנה'], ['mid', 'קישור'], ['att', 'התקפה'], ['none', 'ללא עמדה']] as [Line, string][]).map(([k, l]) => (
+                  <button key={k} type="button" className={line === k ? 'st-chip on' : 'st-chip'} aria-pressed={line === k} onClick={() => setLine(k)}>{l}</button>
+                ))}
+              </div>
+              <div className="st-chips" role="group" aria-label="סינונים נוספים">
+                <button type="button" className={gameSoon ? 'st-chip on' : 'st-chip'} aria-pressed={gameSoon} onClick={() => setGameSoon((x) => !x)}>משחק השבוע</button>
+                <button type="button" className={away ? 'st-chip on' : 'st-chip'} aria-pressed={away} onClick={() => setAway((x) => !x)}>לא הגיעו 3 שבועות</button>
+              </div>
+              <div className="st-grid2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+                <label>שנתון<select value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                  <option value={0}>הכל</option>
+                  {view.years.map(([y]) => <option key={y} value={y}>{y}</option>)}
+                </select></label>
+                <label>רגל<select value={foot} onChange={(e) => setFoot(e.target.value as typeof foot)}>
+                  <option value="">הכל</option>
+                  {(['right', 'left', 'both'] as const).map((f) => <option key={f} value={f}>{footLabel[f]}</option>)}
+                </select></label>
+                <label>מיון<select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+                  <option value="name">שם</option>
+                  <option value="number">מספר</option>
+                  <option value="attendance">הכי מתמידים</option>
+                </select></label>
+              </div>
+              {filtered && <button type="button" className="st-btn plain" style={{ justifySelf: 'start', minHeight: 36 }} onClick={() => { setQ(''); setLine('all'); setYear(0); setFoot(''); setGameSoon(false); setAway(false); }}>ניקוי סינון</button>}
             </div>
           )}
           {shown.length === 0 ? <Empty>{total ? 'לא נמצא' : 'עדיין אין שחקנים. שלח להורים קישור הרשמה.'}</Empty> : shown.map((t) => {
@@ -162,6 +221,7 @@ export function Squad({ business }: { business: Business }) {
                   <span className="st-mut">{[t.position, p?.strong_foot ? `רגל ${footLabel[p.strong_foot]}` : '', p?.team_names[0], t.birth_year].filter(Boolean).join(' · ') || ' '}</span>
                 </span>
                 {g && <span className="st-tag">משחק {fmtDay(g.starts_at)}</span>}
+                <span className="st-mut" style={{ fontSize: 12, minWidth: 44, textAlign: 'center' }} title="אימונים ב-60 הימים האחרונים"><b className="st-num" style={{ fontSize: 18, color: 'var(--st-ink)' }}>{d.came.get(t.player_id)?.n ?? 0}</b><br />אימונים</span>
                 <Icon name="chevron" size={18} />
               </a>
             );
