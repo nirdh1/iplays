@@ -158,10 +158,17 @@ export function demoBackend(mode: DemoMode) {
     { id: 'i1', kind: 'coaching_session_changed', title: 'נקבע אימון אישי', body: 'מאיה קבעה אימון ביום ' + new Date(D(3, 16)).toLocaleDateString('he-IL', { weekday: 'long' }) + ' ב-16:00', url: '#studio/coach/calendar', created_at: new Date(Date.now() - 30 * 6e4).toISOString(), read_at: null },
     { id: 'i2', kind: 'coaching_session_changed', title: 'נכנס מרשימת ההמתנה', body: 'אגם קיבל מקום בקבוצת חלוצים', url: '#studio/coach/calendar', created_at: D(-1, 18), read_at: D(-1, 19) },
   ];
+  var shareGames = false;
   // payment reports: one waiting for the coach
   var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
   function rpc(name, body) {
     switch (name) {
+      case 'studio_family_game_setup': return { teams: [{ team_id: 't1', team_name: me.team, first_names: [me.first_name], games_ahead: teamEvents.filter(function (e) { return e.kind === 'match'; }).length }], coaches: [{ business_id: 'b1', business_name: biz.name, player_id: 'p1', first_name: me.first_name, share_games: shareGames }] };
+      case 'studio_set_share_games': shareGames = !!body.p_on; return null;
+      case 'import_team_matches': (body.p_games || []).forEach(function (g, k) { teamEvents.push({ kind: 'match', id: 'im' + Date.now() + k, player_id: 'p1', first_name: me.first_name, team_id: 't1', team_name: me.team, title: 'משחק מול ' + g.opponent, starts_at: g.starts_at, minutes: 90, venue: g.venue, canceled: false, absent: false, drivers: 0, free_seats: 0, needs: 0, seated: false, needs_ride: false }); }); return { added: (body.p_games || []).length, skipped: 0 };
+      case 'studio_trainee_games': return [{ id: 'tg1', player_id: 'p1', first_name: players[0].first_name, last_name: players[0].last_name, team_name: players[0].team, opponent: 'מכבי תל אביב', home: false, starts_at: D(4, 10), time_known: true, venue: 'אצטדיון וינטר', canceled: false },
+        { id: 'tg2', player_id: 'p7', first_name: players[6].first_name, last_name: players[6].last_name, team_name: players[6].team, opponent: 'הפועל חולון', home: true, starts_at: D(5, 11), time_known: true, venue: 'מגרש הדר יוסף', canceled: false }]
+        .filter(function (g) { return g.starts_at >= body.p_from && g.starts_at < body.p_to; });
       case 'studio_family_pay_options': return [{ business_id: 'b1', business_name: biz.name, bit_phone: biz.pay_bit_phone || null, paybox_url: biz.pay_paybox_url || null, cash: biz.pay_cash, pending: payRep.filter(function (r) { return r.player_id === body.p_player && r.status === 'pending'; }) }];
       case 'studio_report_payment': var rid = 'pr' + Date.now(); payRep.unshift({ id: rid, player_id: body.p_player, business_id: body.p_business, amount: body.p_amount, method: body.p_method, note: body.p_note || '', status: 'pending', reported_at: new Date().toISOString(), decided_at: null }); return rid;
       case 'studio_withdraw_payment': payRep = payRep.filter(function (r) { return r.id !== body.p_report; }); return null;

@@ -17,6 +17,7 @@ import { SessionRides } from './Rides';
 import { lateText, SlotPicker, usePolicies } from './Booking';
 import { PlayerDashboard } from './Dashboard';
 import { PlayerProfile } from './Profile';
+import { GamesCard } from './Games';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -394,6 +395,7 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
   const counts = { team: team.length, solo: sessions.filter((s) => s.is_booked).length };
   return (
     <div style={{ display: 'grid', gap: 12, maxWidth: 820 }}>
+      <GamesCard onChanged={onChanged} />
       <div className="st-seg" role="tablist" aria-label="סוג אימון">
         {([['all', 'הכל'], ['team', `קבוצה · ${counts.team}`], ['solo', `אישי · ${counts.solo}`]] as [Filter, string][]).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>

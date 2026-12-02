@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  type Booking, type Business, type Group, type Session, type Sport, type Trainee,
+  traineeGames, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -373,15 +373,17 @@ function CoachToday({ business }: { business: Business }) {
 
 /* ------------------------------------------------------------ calendar */
 function useWeekData(business: string, start: Date, rev: number) {
-  const [data, setData] = useState<{ sessions: Session[]; bookings: Booking[] } | null>(null);
+  const [data, setData] = useState<{ sessions: Session[]; bookings: Booking[]; games: TraineeGame[] } | null>(null);
   useEffect(() => {
     let live = true;
     setData(null);
     (async () => {
+      // trainees' team games, only where the family shares them; before the SQL runs there are none
+      const games = traineeGames(business, start, addDays(start, 7)).catch(() => [] as TraineeGame[]);
       const sessions = await sessionsBetween(business, start, addDays(start, 7));
       const bookings = await bookingsFor(business, sessions.map((s) => s.id));
-      if (live) setData({ sessions, bookings });
-    })().catch(() => live && setData({ sessions: [], bookings: [] }));
+      if (live) setData({ sessions, bookings, games: await games });
+    })().catch(() => live && setData({ sessions: [], bookings: [], games: [] }));
     return () => { live = false; };
   }, [business, start, rev]);
   return data;
@@ -412,6 +414,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
   if (view === 'week') {
     const wb = (id: string) => (week?.bookings ?? []).filter((b) => b.session_id === id && b.status === 'booked').length;
     const picked = week?.sessions.find((s) => s.id === open);
+    const game = week?.games.find((g) => 'g' + g.id + g.player_id === open);
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         {!adding && <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> אימון חדש</button>}
@@ -419,10 +422,23 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
         {seg}
         {!week ? <Loading /> : (
           <WeekView start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={(id) => setOpen(open === id ? null : id)} emptyText="אין אימונים בשבוע הזה"
-            items={week.sessions.map((s) => ({
-              id: s.id, at: s.starts_at, title: s.title, kind: 'solo' as const, fixed: !!s.series_id, cancelled: s.status === 'cancelled',
-              sub: `${wb(s.id)}/${s.capacity} · ${s.venue}`,
-            }))} />
+            items={[
+              ...week.sessions.map((s) => ({
+                id: s.id, at: s.starts_at, title: s.title, kind: 'solo' as const, fixed: !!s.series_id, cancelled: s.status === 'cancelled',
+                sub: `${wb(s.id)}/${s.capacity} · ${s.venue}`,
+              })),
+              ...week.games.map((g) => ({
+                id: 'g' + g.id + g.player_id, at: g.starts_at, title: `משחק · ${g.first_name}`, kind: 'team' as const, cancelled: g.canceled,
+                sub: `מול ${g.opponent} · ${g.team_name}${g.time_known ? '' : ' · שעה לא ידועה'}`,
+              })),
+            ]} />
+        )}
+        {game && (
+          <section className="st-card" style={{ display: 'grid', gap: 4 }}>
+            <b>{fmtDay(game.starts_at)} · {game.time_known ? fmtTime(game.starts_at) : 'שעה טרם נקבעה'} · משחק של {game.first_name} {game.last_name}</b>
+            <span className="st-mut">{game.team_name} {game.home ? 'בבית' : 'בחוץ'} מול {game.opponent}{game.venue ? ` · ${game.venue}` : ''}</span>
+            <small className="st-mut">המשפחה שיתפה את לוח המשחקים. כדאי לא לקבוע אימון קשה יום לפני משחק.</small>
+          </section>
         )}
         {picked && (
           <section className="st-card" style={{ display: 'grid', gap: 6 }}>

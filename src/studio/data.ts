@@ -459,3 +459,18 @@ export type PayReport = {
 export const payReports = (business: string) => must<PayReport[]>(db().rpc('studio_pay_reports', { p_business: business }));
 export const decidePayment = (report: string, ok: boolean, amount?: number) =>
   must<null>(db().rpc('studio_decide_payment', { p_report: report, p_ok: ok, p_amount: amount ?? null }));
+
+/* ------------------------------------------------------------ team games: schedule upload + coach view */
+export type GameSetup = {
+  teams: { team_id: string; team_name: string; first_names: string[]; games_ahead: number }[];
+  coaches: { business_id: string; business_name: string; player_id: string; first_name: string; share_games: boolean }[];
+};
+export const familyGameSetup = () => must<GameSetup>(db().rpc('studio_family_game_setup'));
+export const setShareGames = (business: string, player: string, on: boolean) =>
+  must<null>(db().rpc('studio_set_share_games', { p_business: business, p_player: player, p_on: on }));
+export type TraineeGame = {
+  id: string; player_id: string; first_name: string; last_name: string; team_name: string; opponent: string;
+  home: boolean; starts_at: string; time_known: boolean; venue: string; canceled: boolean;
+};
+export const traineeGames = (business: string, from: Date, to: Date) =>
+  must<TraineeGame[]>(db().rpc('studio_trainee_games', { p_business: business, p_from: from.toISOString(), p_to: to.toISOString() }));
