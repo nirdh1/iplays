@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { chromium } = require('playwright');
-const { page, log, srv, pool } = require('./qa.cjs');
+const { page, log, srv, pool, findOnBoard } = require('./qa.cjs');
 const res = [];
 const q = async (sql, v) => (await pool.query(sql, v)).rows;
 async function step(name, fn) {
@@ -77,21 +77,16 @@ const ymd = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth(
   await step('coach week view shows the trainee game and its details', async () => {
     await go(c, 'studio/coach/calendar');
     // the first game is two days away: it may be next week
-    let t = await c.locator('body').innerText();
-    if (!t.includes('מול מכבי חיפה')) { await c.getByRole('button', { name: 'השבוע הבא' }).click(); await c.waitForTimeout(1200); t = await c.locator('body').innerText(); }
-    expect(t.includes('משחק · נועם') && t.includes('מול מכבי חיפה'), 'game not in coach calendar');
-    await c.getByRole('button', { name: /משחק · נועם/ }).first().click(); await c.waitForTimeout(300);
-    expect((await c.locator('body').innerText()).includes('בבית מול מכבי חיפה'), 'details');
+    await (await findOnBoard(c, /משחק · נועם/)).click(); await c.waitForTimeout(300);
+    expect((await c.getByRole('dialog').innerText()).includes('בבית מול מכבי חיפה'), 'details');
     await shot(c, 'coach-week');
   });
   await step('parent turns sharing off: coach sees nothing', async () => {
     await go(f1, 'studio/family/calendar');
     await f1.getByLabel(/רואה את מועדי המשחקים של נועם/).uncheck(); await f1.waitForTimeout(800);
     await go(c, 'studio/coach/calendar');
-    let t = await c.locator('body').innerText();
-    await c.getByRole('button', { name: 'השבוע הבא' }).click(); await c.waitForTimeout(1200);
-    t += await c.locator('body').innerText();
-    expect(!t.includes('מול מכבי חיפה'), 'still visible');
+    const seen = await findOnBoard(c, /משחק · נועם/).then(() => true, () => false);
+    expect(!seen, 'still visible');
   });
   await step('parent of another child sees no games card for this team', async () => {
     const f2 = await page(b, 'parent2');

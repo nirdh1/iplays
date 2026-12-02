@@ -307,6 +307,8 @@ export function friendly(e: unknown): string {
   if (m.includes('2 to 8 stations')) return 'בבלוק תחנות צריך 2 עד 8 תחנות';
   if (m.includes('needs an exercise or a title')) return 'לכל שלב צריך תרגיל או כותרת';
   if (m.includes('plan not found')) return 'המערך לא נמצא';
+  if (m.includes('session in use')) return 'כבר נרשמו לאימון הזה, אז אפשר רק לבטל אותו. הנרשמים יקבלו הודעה';
+  if (m.includes('bad time')) return 'השעה או המשך לא תקינים';
   if (m.includes('check constraint') || m.includes('some_value')) return 'אחד הערכים לא הגיוני. בדקו את המספרים';
   return 'משהו השתבש. נסו שוב.';
 }
@@ -559,3 +561,24 @@ export async function sessionPlanLinks(business: string, from: Date, to: Date): 
 }
 export const familyPlanSummaries = () =>
   must<{ session_id: string; title: string; goal: string }[]>(db().rpc('studio_family_plan_summaries')).catch(() => []);
+
+/* ------------------------------------------------------------ calendar board */
+export type EventKind = 'training' | 'game' | 'fitness' | 'other';
+export const EVENT_KINDS: { id: EventKind; label: string }[] = [
+  { id: 'training', label: 'אימון' }, { id: 'game', label: 'משחק' }, { id: 'fitness', label: 'כושר' }, { id: 'other', label: 'אחר' },
+];
+/** The player's own calendar items (extra training, gym, a game with friends). Family only. */
+export type PlayerEvent = {
+  id: string; player_id: string; first_name: string; kind: EventKind; title: string;
+  starts_at: string; ends_at: string; venue: string; note: string;
+};
+/** [] before the SQL runs, so the calendar keeps working. */
+export const familyEvents = (from: Date, to: Date) =>
+  must<PlayerEvent[]>(db().rpc('studio_family_events', { p_from: from.toISOString(), p_to: to.toISOString() })).catch(() => [] as PlayerEvent[]);
+export const saveEvent = (e: { id: string | null; player: string | null; kind: EventKind; title: string; starts: Date; minutes: number; venue: string; note: string }) =>
+  must<string>(db().rpc('studio_save_event', {
+    p_id: e.id, p_player: e.player, p_kind: e.kind, p_title: e.title, p_starts: e.starts.toISOString(), p_minutes: e.minutes, p_venue: e.venue, p_note: e.note,
+  }));
+export const removeEvent = (id: string) => must<null>(db().rpc('studio_remove_event', { p_id: id }));
+/** Deletes a session nobody booked; otherwise throws 'session in use' (cancel it instead). */
+export const deleteSession = (id: string) => must<null>(db().rpc('studio_delete_session', { p_session: id }));

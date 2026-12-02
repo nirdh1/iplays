@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
+  addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
   setSessionNote, traineeGames, sessionById, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
@@ -13,7 +13,7 @@ import { LiveCheckin, TrainingReport, wasReported } from './Live';
 import { CoachDashboard } from './Dashboard';
 import { CoachMoney } from './Money';
 import { Squad } from './Squad';
-import { WeekView } from '../WeekView';
+import { TimeGrid, Sheet, dateInput, timeInput } from '../TimeGrid';
 import { SessionAlbums } from './Albums';
 import { CoachSettings } from './Settings';
 import { Flow } from '../ui';
@@ -381,7 +381,7 @@ function useWeekData(business: string, start: Date, rev: number) {
   const [data, setData] = useState<{ sessions: Session[]; bookings: Booking[]; games: TraineeGame[] } | null>(null);
   useEffect(() => {
     let live = true;
-    setData(null);
+    // keep the current week on screen while it reloads (the board keeps its picked day)
     (async () => {
       // trainees' team games, only where the family shares them; before the SQL runs there are none
       const games = traineeGames(business, start, addDays(start, 7)).catch(() => [] as TraineeGame[]);
@@ -399,6 +399,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
   const [grp, setGrp] = useState<Group[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(openNew);
+  const [slot, setSlot] = useState<Date | null>(null);
   const [view, setView] = useState<'week' | 'list'>('week');
   const [start, setStart] = useState(() => startOfWeek());
   const [rev, setRev] = useState(0);
@@ -426,10 +427,10 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
         {adding && <NewSession business={business} groups={grp} onClose={() => setAdding(false)} onCreated={reloadAll} />}
         {seg}
         {!week ? <Loading /> : (
-          <WeekView start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={(id) => setOpen(open === id ? null : id)} emptyText="אין אימונים בשבוע הזה"
+          <TimeGrid start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={setOpen} onSlot={setSlot} emptyText="אין אימונים בשבוע הזה"
             items={[
               ...week.sessions.map((s) => ({
-                id: s.id, at: s.starts_at, title: s.title, kind: 'solo' as const, fixed: !!s.series_id, cancelled: s.status === 'cancelled',
+                id: s.id, at: s.starts_at, end: s.ends_at, title: s.title, kind: 'solo' as const, fixed: !!s.series_id, cancelled: s.status === 'cancelled',
                 sub: `${wb(s.id)}/${s.capacity} · ${s.venue}`,
               })),
               ...week.games.map((g) => ({
@@ -438,21 +439,27 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
               })),
             ]} />
         )}
+        {slot && (
+          <Sheet title="אימון חדש" onClose={() => setSlot(null)}>
+            <NewSession bare at={slot} business={business} groups={grp} onClose={() => setSlot(null)} onCreated={reloadAll} />
+          </Sheet>
+        )}
         {game && (
-          <section className="st-card" style={{ display: 'grid', gap: 4 }}>
-            <b>{fmtDay(game.starts_at)} · {game.time_known ? fmtTime(game.starts_at) : 'שעה טרם נקבעה'} · משחק של {game.first_name} {game.last_name}</b>
+          <Sheet title={`משחק של ${game.first_name} ${game.last_name}`} onClose={() => setOpen(null)}>
+            <b>{fmtDay(game.starts_at)} · {game.time_known ? fmtTime(game.starts_at) : 'שעה טרם נקבעה'}</b>
             <span className="st-mut">{game.team_name} {game.home ? 'בבית' : 'בחוץ'} מול {game.opponent}{game.venue ? ` · ${game.venue}` : ''}</span>
             <small className="st-mut">המשפחה שיתפה את לוח המשחקים. כדאי לא לקבוע אימון קשה יום לפני משחק.</small>
-          </section>
+          </Sheet>
         )}
         {picked && (
-          <section className="st-card" style={{ display: 'grid', gap: 6 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <b className="grow">{fmtDay(picked.starts_at)} · {fmtTime(picked.starts_at)} · {picked.title}</b>
-              {picked.series_id && <span className="st-tag gold">קבוע</span>}
-            </div>
-            {picked.status === 'scheduled' ? <SessionPanel key={picked.id} businessId={business.id} session={picked} onChanged={reloadAll} /> : <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>}
-          </section>
+          <Sheet title={<>{fmtDay(picked.starts_at)} · {fmtTime(picked.starts_at)} · {picked.title}{picked.series_id && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</>} onClose={() => setOpen(null)}>
+            {picked.status === 'scheduled' ? <SessionPanel key={picked.id} businessId={business.id} session={picked} onChanged={reloadAll} /> : (
+              <>
+                <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>
+                <DeleteSession session={picked} onDone={() => { setOpen(null); reloadAll(); }} />
+              </>
+            )}
+          </Sheet>
         )}
       </div>
     );
@@ -544,6 +551,7 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
       {!started && rows && <SessionRemind businessId={businessId} session={session} booked={rows.length} />}
       <SessionAlbums sessionId={session.id} />
       {session.series_id && <SeriesActions series={session.series_id} onChanged={onChanged} />}
+      {rows && rows.length === 0 && !extras?.waitlist.length && <DeleteSession session={session} onDone={onChanged} />}
       {!started && (!cancelOpen ? (
         <button type="button" className="st-btn plain" onClick={() => setCancelOpen(true)}>{session.series_id ? 'ביטול האימון הזה בלבד' : 'ביטול האימון'}</button>
       ) : (
@@ -569,10 +577,15 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
   );
 }
 
-function NewSession({ business, groups, onClose, onCreated }: { business: Business; groups: Group[]; onClose: () => void; onCreated: () => void }) {
-  const tomorrow = addDays(new Date(), 1).toISOString().slice(0, 10);
+function NewSession({ business, groups, onClose, onCreated, at, bare }: {
+  business: Business; groups: Group[]; onClose: () => void; onCreated: () => void;
+  /** the hour tapped on the board */
+  at?: Date;
+  /** inside a sheet: no card and no heading */
+  bare?: boolean;
+}) {
   const [f, setF] = useState({
-    title: '', group: '', date: tomorrow, time: '17:00', minutes: business.default_minutes ?? 60, venue: business.default_venue ?? '', capacity: 8, weeks: 1,
+    title: '', group: '', date: dateInput(at ?? addDays(new Date(), 1)), time: at ? timeInput(at) : '17:00', minutes: business.default_minutes ?? 60, venue: business.default_venue ?? '', capacity: 8, weeks: 1,
     price: business.default_price != null ? String(business.default_price) : '', note: '',
   });
   const [busy, setBusy] = useState(false);
@@ -585,9 +598,7 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
     setF((o) => ({ ...o, [k]: typeof o[k] === 'number' ? Number(e.target.value) : e.target.value }));
   const toggle = (id: string) => setFixed((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
-  return (
-    <section className="st-card">
-      <h2>אימון חדש</h2>
+  const form = (
       <form className="st-form" onSubmit={async (e) => {
         e.preventDefault();
         setError('');
@@ -667,7 +678,31 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
         </div>
         <ErrorLine text={error} />
       </form>
-    </section>
+  );
+  return bare ? form : <section className="st-card"><h2>אימון חדש</h2>{form}</section>;
+}
+
+/** Delete a session nobody booked (the server refuses otherwise: then it is cancelled instead). */
+function DeleteSession({ session, onDone }: { session: Session; onDone: () => void }) {
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      {!ask ? (
+        <button type="button" className="st-btn plain" style={{ color: '#ff8f9a' }} onClick={() => setAsk(true)}><Icon name="trash" size={16} /> מחיקת האימון</button>
+      ) : (
+        <div className="st-actions">
+          <button type="button" className="st-btn" style={{ background: 'var(--st-red)' }} disabled={busy} onClick={async () => {
+            setBusy(true);
+            setError('');
+            try { await deleteSession(session.id); onDone(); } catch (e) { setError(friendly(e)); setBusy(false); }
+          }}>{busy ? 'מוחק…' : 'למחוק לגמרי?'}</button>
+          <button type="button" className="st-btn plain" onClick={() => setAsk(false)}>חזרה</button>
+        </div>
+      )}
+      <ErrorLine text={error} />
+    </div>
   );
 }
 

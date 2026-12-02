@@ -1,7 +1,7 @@
 // Coach updates reach the families: a new session with a note, a note on a booked session, a
 // home task; the phone-notification row; each user sees only their own environment.
 const { chromium } = require('playwright');
-const { page, log, srv, pool } = require('./qa.cjs');
+const { page, log, srv, pool, findOnBoard } = require('./qa.cjs');
 const res = [];
 const q = async (sql, v) => (await pool.query(sql, v)).rows;
 async function step(name, fn) {
@@ -41,7 +41,7 @@ const notes = async (u, like) => (await q(`select count(*)::int n from notificat
   });
   await step('coach adds a note to a booked session: only booked families told', async () => {
     await go(c, 'studio/coach/calendar');
-    await c.getByRole('button', { name: /קבוצת חלוצים/ }).first().click(); await c.waitForTimeout(1000);
+    await (await findOnBoard(c, /קבוצת חלוצים/)).click(); await c.waitForTimeout(1000);
     await c.getByRole('button', { name: /הוספת הערה/ }).first().click();
     await c.getByLabel('הערה למשתתפים').fill('להביא מים');
     await c.getByRole('button', { name: 'שמירה ושליחה' }).click(); await c.waitForTimeout(1200);
