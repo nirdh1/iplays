@@ -62,6 +62,16 @@ export function demoBackend(mode: DemoMode) {
     if (k === 2) sh = [players[26]];
     for (var j = 0; j < n; j++) bookings.push({ session_id: up[k].id, player_id: sh[j].player_id, status: 'booked', attendance: 'pending', cancelled_at: null, booked_at: D(-1 - (j % 3)) });
   });
+  // a fixed weekly private session for p1 (Tuesdays 16:00)
+  var tue = (2 - new Date().getDay() + 7) % 7;
+  var fixedIds = [];
+  for (var fw = -3; fw <= 6; fw++) {
+    var fs = S('fx' + (fw + 3), tue + 7 * fw, 16, 'אימון אישי קבוע · ' + players[0].first_name, 1, 'פארק הירקון');
+    fs.series_id = 'sr1'; fs.price = 250; fixedIds.push(fs.id);
+    bookings.push({ session_id: fs.id, player_id: 'p1', status: 'booked', attendance: fw < 0 ? 'present' : 'pending', cancelled_at: null, booked_at: D(-30) });
+  }
+  [up[1], up[4]].forEach(function (x) { x.series_id = 'sr2'; });
+  up = up.concat(sessions.filter(function (x) { return x.series_id === 'sr1' && x.starts_at > new Date().toISOString(); }));
   var ledger = [];
   for (var m = 0; m < 6; m++) {
     var b = -30 * m;
@@ -142,6 +152,10 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_package_adjust': var ac = cards.find(function (c) { return c.id === body.p_package; }); if (body.p_add) { if (ac.used >= ac.sessions_total) throw new Error('card full'); ac.used++; ac.manual++; } else if (ac.manual > 0) { ac.used--; ac.manual--; } return null;
       case 'studio_close_package': var cc = cards.find(function (c) { return c.id === body.p_package; }); if (cc.used === 0) { cards = cards.filter(function (c) { return c !== cc; }); owed[cc.player_id] = (owed[cc.player_id] || 0) - cc.price; } else cc.closed = true; return null;
       case 'studio_family_account': var fa = account(body.p_player); var ft = cards.find(function (c) { return c.player_id === body.p_player && !c.closed && c.used < c.sessions_total; }); return [{ business_name: biz.name, balance: fa.balance, sessions_left: fa.sessions_left, cards_open: fa.cards_open, next_expiry: fa.next_expiry, card_total: ft ? ft.sessions_total : null }];
+      case 'studio_family_fixed': return sessions.filter(function (x) { return x.series_id === 'sr1'; }).map(function (x) { return { session_id: x.id, player_id: 'p1', series_id: 'sr1' }; });
+      case 'studio_create_series': var sid = 'sr' + Date.now(); for (var cw = 0; cw < body.p_weeks; cw++) { var t0 = new Date(new Date(body.p_first).getTime() + cw * 7 * 864e5); var ns = { id: sid + '-' + cw, title: body.p_title, starts_at: t0.toISOString(), ends_at: new Date(t0.getTime() + body.p_minutes * 6e4).toISOString(), venue: body.p_venue, capacity: body.p_capacity, status: 'scheduled', group_id: body.p_group, price: body.p_price, series_id: sid }; sessions.push(ns); (body.p_players || []).forEach(function (pid) { bookings.push({ session_id: ns.id, player_id: pid, status: 'booked', attendance: 'pending', cancelled_at: null, booked_at: new Date().toISOString() }); }); } return sid;
+      case 'studio_extend_series': var ser = sessions.filter(function (x) { return x.series_id === body.p_series; }).sort(function (a, b) { return a.starts_at < b.starts_at ? 1 : -1; }); var last = ser[0]; for (var ew = 1; ew <= body.p_weeks; ew++) { var t1 = new Date(new Date(last.starts_at).getTime() + ew * 7 * 864e5); sessions.push(Object.assign({}, last, { id: last.id + 'x' + ew, starts_at: t1.toISOString(), ends_at: new Date(t1.getTime() + (new Date(last.ends_at) - new Date(last.starts_at))).toISOString(), status: 'scheduled' })); } return body.p_weeks;
+      case 'studio_end_series': var en = 0; sessions.forEach(function (x) { if (x.series_id === body.p_series && x.status === 'scheduled' && x.starts_at > new Date().toISOString()) { x.status = 'cancelled'; en++; } }); return en;
       case 'studio_trainee_invite': return '22222222-3333-4444-8555-666666666666';
       default: return null;
     }
