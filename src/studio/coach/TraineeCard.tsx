@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Icon } from '../../components/Icon';
 import {
   addDev, addTask, devFor, endRelationship, fmtDay, roster, tasksFor, traineeHistory,
   type Business, type DevEntry, type DevKind, type HomeTask, type Trainee,
@@ -44,6 +45,7 @@ export function TraineeCard({ business, playerId }: { business: Business; player
           <div className="st-big">{name}</div>
           <small>{business.name}</small>
         </div>
+        <a className="st-btn line" style={{ minHeight: 40, padding: '0 12px', whiteSpace: 'nowrap' }} href={`#studio/coach/messages/${playerId}`} aria-label={`הודעה ל${name}`}><Icon name="chat" size={16} /> הודעה</a>
         <a href="#studio/coach/trainees" style={{ color: '#b8bee3' }}>חזרה</a>
       </section>
       <div className="st-seg" role="tablist">

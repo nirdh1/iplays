@@ -18,7 +18,7 @@ export const sports: [Sport, string][] = [
 export type Business = {
   id: string; name: string; sport: Sport;
   phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
-  cancel_hours?: number; late_cancel_charge?: boolean; self_booking?: boolean;
+  cancel_hours?: number; late_cancel_charge?: boolean; self_booking?: boolean; remind_hours?: number;
 };
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
@@ -28,15 +28,25 @@ export type Booking = { session_id: string; player_id: string; status: 'booked' 
 export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
 export type Group = { id: string; name: string };
 
-const bizCols = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes,cancel_hours,late_cancel_charge,self_booking';
-export const myBusinesses = (userId: string) =>
-  must<Business[]>(db().from('coaching_businesses').select(bizCols).eq('owner_id', userId).order('created_at'));
+const bizColsBase = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes,cancel_hours,late_cancel_charge,self_booking';
+// remind_hours comes with the messages migration; until it runs, the app works without it
+let bizCols = bizColsBase + ',remind_hours';
+export async function myBusinesses(userId: string) {
+  const q = () => must<Business[]>(db().from('coaching_businesses').select(bizCols as '*').eq('owner_id', userId).order('created_at'));
+  try {
+    return await q();
+  } catch (e) {
+    if (bizCols === bizColsBase || !String((e as { message?: string })?.message ?? '').includes('remind_hours')) throw e;
+    bizCols = bizColsBase;
+    return q();
+  }
+}
 export type BusinessPatch = Pick<Business, 'name' | 'sport'> & {
   phone: string; bio: string; default_price: number | null; default_venue: string; default_minutes: number;
-  cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean;
+  cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean; remind_hours?: number;
 };
 export const updateBusiness = (id: string, patch: BusinessPatch) =>
-  must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols).single());
+  must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols as '*').single());
 export const createBusiness = (name: string, sport: Sport) =>
   must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
 
@@ -252,6 +262,10 @@ export function friendly(e: unknown): string {
   if (m.includes('start in the past')) return 'התאריך כבר עבר';
   if (m.includes('card full')) return 'הכרטיסייה מלאה';
   if (m.includes('no manual punch')) return 'אין ניקוב ידני לביטול';
+  if (m.includes('too many messages')) return 'נשלחו היום הרבה הודעות. נסו שוב מחר';
+  if (m.includes('no recipients')) return 'אין למי לשלוח: אין מתאמנים בקבוצה הזו';
+  if (m.includes('reminder sent')) return 'כבר נשלחה תזכורת לאימון הזה בחצי השעה האחרונה';
+  if (m.includes('bad message')) return 'ההודעה ריקה או ארוכה מדי';
   if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
   return 'משהו השתבש. נסו שוב.';
 }
@@ -383,3 +397,36 @@ export const familyPolicies = () => must<Policy[]>(db().rpc('studio_family_polic
 export type SessionExtras = { waitlist: { player_id: string; first_name: string; last_name: string }[]; late: { player_id: string; first_name: string; last_name: string; cancelled_at: string }[] };
 export const sessionExtras = (session: string) => must<SessionExtras | null>(db().rpc('studio_session_extras', { p_session: session }));
 export const waiveLateCancel = (session: string, player: string) => must<null>(db().rpc('studio_waive_late_cancel', { p_session: session, p_player: player }));
+
+/* ------------------------------------------------------------ bell, reminders, messages */
+export type InboxRow = { id: string; kind: string; title: string; body: string; url: string; created_at: string; read_at: string | null };
+export const inbox = () =>
+  must<InboxRow[]>(db().from('notification_outbox').select('id,kind,title,body,url,created_at,read_at').order('created_at', { ascending: false }).limit(50));
+export async function unreadInbox(): Promise<number> {
+  const { count, error } = await db().from('notification_outbox').select('id', { count: 'exact', head: true }).is('read_at', null);
+  return error ? 0 : count ?? 0;
+}
+export const markInboxRead = () => must<null>(db().rpc('mark_notifications_read', { p_ids: null }));
+/** Queue my due session reminders (no-op before the migration runs). */
+export async function queueMyReminders() {
+  await db().rpc('studio_my_reminders');
+}
+
+export type Audience = 'all' | 'group' | 'player' | 'session';
+export type SentMessage = { id: string; kind: 'message' | 'reminder'; audience: Audience; target_id: string | null; target_label: string; body: string; created_at: string; players: number };
+export type FamilyMessage = { id: string; kind: 'message' | 'reminder'; body: string; created_at: string; business_id: string; business_name: string; coach_phone: string | null; first_names: string | null };
+export const sendMessage = (business: string, audience: Audience, target: string | null, body: string, kind: 'message' | 'reminder' = 'message') =>
+  must<{ id: string; players: number; families: number }>(db().rpc('studio_send_message', { p_business: business, p_audience: audience, p_target: target, p_body: body, p_kind: kind }));
+export const deleteMessage = (id: string) => must<null>(db().rpc('studio_delete_message', { p_message: id }));
+export const coachMessages = (business: string) => must<SentMessage[]>(db().rpc('studio_messages', { p_business: business, p_limit: 50 }));
+export const familyMessages = () => must<FamilyMessage[]>(db().rpc('studio_family_messages', { p_limit: 50 }));
+export function ago(iso: string) {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 1) return 'עכשיו';
+  if (m < 60) return `לפני ${m} דק׳`;
+  const h = Math.round(m / 60);
+  if (h < 24) return h === 1 ? 'לפני שעה' : `לפני ${h} שעות`;
+  const d = Math.round(h / 24);
+  if (d < 7) return d === 1 ? 'אתמול' : `לפני ${d} ימים`;
+  return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+}

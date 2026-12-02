@@ -224,6 +224,21 @@
   padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); display: grid; gap: 4px; }
 .st-menu .sheet button { text-align: right; border: 0; background: transparent; padding: 14px 8px; border-radius: 12px; cursor: pointer; color: inherit; font-size: 16px; }
 .st-menu .sheet button:hover { background: rgba(255, 255, 255, .06); }
+.st-bell { position: relative; width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--st-line-2); background: rgba(255, 255, 255, .05);
+  color: var(--st-ink); display: grid; place-items: center; cursor: pointer; flex: none; }
+.st-bell i { position: absolute; top: -4px; inset-inline-start: -4px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px; background: var(--st-red);
+  color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--st-bg, #070b18); }
+.st-inbox { max-height: min(78vh, 640px); overflow: auto; align-content: start; }
+.st-inbox .head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 8px; font-size: 17px; }
+.st-inbox .head .x { padding: 8px; width: auto; }
+.st-inbox ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.st-inbox li button { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px 8px; }
+.st-inbox li button.new { background: rgba(138, 92, 255, .1); }
+.st-inbox .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--st-vio-soft); color: var(--st-vio-ink); }
+.st-inbox .grow { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.st-inbox .grow b { font-size: 15px; }
+.st-inbox .grow span { font-size: 14px; color: var(--st-on-dark); white-space: pre-line; overflow-wrap: anywhere; }
+.st-inbox .grow small { font-size: 12px; color: var(--st-mut); }
 
 /* ---------- tablet: two columns, bottom navigation stays */
 @media (min-width: 760px) {

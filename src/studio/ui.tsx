@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '../components/Icon';
+import { Bell } from './Bell';
 
 export type NavItem = { id: string; label: string; icon: IconName };
 
@@ -26,6 +27,7 @@ export function Shell({
             {subtitle && <small>{subtitle}</small>}
             {title}
           </h1>
+          <Bell />
           <button type="button" className="st-av" onClick={onAvatar} aria-label="תפריט">
             {avatar}
           </button>
