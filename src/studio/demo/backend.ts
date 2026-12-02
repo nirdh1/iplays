@@ -115,6 +115,10 @@ export function demoBackend(mode: DemoMode) {
       case 'find_players': case 'find_teams': return [];
       case 'studio_update_session': sessions.forEach(function (s) { if (s.id === body.p_session) Object.assign(s, { title: body.p_title, starts_at: body.p_starts, ends_at: body.p_ends, venue: body.p_venue, capacity: body.p_capacity, price: body.p_price }); }); return null;
       case 'studio_add_trainee': var np = { player_id: 'n' + Date.now(), first_name: body.p_first, last_name: body.p_last || '', shirt_number: null, position: '', birth_year: body.p_birth_year, foot: null, team: '' }; players.push(np); return np.player_id;
+      case 'studio_trainee_family': var fresh = String(body.p_player).charAt(0) === 'n' || Number(String(body.p_player).slice(1)) > 24; return { parent: !fresh, self: false };
+      case 'studio_trainee_link': return body.p_relation === 'self' ? '33333333-4444-4555-8666-777777777777' : '22222222-3333-4444-8555-666666666666';
+      case 'studio_invite_trainee': return { player_id: 'p30', first_name: 'יעל', birth_year: 2014, relation: body.p_token && body.p_token.charAt(0) === '3' ? 'self' : 'parent' };
+      case 'studio_claim_trainee': return 'p30';
       case 'studio_trainee_has_family': return !(String(body.p_player).charAt(0) === 'n' || Number(String(body.p_player).slice(1)) > 24);
       case 'studio_trainee_invite': return '22222222-3333-4444-8555-666666666666';
       default: return null;

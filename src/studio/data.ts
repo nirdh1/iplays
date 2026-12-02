@@ -278,11 +278,12 @@ export const saveTraineeDetails = (business: string, player: string, d: TraineeD
 /** The coach adds a child by name, before the family has an account. */
 export const addTrainee = (business: string, first: string, last: string, birthYear: number | null) =>
   must<string>(db().rpc('studio_add_trainee', { p_business: business, p_first: first, p_last: last, p_birth_year: birthYear }));
-export const traineeHasFamily = (business: string, player: string) =>
-  must<boolean | null>(db().rpc('studio_trainee_has_family', { p_business: business, p_player: player }));
-/** One-use link (14 days) that lets the family take over the child the coach added. */
-export const traineeInvite = (business: string, player: string) =>
-  must<string>(db().rpc('studio_trainee_invite', { p_business: business, p_player: player }));
-export type InviteTrainee = { player_id: string; first_name: string; birth_year: number | null };
+/** Who already joined for a trainee: a parent, the player himself. */
+export const traineeFamily = (business: string, player: string) =>
+  must<{ parent: boolean; self: boolean } | null>(db().rpc('studio_trainee_family', { p_business: business, p_player: player }));
+/** One-use link (14 days) for the parent or for the child himself. */
+export const traineeLink = (business: string, player: string, relation: 'parent' | 'self') =>
+  must<string>(db().rpc('studio_trainee_link', { p_business: business, p_player: player, p_relation: relation }));
+export type InviteTrainee = { player_id: string; first_name: string; birth_year: number | null; relation?: 'parent' | 'self' | null };
 export const inviteTrainee = (token: string) => must<InviteTrainee | null>(db().rpc('studio_invite_trainee', { p_token: token }));
 export const claimTrainee = (token: string, self: boolean) => must<string>(db().rpc('studio_claim_trainee', { p_token: token, p_self: self }));

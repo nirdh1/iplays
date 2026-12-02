@@ -122,7 +122,9 @@ export function FamilyJoin({ token }: { token: string }) {
             <span className="st-k">שלב 1 מתוך 2 · אישור</span>
             <div className="st-card" style={{ display: 'grid', gap: 6 }}>
               <b style={{ fontSize: 20 }}>{claim.first_name}{claim.birth_year ? ` · ${claim.birth_year}` : ''}</b>
-              <span className="st-mut">המאמן כבר רשם את {claim.first_name}. אשרו, והכרטיס, האימונים וההתקדמות יעברו לחשבון שלכם.</span>
+              <span className="st-mut">{claim.relation === 'self'
+                ? 'המאמן הזמין אותך. אשר, ותראה את האימונים, המדדים והמשימות שלך.'
+                : `המאמן כבר רשם את ${claim.first_name}. אשרו, והכרטיס, האימונים וההתקדמות יופיעו בחשבון שלכם.`}</span>
             </div>
             <div className="st-card" style={{ display: 'grid', gap: 8, padding: '12px 14px' }}>
               <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>חינם להורים ולשחקנים</span>
@@ -130,8 +132,12 @@ export function FamilyJoin({ token }: { token: string }) {
             </div>
             <ErrorLine text={error} />
             <span className="fill" />
-            <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(false)}>{busy ? 'מאשר…' : `כן, אני ההורה של ${claim.first_name}`}</button>
-            <button type="button" className="st-btn plain" disabled={busy} onClick={() => void takeOver(true)}>זה אני (מעל גיל 18)</button>
+            {claim.relation === 'self' ? (
+              <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(true)}>{busy ? 'מאשר…' : `זה אני, ${claim.first_name}`}</button>
+            ) : (
+              <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(false)}>{busy ? 'מאשר…' : `כן, אני ההורה של ${claim.first_name}`}</button>
+            )}
+            {!claim.relation && <button type="button" className="st-btn plain" disabled={busy} onClick={() => void takeOver(true)}>זה אני, השחקן</button>}
           </>
         ) : !joined ? (
           <>

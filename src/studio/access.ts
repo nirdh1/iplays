@@ -3,8 +3,13 @@ import { studioDemo, supabase } from '../lib/supabase';
 
 export type StudioAccess = 'yes' | 'no' | 'checking';
 
-/** Staging/dev builds can open the shells for everyone with VITE_STUDIO=1. */
-const studioForAll = import.meta.env.VITE_STUDIO === '1';
+/**
+ * The studio is now the app for every signed-in account (2026-12-02): new coaches and
+ * families sign up straight into it. The old pilot list (studio_pilot_enabled) is no
+ * longer consulted; setting STUDIO_OPEN to false brings that gate back.
+ */
+export const STUDIO_OPEN = true;
+const studioForAll = STUDIO_OPEN || import.meta.env.VITE_STUDIO === '1';
 
 /**
  * May this account open the new shells? Pilot list on the server
