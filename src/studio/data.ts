@@ -109,17 +109,23 @@ export const ledgerCategories: { id: LedgerCategory; kind: LedgerKind; label: st
   { id: 'equipment', kind: 'expense', label: 'ציוד' }, { id: 'transport', kind: 'expense', label: 'נסיעות' },
   { id: 'other_expense', kind: 'expense', label: 'הוצאה אחרת' },
 ];
+export type PayMethod = 'cash' | 'bit' | 'paybox' | 'transfer' | 'card' | 'check' | 'other';
+export const payMethods: [PayMethod, string][] = [
+  ['cash', 'מזומן'], ['bit', 'ביט'], ['paybox', 'פייבוקס'], ['transfer', 'העברה'], ['card', 'אשראי'], ['check', 'צ׳ק'], ['other', 'אחר'],
+];
+export const payMethodLabel = (m: PayMethod | null | undefined) => payMethods.find((x) => x[0] === m)?.[1] ?? '';
 export type LedgerEntry = {
   id: string; business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null;
+  method?: PayMethod | null;
 };
-const ledgerCols = 'id,business_id,kind,category,amount,occurred_on,note,player_id';
+const ledgerCols = 'id,business_id,kind,category,amount,occurred_on,note,player_id,method';
 export const ledgerBetween = async (business: string, from: Date, to: Date) =>
   (await must<LedgerEntry[]>(db().from('coaching_ledger').select(ledgerCols).eq('business_id', business)
     .gte('occurred_on', isoDay(from)).lt('occurred_on', isoDay(to)).order('occurred_on', { ascending: false }).limit(2000)))
     .map((e) => ({ ...e, amount: Number(e.amount) }));
-export const addLedger = (e: { business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null }) =>
+export const addLedger = (e: { business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null; method?: PayMethod | null }) =>
   must<LedgerEntry>(db().from('coaching_ledger').insert(e).select(ledgerCols).single());
-export const updateLedger = (id: string, e: { kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null }) =>
+export const updateLedger = (id: string, e: { kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null; method?: PayMethod | null }) =>
   must<null>(db().from('coaching_ledger').update(e).eq('id', id));
 export const deleteLedger = (id: string) => must<null>(db().from('coaching_ledger').delete().eq('id', id));
 export function isoDay(d: Date) {
@@ -232,6 +238,8 @@ export function friendly(e: unknown): string {
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
   if (m.includes('capacity below')) return 'יש יותר נרשמים מהמספר החדש';
   if (m.includes('not authorized')) return 'אין הרשאה לפעולה הזו';
+  if (m.includes('card full')) return 'הכרטיסייה מלאה';
+  if (m.includes('no manual punch')) return 'אין ניקוב ידני לביטול';
   if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
   return 'משהו השתבש. נסו שוב.';
 }
@@ -287,3 +295,29 @@ export const traineeLink = (business: string, player: string, relation: 'parent'
 export type InviteTrainee = { player_id: string; first_name: string; birth_year: number | null; relation?: 'parent' | 'self' | null };
 export const inviteTrainee = (token: string) => must<InviteTrainee | null>(db().rpc('studio_invite_trainee', { p_token: token }));
 export const claimTrainee = (token: string, self: boolean) => must<string>(db().rpc('studio_claim_trainee', { p_token: token, p_self: self }));
+
+/* ------------------------------------------------------------ punch cards and balances */
+/** Positive balance = the family owes the coach. Nothing is charged through iPlays. */
+export type Account = {
+  player_id: string; charged: number; paid: number; balance: number; uncovered: number;
+  sessions_left: number; cards_open: number; next_expiry: string | null;
+};
+export type Card = {
+  id: string; sessions_total: number; price: number; started_on: string; expires_on: string | null; note: string;
+  closed: boolean; used: number; manual: number;
+};
+const numAcc = (a: Account): Account => ({ ...a, charged: Number(a.charged), paid: Number(a.paid), balance: Number(a.balance) });
+export const accounts = async (business: string) => (await must<Account[]>(db().rpc('studio_accounts', { p_business: business }))).map(numAcc);
+export const traineeAccount = async (business: string, player: string) => {
+  const r = await must<{ account: Account | null; cards: Card[] } | null>(db().rpc('studio_trainee_account', { p_business: business, p_player: player }));
+  return r ? { account: r.account ? numAcc(r.account) : null, cards: r.cards.map((c) => ({ ...c, price: Number(c.price) })) } : null;
+};
+export const addCard = (business: string, player: string, c: { sessions: number; price: number; started: string; expires: string | null; note: string }) =>
+  must<string>(db().rpc('studio_add_package', {
+    p_business: business, p_player: player, p_sessions: c.sessions, p_price: c.price, p_started: c.started, p_expires: c.expires, p_note: c.note,
+  }));
+export const punchCard = (card: string, add: boolean) => must<null>(db().rpc('studio_package_adjust', { p_package: card, p_add: add }));
+export const closeCard = (card: string) => must<null>(db().rpc('studio_close_package', { p_package: card }));
+export type FamilyAccount = { business_name: string; balance: number; sessions_left: number; cards_open: number; next_expiry: string | null; card_total: number | null };
+export const familyAccount = async (player: string) =>
+  (await must<FamilyAccount[]>(db().rpc('studio_family_account', { p_player: player }))).map((a) => ({ ...a, balance: Number(a.balance) }));

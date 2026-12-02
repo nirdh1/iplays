@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
+import { BalanceTag } from './Account';
 import {
-  addDays, addLedger, deleteLedger, friendly, updateLedger, isoDay, ledgerBetween, ledgerCategories, money, roster,
-  type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type Trainee,
+  accounts, addDays, addLedger, payMethodLabel, payMethods, deleteLedger, friendly, updateLedger, isoDay, ledgerBetween, ledgerCategories, money, roster,
+  type Account, type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type PayMethod, type Trainee,
 } from '../data';
 
 /** The coach's own books: income and expenses they record. Nothing is charged through iPlays. */
@@ -14,7 +15,9 @@ export function CoachMoney({ business, openNew }: { business: Business; openNew:
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [rev, setRev] = useState(0);
+  const [accs, setAccs] = useState<Account[] | null>(null);
   useEffect(() => {
+    accounts(business.id).then(setAccs).catch(() => setAccs([]));
     ledgerBetween(business.id, addDays(new Date(), -365), addDays(new Date(), 1)).then(setList).catch(() => setError('טעינת הרישומים נכשלה'));
     roster(business.id).then(setPlayers).catch(() => undefined);
   }, [business.id, rev]);
@@ -42,6 +45,7 @@ export function CoachMoney({ business, openNew }: { business: Business; openNew:
           <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> רישום הכנסה או הוצאה</button>
         )}
         <ErrorLine text={error} />
+        <Owes accs={accs} name={name} />
         <section className="st-card">
           <h2>רישומים אחרונים</h2>
           {!list ? <Loading /> : list.length === 0 ? <Empty>עוד אין רישומים. רשום תשלום שקיבלת או הוצאה על מגרש, ציוד או מאמן.</Empty> : list.slice(0, 60).map((e) => (
@@ -74,7 +78,7 @@ function Row({ e, title, who, onEdit, onDeleted }: { e: LedgerEntry; title: stri
       </span>
       <span className="grow" style={{ display: 'grid' }}>
         <b>{title}{who ? ` · ${who}` : ''}</b>
-        <span className="st-mut">{new Date(`${e.occurred_on}T12:00:00`).toLocaleDateString('he-IL')}{e.note ? ` · ${e.note}` : ''}</span>
+        <span className="st-mut">{new Date(`${e.occurred_on}T12:00:00`).toLocaleDateString('he-IL')}{e.method ? ` · ${payMethodLabel(e.method)}` : ''}{e.note ? ` · ${e.note}` : ''}</span>
       </span>
       <b className="st-num" style={{ fontSize: 20, color: inc ? 'var(--st-sky)' : '#ff8f9a' }}><bdi dir="ltr">{inc ? '+' : '−'}{money(e.amount)}</bdi></b>
       <button type="button" aria-label="תיקון רישום" onClick={onEdit} style={{ background: 'none', border: 0, color: 'var(--st-mut)', cursor: 'pointer', padding: 6 }}><Icon name="edit" size={16} /></button>
@@ -95,6 +99,7 @@ function NewEntry({ business, players, initial, onClose, onSaved }: { business: 
   const [date, setDate] = useState(initial?.occurred_on ?? isoDay(new Date()));
   const [player, setPlayer] = useState(initial?.player_id ?? '');
   const [note, setNote] = useState(initial?.note ?? '');
+  const [method, setMethod] = useState<PayMethod | null>(initial ? initial.method ?? null : 'cash');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pick = (k: LedgerKind) => {
@@ -113,7 +118,7 @@ function NewEntry({ business, players, initial, onClose, onSaved }: { business: 
         setBusy(true);
         setError('');
         try {
-          const row = { kind, category: cat, amount: Math.round(n * 100) / 100, occurred_on: date, note: note.trim(), player_id: kind === 'income' && player ? player : null };
+          const row = { kind, category: cat, amount: Math.round(n * 100) / 100, occurred_on: date, note: note.trim(), player_id: kind === 'income' && player ? player : null, method: kind === 'income' ? method : null };
           if (initial) await updateLedger(initial.id, row);
           else await addLedger({ business_id: business.id, ...row });
           onSaved();
@@ -142,6 +147,13 @@ function NewEntry({ business, players, initial, onClose, onSaved }: { business: 
             {players.map((p) => <option key={p.player_id} value={p.player_id}>{p.first_name} {p.last_name}</option>)}
           </select></label>
         )}
+        {kind === 'income' && (
+          <div role="radiogroup" aria-label="אמצעי תשלום" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {payMethods.map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={method === id} className={method === id ? 'st-toggle on' : 'st-toggle'} onClick={() => setMethod(method === id ? null : id)}>{label}</button>
+            ))}
+          </div>
+        )}
         <label>הערה (לא חובה)<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <ErrorLine text={error} />
         <div className="st-actions">
@@ -149,6 +161,39 @@ function NewEntry({ business, players, initial, onClose, onSaved }: { business: 
           <button type="button" className="st-btn plain" onClick={onClose}>ביטול</button>
         </div>
       </form>
+    </section>
+  );
+}
+
+/** Who owes, and whose card is about to run out. Tapping opens the trainee's card. */
+function Owes({ accs, name }: { accs: Account[] | null; name: (id: string | null) => string }) {
+  if (!accs) return <section className="st-card"><Loading /></section>;
+  const owe = accs.filter((a) => a.balance >= 0.5).sort((a, b) => b.balance - a.balance);
+  const low = accs.filter((a) => a.cards_open > 0 && a.sessions_left <= 1);
+  const total = owe.reduce((n, a) => n + a.balance, 0);
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <h2 style={{ margin: 0, flex: 1 }}>מי חייב</h2>
+        {owe.length > 0 && <b className="st-num" style={{ color: '#ff8f9a' }}><bdi dir="ltr">{money(total)}</bdi></b>}
+      </div>
+      {owe.length === 0 ? <span className="st-mut">אף אחד לא חייב כרגע.</span> : owe.map((a) => (
+        <a key={a.player_id} className="st-row" href={`#studio/coach/players/${a.player_id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+          <span className="grow"><b>{name(a.player_id) || 'מתאמן'}</b>{a.uncovered > 0 && <><br /><span className="st-mut">{a.uncovered === 1 ? "אימון אחד" : `${a.uncovered} אימונים`} מחוץ לכרטיסייה</span></>}</span>
+          <BalanceTag balance={a.balance} />
+        </a>
+      ))}
+      {low.length > 0 && (
+        <>
+          <b style={{ marginTop: 6 }}>כרטיסייה נגמרת</b>
+          {low.map((a) => (
+            <a key={a.player_id} className="st-row" href={`#studio/coach/players/${a.player_id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+              <span className="grow">{name(a.player_id) || 'מתאמן'}</span>
+              <span className="st-tag amber">{a.sessions_left === 0 ? 'נגמרה' : 'נשאר אימון אחד'}</span>
+            </a>
+          ))}
+        </>
+      )}
     </section>
   );
 }
