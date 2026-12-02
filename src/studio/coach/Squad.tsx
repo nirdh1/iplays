@@ -6,6 +6,7 @@ import {
   type Booking, type Business, type RosterGame, type RosterProfile, type Session, type Trainee,
 } from '../data';
 import { InviteCard } from './CoachShell';
+import { AddTrainee } from './AddTrainee';
 
 const lines = [
   { id: 'gk', label: 'שוערים', color: 'var(--st-gold)' },
@@ -180,6 +181,7 @@ export function Squad({ business }: { business: Business }) {
             <h2 style={{ margin: 0 }}>{total ? `${total} שחקנים` : 'שחקנים'}</h2>
             {filtered && <span className="st-mut">מציג {shown.length} מתוך {total}</span>}
           </div>
+          <AddTrainee business={business} />
           {total > 0 && (
             <div className="st-form" style={{ display: 'grid', gap: 8, margin: '10px 0 6px' }}>
               <input type="search" aria-label="חיפוש שחקן" placeholder="חיפוש לפי שם, מספר, עמדה או קבוצה" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -210,7 +212,7 @@ export function Squad({ business }: { business: Business }) {
               {filtered && <button type="button" className="st-btn plain" style={{ justifySelf: 'start', minHeight: 36 }} onClick={() => { setQ(''); setLine('all'); setYear(0); setFoot(''); setGameSoon(false); setAway(false); }}>ניקוי סינון</button>}
             </div>
           )}
-          {shown.length === 0 ? <Empty>{total ? 'לא נמצא' : 'עדיין אין שחקנים. שלח להורים קישור הרשמה.'}</Empty> : shown.map((t) => {
+          {shown.length === 0 ? <Empty>{total ? 'לא נמצא' : 'עדיין אין שחקנים. הוסף שחקן או שלח להורים קישור הרשמה.'}</Empty> : shown.map((t) => {
             const p = d.prof.get(t.player_id);
             const g = view.nextGame(t.player_id);
             return (

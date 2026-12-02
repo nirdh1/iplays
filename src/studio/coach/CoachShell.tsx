@@ -5,7 +5,7 @@ import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSession, fmtDay, fmtTime,
-  friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek,
+  friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
   type Booking, type Business, type Group, type Session, type Sport, type Trainee,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
@@ -14,6 +14,7 @@ import { CoachDashboard } from './Dashboard';
 import { CoachMoney } from './Money';
 import { Squad } from './Squad';
 import { SessionAlbums } from './Albums';
+import { CoachSettings } from './Settings';
 import { Flow } from '../ui';
 
 const nav: NavItem[] = [
@@ -43,14 +44,15 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
 
-  const active = nav.some((n) => n.id === tab) ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : 'dash';
+  const active = nav.some((n) => n.id === tab) || tab === 'settings' ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : 'dash';
   const first = profile?.full_name?.split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'בוקר טוב' : hour < 18 ? 'צהריים טובים' : 'ערב טוב';
   const today = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
 
   let body;
-  if (active === 'calendar') body = <CoachCalendar business={business} openNew={param === 'new'} />;
+  if (active === 'settings') body = <CoachSettings business={business} onSaved={(b) => setBiz([b])} />;
+  else if (active === 'calendar') body = <CoachCalendar business={business} openNew={param === 'new'} />;
   else if (active === 'players')
     body = param && param !== 'invite' ? <TraineeCard business={business} playerId={param} /> : <Squad business={business} />;
   else if (active === 'money') body = <CoachMoney business={business} openNew={param === 'new'} />;
@@ -59,7 +61,7 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
 
   return (
     <Shell
-      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'today' ? 'היום שלך' : nav.find((n) => n.id === active)!.label}
+      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'today' ? 'היום שלך' : active === 'settings' ? 'הגדרות' : nav.find((n) => n.id === active)!.label}
       subtitle={active === 'dash' || active === 'today' ? today : business.name}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
@@ -417,6 +419,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
 }
 
 function SessionPanel({ session, onChanged }: { session: Session; onChanged: () => void }) {
+  const [editing, setEditing] = useState(false);
   const [rows, setRows] = useState<{ player_id: string; player_name: string; attendance: string }[] | null>(null);
   const [error, setError] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -426,13 +429,16 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
     attendance(session.id).then(setRows).catch(() => setError('טעינת הנרשמים נכשלה'));
   }, [session.id]);
   const started = new Date(session.starts_at) <= new Date();
+  if (editing) return <EditSession session={session} booked={rows?.length ?? 0} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); onChanged(); }} />;
   return (
     <div style={{ background: 'var(--st-bg)', borderRadius: 16, padding: 12, margin: '4px 0 10px', display: 'grid', gap: 10 }}>
       <ErrorLine text={error} />
+      {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString('he-IL')}</span>}
       {!rows ? <Loading /> : <span className="st-mut">{rows.length ? rows.map((r) => r.player_name.split(' ')[0]).join(', ') : 'אין נרשמים עדיין'}</span>}
       <div className="st-actions">
         <a className="st-btn" href={`#studio/coach/live/${session.id}`}>נוכחות</a>
         {started && <a className="st-btn ghost" href={`#studio/coach/report/${session.id}`}>דוח אימון</a>}
+        <button type="button" className="st-btn line" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> עריכה</button>
       </div>
       <SessionAlbums sessionId={session.id} />
       {!started && (!cancelOpen ? (
@@ -462,7 +468,10 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
 
 function NewSession({ business, groups, onClose, onCreated }: { business: Business; groups: Group[]; onClose: () => void; onCreated: () => void }) {
   const tomorrow = addDays(new Date(), 1).toISOString().slice(0, 10);
-  const [f, setF] = useState({ title: '', group: '', date: tomorrow, time: '17:00', minutes: 60, venue: '', capacity: 8, weeks: 1 });
+  const [f, setF] = useState({
+    title: '', group: '', date: tomorrow, time: '17:00', minutes: business.default_minutes ?? 60, venue: business.default_venue ?? '', capacity: 8, weeks: 1,
+    price: business.default_price != null ? String(business.default_price) : '',
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
@@ -478,12 +487,17 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
           setError('יש למלא שם, מקום, תאריך ושעה');
           return;
         }
+        const price = parsePrice(f.price);
+        if (price === undefined) {
+          setError('מחיר לא תקין');
+          return;
+        }
         setBusy(true);
         try {
           for (let w = 0; w < f.weeks; w++) {
             const s = addDays(start, 7 * w);
             await createSession({
-              business_id: business.id, group_id: f.group || null, title: f.title.trim(), venue: f.venue.trim(), capacity: f.capacity,
+              business_id: business.id, group_id: f.group || null, title: f.title.trim(), venue: f.venue.trim(), capacity: f.capacity, price,
               starts_at: s.toISOString(), ends_at: new Date(s.getTime() + f.minutes * 60000).toISOString(),
             });
           }
@@ -502,10 +516,13 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
         <label>מקום<input maxLength={250} placeholder="מגרש הדר יוסף" value={f.venue} onChange={set('venue')} /></label>
         <div className="st-grid2">
           <label>מקומות<input type="number" inputMode="numeric" min={1} max={200} value={f.capacity} onChange={set('capacity')} /></label>
-          <label>משך<select value={f.minutes} onChange={set('minutes')}>{[45, 60, 75, 90, 120].map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
+          <label>משך<select value={f.minutes} onChange={set('minutes')}>{minuteChoices(f.minutes).map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
         </div>
         <div className="st-grid2">
+          <label>מחיר לשחקן (₪, לא חובה)<input inputMode="decimal" placeholder="150" value={f.price} onChange={set('price')} /></label>
           <label>חוזר<select value={f.weeks} onChange={set('weeks')}>{[1, 4, 8, 12].map((n) => <option key={n} value={n}>{n === 1 ? 'פעם אחת' : `כל שבוע · ${n} שבועות`}</option>)}</select></label>
+        </div>
+        <div className="st-grid2">
           {groups.length > 0 && (
             <label>למי<select value={f.group} onChange={set('group')}><option value="">כל השחקנים</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           )}
@@ -517,6 +534,71 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
         <ErrorLine text={error} />
       </form>
     </section>
+  );
+}
+
+/** '' → null (no price); a bad number → undefined. */
+function parsePrice(v: string): number | null | undefined {
+  if (v.trim() === '') return null;
+  const n = Number(v.replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 && n <= 10000 ? Math.round(n * 100) / 100 : undefined;
+}
+const minuteChoices = (cur: number) => [...new Set([30, 45, 60, 75, 90, 120, cur])].sort((a, b) => a - b);
+
+function EditSession({ session, booked, onClose, onSaved }: { session: Session; booked: number; onClose: () => void; onSaved: () => void }) {
+  const start = new Date(session.starts_at);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const [f, setF] = useState({
+    title: session.title, venue: session.venue, capacity: session.capacity,
+    date: `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`,
+    time: `${pad(start.getHours())}:${pad(start.getMinutes())}`,
+    minutes: Math.round((new Date(session.ends_at).getTime() - start.getTime()) / 60000),
+    price: session.price != null ? String(session.price) : '',
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
+    setF((o) => ({ ...o, [k]: typeof o[k] === 'number' ? Number(e.target.value) : e.target.value }));
+  return (
+    <form className="st-form" style={{ background: 'var(--st-bg)', borderRadius: 16, padding: 12, margin: '4px 0 10px' }} onSubmit={async (e) => {
+      e.preventDefault();
+      setError('');
+      const s = new Date(`${f.date}T${f.time}`);
+      const price = parsePrice(f.price);
+      if (!f.title.trim() || !f.venue.trim() || !Number.isFinite(s.getTime())) return setError('יש למלא שם, מקום, תאריך ושעה');
+      if (f.capacity < Math.max(1, booked) || f.capacity > 200) return setError(`מספר המקומות צריך להיות לפחות ${Math.max(1, booked)} (כמספר הנרשמים)`);
+      if (price === undefined) return setError('מחיר לא תקין');
+      setBusy(true);
+      try {
+        await updateSession(session.id, {
+          title: f.title.trim(), venue: f.venue.trim(), capacity: f.capacity, price,
+          starts_at: s.toISOString(), ends_at: new Date(s.getTime() + f.minutes * 60000).toISOString(),
+        });
+        onSaved();
+      } catch (x) {
+        setError(friendly(x));
+        setBusy(false);
+      }
+    }}>
+      <b>עריכת האימון</b>
+      <label>שם האימון<input maxLength={120} value={f.title} onChange={set('title')} /></label>
+      <div className="st-grid2">
+        <label>תאריך<input type="date" value={f.date} onChange={set('date')} /></label>
+        <label>שעה<input type="time" value={f.time} onChange={set('time')} /></label>
+      </div>
+      <label>מקום<input maxLength={250} value={f.venue} onChange={set('venue')} /></label>
+      <div className="st-grid2">
+        <label>מקומות<input type="number" inputMode="numeric" min={Math.max(1, booked)} max={200} value={f.capacity} onChange={set('capacity')} /></label>
+        <label>משך<select value={f.minutes} onChange={set('minutes')}>{minuteChoices(f.minutes).map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
+      </div>
+      <label>מחיר לשחקן (₪, לא חובה)<input inputMode="decimal" value={f.price} onChange={set('price')} /></label>
+      {booked > 0 && <small className="st-mut">אם משנים שעה או מקום, {booked} הנרשמים יקבלו הודעה.</small>}
+      <ErrorLine text={error} />
+      <div className="st-actions">
+        <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
+        <button type="button" className="st-btn plain" onClick={onClose}>ביטול</button>
+      </div>
+    </form>
   );
 }
 

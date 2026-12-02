@@ -8,14 +8,15 @@ import { LiveProvider } from './data/liveStore';
 import { AuthProvider } from './auth/AuthContext';
 import { InstallHint } from './components/InstallHint';
 import { PasswordNudge } from './components/PasswordSetup';
+import { studioDemo } from './lib/supabase';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
       <LiveProvider>
         <App />
-        <InstallHint />
-        <PasswordNudge />
+        {!studioDemo && <InstallHint />}
+        {!studioDemo && <PasswordNudge />}
       </LiveProvider>
     </AuthProvider>
   </StrictMode>,

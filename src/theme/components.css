@@ -2965,3 +2965,32 @@ select.ip-input {
 .ip-derby-legend .is-personal::before { background: #f08a24; }
 .ip-derby-note { margin: 0; font-size: 12px; }
 .ip-derby-mine { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(240, 138, 36, 0.12); font-weight: 600; }
+
+/* Studio demo entry on the login screen */
+.ip-auth-demo-row {
+  display: grid;
+  gap: var(--ip-s2);
+  justify-items: center;
+  margin: var(--ip-s6) auto calc(var(--ip-s6) + env(safe-area-inset-bottom));
+  padding: 0 var(--ip-s4);
+  color: var(--ip-text-2);
+  font-size: var(--ip-fs-sm);
+  text-align: center;
+}
+.ip-auth-demo-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ip-s2);
+}
+.ip-auth-demo-row button {
+  min-height: var(--ip-touch);
+  padding: 0 var(--ip-s4);
+  border: 1px solid var(--ip-border, #d6dbe6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ip-blue-700);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

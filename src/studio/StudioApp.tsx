@@ -5,6 +5,7 @@ import { CoachShell } from './coach/CoachShell';
 import { FamilyShell } from './family/FamilyShell';
 import { FamilyJoin } from './family/FamilyJoin';
 import { initialsOf } from './ui';
+import { endStudioDemo, studioDemo } from '../lib/supabase';
 import './studio.css';
 
 /**
@@ -30,9 +31,26 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
   }, [route.ws, joinToken]);
 
   if (joinToken) return <FamilyJoin token={joinToken} />;
-  if (route.ws === 'coach') return <CoachShell tab={route.tab} param={route.param} />;
-  if (route.ws === 'family') return <FamilyShell tab={route.tab} param={route.param} />;
-  return <Welcome />;
+  const page = route.ws === 'coach' ? <CoachShell tab={route.tab} param={route.param} />
+    : route.ws === 'family' ? <FamilyShell tab={route.tab} param={route.param} />
+    : <Welcome />;
+  if (!studioDemo) return page;
+  return (
+    <>
+      <DemoBar />
+      {page}
+    </>
+  );
+}
+
+/** Shown on every studio screen while the demo runs: invented data, nothing saved. */
+function DemoBar() {
+  return (
+    <div className="st-demobar" dir="rtl" role="status">
+      <span><b>הדגמה</b> · {studioDemo === 'coach' ? 'כך נראית האפליקציה למאמן' : 'כך נראית האפליקציה לשחקן'}. הנתונים בדויים ושום דבר לא נשמר.</span>
+      <button type="button" onClick={endStudioDemo}>יציאה מההדגמה</button>
+    </div>
+  );
 }
 
 function Welcome() {
@@ -100,11 +118,12 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
   return (
     <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        {current === 'coach' && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
         {current !== 'coach' && <button type="button" onClick={() => go('studio/coach', 'coach')}>מעבר לסביבת המאמן</button>}
         {current !== 'family' && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
         <button type="button" onClick={() => go('me')}>הפרטים שלי</button>
         <button type="button" onClick={() => go('feedback')}>צור קשר · דיווח על תקלה</button>
-        <button type="button" onClick={() => void signOut()}>יציאה</button>
+        <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? 'יציאה מההדגמה' : 'יציאה'}</button>
         <button type="button" onClick={onClose} style={{ color: '#4a5170' }}>סגירה</button>
       </div>
     </div>

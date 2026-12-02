@@ -5,6 +5,7 @@ import {
   setGoalAchieved,
 } from '../data';
 import { DevList, MeasurementCharts } from '../Progress';
+import { FamilyLinkCard, TraineeDetailsCard } from './TraineeDetails';
 import { Empty, ErrorLine, Jersey, Loading } from '../ui';
 
 type Tab = 'overview' | 'dev' | 'tasks';
@@ -57,6 +58,8 @@ export function TraineeCard({ business, playerId }: { business: Business; player
             <div className="st-kpi"><small>אימונים קרובים</small><b>{(hist ?? []).filter((h) => h.booking.status === 'booked' && new Date(h.session.starts_at) >= new Date()).length}</b></div>
             <div className="st-kpi"><small>יעדים</small><b>{dev?.filter((d) => d.kind === 'goal').length ?? '—'}</b></div>
           </div>
+          <TraineeDetailsCard business={business.id} playerId={playerId} firstName={t.first_name} />
+          <FamilyLinkCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <section className="st-card">
             <h2>אימונים אחרונים</h2>
             {!hist ? <Loading /> : hist.length === 0 ? <Empty>עוד לא נרשם לאימונים</Empty> : hist.slice(0, 8).map((h) => (
