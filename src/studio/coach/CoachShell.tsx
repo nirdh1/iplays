@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionRides, type RideNeed,
+  addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
   type Booking, type Business, type Group, type Session, type Sport, type Trainee,
 } from '../data';
@@ -482,7 +482,9 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [rides, setRides] = useState<RideNeed[]>([]);
+  const [extras, setExtras] = useState<SessionExtras | null>(null);
   useEffect(() => {
+    sessionExtras(session.id).then(setExtras).catch(() => undefined);
     attendance(session.id).then(setRows).catch(() => setError('טעינת הנרשמים נכשלה'));
     sessionRides(session.id).then(setRides).catch(() => undefined);
   }, [session.id]);
@@ -493,6 +495,17 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
       <ErrorLine text={error} />
       {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString('he-IL')}</span>}
       {!rows ? <Loading /> : <span className="st-mut">{rows.length ? rows.map((r) => r.player_name.split(' ')[0]).join(', ') : 'אין נרשמים עדיין'}</span>}
+      {extras && extras.waitlist.length > 0 && (
+        <span className="st-mut">רשימת המתנה: {extras.waitlist.map((w, i) => `${i + 1}. ${w.first_name}`).join(' · ')}</span>
+      )}
+      {extras && extras.late.map((l) => (
+        <div key={l.player_id} className="st-row" style={{ alignItems: 'center' }}>
+          <span className="grow"><b>{l.first_name}</b> <span className="st-mut">ביטל באיחור · יחויב</span></span>
+          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={async () => {
+            try { await waiveLateCancel(session.id, l.player_id); setExtras((o) => o && { ...o, late: o.late.filter((x) => x.player_id !== l.player_id) }); } catch (e) { setError(friendly(e)); }
+          }}>ויתור על החיוב</button>
+        </div>
+      ))}
       {rides.length > 0 && (
         <span className="st-mut" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <Icon name="car" size={15} /> טרמפים: {rides.map((n) => `${n.first_name} (${rideDirLabel[n.direction]}, ${n.area}${n.taken ? ', מסודר' : ''})`).join(' · ')}
