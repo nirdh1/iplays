@@ -39,8 +39,10 @@ select pg_temp.check(exists (select 1 from team_members m join t_team t using (t
 insert into team_matches (team_id, starts_at, opponent, venue, created_by)
 select team_id, '2026-12-01 17:00+02', 'משחק ידידות', 'מגרש המועדון', :SA from t_team;
 
--- made-up games, shaped like the saved team-games page: one with an id, two with -1
-create temp table t_p as select '{
+-- made-up games, shaped like the saved team-games page: one with an id, two with -1.
+-- The second game is always 4 days ahead (not a fixed date), so the schedule checks below
+-- ("every 3 hours", "hourly within 48 hours") do not depend on the day the tests run.
+create temp table t_p as select replace('{
   "ifa_season_id": 28, "ifa_league_id": 9640, "league_name": "2026/2027 ליגת בדיקה טרום ב׳ דן", "source_url": "test:team-games",
   "scope": {"kind": "team", "ifa_team_id": 9001},
   "games": [
@@ -50,7 +52,7 @@ create temp table t_p as select '{
      "home_name": "קבוצת בדיקה", "away_name": "יריבה ב", "venue": "", "status": "scheduled"},
     {"ifa_game_id": "-1", "date": "2027-01-16", "time": "00:00", "home_ifa_team_id": 9004, "away_ifa_team_id": 9001,
      "home_name": "יריבה ג", "away_name": "קבוצת בדיקה", "venue": "", "status": "scheduled"}
-  ]}'::jsonb as p;
+  ]}', '2026-12-05', to_char(current_date + 4, 'YYYY-MM-DD'))::jsonb as p;
 grant select on t_p to authenticated;
 -- helper: payload with one game changed
 create function pg_temp.with_game(p jsonb, i int, patch jsonb) returns jsonb language sql as $$
@@ -185,7 +187,7 @@ select pg_temp.check((select name from ifa_teams where ifa_team_id = 9001) = 'ק
 -- schedule: every 3 hours, hourly when a game is within 48 hours
 select pg_temp.check(not exists (select 1 from ifa_games_due(now()) where ifa_team_id = 9001), 'due: just synced, not due');
 select pg_temp.check((select interval_hours from ifa_games_due(now() + interval '4 hours') where ifa_team_id = 9001) = 3, 'due: after 3h');
-select pg_temp.check((select interval_hours from ifa_games_due('2026-12-04 12:00+02') where ifa_team_id = 9001) = 1, 'due: hourly 48h before a game');
+select pg_temp.check((select interval_hours from ifa_games_due(((current_date + 3)::text || ' 12:00')::timestamp at time zone 'Asia/Jerusalem') where ifa_team_id = 9001) = 1, 'due: hourly 48h before a game');
 
 -- who sees what
 select pg_temp.as_user(:U9);
