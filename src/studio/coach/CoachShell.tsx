@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime,
+  addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionRides, type RideNeed,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
   type Booking, type Business, type Group, type Session, type Sport, type Trainee,
 } from '../data';
@@ -481,8 +481,10 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [rides, setRides] = useState<RideNeed[]>([]);
   useEffect(() => {
     attendance(session.id).then(setRows).catch(() => setError('טעינת הנרשמים נכשלה'));
+    sessionRides(session.id).then(setRides).catch(() => undefined);
   }, [session.id]);
   const started = new Date(session.starts_at) <= new Date();
   if (editing) return <EditSession session={session} booked={rows?.length ?? 0} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); onChanged(); }} />;
@@ -491,6 +493,11 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
       <ErrorLine text={error} />
       {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString('he-IL')}</span>}
       {!rows ? <Loading /> : <span className="st-mut">{rows.length ? rows.map((r) => r.player_name.split(' ')[0]).join(', ') : 'אין נרשמים עדיין'}</span>}
+      {rides.length > 0 && (
+        <span className="st-mut" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+          <Icon name="car" size={15} /> טרמפים: {rides.map((n) => `${n.first_name} (${rideDirLabel[n.direction]}, ${n.area}${n.taken ? ', מסודר' : ''})`).join(' · ')}
+        </span>
+      )}
       <div className="st-actions">
         <a className="st-btn" href={`#studio/coach/live/${session.id}`}>נוכחות</a>
         {started && <a className="st-btn ghost" href={`#studio/coach/report/${session.id}`}>דוח אימון</a>}
