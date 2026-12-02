@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, sessionById, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, sessionToRun, myClubs, staffSessions, staffList, assignCoach, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -33,16 +33,23 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   const { session, profile } = useAuth();
   const userId = session?.user.id;
   const [biz, setBiz] = useState<Business[] | null>(null);
+  const [clubs, setClubs] = useState<Club[] | null>(null);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
   useEffect(() => {
     if (!userId) return;
     myBusinesses(userId).then(setBiz).catch(() => setError('לא ניתן לטעון את העסק'));
+    myClubs().then(setClubs);
   }, [userId]);
   const business = biz?.[0];
 
   if (error) return <Flow><ErrorLine text={error} /></Flow>;
-  if (!biz) return <Flow><Loading /></Flow>;
+  if (!biz || !clubs) return <Flow><Loading /></Flow>;
+  // a coach only on a club's staff (no business of their own): straight to the club, unless opening one
+  if (!business && clubs.length && tab !== 'setup') {
+    window.location.replace(`#studio/club/${clubs[0].id}/calendar`);
+    return <Flow><Loading /></Flow>;
+  }
   if (!business) return <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} />;
   if (tab === 'share') return <CoachShare business={business} />;
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
@@ -378,17 +385,19 @@ function CoachToday({ business }: { business: Business }) {
 
 /* ------------------------------------------------------------ calendar */
 function useWeekData(business: string, start: Date, rev: number) {
-  const [data, setData] = useState<{ sessions: Session[]; bookings: Booking[]; games: TraineeGame[] } | null>(null);
+  const [data, setData] = useState<{ sessions: Session[]; bookings: Booking[]; games: TraineeGame[]; club: StaffSession[] } | null>(null);
   useEffect(() => {
     let live = true;
     // keep the current week on screen while it reloads (the board keeps its picked day)
     (async () => {
       // trainees' team games, only where the family shares them; before the SQL runs there are none
       const games = traineeGames(business, start, addDays(start, 7)).catch(() => [] as TraineeGame[]);
+      // sessions at clubs where this coach is on the staff: one calendar for everything
+      const club = staffSessions(null, start, addDays(start, 7)).catch(() => [] as StaffSession[]);
       const sessions = await sessionsBetween(business, start, addDays(start, 7));
       const bookings = await bookingsFor(business, sessions.map((s) => s.id));
-      if (live) setData({ sessions, bookings, games: await games });
-    })().catch(() => live && setData({ sessions: [], bookings: [], games: [] }));
+      if (live) setData({ sessions, bookings, games: await games, club: await club });
+    })().catch(() => live && setData({ sessions: [], bookings: [], games: [], club: [] }));
     return () => { live = false; };
   }, [business, start, rev]);
   return data;
@@ -400,6 +409,9 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(openNew);
   const [slot, setSlot] = useState<Date | null>(null);
+  const [staff, setStaff] = useState<StaffMember[]>([]);
+  useEffect(() => { staffList(business.id).then((r) => setStaff(r?.staff ?? [])).catch(() => undefined); }, [business.id]);
+  const coachName = (id?: string | null) => (id ? staff.find((m) => m.user_id === id)?.name ?? '' : '');
   const [view, setView] = useState<'week' | 'list'>('week');
   const [start, setStart] = useState(() => startOfWeek());
   const [rev, setRev] = useState(0);
@@ -421,6 +433,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
     const wb = (id: string) => (week?.bookings ?? []).filter((b) => b.session_id === id && b.status === 'booked').length;
     const picked = week?.sessions.find((s) => s.id === open);
     const game = week?.games.find((g) => 'g' + g.id + g.player_id === open);
+    const clubSession = week?.club.find((c) => 'c' + c.id === open);
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         {!adding && <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> אימון חדש</button>}
@@ -431,17 +444,29 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
             items={[
               ...week.sessions.map((s) => ({
                 id: s.id, at: s.starts_at, end: s.ends_at, title: s.title, kind: 'solo' as const, fixed: !!s.series_id, cancelled: s.status === 'cancelled',
-                sub: `${wb(s.id)}/${s.capacity} · ${s.venue}`,
+                sub: [`${wb(s.id)}/${s.capacity}`, s.venue, coachName(s.coach_user_id)].filter(Boolean).join(' · '),
               })),
               ...week.games.map((g) => ({
                 id: 'g' + g.id + g.player_id, at: g.starts_at, title: `משחק · ${g.first_name}`, kind: 'team' as const, cancelled: g.canceled,
                 sub: `מול ${g.opponent} · ${g.team_name}${g.time_known ? '' : ' · שעה לא ידועה'}`,
+              })),
+              ...week.club.map((c) => ({
+                id: 'c' + c.id, at: c.starts_at, end: c.ends_at, title: `${c.business_name} · ${c.title}`, kind: 'own' as const,
+                cancelled: c.status === 'cancelled', sub: c.venue,
               })),
             ]} />
         )}
         {slot && (
           <Sheet title="אימון חדש" onClose={() => setSlot(null)}>
             <NewSession bare at={slot} business={business} groups={grp} onClose={() => setSlot(null)} onCreated={reloadAll} />
+          </Sheet>
+        )}
+        {clubSession && (
+          <Sheet title={`${fmtDay(clubSession.starts_at)} · ${fmtTime(clubSession.starts_at)} · ${clubSession.title}`} onClose={() => setOpen(null)}>
+            <span className="st-kind own" style={{ justifySelf: 'start' }}><Icon name="shield" size={13} /> במועדון: {clubSession.business_name}</span>
+            <span className="st-mut">{clubSession.venue} · {clubSession.booked}/{clubSession.capacity} נרשמו</span>
+            {clubSession.status === 'cancelled' && <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>}
+            <a className="st-btn" style={{ justifySelf: 'start' }} href={`#studio/club/${clubSession.business_id}/calendar`}>פתיחה במועדון</a>
           </Sheet>
         )}
         {game && (
@@ -525,6 +550,7 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
       <ErrorLine text={error} />
       {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString('he-IL')}</span>}
       {session.note !== undefined && session.status === 'scheduled' && <SessionNote session={session} onSaved={onChanged} />}
+      <SessionCoach businessId={businessId} session={session} onChanged={onChanged} />
       <SessionPlan businessId={businessId} s={session} />
       {!rows ? <Loading /> : <span className="st-mut">{rows.length ? rows.map((r) => r.player_name.split(' ')[0]).join(', ') : 'אין נרשמים עדיין'}</span>}
       {extras && extras.waitlist.length > 0 && (
@@ -682,6 +708,32 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
   return bare ? form : <section className="st-card"><h2>אימון חדש</h2>{form}</section>;
 }
 
+/** Which coach runs the session: the owner, or a coach on the club's staff (shown once there is staff). */
+function SessionCoach({ businessId, session, onChanged }: { businessId: string; session: Session; onChanged: () => void }) {
+  const [staff, setStaff] = useState<StaffMember[]>([]);
+  const [value, setValue] = useState(session.coach_user_id ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { staffList(businessId).then((r) => setStaff(r?.staff ?? [])).catch(() => setStaff([])); }, [businessId]);
+  if (!staff.length || session.coach_user_id === undefined) return null;
+  return (
+    <div className="st-form">
+      <label>מי מאמן
+        <select value={value} disabled={busy} onChange={async (e) => {
+          const next = e.target.value;
+          setBusy(true);
+          setError('');
+          try { await assignCoach(session.id, next || null); setValue(next); onChanged(); } catch (x) { setError(friendly(x)); } finally { setBusy(false); }
+        }}>
+          <option value="">אני</option>
+          {staff.map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
+        </select>
+      </label>
+      <ErrorLine text={error} />
+    </div>
+  );
+}
+
 /** Delete a session nobody booked (the server refuses otherwise: then it is cancelled instead). */
 function DeleteSession({ session, onDone }: { session: Session; onDone: () => void }) {
   const [ask, setAsk] = useState(false);
@@ -743,7 +795,7 @@ function parsePrice(v: string): number | null | undefined {
 const minuteChoices = (cur: number) => [...new Set([30, 45, 60, 75, 90, 120, cur])].sort((a, b) => a - b);
 
 /** The coach's note to participants. Saving a new note tells the booked families. */
-function SessionNote({ session, onSaved }: { session: Session; onSaved: () => void }) {
+export function SessionNote({ session, onSaved }: { session: Session; onSaved: () => void }) {
   const [text, setText] = useState(session.note ?? '');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -854,9 +906,9 @@ export function InviteCard() {
   );
 }
 
-function RunLoader({ business, sessionId }: { business: Business; sessionId: string }) {
+export function RunLoader({ business, sessionId }: { business: Business; sessionId: string }) {
   const [s, setS] = useState<Session | null | undefined>(undefined);
-  useEffect(() => { sessionById(sessionId).then(setS).catch(() => setS(null)); }, [sessionId]);
+  useEffect(() => { sessionToRun(sessionId).then(setS).catch(() => setS(null)); }, [sessionId]);
   if (s === undefined) return <Flow><Loading /></Flow>;
   return <CoachRun business={business} sessionId={sessionId} session={s} />;
 }

@@ -5,7 +5,7 @@ const DIST = process.env.QA_DIST || '/var/tmp/studio-qa/dist';
 const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html');
   const ext = path.extname(f); r.setHeader('content-type', { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml' }[ext] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(4201);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-const USERS = { coach: 'a0000000-0000-4000-8000-0000000000c1', parent1: 'a0000000-0000-4000-8000-0000000000a1', parent2: 'a0000000-0000-4000-8000-0000000000a2', newbie: 'a0000000-0000-4000-8000-0000000000e1' };
+const USERS = { coach: 'a0000000-0000-4000-8000-0000000000c1', parent1: 'a0000000-0000-4000-8000-0000000000a1', parent2: 'a0000000-0000-4000-8000-0000000000a2', newbie: 'a0000000-0000-4000-8000-0000000000e1', coach2: 'a0000000-0000-4000-8000-0000000000e2' };
 const log = [];
 async function page(browser, who, width) {
   const uid = USERS[who];

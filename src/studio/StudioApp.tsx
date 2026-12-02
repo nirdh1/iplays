@@ -8,7 +8,8 @@ import { AdminOverview } from './admin/AdminOverview';
 import { isPlatformAdmin } from '../lib/ifaApi';
 import { initialsOf } from './ui';
 import { endStudioDemo, studioDemo } from '../lib/supabase';
-import { myBusinesses, myChildren } from './data';
+import { myBusinesses, myChildren, myClubs, type Club } from './data';
+import { ClubShell, StaffJoin } from './coach/ClubShell';
 import './studio.css';
 
 /**
@@ -28,6 +29,7 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
   useEffect(() => {
     if (joinToken) return;
     if (route.ws === 'coach' || route.ws === 'family') rememberWorkspace(route.ws);
+    else if (route.ws === 'club') rememberWorkspace('coach');
     else if (route.ws) return;
     else {
       const last = lastWorkspace();
@@ -50,6 +52,9 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
   const page = route.ws === 'coach' ? <CoachShell tab={route.tab} param={route.param} sub={route.sub} />
     : route.ws === 'family' ? <FamilyShell tab={route.tab} param={route.param} />
     : route.ws === 'admin' ? <AdminOverview tab={route.tab} param={route.param} />
+    // #studio/club/<id>/<tab>/<param>: a club where the coach is on the staff; #studio/staff/<token>: join one
+    : route.ws === 'club' ? <ClubShell clubId={route.tab} tab={route.param} param={route.sub} />
+    : route.ws === 'staff' ? <StaffJoin token={route.tab} />
     : <Welcome />;
   if (!studioDemo) return page;
   return (
@@ -125,7 +130,7 @@ function Welcome() {
 }
 
 /** Avatar menu shared by both shells: switch workspace, own details, sign out. The team app is not linked from here for now. */
-export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family' | 'admin'; onClose: () => void }) {
+export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' | 'family' | 'admin' | 'club'; clubId?: string; onClose: () => void }) {
   const { signOut, session } = useAuth();
   const [admin, setAdmin] = useState(false);
   const [roles, setRoles] = useState<Roles | null>(null);
@@ -140,9 +145,10 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
   }, [session?.user.id]);
   // each user sees the environment they chose; the other one only when the account has it too
   // (a coach who added their own child, a parent who opened a coaching business)
-  const showCoach = current !== 'coach' && !!roles?.coach;
+  const showCoach = current !== 'coach' && !!roles?.business;
   const showFamily = current !== 'family' && !!roles?.family;
   const offerCoach = current === 'family' && roles && !roles.coach;
+  const clubs = (roles?.clubs ?? []).filter((c) => !(current === 'club' && c.id === clubId));
   const go = (hash: string, w?: Workspace) => {
     if (w) rememberWorkspace(w);
     onClose();
@@ -152,7 +158,8 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
     <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         {current === 'coach' && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
-        {showCoach && <button type="button" onClick={() => go('studio/coach', 'coach')}>מעבר לסביבת המאמן</button>}
+        {showCoach && <button type="button" onClick={() => go('studio/coach', 'coach')}>{roles?.clubs.length ? 'מעבר לעסק שלי' : 'מעבר לסביבת המאמן'}</button>}
+        {clubs.map((c) => <button key={c.id} type="button" onClick={() => go(`studio/club/${c.id}/calendar`, 'coach')}>מעבר למועדון: {c.name}</button>)}
         {showFamily && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
         {admin && current !== 'admin' && <button type="button" onClick={() => go('studio/admin')}>ניהול iPlays · מבט על</button>}
         <button type="button" onClick={() => go('me')}>הפרטים שלי</button>
@@ -167,16 +174,18 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
 
 export const initials = initialsOf;
 
-type Roles = { coach: boolean; family: boolean };
+/** coach: a business of their own or a club staff place; business: their own; clubs: where they are on the staff. */
+type Roles = { coach: boolean; business: boolean; family: boolean; clubs: Club[] };
 let rolesCache: { user: string; at: number; roles: Promise<Roles> } | null = null;
 /** What the account has: a coaching business, and/or children (or a player profile of their own). */
 function loadRoles(userId: string): Promise<Roles> {
-  if (studioDemo) return Promise.resolve({ coach: studioDemo === 'coach', family: studioDemo !== 'coach' });
+  if (studioDemo) return Promise.resolve({ coach: studioDemo === 'coach', business: studioDemo === 'coach', family: studioDemo !== 'coach', clubs: [] });
   if (rolesCache && rolesCache.user === userId && Date.now() - rolesCache.at < 60_000) return rolesCache.roles;
   const roles = Promise.all([
     myBusinesses(userId).then((b) => b.length > 0).catch(() => false),
     myChildren().then((k) => k.length > 0).catch(() => false),
-  ]).then(([coach, family]) => ({ coach, family }));
+    myClubs(),
+  ]).then(([business, family, clubs]) => ({ coach: business || clubs.length > 0, business, family, clubs }));
   rolesCache = { user: userId, at: Date.now(), roles };
   return roles;
 }
