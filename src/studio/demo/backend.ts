@@ -72,6 +72,12 @@ export function demoBackend(mode: DemoMode) {
   }
   [up[1], up[4]].forEach(function (x) { x.series_id = 'sr2'; });
   up = up.concat(sessions.filter(function (x) { return x.series_id === 'sr1' && x.starts_at > new Date().toISOString(); }));
+  // ride requests for coaching sessions (the demo user is p1's family)
+  ['p1', 'p2', 'p5'].forEach(function (pid) { if (!bookings.some(function (b) { return b.session_id === up[1].id && b.player_id === pid; })) bookings.push({ session_id: up[1].id, player_id: pid, status: 'booked', attendance: 'pending', cancelled_at: null, booked_at: D(-1) }); });
+  var rideNeeds = [
+    { id: 'rn1', session_id: up[1].id, player_id: 'p2', first_name: players[1].first_name, direction: 'both', area: 'רמת החייל', note: 'יוצאים ב-16:30', mine: false, taken: false, taken_by_me: false, driver_name: null, driver_phone: null, address: null, asker_phone: null, _address: 'הברזל 3', _phone: '050-0000002' },
+    { id: 'rn2', session_id: up[1].id, player_id: 'p5', first_name: players[4].first_name, direction: 'from', area: 'נווה אביבים', note: '', mine: false, taken: true, taken_by_me: false, driver_name: 'מיכל ברק', driver_phone: null, address: null, asker_phone: null },
+  ];
   var ledger = [];
   for (var m = 0; m < 6; m++) {
     var b = -30 * m;
@@ -156,6 +162,11 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_create_series': var sid = 'sr' + Date.now(); for (var cw = 0; cw < body.p_weeks; cw++) { var t0 = new Date(new Date(body.p_first).getTime() + cw * 7 * 864e5); var ns = { id: sid + '-' + cw, title: body.p_title, starts_at: t0.toISOString(), ends_at: new Date(t0.getTime() + body.p_minutes * 6e4).toISOString(), venue: body.p_venue, capacity: body.p_capacity, status: 'scheduled', group_id: body.p_group, price: body.p_price, series_id: sid }; sessions.push(ns); (body.p_players || []).forEach(function (pid) { bookings.push({ session_id: ns.id, player_id: pid, status: 'booked', attendance: 'pending', cancelled_at: null, booked_at: new Date().toISOString() }); }); } return sid;
       case 'studio_extend_series': var ser = sessions.filter(function (x) { return x.series_id === body.p_series; }).sort(function (a, b) { return a.starts_at < b.starts_at ? 1 : -1; }); var last = ser[0]; for (var ew = 1; ew <= body.p_weeks; ew++) { var t1 = new Date(new Date(last.starts_at).getTime() + ew * 7 * 864e5); sessions.push(Object.assign({}, last, { id: last.id + 'x' + ew, starts_at: t1.toISOString(), ends_at: new Date(t1.getTime() + (new Date(last.ends_at) - new Date(last.starts_at))).toISOString(), status: 'scheduled' })); } return body.p_weeks;
       case 'studio_end_series': var en = 0; sessions.forEach(function (x) { if (x.series_id === body.p_series && x.status === 'scheduled' && x.starts_at > new Date().toISOString()) { x.status = 'cancelled'; en++; } }); return en;
+      case 'studio_session_rides': return mode === 'coach' ? rideNeeds.filter(function (n) { return n.session_id === body.p_session; }).map(function (n) { return Object.assign({}, n, { address: null, mine: false }); }) : rideNeeds.filter(function (n) { return n.session_id === body.p_session; });
+      case 'studio_family_rides': var ids = {}; bookings.forEach(function (b) { if (b.player_id === 'p1' && b.status === 'booked') ids[b.session_id] = 1; }); return Object.keys(ids).map(function (sid) { var mine = rideNeeds.find(function (n) { return n.session_id === sid && n.mine; }); return { session_id: sid, open_needs: rideNeeds.filter(function (n) { return n.session_id === sid && !n.mine && !n.taken; }).length, my_status: mine ? (mine.taken ? 'taken' : 'waiting') : null }; });
+      case 'studio_ride_request': var ex = rideNeeds.find(function (n) { return n.session_id === body.p_session && n.player_id === body.p_player; }); var pr = players.find(function (x) { return x.player_id === body.p_player; }); var rec = { id: 'rn' + Date.now(), session_id: body.p_session, player_id: body.p_player, first_name: pr ? pr.first_name : '', direction: body.p_direction, area: body.p_area, address: body.p_address, note: body.p_note, mine: true, taken: false, taken_by_me: false, driver_name: null, driver_phone: null, asker_phone: null }; if (ex) Object.assign(ex, rec, { id: ex.id }); else rideNeeds.push(rec); return rec.id;
+      case 'studio_ride_withdraw': rideNeeds = rideNeeds.filter(function (n) { return n.id !== body.p_need; }); return null;
+      case 'studio_ride_take': var tn = rideNeeds.find(function (n) { return n.id === body.p_need; }); if (body.p_take) Object.assign(tn, { taken: true, taken_by_me: true, driver_name: 'אני', address: tn._address || '', asker_phone: tn._phone || null }); else Object.assign(tn, { taken: false, taken_by_me: false, driver_name: null, address: null, asker_phone: null }); return null;
       case 'studio_trainee_invite': return '22222222-3333-4444-8555-666666666666';
       default: return null;
     }

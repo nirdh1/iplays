@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Flow, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  book, devFor, familyFixed, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
+  book, devFor, familyFixed, familyRides, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
   setTaskDone, setTeamAttendance, tasksFor,
   type Child, type DevEntry, type HomeTask, type OpenSession, type TeamItem,
 } from '../data';
@@ -12,6 +12,7 @@ import { QuickChild } from './FamilyJoin';
 import { PlayerCard } from './PlayerCard';
 import { FamilyCards } from './Cards';
 import { WeekView } from '../WeekView';
+import { SessionRides } from './Rides';
 import { PlayerDashboard } from './Dashboard';
 import { PlayerProfile } from './Profile';
 
@@ -326,10 +327,22 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
   const [view, setView] = useState<'week' | 'list'>('week');
   const [start, setStart] = useState(() => startOfWeek());
   const [fixed, setFixed] = useState<Set<string>>(new Set());
+  const [rides, setRides] = useState<Map<string, { open_needs: number; my_status: string | null }>>(new Map());
+  const [ridesOpen, setRidesOpen] = useState<string | null>(null);
   useEffect(() => {
     familyFixed().then((r) => setFixed(new Set(r.map((x) => x.session_id + x.player_id)))).catch(() => undefined);
+    familyRides().then((r) => setRides(new Map(r.map((x) => [x.session_id, x])))).catch(() => undefined);
   }, [sessions]);
   if (!sessions) return <Loading />;
+  const kidsOf = (id: string) => sessions.filter((x) => x.session_id === id && x.is_booked).map((x) => ({ player_id: x.player_id, first_name: x.player_name.split(' ')[0] }));
+  const rideTag = (id: string) => {
+    const r = rides.get(id);
+    if (!r) return null;
+    if (r.my_status === 'taken') return <span className="st-tag sky">יש טרמפ</span>;
+    if (r.my_status === 'waiting') return <span className="st-tag amber">מחכה לטרמפ</span>;
+    return r.open_needs > 0 ? <span className="st-tag amber">{r.open_needs === 1 ? 'מישהו צריך טרמפ' : `${r.open_needs} צריכים טרמפ`}</span> : null;
+  };
+  const picked = ridesOpen ? sessions.find((x) => x.session_id === ridesOpen) : undefined;
   const items: CalItem[] = [
     ...team.map((e) => ({ type: 'team' as const, at: e.starts_at, e })),
     ...sessions.filter((s) => s.is_booked).map((s) => ({ type: 'solo' as const, at: s.starts_at, s })),
@@ -357,12 +370,27 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
         ))}
       </div>
       {view === 'week' ? (
-        <WeekView start={start} onStart={setStart} emptyText="אין אימונים בשבוע הזה"
+        <>
+        <WeekView start={start} onStart={(d) => { setStart(d); setRidesOpen(null); }} emptyText="אין אימונים בשבוע הזה"
+          onPick={(id) => { const sid = id.startsWith('s') ? sessions.find((x) => 's' + x.session_id + x.player_id === id)?.session_id : undefined; setRidesOpen(sid && sid !== ridesOpen ? sid : null); }}
           items={items.map((x) => x.type === 'team'
             ? { id: 't' + x.e.kind + x.e.id + x.e.player_id, at: x.at, title: x.e.title, kind: 'team' as const, cancelled: x.e.canceled,
                 sub: `${x.e.first_name} · ${x.e.team_name}`, badge: x.e.absent ? 'לא מגיע' : undefined }
             : { id: 's' + x.s.session_id + x.s.player_id, at: x.at, title: x.s.title, kind: 'solo' as const,
-                fixed: fixed.has(x.s.session_id + x.s.player_id), sub: `${x.s.player_name.split(' ')[0]} · ${x.s.business_name}` })} />
+                fixed: fixed.has(x.s.session_id + x.s.player_id), sub: `${x.s.player_name.split(' ')[0]} · ${x.s.business_name}`,
+                badge: rides.get(x.s.session_id)?.my_status === 'taken' ? 'יש טרמפ' : rides.get(x.s.session_id)?.my_status === 'waiting' ? 'מחכה לטרמפ' : undefined })} />
+        {picked && (
+          <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <b className="grow">{fmtDay(picked.starts_at)} · {fmtTime(picked.starts_at)} · {picked.title}</b>
+              <BookButton s={picked} onChanged={onChanged} label="ביטול" className="st-btn line" />
+            </div>
+            <span className="st-mut">{picked.venue} · {picked.business_name}</span>
+            <b style={{ fontSize: 15 }}>טרמפים</b>
+            <SessionRides sessionId={picked.session_id} kids={kidsOf(picked.session_id)} />
+          </section>
+        )}
+        </>
       ) : items.length === 0 ? (
         <section className="st-card"><Empty>{filter === 'team' ? 'אין אימונים או משחקים של הקבוצה בארבעת השבועות הקרובים. מחברים קבוצה בלשונית פרופיל.' : filter === 'solo' ? 'אין הרשמות קרובות לאימונים אישיים' : 'אין אימונים קרובים'}</Empty></section>
       ) : [...days.entries()].map(([k, list]) => (
@@ -376,7 +404,12 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
                 <b>{x.s.title}{fixed.has(x.s.session_id + x.s.player_id) && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</b>
                 <span className="st-mut">{x.s.player_name.split(' ')[0]} · {x.s.venue}</span>
               </span>
-              <BookButton s={x.s} onChanged={onChanged} label="ביטול" className="st-btn line" />
+              <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                {rideTag(x.s.session_id)}
+                <button type="button" className="st-btn line" aria-expanded={ridesOpen === x.s.session_id} onClick={() => setRidesOpen(ridesOpen === x.s.session_id ? null : x.s.session_id)}><Icon name="car" size={16} /> טרמפ</button>
+                <BookButton s={x.s} onChanged={onChanged} label="ביטול" className="st-btn line" />
+              </span>
+              {ridesOpen === x.s.session_id && <div style={{ flexBasis: '100%' }}><SessionRides sessionId={x.s.session_id} kids={kidsOf(x.s.session_id)} /></div>}
             </div>
           ))}
         </section>

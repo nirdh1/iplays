@@ -238,6 +238,8 @@ export function friendly(e: unknown): string {
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
   if (m.includes('capacity below')) return 'יש יותר נרשמים מהמספר החדש';
   if (m.includes('not authorized')) return 'אין הרשאה לפעולה הזו';
+  if (m.includes('ride taken')) return 'מישהו אחר כבר לקח את הטרמפ';
+  if (m.includes('not booked')) return 'צריך להירשם לאימון קודם';
   if (m.includes('series ended')) return 'האימון הקבוע כבר הסתיים';
   if (m.includes('start in the past')) return 'התאריך כבר עבר';
   if (m.includes('card full')) return 'הכרטיסייה מלאה';
@@ -337,3 +339,18 @@ export const endSeries = (series: string, reason: string) => must<number>(db().r
 export const seriesMembers = (series: string) =>
   must<{ player_id: string }[]>(db().from('coaching_series_members').select('player_id').eq('series_id', series));
 export const familyFixed = () => must<{ session_id: string; player_id: string; series_id: string }[]>(db().rpc('studio_family_fixed'));
+
+/* ------------------------------------------------------------ rides to a coach's session */
+export type RideDir = 'to' | 'from' | 'both';
+export const rideDirLabel: Record<RideDir, string> = { to: 'הלוך', from: 'חזור', both: 'הלוך וחזור' };
+export type RideNeed = {
+  id: string; player_id: string; first_name: string; direction: RideDir; area: string; note: string;
+  mine: boolean; taken: boolean; taken_by_me: boolean; driver_name: string | null; driver_phone: string | null;
+  address: string | null; asker_phone: string | null;
+};
+export const sessionRides = (session: string) => must<RideNeed[]>(db().rpc('studio_session_rides', { p_session: session }));
+export const requestRide = (session: string, player: string, dir: RideDir, area: string, address: string, note: string) =>
+  must<string>(db().rpc('studio_ride_request', { p_session: session, p_player: player, p_direction: dir, p_area: area, p_address: address, p_note: note }));
+export const withdrawRide = (need: string) => must<null>(db().rpc('studio_ride_withdraw', { p_need: need }));
+export const takeRide = (need: string, take: boolean) => must<null>(db().rpc('studio_ride_take', { p_need: need, p_take: take }));
+export const familyRides = () => must<{ session_id: string; open_needs: number; my_status: 'waiting' | 'taken' | null }[]>(db().rpc('studio_family_rides'));
