@@ -1,0 +1,307 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Shell, Loading, ErrorLine, Empty, Fill, type NavItem } from '../ui';
+import { money } from '../data';
+import { supabase } from '../../lib/supabase';
+import { isPlatformAdmin } from '../../lib/ifaApi';
+import { WorkspaceMenu } from '../StudioApp';
+
+/**
+ * Platform admin overview for the studio (#studio/admin). Data: studio_admin_overview()
+ * (supabase/migrations/20261202140000_studio_admin_overview.sql), platform admins only.
+ * Coach money is shown only as totals across all coaches, never per coach.
+ */
+export type AdminOverviewData = {
+  generated_at: string;
+  today: string;
+  days: number;
+  users: {
+    total: number; new_7d: number; new_period: number; online_now: number; active_today: number; active_7d: number; active_30d: number;
+    coaches: number; families: number; players_own_account: number; no_role: number;
+  };
+  coaches: { total: number; new_7d: number; new_period: number; with_trainees: number; teaching_period: number; active_7d: number };
+  players: { trainees: number; new_period: number; with_family: number; with_own_account: number; without_account: number; with_two_coaches: number; ended_links: number };
+  sessions: { held_period: number; upcoming_7d: number; cancelled_period: number; bookings_period: number; present_period: number; marked_period: number };
+  money: {
+    coaches_using: number; income_month: number; expense_month: number; income_period: number; expense_period: number;
+    income_total: number; expense_total: number; avg_income_per_coach_period: number | null; subscriptions: null | { mrr: number; paying: number };
+  };
+  daily: { day: string; new_users: number; new_coaches: number; active: number; sessions: number }[];
+  coach_list: { business_id: string; business: string; owner: string; email: string | null; created_at: string; trainees: number; sessions_period: number; upcoming_7d: number; uses_ledger: boolean; last_seen: string | null }[];
+  recent_users: { id: string; name: string; email: string | null; created_at: string; last_seen: string | null; is_coach: boolean; kids: number; is_player: boolean }[];
+};
+
+const nav: NavItem[] = [
+  { id: 'overview', label: 'סקירה', icon: 'grid' },
+  { id: 'coaches', label: 'מאמנים', icon: 'whistle' },
+  { id: 'users', label: 'משתמשים', icon: 'user' },
+];
+
+type Days = 7 | 30 | 90;
+const periods: [Days, string][] = [[7, '7 ימים'], [30, '30 יום'], [90, '3 חודשים']];
+
+export function AdminOverview({ tab }: { tab: string }) {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [days, setDays] = useState<Days>(30);
+  const [data, setData] = useState<AdminOverviewData | null>(null);
+  const [error, setError] = useState('');
+  const [menu, setMenu] = useState(false);
+  const active = nav.some((n) => n.id === tab) ? tab : 'overview';
+
+  useEffect(() => {
+    void isPlatformAdmin().then(setAllowed).catch(() => setAllowed(false));
+  }, []);
+  useEffect(() => {
+    if (!allowed || !supabase) return;
+    let live = true;
+    setData(null);
+    setError('');
+    void supabase.rpc('studio_admin_overview', { p_days: days }).then(({ data: d, error: e }) => {
+      if (!live) return;
+      if (e) setError(e.code === 'PGRST202' || e.code === '42883' ? 'קובץ ה-SQL של דף המנהל עוד לא הורץ ב-Supabase.' : 'טעינת הנתונים נכשלה');
+      else setData(d as AdminOverviewData);
+    });
+    return () => {
+      live = false;
+    };
+  }, [allowed, days]);
+
+  const title = active === 'coaches' ? 'מאמנים' : active === 'users' ? 'משתמשים' : 'מבט על';
+  return (
+    <Shell title={title} subtitle="ניהול iPlays" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active={active} base="studio/admin" dark>
+      {allowed === null ? <Loading /> : !allowed ? (
+        <Empty>הדף הזה פתוח רק למנהלי המערכת.</Empty>
+      ) : (
+        <>
+          <div className="st-seg" role="tablist" aria-label="תקופה">
+            {periods.map(([p, l]) => (
+              <button key={p} type="button" role="tab" aria-selected={days === p} className={days === p ? 'on' : ''} onClick={() => setDays(p)}>{l}</button>
+            ))}
+          </div>
+          <ErrorLine text={error} />
+          {!data ? (!error && <Loading />) : active === 'coaches' ? <Coaches d={data} /> : active === 'users' ? <Users d={data} /> : <Overview d={data} />}
+        </>
+      )}
+      {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
+    </Shell>
+  );
+}
+
+const n = (x: number) => x.toLocaleString('he-IL');
+const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : null);
+const periodLabel = (d: AdminOverviewData) => (d.days === 7 ? '7 ימים' : d.days === 90 ? '3 חודשים' : '30 יום');
+
+export function Overview({ d }: { d: AdminOverviewData }) {
+  const p = periodLabel(d);
+  const rate = pct(d.sessions.present_period, d.sessions.marked_period);
+  const stick = pct(d.users.active_7d, d.users.total);
+  return (
+    <div className="st-cols">
+      <div>
+        <section className="st-hero vio" style={{ display: 'grid', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+            <Big label="מאמנים רשומים" value={n(d.coaches.total)} add={d.coaches.new_period} />
+            <Big label="שחקנים אצל מאמנים" value={n(d.players.trainees)} add={d.players.new_period} />
+            <Big label="משתמשים" value={n(d.users.total)} add={d.users.new_period} />
+          </div>
+          <span className="st-k" style={{ color: '#e6deff' }}>המספר הקטן: חדשים ב-{p} האחרונים</span>
+        </section>
+
+        <div className="st-sec"><h2>פעילות</h2></div>
+        <div className="st-kpis">
+          <Kpi label="מחוברים עכשיו" value={n(d.users.online_now)} />
+          <Kpi label="פעילים היום" value={n(d.users.active_today)} />
+          <Kpi label="פעילים השבוע" value={n(d.users.active_7d)} sub={stick != null ? `${stick}% מכל המשתמשים` : undefined} />
+        </div>
+        <div className="st-kpis">
+          <Kpi label="פעילים בחודש" value={n(d.users.active_30d)} />
+          <Kpi label="מאמנים פעילים השבוע" value={n(d.coaches.active_7d)} />
+          <Kpi label="מאמנים שהעבירו אימון" value={n(d.coaches.teaching_period)} sub={`ב-${p}`} />
+        </div>
+
+        <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+          <h2 style={{ margin: 0 }}>כל יום ב-{p} האחרונים</h2>
+          <Bars label="משתמשים פעילים" values={d.daily.map((x) => x.active)} color="var(--st-vio)" />
+          <Bars label="נרשמים חדשים" values={d.daily.map((x) => x.new_users)} color="var(--st-sky)" />
+          <Bars label="מאמנים חדשים" values={d.daily.map((x) => x.new_coaches)} color="var(--st-gold)" />
+          <Bars label="אימונים שהתקיימו" values={d.daily.map((x) => x.sessions)} color="#ff8f9a" />
+        </section>
+      </div>
+
+      <div>
+        <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+          <h2 style={{ margin: 0 }}>כסף</h2>
+          <div className="st-todo" style={{ margin: 0 }}>
+            <span className="grow"><b>הכנסות iPlays ממנויים</b><span className="sub">עוד אין חיוב מאמנים במערכת, לכן אין כאן סכום. כשיהיה מנוי בתשלום, ההכנסה החודשית תופיע כאן.</span></span>
+          </div>
+          <span className="st-k">מה המאמנים רשמו בספר ההכנסות שלהם, כל המאמנים יחד. אלה סכומים שהמאמנים הקלידו, לא תשלומים שעברו דרך iPlays.</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+            <Mini value={money(d.money.income_month)} label="הכנסות החודש" />
+            <Mini value={money(d.money.income_period)} label={`הכנסות ${p}`} />
+            <Mini value={money(d.money.income_total)} label="הכנסות מתחילת הדרך" />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+            <Mini value={money(d.money.expense_period)} label={`הוצאות ${p}`} />
+            <Mini value={n(d.money.coaches_using)} label="מאמנים שרושמים כסף" />
+            <Mini value={d.money.avg_income_per_coach_period != null ? money(d.money.avg_income_per_coach_period) : '–'} label="ממוצע למאמן" />
+          </div>
+          {d.money.avg_income_per_coach_period == null && <span className="st-k">ממוצע למאמן יוצג כשלפחות 3 מאמנים ירשמו כסף, כדי שלא יהיה אפשר לזהות מאמן אחד.</span>}
+        </section>
+
+        <section className="st-card" style={{ display: 'grid', gap: 8 }}>
+          <h2 style={{ margin: 0 }}>שחקנים</h2>
+          <Line label="עם הורה רשום" value={d.players.with_family} of={d.players.trainees} />
+          <Line label="עם חשבון משלהם" value={d.players.with_own_account} of={d.players.trainees} />
+          <Line label="בלי אף חשבון (המאמן הוסיף)" value={d.players.without_account} of={d.players.trainees} />
+          <Line label="מתאמנים אצל 2 מאמנים או יותר" value={d.players.with_two_coaches} of={d.players.trainees} />
+          <span className="st-k">{n(d.users.families)} הורים ובני משפחה מחוברים לשחקנים של מאמנים. {n(d.players.ended_links)} קשרי מאמן-שחקן הסתיימו.</span>
+        </section>
+
+        <section className="st-card" style={{ display: 'grid', gap: 8 }}>
+          <h2 style={{ margin: 0 }}>אימונים</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+            <Mini value={n(d.sessions.held_period)} label={`התקיימו ב-${p}`} />
+            <Mini value={n(d.sessions.upcoming_7d)} label="מתוכננים לשבוע" />
+            <Mini value={n(d.sessions.cancelled_period)} label="בוטלו" />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>נוכחות</span><b className="st-num" style={{ fontSize: 18 }}>{rate != null ? `${rate}%` : '–'}</b></div>
+          {rate != null && <Fill value={rate} max={100} />}
+          <span className="st-k">{n(d.sessions.bookings_period)} הרשמות לאימונים שהתקיימו.</span>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function Coaches({ d }: { d: AdminOverviewData }) {
+  const [q, setQ] = useState('');
+  const list = d.coach_list.filter((c) => !q.trim() || `${c.business} ${c.owner} ${c.email ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <>
+      <div className="st-kpis">
+        <Kpi label="מאמנים רשומים" value={n(d.coaches.total)} sub={`${n(d.coaches.new_7d)} חדשים השבוע`} />
+        <Kpi label="עם מתאמנים" value={n(d.coaches.with_trainees)} sub={pctText(d.coaches.with_trainees, d.coaches.total)} />
+        <Kpi label="העבירו אימון" value={n(d.coaches.teaching_period)} sub={`ב-${periodLabel(d)}`} />
+      </div>
+      <div className="st-form"><input type="search" style={{ width: '100%' }} placeholder="חיפוש מאמן, עסק או אימייל" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש מאמן" /></div>
+      <section className="st-card">
+        {list.length === 0 ? <span className="st-mut">אין מאמנים להצגה</span> : list.map((c) => (
+          <div key={c.business_id} className="st-row" style={{ alignItems: 'flex-start' }}>
+            <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
+              <b>{c.business}</b>
+              <span className="st-mut" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{[c.owner, c.email].filter(Boolean).join(' · ')}</span>
+              <span className="st-k">נרשם {dateText(c.created_at)} · נראה לאחרונה {c.last_seen ? agoText(c.last_seen) : 'אף פעם'}{c.uses_ledger ? ' · רושם כסף' : ''}</span>
+            </span>
+            <span style={{ display: 'grid', gap: 2, textAlign: 'center', minWidth: 56 }}>
+              <b className="st-num" style={{ fontSize: 22 }}>{c.trainees}</b><small className="st-mut">מתאמנים</small>
+            </span>
+            <span style={{ display: 'grid', gap: 2, textAlign: 'center', minWidth: 56 }}>
+              <b className="st-num" style={{ fontSize: 22 }}>{c.sessions_period}</b><small className="st-mut">אימונים</small>
+            </span>
+          </div>
+        ))}
+      </section>
+      {d.coach_list.length >= 200 && <span className="st-k">מוצגים 200 המאמנים האחרונים שנרשמו.</span>}
+    </>
+  );
+}
+
+export function Users({ d }: { d: AdminOverviewData }) {
+  return (
+    <>
+      <div className="st-kpis">
+        <Kpi label="כל המשתמשים" value={n(d.users.total)} sub={`${n(d.users.new_7d)} חדשים השבוע`} />
+        <Kpi label="מאמנים" value={n(d.users.coaches)} />
+        <Kpi label="הורים ומשפחה" value={n(d.users.families)} />
+      </div>
+      <div className="st-kpis">
+        <Kpi label="שחקנים עם חשבון" value={n(d.users.players_own_account)} />
+        <Kpi label="בלי תפקיד עדיין" value={n(d.users.no_role)} sub="נרשמו ולא המשיכו" />
+        <Kpi label="פעילים בחודש" value={n(d.users.active_30d)} />
+      </div>
+      <section className="st-card">
+        <h2 style={{ margin: '0 0 4px' }}>50 הנרשמים האחרונים</h2>
+        {d.recent_users.map((u) => (
+          <div key={u.id} className="st-row">
+            <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
+              <b>{u.name || 'ללא שם'}</b>
+              <span className="st-mut" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{u.email ?? ''}</span>
+              <span className="st-k">נרשם {dateText(u.created_at)} · נראה {u.last_seen ? agoText(u.last_seen) : 'אף פעם'}</span>
+            </span>
+            <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              {u.is_coach && <span className="st-tag">מאמן</span>}
+              {u.kids > 0 && <span className="st-tag sky">הורה · {u.kids}</span>}
+              {u.is_player && <span className="st-tag gold">שחקן</span>}
+              {!u.is_coach && !u.kids && !u.is_player && <span className="st-tag muted">ללא תפקיד</span>}
+            </span>
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+function pctText(part: number, whole: number) {
+  const p = pct(part, whole);
+  return p == null ? undefined : `${p}%`;
+}
+function dateText(s: string) {
+  return new Date(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+}
+function agoText(s: string) {
+  const min = Math.round((Date.now() - new Date(s).getTime()) / 60000);
+  if (min < 5) return 'עכשיו';
+  if (min < 60) return `לפני ${min} דק׳`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `לפני ${h} שע׳`;
+  const days = Math.round(h / 24);
+  return days === 1 ? 'אתמול' : `לפני ${days} ימים`;
+}
+
+function Big({ label, value, add }: { label: string; value: string; add: number }) {
+  return (
+    <div style={{ display: 'grid', gap: 2, minWidth: 0 }}>
+      <b className="st-num" style={{ fontSize: 36, lineHeight: 1 }}><bdi dir="ltr">{value}</bdi></b>
+      <small style={{ color: '#e6deff' }}>{label}</small>
+      {add > 0 && <span className="st-tag sky" style={{ justifySelf: 'start' }}><bdi dir="ltr">+{n(add)}</bdi></span>}
+    </div>
+  );
+}
+function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="st-kpi">
+      <small>{label}</small>
+      <b><bdi dir="ltr">{value}</bdi></b>
+      {sub && <small>{sub}</small>}
+    </div>
+  );
+}
+function Mini({ value, label }: { value: string; label: string }) {
+  return (
+    <div style={{ background: 'var(--st-bg)', borderRadius: 12, padding: '8px 6px', display: 'grid', justifyItems: 'center', textAlign: 'center', minWidth: 0 }}>
+      <b className="st-num" style={{ fontSize: 22 }}><bdi dir="ltr">{value}</bdi></b>
+      <span className="st-mut" style={{ fontSize: 12, lineHeight: 1.2 }}>{label}</span>
+    </div>
+  );
+}
+function Line({ label, value, of }: { label: string; value: number; of: number }) {
+  return (
+    <div style={{ display: 'grid', gap: 4 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>{label}</span><b className="st-num" style={{ fontSize: 18 }}>{n(value)}</b></div>
+      <Fill value={value} max={of} />
+    </div>
+  );
+}
+function Bars({ label, values, color }: { label: string; values: number[]; color: string }): ReactNode {
+  const max = Math.max(1, ...values);
+  const total = values.reduce((a, b) => a + b, 0);
+  return (
+    <div style={{ display: 'grid', gap: 4 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}><span className="st-k">{label}</span><span className="st-k">סה״כ {n(total)} · שיא {n(max === 1 && !total ? 0 : max)}</span></div>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 44, direction: 'ltr' }} role="img" aria-label={`${label} לפי יום: ${values.join(', ')}`}>
+        {values.map((v, k) => (
+          <i key={k} style={{ flex: 1, height: `${Math.max(4, (v / max) * 100)}%`, borderRadius: 3, background: color, opacity: v ? 1 : 0.25 }} />
+        ))}
+      </div>
+    </div>
+  );
+}

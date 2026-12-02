@@ -49,4 +49,8 @@ run supabase/rollback/20261202120000_studio_trainee_links.down.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_manage.sql
 run supabase/migrations/20261202120000_studio_trainee_links.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_trainee_links.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_overview.sql
+run supabase/rollback/20261202140000_studio_admin_overview.down.sql
+run supabase/migrations/20261202140000_studio_admin_overview.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_overview.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

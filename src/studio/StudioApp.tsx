@@ -4,6 +4,8 @@ import { lastWorkspace, readStudioHash, rememberWorkspace, type Workspace } from
 import { CoachShell } from './coach/CoachShell';
 import { FamilyShell } from './family/FamilyShell';
 import { FamilyJoin } from './family/FamilyJoin';
+import { AdminOverview } from './admin/AdminOverview';
+import { isPlatformAdmin } from '../lib/ifaApi';
 import { initialsOf } from './ui';
 import { endStudioDemo, studioDemo } from '../lib/supabase';
 import './studio.css';
@@ -23,7 +25,8 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
 
   useEffect(() => {
     if (joinToken) return;
-    if (route.ws) rememberWorkspace(route.ws);
+    if (route.ws === 'coach' || route.ws === 'family') rememberWorkspace(route.ws);
+    else if (route.ws) return;
     else {
       const last = lastWorkspace();
       if (last === 'coach' || last === 'family') window.location.replace(`#studio/${last}`);
@@ -33,6 +36,7 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
   if (joinToken) return <FamilyJoin token={joinToken} />;
   const page = route.ws === 'coach' ? <CoachShell tab={route.tab} param={route.param} />
     : route.ws === 'family' ? <FamilyShell tab={route.tab} param={route.param} />
+    : route.ws === 'admin' ? <AdminOverview tab={route.tab} />
     : <Welcome />;
   if (!studioDemo) return page;
   return (
@@ -108,8 +112,17 @@ function Welcome() {
 }
 
 /** Avatar menu shared by both shells: switch workspace, own details, sign out. The team app is not linked from here for now. */
-export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family'; onClose: () => void }) {
+export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family' | 'admin'; onClose: () => void }) {
   const { signOut } = useAuth();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (studioDemo) return;
+    let live = true;
+    void isPlatformAdmin().then((a) => live && setAdmin(a)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
   const go = (hash: string, w?: Workspace) => {
     if (w) rememberWorkspace(w);
     onClose();
@@ -121,6 +134,7 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
         {current === 'coach' && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
         {current !== 'coach' && <button type="button" onClick={() => go('studio/coach', 'coach')}>מעבר לסביבת המאמן</button>}
         {current !== 'family' && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
+        {admin && current !== 'admin' && <button type="button" onClick={() => go('studio/admin')}>ניהול iPlays · מבט על</button>}
         <button type="button" onClick={() => go('me')}>הפרטים שלי</button>
         <button type="button" onClick={() => go('feedback')}>צור קשר · דיווח על תקלה</button>
         <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? 'יציאה מההדגמה' : 'יציאה'}</button>
