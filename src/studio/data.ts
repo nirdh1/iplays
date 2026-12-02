@@ -18,27 +18,41 @@ export const sports: [Sport, string][] = [
 export type Business = {
   id: string; name: string; sport: Sport;
   phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
+  cancel_hours?: number; late_cancel_charge?: boolean; self_booking?: boolean; remind_hours?: number;
 };
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
-  status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null;
+  status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null; series_id?: string | null;
 };
 export type Booking = { session_id: string; player_id: string; status: 'booked' | 'cancelled'; attendance: string; cancelled_at: string | null; booked_at: string | null };
 export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
 export type Group = { id: string; name: string };
 
-const bizCols = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes';
-export const myBusinesses = (userId: string) =>
-  must<Business[]>(db().from('coaching_businesses').select(bizCols).eq('owner_id', userId).order('created_at'));
-export type BusinessPatch = Pick<Business, 'name' | 'sport'> & { phone: string; bio: string; default_price: number | null; default_venue: string; default_minutes: number };
+const bizColsBase = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes,cancel_hours,late_cancel_charge,self_booking';
+// remind_hours comes with the messages migration; until it runs, the app works without it
+let bizCols = bizColsBase + ',remind_hours';
+export async function myBusinesses(userId: string) {
+  const q = () => must<Business[]>(db().from('coaching_businesses').select(bizCols as '*').eq('owner_id', userId).order('created_at'));
+  try {
+    return await q();
+  } catch (e) {
+    if (bizCols === bizColsBase || !String((e as { message?: string })?.message ?? '').includes('remind_hours')) throw e;
+    bizCols = bizColsBase;
+    return q();
+  }
+}
+export type BusinessPatch = Pick<Business, 'name' | 'sport'> & {
+  phone: string; bio: string; default_price: number | null; default_venue: string; default_minutes: number;
+  cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean; remind_hours?: number;
+};
 export const updateBusiness = (id: string, patch: BusinessPatch) =>
-  must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols).single());
+  must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols as '*').single());
 export const createBusiness = (name: string, sport: Sport) =>
   must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
 
 export const sessionsBetween = (business: string, from: Date, to: Date) =>
   must<Session[]>(
-    db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id,price')
+    db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id,price,series_id')
       .eq('business_id', business).gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString()).order('starts_at'),
   );
 export const updateSession = (id: string, s: { title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price: number | null }) =>
@@ -109,17 +123,23 @@ export const ledgerCategories: { id: LedgerCategory; kind: LedgerKind; label: st
   { id: 'equipment', kind: 'expense', label: 'ציוד' }, { id: 'transport', kind: 'expense', label: 'נסיעות' },
   { id: 'other_expense', kind: 'expense', label: 'הוצאה אחרת' },
 ];
+export type PayMethod = 'cash' | 'bit' | 'paybox' | 'transfer' | 'card' | 'check' | 'other';
+export const payMethods: [PayMethod, string][] = [
+  ['cash', 'מזומן'], ['bit', 'ביט'], ['paybox', 'פייבוקס'], ['transfer', 'העברה'], ['card', 'אשראי'], ['check', 'צ׳ק'], ['other', 'אחר'],
+];
+export const payMethodLabel = (m: PayMethod | null | undefined) => payMethods.find((x) => x[0] === m)?.[1] ?? '';
 export type LedgerEntry = {
   id: string; business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null;
+  method?: PayMethod | null;
 };
-const ledgerCols = 'id,business_id,kind,category,amount,occurred_on,note,player_id';
+const ledgerCols = 'id,business_id,kind,category,amount,occurred_on,note,player_id,method';
 export const ledgerBetween = async (business: string, from: Date, to: Date) =>
   (await must<LedgerEntry[]>(db().from('coaching_ledger').select(ledgerCols).eq('business_id', business)
     .gte('occurred_on', isoDay(from)).lt('occurred_on', isoDay(to)).order('occurred_on', { ascending: false }).limit(2000)))
     .map((e) => ({ ...e, amount: Number(e.amount) }));
-export const addLedger = (e: { business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null }) =>
+export const addLedger = (e: { business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null; method?: PayMethod | null }) =>
   must<LedgerEntry>(db().from('coaching_ledger').insert(e).select(ledgerCols).single());
-export const updateLedger = (id: string, e: { kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null }) =>
+export const updateLedger = (id: string, e: { kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null; method?: PayMethod | null }) =>
   must<null>(db().from('coaching_ledger').update(e).eq('id', id));
 export const deleteLedger = (id: string) => must<null>(db().from('coaching_ledger').delete().eq('id', id));
 export function isoDay(d: Date) {
@@ -232,6 +252,20 @@ export function friendly(e: unknown): string {
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
   if (m.includes('capacity below')) return 'יש יותר נרשמים מהמספר החדש';
   if (m.includes('not authorized')) return 'אין הרשאה לפעולה הזו';
+  if (m.includes('slot unavailable')) return 'השעה הזו כבר נתפסה. בחרו שעה אחרת';
+  if (m.includes('too many bookings')) return 'יש כבר הרבה אימונים קבועים מראש. בטלו אחד או דברו עם המאמן';
+  if (m.includes('not full')) return 'יש עוד מקום, אפשר להירשם';
+  if (m.includes('already booked')) return 'כבר רשומים לאימון הזה';
+  if (m.includes('ride taken')) return 'מישהו אחר כבר לקח את הטרמפ';
+  if (m.includes('not booked')) return 'צריך להירשם לאימון קודם';
+  if (m.includes('series ended')) return 'האימון הקבוע כבר הסתיים';
+  if (m.includes('start in the past')) return 'התאריך כבר עבר';
+  if (m.includes('card full')) return 'הכרטיסייה מלאה';
+  if (m.includes('no manual punch')) return 'אין ניקוב ידני לביטול';
+  if (m.includes('too many messages')) return 'נשלחו היום הרבה הודעות. נסו שוב מחר';
+  if (m.includes('no recipients')) return 'אין למי לשלוח: אין מתאמנים בקבוצה הזו';
+  if (m.includes('reminder sent')) return 'כבר נשלחה תזכורת לאימון הזה בחצי השעה האחרונה';
+  if (m.includes('bad message')) return 'ההודעה ריקה או ארוכה מדי';
   if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
   return 'משהו השתבש. נסו שוב.';
 }
@@ -287,3 +321,112 @@ export const traineeLink = (business: string, player: string, relation: 'parent'
 export type InviteTrainee = { player_id: string; first_name: string; birth_year: number | null; relation?: 'parent' | 'self' | null };
 export const inviteTrainee = (token: string) => must<InviteTrainee | null>(db().rpc('studio_invite_trainee', { p_token: token }));
 export const claimTrainee = (token: string, self: boolean) => must<string>(db().rpc('studio_claim_trainee', { p_token: token, p_self: self }));
+
+/* ------------------------------------------------------------ punch cards and balances */
+/** Positive balance = the family owes the coach. Nothing is charged through iPlays. */
+export type Account = {
+  player_id: string; charged: number; paid: number; balance: number; uncovered: number;
+  sessions_left: number; cards_open: number; next_expiry: string | null;
+};
+export type Card = {
+  id: string; sessions_total: number; price: number; started_on: string; expires_on: string | null; note: string;
+  closed: boolean; used: number; manual: number;
+};
+const numAcc = (a: Account): Account => ({ ...a, charged: Number(a.charged), paid: Number(a.paid), balance: Number(a.balance) });
+export const accounts = async (business: string) => (await must<Account[]>(db().rpc('studio_accounts', { p_business: business }))).map(numAcc);
+export const traineeAccount = async (business: string, player: string) => {
+  const r = await must<{ account: Account | null; cards: Card[] } | null>(db().rpc('studio_trainee_account', { p_business: business, p_player: player }));
+  return r ? { account: r.account ? numAcc(r.account) : null, cards: r.cards.map((c) => ({ ...c, price: Number(c.price) })) } : null;
+};
+export const addCard = (business: string, player: string, c: { sessions: number; price: number; started: string; expires: string | null; note: string }) =>
+  must<string>(db().rpc('studio_add_package', {
+    p_business: business, p_player: player, p_sessions: c.sessions, p_price: c.price, p_started: c.started, p_expires: c.expires, p_note: c.note,
+  }));
+export const punchCard = (card: string, add: boolean) => must<null>(db().rpc('studio_package_adjust', { p_package: card, p_add: add }));
+export const closeCard = (card: string) => must<null>(db().rpc('studio_close_package', { p_package: card }));
+export type FamilyAccount = { business_name: string; balance: number; sessions_left: number; cards_open: number; next_expiry: string | null; card_total: number | null };
+export const familyAccount = async (player: string) =>
+  (await must<FamilyAccount[]>(db().rpc('studio_family_account', { p_player: player }))).map((a) => ({ ...a, balance: Number(a.balance) }));
+
+/* ------------------------------------------------------------ fixed (weekly) sessions */
+export const createSeries = (b: {
+  business: string; title: string; first: string; minutes: number; venue: string; capacity: number; price: number | null;
+  weeks: number; group: string | null; players: string[];
+}) => must<string>(db().rpc('studio_create_series', {
+  p_business: b.business, p_title: b.title, p_first: b.first, p_minutes: b.minutes, p_venue: b.venue, p_capacity: b.capacity,
+  p_price: b.price, p_weeks: b.weeks, p_group: b.group, p_players: b.players,
+}));
+export const extendSeries = (series: string, weeks: number) => must<number>(db().rpc('studio_extend_series', { p_series: series, p_weeks: weeks }));
+export const endSeries = (series: string, reason: string) => must<number>(db().rpc('studio_end_series', { p_series: series, p_reason: reason }));
+export const seriesMembers = (series: string) =>
+  must<{ player_id: string }[]>(db().from('coaching_series_members').select('player_id').eq('series_id', series));
+export const familyFixed = () => must<{ session_id: string; player_id: string; series_id: string }[]>(db().rpc('studio_family_fixed'));
+
+/* ------------------------------------------------------------ rides to a coach's session */
+export type RideDir = 'to' | 'from' | 'both';
+export const rideDirLabel: Record<RideDir, string> = { to: 'הלוך', from: 'חזור', both: 'הלוך וחזור' };
+export type RideNeed = {
+  id: string; player_id: string; first_name: string; direction: RideDir; area: string; note: string;
+  mine: boolean; taken: boolean; taken_by_me: boolean; driver_name: string | null; driver_phone: string | null;
+  address: string | null; asker_phone: string | null;
+};
+export const sessionRides = (session: string) => must<RideNeed[]>(db().rpc('studio_session_rides', { p_session: session }));
+export const requestRide = (session: string, player: string, dir: RideDir, area: string, address: string, note: string) =>
+  must<string>(db().rpc('studio_ride_request', { p_session: session, p_player: player, p_direction: dir, p_area: area, p_address: address, p_note: note }));
+export const withdrawRide = (need: string) => must<null>(db().rpc('studio_ride_withdraw', { p_need: need }));
+export const takeRide = (need: string, take: boolean) => must<null>(db().rpc('studio_ride_take', { p_need: need, p_take: take }));
+export const familyRides = () => must<{ session_id: string; open_needs: number; my_status: 'waiting' | 'taken' | null }[]>(db().rpc('studio_family_rides'));
+
+/* ------------------------------------------------------------ free hours, self booking, waitlist, cancel policy */
+export type Availability = { id: string; weekday: number; start_time: string; end_time: string; slot_minutes: number; venue: string; price: number | null };
+export const availability = (business: string) =>
+  must<Availability[]>(db().from('coaching_availability').select('id,weekday,start_time,end_time,slot_minutes,venue,price')
+    .eq('business_id', business).order('weekday').order('start_time'));
+export const addAvailability = (business: string, a: Omit<Availability, 'id'>) =>
+  must<null>(db().from('coaching_availability').insert({ business_id: business, ...a }));
+export const deleteAvailability = (id: string) => must<null>(db().from('coaching_availability').delete().eq('id', id));
+export type Slot = { business_id: string; business_name: string; starts_at: string; ends_at: string; venue: string; price: number | null };
+export const familySlots = (player: string, days = 14) => must<Slot[]>(db().rpc('studio_family_slots', { p_player: player, p_days: days }));
+export const bookSlot = (player: string, business: string, starts: string) =>
+  must<string>(db().rpc('studio_book_slot', { p_player: player, p_business: business, p_starts: starts }));
+export const setWaitlist = (session: string, player: string, on: boolean) =>
+  must<null>(db().rpc('studio_set_waitlist', { p_session: session, p_player: player, p_on: on }));
+export const myWaitlist = () => must<{ session_id: string; player_id: string; place: number }[]>(db().rpc('studio_my_waitlist'));
+export type Policy = { business_id: string; business_name: string; cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean };
+export const familyPolicies = () => must<Policy[]>(db().rpc('studio_family_policies'));
+export type SessionExtras = { waitlist: { player_id: string; first_name: string; last_name: string }[]; late: { player_id: string; first_name: string; last_name: string; cancelled_at: string }[] };
+export const sessionExtras = (session: string) => must<SessionExtras | null>(db().rpc('studio_session_extras', { p_session: session }));
+export const waiveLateCancel = (session: string, player: string) => must<null>(db().rpc('studio_waive_late_cancel', { p_session: session, p_player: player }));
+
+/* ------------------------------------------------------------ bell, reminders, messages */
+export type InboxRow = { id: string; kind: string; title: string; body: string; url: string; created_at: string; read_at: string | null };
+export const inbox = () =>
+  must<InboxRow[]>(db().from('notification_outbox').select('id,kind,title,body,url,created_at,read_at').order('created_at', { ascending: false }).limit(50));
+export async function unreadInbox(): Promise<number> {
+  const { count, error } = await db().from('notification_outbox').select('id', { count: 'exact', head: true }).is('read_at', null);
+  return error ? 0 : count ?? 0;
+}
+export const markInboxRead = () => must<null>(db().rpc('mark_notifications_read', { p_ids: null }));
+/** Queue my due session reminders (no-op before the migration runs). */
+export async function queueMyReminders() {
+  await db().rpc('studio_my_reminders');
+}
+
+export type Audience = 'all' | 'group' | 'player' | 'session';
+export type SentMessage = { id: string; kind: 'message' | 'reminder'; audience: Audience; target_id: string | null; target_label: string; body: string; created_at: string; players: number };
+export type FamilyMessage = { id: string; kind: 'message' | 'reminder'; body: string; created_at: string; business_id: string; business_name: string; coach_phone: string | null; first_names: string | null };
+export const sendMessage = (business: string, audience: Audience, target: string | null, body: string, kind: 'message' | 'reminder' = 'message') =>
+  must<{ id: string; players: number; families: number }>(db().rpc('studio_send_message', { p_business: business, p_audience: audience, p_target: target, p_body: body, p_kind: kind }));
+export const deleteMessage = (id: string) => must<null>(db().rpc('studio_delete_message', { p_message: id }));
+export const coachMessages = (business: string) => must<SentMessage[]>(db().rpc('studio_messages', { p_business: business, p_limit: 50 }));
+export const familyMessages = () => must<FamilyMessage[]>(db().rpc('studio_family_messages', { p_limit: 50 }));
+export function ago(iso: string) {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 1) return 'עכשיו';
+  if (m < 60) return `לפני ${m} דק׳`;
+  const h = Math.round(m / 60);
+  if (h < 24) return h === 1 ? 'לפני שעה' : `לפני ${h} שעות`;
+  const d = Math.round(h / 24);
+  if (d < 7) return d === 1 ? 'אתמול' : `לפני ${d} ימים`;
+  return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+}

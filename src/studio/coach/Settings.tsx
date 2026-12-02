@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
-import { friendly, sports, updateBusiness, type Business, type Sport } from '../data';
+import {
+  addAvailability, availability, deleteAvailability, friendly, money, sports, updateBusiness,
+  type Availability, type Business, type Sport,
+} from '../data';
 
 const minutes = [30, 45, 60, 75, 90, 120];
 
@@ -15,6 +18,10 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
     price: business.default_price != null ? String(business.default_price) : '',
     venue: business.default_venue ?? '',
     minutes: business.default_minutes ?? 60,
+    cancelHours: business.cancel_hours ?? 24,
+    lateCharge: business.late_cancel_charge ?? true,
+    selfBooking: business.self_booking ?? false,
+    remindHours: business.remind_hours ?? 24,
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -40,6 +47,8 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
               const b = await updateBusiness(business.id, {
                 name: f.name.trim(), sport: f.sport, phone: f.phone.trim(), bio: f.bio.trim(),
                 default_price: price, default_venue: f.venue.trim(), default_minutes: f.minutes,
+                cancel_hours: f.cancelHours, late_cancel_charge: f.lateCharge, self_booking: f.selfBooking,
+                ...(business.remind_hours !== undefined ? { remind_hours: f.remindHours } : {}),
               });
               onSaved(b);
               setMsg('נשמר');
@@ -64,6 +73,33 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
               <label>משך<select value={f.minutes} onChange={set('minutes')}>{minutes.map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
             </div>
             <label>מקום קבוע<input maxLength={250} placeholder="מגרש הדר יוסף" value={f.venue} onChange={set('venue')} /></label>
+
+            <h2 style={{ margin: '8px 0 0' }}>מדיניות ביטול</h2>
+            <label>ביטול בלי חיוב עד<select value={f.cancelHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, cancelHours: Number(e.target.value) })); }}>
+              {[0, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? 'אין מגבלה' : `${h} שעות לפני האימון`}</option>)}
+            </select></label>
+            {f.cancelHours > 0 && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
+                <input type="checkbox" checked={f.lateCharge} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, lateCharge: e.target.checked })); }} style={{ width: 20, height: 20 }} />
+                ביטול מאוחר מחויב כמו אימון (ניקוב בכרטיסייה או מחיר האימון)
+              </label>
+            )}
+            <span className="st-mut">ההורים רואים את המדיניות לפני שהם מבטלים. אם מישהו מרשימת ההמתנה תופס את המקום, הביטול לא מחויב. אפשר גם לוותר על חיוב באימון עצמו.</span>
+
+            {business.remind_hours !== undefined && (
+              <>
+                <h2 style={{ margin: '8px 0 0' }}>תזכורת לפני אימון</h2>
+                <label>ההורים מקבלים תזכורת<select value={f.remindHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, remindHours: Number(e.target.value) })); }}>
+                  {[0, 2, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? 'בלי תזכורת' : h === 24 ? 'יום לפני (24 שעות)' : `${h} שעות לפני`}</option>)}
+                </select></label>
+              </>
+            )}
+
+            <h2 style={{ margin: '8px 0 0' }}>קביעת אימון עצמית</h2>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
+              <input type="checkbox" checked={f.selfBooking} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, selfBooking: e.target.checked })); }} style={{ width: 20, height: 20 }} />
+              מתאמנים יכולים לקבוע אימון אישי בשעות הפנויות שלי
+            </label>
             <ErrorLine text={error} />
             <div className="st-actions">
               <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
@@ -73,6 +109,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
         </section>
       </div>
       <div>
+        <FreeHours business={business} />
         <section className="st-card" style={{ display: 'grid', gap: 8 }}>
           <b>איפה עורכים מה</b>
           <span className="st-mut">אימון: ביומן לוחצים על האימון ואז "עריכה".</span>
@@ -82,5 +119,80 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
         </section>
       </div>
     </div>
+  );
+}
+
+const days = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+const hhmm = (t: string) => t.slice(0, 5);
+
+/** The coach's weekly free hours, cut into slots that trainees can book (when self booking is on). */
+function FreeHours({ business }: { business: Business }) {
+  const [list, setList] = useState<Availability[] | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [f, setF] = useState({ days: [0] as number[], from: '16:00', to: '19:00', slot: business.default_minutes ?? 60, venue: business.default_venue ?? '', price: business.default_price != null ? String(business.default_price) : '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const load = useCallback(() => { availability(business.id).then(setList).catch(() => setList([])); }, [business.id]);
+  useEffect(load, [load]);
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+      <h2 style={{ margin: 0 }}>שעות פנויות לקביעה עצמית</h2>
+      {!business.self_booking && <span className="st-tag amber" style={{ justifySelf: 'start' }}>כבוי. מדליקים ב"קביעת אימון עצמית" ושומרים</span>}
+      {!list ? null : list.length === 0 ? <span className="st-mut">עוד לא הוגדרו שעות. למשל: ראשון ורביעי 16:00 עד 19:00, אימון של שעה.</span> : list.map((a) => (
+        <div key={a.id} className="st-row">
+          <span className="grow" style={{ display: 'grid' }}>
+            <b>יום {days[a.weekday]} · <bdi dir="ltr">{hhmm(a.start_time)}–{hhmm(a.end_time)}</bdi></b>
+            <span className="st-mut">{a.slot_minutes} דק׳ לאימון{a.venue ? ` · ${a.venue}` : ''}{a.price != null ? ` · ${money(Number(a.price))}` : ''}</span>
+          </span>
+          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={async () => { await deleteAvailability(a.id).catch(() => undefined); load(); }}>הסרה</button>
+        </div>
+      ))}
+      {adding ? (
+        <form className="st-form" onSubmit={async (e) => {
+          e.preventDefault();
+          const price = f.price.trim() === '' ? null : Number(f.price.replace(',', '.'));
+          if (!f.days.length) return setError('בחרו לפחות יום אחד');
+          if (f.to <= f.from) return setError('שעת הסיום לפני ההתחלה');
+          if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError('מחיר לא תקין');
+          setBusy(true);
+          setError('');
+          try {
+            for (const d of f.days) {
+              await addAvailability(business.id, { weekday: d, start_time: f.from, end_time: f.to, slot_minutes: f.slot, venue: f.venue.trim(), price });
+            }
+            setAdding(false);
+            load();
+          } catch (x) {
+            setError(friendly(x));
+          } finally {
+            setBusy(false);
+          }
+        }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {days.map((d, i) => (
+              <button key={d} type="button" className={f.days.includes(i) ? 'st-toggle on' : 'st-toggle'} aria-pressed={f.days.includes(i)}
+                onClick={() => setF((o) => ({ ...o, days: o.days.includes(i) ? o.days.filter((x) => x !== i) : [...o.days, i] }))}>יום {d}</button>
+            ))}
+          </div>
+          <div className="st-grid2">
+            <label>משעה<input type="time" value={f.from} onChange={(e) => setF((o) => ({ ...o, from: e.target.value }))} /></label>
+            <label>עד שעה<input type="time" value={f.to} onChange={(e) => setF((o) => ({ ...o, to: e.target.value }))} /></label>
+          </div>
+          <div className="st-grid2">
+            <label>אורך אימון<select value={f.slot} onChange={(e) => setF((o) => ({ ...o, slot: Number(e.target.value) }))}>{[30, 45, 60, 75, 90].map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
+            <label>מחיר (₪, לא חובה)<input inputMode="decimal" value={f.price} onChange={(e) => setF((o) => ({ ...o, price: e.target.value }))} /></label>
+          </div>
+          <label>מקום (לא חובה)<input maxLength={250} value={f.venue} onChange={(e) => setF((o) => ({ ...o, venue: e.target.value }))} /></label>
+          <ErrorLine text={error} />
+          <div className="st-actions">
+            <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'הוספה'}</button>
+            <button type="button" className="st-btn plain" onClick={() => setAdding(false)}>ביטול</button>
+          </div>
+        </form>
+      ) : (
+        <button type="button" className="st-btn line" onClick={() => setAdding(true)}><Icon name="plus" size={16} /> הוספת שעות</button>
+      )}
+      <small className="st-mut">שעה שכבר יש בה אימון ביומן לא מוצעת. כל קביעה יוצרת אימון אישי ביומן ושולחת לך הודעה.</small>
+    </section>
   );
 }

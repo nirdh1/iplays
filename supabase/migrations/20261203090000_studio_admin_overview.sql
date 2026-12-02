@@ -1,7 +1,7 @@
 -- iPlays Studio — platform admin overview (#studio/admin).
 --
--- Run after 20261202120000_studio_trainee_links.sql.
--- Rollback: supabase/rollback/20261202140000_studio_admin_overview.down.sql
+-- Run after 20261202220000_studio_messages.sql.
+-- Rollback: supabase/rollback/20261203090000_studio_admin_overview.down.sql
 -- Additive only: one new read-only function. No tables, no row changes.
 --
 -- studio_admin_overview(p_days) returns one JSON report for platform admins only

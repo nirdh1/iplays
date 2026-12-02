@@ -4,12 +4,17 @@ import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Flow, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  book, devFor, familySessions, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
+  book, devFor, myWaitlist, setWaitlist, familyFixed, familyRides, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
   setTaskDone, setTeamAttendance, tasksFor,
   type Child, type DevEntry, type HomeTask, type OpenSession, type TeamItem,
 } from '../data';
 import { QuickChild } from './FamilyJoin';
 import { PlayerCard } from './PlayerCard';
+import { FamilyCards } from './Cards';
+import { FamilyMessages, MessagesCard } from './Messages';
+import { WeekView } from '../WeekView';
+import { SessionRides } from './Rides';
+import { lateText, SlotPicker, usePolicies } from './Booking';
 import { PlayerDashboard } from './Dashboard';
 import { PlayerProfile } from './Profile';
 
@@ -51,7 +56,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
     { id: 'card', label: 'כרטיס שחקן', icon: 'card' },
     { id: 'profile', label: 'פרופיל', icon: 'user' },
   ];
-  const active = nav.some((n) => n.id === tab) ? tab : tab === 'file' ? 'card' : 'home';
+  const active = nav.some((n) => n.id === tab) || tab === 'messages' ? tab : tab === 'file' ? 'card' : 'home';
 
   if (error) return <Flow><ErrorLine text={error} /></Flow>;
   if (!kids) return <Flow><Loading /></Flow>;
@@ -81,7 +86,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   const first = profile?.full_name?.split(' ')[0];
   return (
     <Shell
-      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : active === 'profile' ? 'פרופיל וקבוצה' : 'יומן'}
+      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : active === 'profile' ? 'פרופיל וקבוצה' : active === 'messages' ? 'הודעות מהמאמן' : 'יומן'}
       subtitle={active === 'home' && first ? `שלום ${first}` : undefined}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
@@ -89,7 +94,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
       active={active}
       base="studio/family"
     >
-      {active !== 'calendar' && (
+      {active !== 'calendar' && active !== 'messages' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ flex: 1, minWidth: 0 }}>{(kids.length > 1 || active === 'home') && chips}</div>
           {active !== 'profile' && <a className="st-chip" style={{ flex: 'none' }} href={active === 'card' ? '#studio/family/home' : '#studio/family/card'}>
@@ -97,7 +102,8 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
           </a>}
         </div>
       )}
-      {active === 'calendar' ? <FamilyCalendar sessions={sessions} team={team} onChanged={reload} />
+      {active === 'messages' ? <FamilyMessages />
+        : active === 'calendar' ? <FamilyCalendar sessions={sessions} team={team} onChanged={reload} />
         : active === 'profile' ? child && <PlayerProfile key={child.player_id} child={child} onChanged={reload} />
         : active === 'card' ? child && <PlayerCard key={child.player_id} child={child} onChanged={reload} />
         : child && <FamilyHome child={child} sessions={sessions} team={team} onChanged={reload} />}
@@ -106,53 +112,83 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   );
 }
 
-function BookButton({ s, onChanged, label, className }: { s: OpenSession; onChanged: () => void; label?: string; className?: string }) {
+function BookButton({ s, onChanged, label, className, waitPlace }: { s: OpenSession; onChanged: () => void; label?: string; className?: string; waitPlace?: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [ask, setAsk] = useState(false);
+  const policies = usePolicies();
   const full = !s.is_booked && s.booked >= s.capacity;
+  const late = s.is_booked ? lateText(s, policies) : null;
+  const run = async (f: () => Promise<unknown>) => {
+    setBusy(true);
+    setError('');
+    try {
+      await f();
+      setAsk(false);
+      onChanged();
+    } catch (e) {
+      setError(friendly(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (full) {
+    return (
+      <>
+        <button type="button" className={waitPlace ? 'st-btn ghost' : 'st-btn line'} disabled={busy}
+          onClick={() => run(() => setWaitlist(s.session_id, s.player_id, !waitPlace))}>
+          {waitPlace ? `ברשימת המתנה (מקום ${waitPlace}) · יציאה` : 'מלא · לרשימת המתנה'}
+        </button>
+        <ErrorLine text={error} />
+      </>
+    );
+  }
+  if (ask && late) {
+    return (
+      <div style={{ display: 'grid', gap: 6, flexBasis: '100%' }}>
+        <span className="st-mut" style={{ color: 'var(--st-gold)' }}>{late}</span>
+        <div className="st-actions">
+          <button type="button" className="st-btn line" disabled={busy} onClick={() => run(() => book(s.session_id, s.player_id, false))}>לבטל בכל זאת</button>
+          <button type="button" className="st-btn plain" onClick={() => setAsk(false)}>חזרה</button>
+        </div>
+        <ErrorLine text={error} />
+      </div>
+    );
+  }
   return (
     <>
-      <button type="button" className={className ?? (s.is_booked ? 'st-btn ghost' : 'st-btn')} disabled={busy || full}
-        onClick={async () => {
-          setBusy(true);
-          setError('');
-          try {
-            await book(s.session_id, s.player_id, !s.is_booked);
-            onChanged();
-          } catch (e) {
-            setError(friendly(e));
-          } finally {
-            setBusy(false);
-          }
-        }}>
-        {label ?? (s.is_booked ? 'ביטול הרשמה' : full ? 'מלא' : 'הרשמה')}
+      <button type="button" className={className ?? (s.is_booked ? 'st-btn ghost' : 'st-btn')} disabled={busy}
+        onClick={() => (late ? setAsk(true) : run(() => book(s.session_id, s.player_id, !s.is_booked)))}>
+        {label ?? (s.is_booked ? 'ביטול הרשמה' : 'הרשמה')}
       </button>
       <ErrorLine text={error} />
     </>
   );
 }
-
-/** Coming / not coming, one tap. "Not coming" frees the seat for someone else. */
 function Attend({ s, onChanged }: { s: OpenSession; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [ask, setAsk] = useState(false);
+  const late = lateText(s, usePolicies());
+  const cancel = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await book(s.session_id, s.player_id, false);
+      onChanged();
+    } catch (e) {
+      setError(friendly(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
       <div className="st-seg" role="group" aria-label="הגעה לאימון">
         <button type="button" className="yes" aria-pressed="true"><Icon name="check" size={17} /> מגיע</button>
-        <button type="button" aria-pressed="false" disabled={busy} onClick={async () => {
-          setBusy(true);
-          setError('');
-          try {
-            await book(s.session_id, s.player_id, false);
-            onChanged();
-          } catch (e) {
-            setError(friendly(e));
-          } finally {
-            setBusy(false);
-          }
-        }}>{busy ? 'מעדכן…' : 'לא מגיע'}</button>
+        <button type="button" aria-pressed="false" disabled={busy} onClick={() => (late && !ask ? setAsk(true) : cancel())}>{busy ? 'מעדכן…' : ask ? 'לבטל בכל זאת' : 'לא מגיע'}</button>
       </div>
+      {ask && late && <span className="st-mut" style={{ color: 'var(--st-gold)' }}>{late}</span>}
       <ErrorLine text={error} />
     </>
   );
@@ -168,6 +204,10 @@ function whenLabel(iso: string) {
 function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessions: OpenSession[] | null; team: TeamItem[]; onChanged: () => void }) {
   const [tasks, setTasks] = useState<HomeTask[] | null>(null);
   const [dev, setDev] = useState<DevEntry[] | null>(null);
+  const [waits, setWaits] = useState<Map<string, number>>(new Map());
+  useEffect(() => {
+    myWaitlist().then((r) => setWaits(new Map(r.map((x) => [x.session_id + x.player_id, x.place])))).catch(() => undefined);
+  }, [sessions]);
   useEffect(() => {
     setTasks(null);
     setDev(null);
@@ -238,12 +278,13 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                     <span className="st-mut">{s.title} · {s.business_name}</span>
                   </span>
                   <span className={left <= 0 ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{left <= 0 ? 'מלא' : `נשארו ${left}`}</span>
-                  <BookButton s={s} onChanged={onChanged} />
+                  <BookButton s={s} onChanged={onChanged} waitPlace={waits.get(s.session_id + s.player_id)} />
                 </div>
               );
             })}
           </section>
         )}
+        <SlotPicker playerId={child.player_id} firstName={child.first_name} onBooked={onChanged} />
       </div>
       <div>
         {(report || pb) && (
@@ -265,6 +306,8 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
             <b style={{ color: 'var(--st-vio-ink)', fontSize: 14 }}>לכרטיס השחקן ←</b>
           </a>
         )}
+        <MessagesCard />
+        <FamilyCards playerId={child.player_id} />
         <section className="st-card">
           <h2>תרגול בבית</h2>
           {!tasks ? <Loading /> : todo.length === 0 ? <Empty>אין משימות פתוחות</Empty> : todo.map((t) => (
@@ -320,7 +363,25 @@ type CalItem = { type: 'team'; at: string; e: TeamItem } | { type: 'solo'; at: s
 
 function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[] | null; team: TeamItem[]; onChanged: () => void }) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [view, setView] = useState<'week' | 'list'>('week');
+  const [start, setStart] = useState(() => startOfWeek());
+  const [fixed, setFixed] = useState<Set<string>>(new Set());
+  const [rides, setRides] = useState<Map<string, { open_needs: number; my_status: string | null }>>(new Map());
+  const [ridesOpen, setRidesOpen] = useState<string | null>(null);
+  useEffect(() => {
+    familyFixed().then((r) => setFixed(new Set(r.map((x) => x.session_id + x.player_id)))).catch(() => undefined);
+    familyRides().then((r) => setRides(new Map(r.map((x) => [x.session_id, x])))).catch(() => undefined);
+  }, [sessions]);
   if (!sessions) return <Loading />;
+  const kidsOf = (id: string) => sessions.filter((x) => x.session_id === id && x.is_booked).map((x) => ({ player_id: x.player_id, first_name: x.player_name.split(' ')[0] }));
+  const rideTag = (id: string) => {
+    const r = rides.get(id);
+    if (!r) return null;
+    if (r.my_status === 'taken') return <span className="st-tag sky">יש טרמפ</span>;
+    if (r.my_status === 'waiting') return <span className="st-tag amber">מחכה לטרמפ</span>;
+    return r.open_needs > 0 ? <span className="st-tag amber">{r.open_needs === 1 ? 'מישהו צריך טרמפ' : `${r.open_needs} צריכים טרמפ`}</span> : null;
+  };
+  const picked = ridesOpen ? sessions.find((x) => x.session_id === ridesOpen) : undefined;
   const items: CalItem[] = [
     ...team.map((e) => ({ type: 'team' as const, at: e.starts_at, e })),
     ...sessions.filter((s) => s.is_booked).map((s) => ({ type: 'solo' as const, at: s.starts_at, s })),
@@ -342,7 +403,34 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
         <span className="st-kind team"><Icon name="shield" size={13} /> קבוצה: אימונים ומשחקים של הקבוצה</span>
         <span className="st-kind solo"><Icon name="whistle" size={13} /> אישי: אימונים אצל המאמן האישי</span>
       </div>
-      {items.length === 0 ? (
+      <div className="st-seg" role="tablist" aria-label="תצוגה">
+        {([['week', 'שבוע'], ['list', 'רשימה']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>
+        ))}
+      </div>
+      {view === 'week' ? (
+        <>
+        <WeekView start={start} onStart={(d) => { setStart(d); setRidesOpen(null); }} emptyText="אין אימונים בשבוע הזה"
+          onPick={(id) => { const sid = id.startsWith('s') ? sessions.find((x) => 's' + x.session_id + x.player_id === id)?.session_id : undefined; setRidesOpen(sid && sid !== ridesOpen ? sid : null); }}
+          items={items.map((x) => x.type === 'team'
+            ? { id: 't' + x.e.kind + x.e.id + x.e.player_id, at: x.at, title: x.e.title, kind: 'team' as const, cancelled: x.e.canceled,
+                sub: `${x.e.first_name} · ${x.e.team_name}`, badge: x.e.absent ? 'לא מגיע' : undefined }
+            : { id: 's' + x.s.session_id + x.s.player_id, at: x.at, title: x.s.title, kind: 'solo' as const,
+                fixed: fixed.has(x.s.session_id + x.s.player_id), sub: `${x.s.player_name.split(' ')[0]} · ${x.s.business_name}`,
+                badge: rides.get(x.s.session_id)?.my_status === 'taken' ? 'יש טרמפ' : rides.get(x.s.session_id)?.my_status === 'waiting' ? 'מחכה לטרמפ' : undefined })} />
+        {picked && (
+          <section className="st-card" style={{ display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <b className="grow">{fmtDay(picked.starts_at)} · {fmtTime(picked.starts_at)} · {picked.title}</b>
+              <BookButton s={picked} onChanged={onChanged} label="ביטול" className="st-btn line" />
+            </div>
+            <span className="st-mut">{picked.venue} · {picked.business_name}</span>
+            <b style={{ fontSize: 15 }}>טרמפים</b>
+            <SessionRides sessionId={picked.session_id} kids={kidsOf(picked.session_id)} />
+          </section>
+        )}
+        </>
+      ) : items.length === 0 ? (
         <section className="st-card"><Empty>{filter === 'team' ? 'אין אימונים או משחקים של הקבוצה בארבעת השבועות הקרובים. מחברים קבוצה בלשונית פרופיל.' : filter === 'solo' ? 'אין הרשמות קרובות לאימונים אישיים' : 'אין אימונים קרובים'}</Empty></section>
       ) : [...days.entries()].map(([k, list]) => (
         <section key={k} className="st-sec" style={{ display: 'grid', gap: 8 }}>
@@ -352,10 +440,15 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
               <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(x.s.starts_at)}</b>
               <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
                 <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} /> אישי · {x.s.business_name}</span>
-                <b>{x.s.title}</b>
+                <b>{x.s.title}{fixed.has(x.s.session_id + x.s.player_id) && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</b>
                 <span className="st-mut">{x.s.player_name.split(' ')[0]} · {x.s.venue}</span>
               </span>
-              <BookButton s={x.s} onChanged={onChanged} label="ביטול" className="st-btn line" />
+              <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                {rideTag(x.s.session_id)}
+                <button type="button" className="st-btn line" aria-expanded={ridesOpen === x.s.session_id} onClick={() => setRidesOpen(ridesOpen === x.s.session_id ? null : x.s.session_id)}><Icon name="car" size={16} /> טרמפ</button>
+                <BookButton s={x.s} onChanged={onChanged} label="ביטול" className="st-btn line" />
+              </span>
+              {ridesOpen === x.s.session_id && <div style={{ flexBasis: '100%' }}><SessionRides sessionId={x.s.session_id} kids={kidsOf(x.s.session_id)} /></div>}
             </div>
           ))}
         </section>

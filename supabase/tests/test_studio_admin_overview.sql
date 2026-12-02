@@ -1,4 +1,4 @@
--- Tests for 20261202140000_studio_admin_overview.sql (run by supabase/tests/run_all.sh).
+-- Tests for 20261203090000_studio_admin_overview.sql (run by supabase/tests/run_all.sh).
 \set ON_ERROR_STOP on
 begin;
 create or replace function pg_temp.as_user(u uuid) returns void language sql as $$

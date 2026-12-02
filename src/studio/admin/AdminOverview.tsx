@@ -7,7 +7,7 @@ import { WorkspaceMenu } from '../StudioApp';
 
 /**
  * Platform admin overview for the studio (#studio/admin). Data: studio_admin_overview()
- * (supabase/migrations/20261202140000_studio_admin_overview.sql), platform admins only.
+ * (supabase/migrations/20261203090000_studio_admin_overview.sql), platform admins only.
  * Coach money is shown only as totals across all coaches, never per coach.
  */
 export type AdminOverviewData = {

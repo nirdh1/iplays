@@ -49,8 +49,34 @@ run supabase/rollback/20261202120000_studio_trainee_links.down.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_manage.sql
 run supabase/migrations/20261202120000_studio_trainee_links.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_trainee_links.sql
+run supabase/migrations/20261202140000_studio_packages.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_packages.sql
+run supabase/rollback/20261202140000_studio_packages.down.sql
+run supabase/migrations/20261202140000_studio_packages.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_packages.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series.sql
+run supabase/rollback/20261202160000_studio_series.down.sql
+run supabase/migrations/20261202160000_studio_series.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_rides.sql
+run supabase/rollback/20261202180000_studio_rides.down.sql
+run supabase/migrations/20261202180000_studio_rides.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_rides.sql
+# the packages round trip above restored the older card functions: apply this migration again first
+run supabase/migrations/20261202200000_studio_booking.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_booking.sql
+run supabase/rollback/20261202200000_studio_booking.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_packages.sql
+run supabase/migrations/20261202200000_studio_booking.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_booking.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_packages.sql
+run supabase/migrations/20261202220000_studio_messages.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_messages.sql
+run supabase/rollback/20261202220000_studio_messages.down.sql
+run supabase/migrations/20261202220000_studio_messages.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_messages.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_overview.sql
-run supabase/rollback/20261202140000_studio_admin_overview.down.sql
-run supabase/migrations/20261202140000_studio_admin_overview.sql
+run supabase/rollback/20261203090000_studio_admin_overview.down.sql
+run supabase/migrations/20261203090000_studio_admin_overview.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_overview.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

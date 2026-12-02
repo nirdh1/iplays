@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Icon } from '../../components/Icon';
 import {
   addDev, addTask, devFor, endRelationship, fmtDay, roster, tasksFor, traineeHistory,
   type Business, type DevEntry, type DevKind, type HomeTask, type Trainee,
@@ -6,6 +7,7 @@ import {
 } from '../data';
 import { DevList, MeasurementCharts } from '../Progress';
 import { FamilyLinkCard, TraineeDetailsCard } from './TraineeDetails';
+import { AccountCard } from './Account';
 import { Empty, ErrorLine, Jersey, Loading } from '../ui';
 
 type Tab = 'overview' | 'dev' | 'tasks';
@@ -43,6 +45,7 @@ export function TraineeCard({ business, playerId }: { business: Business; player
           <div className="st-big">{name}</div>
           <small>{business.name}</small>
         </div>
+        <a className="st-btn line" style={{ minHeight: 40, padding: '0 12px', whiteSpace: 'nowrap' }} href={`#studio/coach/messages/${playerId}`} aria-label={`הודעה ל${name}`}><Icon name="chat" size={16} /> הודעה</a>
         <a href="#studio/coach/trainees" style={{ color: '#b8bee3' }}>חזרה</a>
       </section>
       <div className="st-seg" role="tablist">
@@ -58,6 +61,7 @@ export function TraineeCard({ business, playerId }: { business: Business; player
             <div className="st-kpi"><small>אימונים קרובים</small><b>{(hist ?? []).filter((h) => h.booking.status === 'booked' && new Date(h.session.starts_at) >= new Date()).length}</b></div>
             <div className="st-kpi"><small>יעדים</small><b>{dev?.filter((d) => d.kind === 'goal').length ?? '—'}</b></div>
           </div>
+          <AccountCard business={business} playerId={playerId} firstName={t.first_name} />
           <TraineeDetailsCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <FamilyLinkCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <section className="st-card">
