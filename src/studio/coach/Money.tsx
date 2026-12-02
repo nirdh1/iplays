@@ -3,8 +3,8 @@ import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
 import { BalanceTag } from './Account';
 import {
-  accounts, addDays, addLedger, payMethodLabel, payMethods, deleteLedger, friendly, updateLedger, isoDay, ledgerBetween, ledgerCategories, money, roster,
-  type Account, type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type PayMethod, type Trainee,
+  accounts, addDays, addLedger, ago, decidePayment, payMethodLabel, payMethods, payReports, deleteLedger, friendly, updateLedger, isoDay, ledgerBetween, ledgerCategories, money, roster,
+  type Account, type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type PayMethod, type PayReport, type Trainee,
 } from '../data';
 
 /** The coach's own books: income and expenses they record. Nothing is charged through iPlays. */
@@ -45,6 +45,7 @@ export function CoachMoney({ business, openNew }: { business: Business; openNew:
           <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> רישום הכנסה או הוצאה</button>
         )}
         <ErrorLine text={error} />
+        <Reports business={business} onDecided={() => setRev((r) => r + 1)} />
         <Owes accs={accs} name={name} />
         <section className="st-card">
           <h2>רישומים אחרונים</h2>
@@ -195,5 +196,78 @@ function Owes({ accs, name }: { accs: Account[] | null; name: (id: string | null
         </>
       )}
     </section>
+  );
+}
+
+/** Payments families reported ("I paid by Bit / PayBox / cash"). Nothing counts until the coach confirms. */
+function Reports({ business, onDecided }: { business: Business; onDecided: () => void }) {
+  const [list, setList] = useState<PayReport[] | null>(null);
+  const [rev, setRev] = useState(0);
+  useEffect(() => { payReports(business.id).then(setList).catch(() => setList([])); }, [business.id, rev]);
+  if (!list || list.length === 0) return null;
+  const pending = list.filter((r) => r.status === 'pending');
+  const done = list.filter((r) => r.status !== 'pending').slice(0, 5);
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <h2 style={{ margin: 0, flex: 1 }}>דיווחי תשלום</h2>
+        {pending.length > 0 && <span className="st-tag amber">{pending.length === 1 ? 'אחד מחכה לך' : `${pending.length} מחכים לך`}</span>}
+      </div>
+      {pending.length === 0 ? <span className="st-mut">אין דיווחים שמחכים לאישור.</span> : (
+        <span className="st-mut">בדוק שהכסף הגיע (בביט, ב-PayBox או ביד) ואשר. רק אישור רושם את התשלום ומעדכן את היתרה.</span>
+      )}
+      {pending.map((r) => <PendingReport key={r.id} r={r} onDone={() => { setRev((x) => x + 1); onDecided(); }} />)}
+      {done.length > 0 && <b style={{ marginTop: 6 }}>טופלו לאחרונה</b>}
+      {done.map((r) => (
+        <div key={r.id} className="st-row">
+          <span className="grow" style={{ display: 'grid' }}>
+            <b>{r.first_name} {r.last_name} · <bdi dir="ltr">{money(r.amount)}</bdi></b>
+            <span className="st-mut">{payMethodLabel(r.method)} · {ago(r.decided_at ?? r.reported_at)}</span>
+          </span>
+          <span className={r.status === 'confirmed' ? 'st-tag sky' : 'st-tag'}>{r.status === 'confirmed' ? 'אושר' : 'לא אושר'}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function PendingReport({ r, onDone }: { r: PayReport; onDone: () => void }) {
+  const [amount, setAmount] = useState(String(r.amount));
+  const [fix, setFix] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const decide = async (ok: boolean) => {
+    const n = Number(amount.replace(',', '.'));
+    if (ok && (!Number.isFinite(n) || n <= 0 || n > 10000)) return setError('סכום לא תקין');
+    setBusy(true);
+    setError('');
+    try {
+      await decidePayment(r.id, ok, ok ? Math.round(n * 100) / 100 : undefined);
+      onDone();
+    } catch (e) {
+      setError(friendly(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="st-row" style={{ flexWrap: 'wrap' }}>
+      <span className="grow" style={{ display: 'grid', minWidth: 160 }}>
+        <b>{r.first_name} {r.last_name} · <bdi dir="ltr">{money(r.amount)}</bdi> ב{payMethodLabel(r.method)}</b>
+        <span className="st-mut">{r.reporter ? `דיווח: ${r.reporter} · ` : ''}{ago(r.reported_at)}{r.note ? ` · ${r.note}` : ''}</span>
+      </span>
+      {fix && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>התקבל בפועל ₪
+          <input inputMode="decimal" aria-label="הסכום שהתקבל" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ width: 90 }} />
+        </label>
+      )}
+      <div className="st-actions" style={{ margin: 0 }}>
+        <button type="button" className="st-btn" style={{ minHeight: 36 }} disabled={busy} onClick={() => decide(true)}>
+          <Icon name="check" size={16} /> {fix ? 'אישור הסכום' : 'אישור'}
+        </button>
+        {!fix && <button type="button" className="st-btn plain" style={{ minHeight: 36 }} disabled={busy} onClick={() => setFix(true)}>סכום אחר</button>}
+        <button type="button" className="st-btn line" style={{ minHeight: 36 }} disabled={busy} onClick={() => decide(false)}>לא קיבלתי</button>
+      </div>
+      <ErrorLine text={error} />
+    </div>
   );
 }

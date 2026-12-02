@@ -19,4 +19,5 @@ cd tools/studio-qa
 reseed; node crawl.cjs
 reseed; node flows.cjs
 reseed; node flows2.cjs
+reseed; node flows-pay.cjs
 reseed; node overflow.cjs

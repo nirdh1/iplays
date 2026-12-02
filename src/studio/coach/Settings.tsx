@@ -22,6 +22,9 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
     lateCharge: business.late_cancel_charge ?? true,
     selfBooking: business.self_booking ?? false,
     remindHours: business.remind_hours ?? 24,
+    bit: business.pay_bit_phone ?? '',
+    paybox: business.pay_paybox_url ?? '',
+    cash: business.pay_cash ?? true,
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -42,6 +45,10 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
             const price = f.price.trim() === '' ? null : Number(f.price.replace(',', '.'));
             if (!f.name.trim()) return setError('צריך שם לעסק');
             if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError('מחיר לא תקין');
+            const bit = f.bit.trim();
+            const paybox = f.paybox.trim();
+            if (bit && !/^[0-9+\- ]{9,20}$/.test(bit)) return setError('מספר הביט לא תקין. למשל 050-1234567');
+            if (paybox && !/^https:\/\/\S{4,290}$/.test(paybox)) return setError('קישור PayBox צריך להתחיל ב-https://');
             setBusy(true);
             try {
               const b = await updateBusiness(business.id, {
@@ -49,6 +56,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
                 default_price: price, default_venue: f.venue.trim(), default_minutes: f.minutes,
                 cancel_hours: f.cancelHours, late_cancel_charge: f.lateCharge, self_booking: f.selfBooking,
                 ...(business.remind_hours !== undefined ? { remind_hours: f.remindHours } : {}),
+                ...(business.pay_cash !== undefined ? { pay_bit_phone: bit, pay_paybox_url: paybox, pay_cash: f.cash } : {}),
               });
               onSaved(b);
               setMsg('נשמר');
@@ -92,6 +100,21 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
                 <label>ההורים מקבלים תזכורת<select value={f.remindHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, remindHours: Number(e.target.value) })); }}>
                   {[0, 2, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? 'בלי תזכורת' : h === 24 ? 'יום לפני (24 שעות)' : `${h} שעות לפני`}</option>)}
                 </select></label>
+              </>
+            )}
+
+            {business.pay_cash !== undefined && (
+              <>
+                <h2 style={{ margin: '8px 0 0' }}>איך משלמים לי</h2>
+                <span className="st-mut">ההורים יראו כפתורי תשלום לפי מה שתמלא כאן. אחרי שהם משלמים הם לוחצים "שילמתי", אתה מקבל התראה ומאשר. רק אחרי האישור התשלום נרשם אצלך.</span>
+                <div className="st-grid2">
+                  <label>מספר לביט<input dir="ltr" type="tel" inputMode="tel" maxLength={20} placeholder="050-0000000" value={f.bit} onChange={set('bit')} /></label>
+                  <label>קישור PayBox<input dir="ltr" type="text" inputMode="url" maxLength={300} placeholder="https://payboxapp.page.link/…" value={f.paybox} onChange={set('paybox')} /></label>
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
+                  <input type="checkbox" checked={f.cash} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, cash: e.target.checked })); }} style={{ width: 20, height: 20 }} />
+                  מקבל גם מזומן
+                </label>
               </>
             )}
 

@@ -19,6 +19,7 @@ export type Business = {
   id: string; name: string; sport: Sport;
   phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
   cancel_hours?: number; late_cancel_charge?: boolean; self_booking?: boolean; remind_hours?: number;
+  pay_bit_phone?: string; pay_paybox_url?: string; pay_cash?: boolean;
 };
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
@@ -29,21 +30,24 @@ export type Trainee = { player_id: string; first_name: string; last_name: string
 export type Group = { id: string; name: string };
 
 const bizColsBase = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes,cancel_hours,late_cancel_charge,self_booking';
-// remind_hours comes with the messages migration; until it runs, the app works without it
-let bizCols = bizColsBase + ',remind_hours';
-export async function myBusinesses(userId: string) {
-  const q = () => must<Business[]>(db().from('coaching_businesses').select(bizCols as '*').eq('owner_id', userId).order('created_at'));
+// columns that newer migrations add; until a migration runs, the app works without its columns
+const bizExtras = ['remind_hours', 'pay_bit_phone,pay_paybox_url,pay_cash'];
+let bizCols = [bizColsBase, ...bizExtras].join(',');
+export async function myBusinesses(userId: string): Promise<Business[]> {
   try {
-    return await q();
+    return await must<Business[]>(db().from('coaching_businesses').select(bizCols as '*').eq('owner_id', userId).order('created_at'));
   } catch (e) {
-    if (bizCols === bizColsBase || !String((e as { message?: string })?.message ?? '').includes('remind_hours')) throw e;
-    bizCols = bizColsBase;
-    return q();
+    const text = String((e as { message?: string })?.message ?? '');
+    const missing = bizExtras.find((g) => bizCols.includes(g) && g.split(',').some((c) => text.includes(c)));
+    if (!missing) throw e;
+    bizCols = bizCols.replace(',' + missing, '');
+    return myBusinesses(userId);
   }
 }
 export type BusinessPatch = Pick<Business, 'name' | 'sport'> & {
   phone: string; bio: string; default_price: number | null; default_venue: string; default_minutes: number;
   cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean; remind_hours?: number;
+  pay_bit_phone?: string; pay_paybox_url?: string; pay_cash?: boolean;
 };
 export const updateBusiness = (id: string, patch: BusinessPatch) =>
   must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols as '*').single());
@@ -304,6 +308,10 @@ export type TraineeDetails = { contact_name: string; contact_phone: string; pric
 export const traineeDetails = async (business: string, player: string) =>
   (await must<TraineeDetails[]>(db().from('coaching_trainee_details').select('contact_name,contact_phone,price,notes')
     .eq('business_id', business).eq('player_id', player)))[0] ?? null;
+/**
+ * Update the row, or insert it the first time. Not an upsert: PostgREST's upsert also sets
+ * business_id and player_id on conflict, and only the detail columns may be updated.
+ */
 export async function saveTraineeDetails(business: string, player: string, d: TraineeDetails) {
   const fields = { ...d, updated_at: new Date().toISOString() };
   const updated = await must<{ player_id: string }[]>(
@@ -433,3 +441,21 @@ export function ago(iso: string) {
   if (d < 7) return d === 1 ? 'אתמול' : `לפני ${d} ימים`;
   return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
 }
+
+/* ------------------------------------------------------------ payment reports (Bit / PayBox / cash) */
+export type ReportMethod = 'bit' | 'paybox' | 'cash';
+export type PayPending = { id: string; amount: number; method: ReportMethod; reported_at: string };
+export type PayOptions = {
+  business_id: string; business_name: string; bit_phone: string | null; paybox_url: string | null; cash: boolean; pending: PayPending[];
+};
+export const familyPayOptions = (player: string) => must<PayOptions[]>(db().rpc('studio_family_pay_options', { p_player: player }));
+export const reportPayment = (business: string, player: string, amount: number, method: ReportMethod, note = '') =>
+  must<string>(db().rpc('studio_report_payment', { p_business: business, p_player: player, p_amount: amount, p_method: method, p_note: note }));
+export const withdrawPayment = (report: string) => must<null>(db().rpc('studio_withdraw_payment', { p_report: report }));
+export type PayReport = {
+  id: string; player_id: string; first_name: string; last_name: string; amount: number; method: ReportMethod; note: string;
+  status: 'pending' | 'confirmed' | 'rejected'; reported_at: string; decided_at: string | null; reporter: string;
+};
+export const payReports = (business: string) => must<PayReport[]>(db().rpc('studio_pay_reports', { p_business: business }));
+export const decidePayment = (report: string, ok: boolean, amount?: number) =>
+  must<null>(db().rpc('studio_decide_payment', { p_report: report, p_ok: ok, p_amount: amount ?? null }));
