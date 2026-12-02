@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { studioDemo, supabase } from '../lib/supabase';
 
 export type StudioAccess = 'yes' | 'no' | 'checking';
 
@@ -38,6 +38,7 @@ export function lastWorkspace(): Workspace | null {
   }
 }
 export function rememberWorkspace(w: Workspace) {
+  if (studioDemo) return; // the demo must not change where the real account lands
   try {
     localStorage.setItem(WS_KEY, w);
   } catch {

@@ -279,3 +279,30 @@
 .st-kind.solo { background: var(--st-vio-soft); color: var(--st-vio-ink); }
 .st-ev.off { opacity: .55; }
 .st-next2 { display: grid; gap: 12px; }
+
+/* Demo strip (login-screen demo only) */
+.st-demobar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px));
+  background: #f5c84c;
+  color: #1a1400;
+  font: 500 13px/1.35 Heebo, system-ui, sans-serif;
+}
+.st-demobar button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #1a1400;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -9,7 +9,7 @@ import { useState, type FormEvent } from 'react';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
 import { Button, Segmented } from '../components/ui';
-import { normalizeIlPhone, supabase } from '../lib/supabase';
+import { normalizeIlPhone, startStudioDemo, supabase } from '../lib/supabase';
 import { friendlyError } from '../lib/api';
 import { readPendingInvite, useAuth } from '../auth/AuthContext';
 import {
@@ -28,7 +28,7 @@ const smsEnabled = import.meta.env.VITE_ENABLE_SMS === 'true';
 type Method = 'phone' | 'email';
 
 export function AuthScreen() {
-  const { setDemo, linkError } = useAuth();
+  const { linkError } = useAuth();
   const [method, setMethod] = useState<Method>(smsEnabled && !rememberedEmail() ? 'phone' : 'email');
   const [known, setKnown] = useState<string | null>(rememberedEmail);
   const [value, setValue] = useState(known ?? '');
@@ -263,9 +263,13 @@ export function AuthScreen() {
         )}
       </div>
 
-      <button type="button" className="ip-auth-demo" onClick={() => setDemo(true)}>
-        רק רוצים להציץ? <strong>לצפייה בהדגמה</strong>
-      </button>
+      <div className="ip-auth-demo-row">
+        <span>רק רוצים להציץ? הדגמה עם נתונים בדויים:</span>
+        <div>
+          <button type="button" onClick={() => startStudioDemo('coach')}>איך זה נראה למאמן</button>
+          <button type="button" onClick={() => startStudioDemo('player')}>איך זה נראה לשחקן</button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,152 @@
+/* eslint-disable */
+// @ts-nocheck
+/**
+ * Studio demo backend: invented data only, served from memory. The demo client
+ * points at a host that does not exist (demo.iplays.invalid) and uses this fetch,
+ * so nothing is read from or written to the real database. Changes made in the
+ * demo live until the page is reloaded.
+ */
+export type DemoMode = 'coach' | 'player';
+export const DEMO_URL = 'https://demo.iplays.invalid';
+export const DEMO_STORAGE_KEY = 'sb-demo-auth-token';
+
+export function demoBackend(mode: DemoMode) {
+  var uid = mode === 'player' ? '00000000-0000-4000-8000-0000000000a1' : '00000000-0000-4000-8000-0000000000c1';
+  function b64(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  var jwt = b64({ alg: 'HS256' }) + '.' + b64({ sub: uid, exp: 4102444800, role: 'authenticated' }) + '.sig';
+  var user = { id: uid, email: 'demo@iplays.example', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
+  var session = { access_token: jwt, refresh_token: 'demo', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: user };
+
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+  function D(n, h) { var d = new Date(); d.setHours(0, 0, 0, 0); return new Date(d.getTime() + n * 864e5 + (h || 0) * 36e5).toISOString(); }
+  function day(n) { return D(n).slice(0, 10); }
+
+  var first = ['אורי','נועם','איתי','יונתן','עידו','גיא','רועי','אלון','דניאל','עומר','יואב','אריאל','תומר','איתמר','נדב','עמית','אביב','ליאור','שחר','אגם','בן','יהלי','אלמוג','רון','מאיה','נועה','תמר','שירה','עדי','יעל'];
+  var last = ['לוי','כהן','מזרחי','פרץ','ביטון','אברהם','פרידמן','שמש','דהן','אזולאי','ברק','כץ','מור','גבאי','חדד','אוחיון','עמר','סויסה','רוזן','שפירא','בן דוד','גולן','אשכנזי','טל','נחום','רבינוביץ','זילברמן','אלמוג','קורן','וקנין'];
+  var pos = ['שוער','בלם','בלם','מגן ימני','מגן שמאלי','קשר אחורי','קשר מרכזי','קשר מרכזי','קשר התקפי','כנף ימין','כנף שמאל','חלוץ','חלוץ',''];
+  var teams = ['ילדים ב׳ הפועל רמת גן','ילדים ב׳ מכבי פ״ת','ילדים א׳ בני יהודה','ילדים ב׳ הפועל ת״א','ילדים א׳ מכבי הרצליה'];
+  var feet = ['right','right','right','left','left','both',null];
+  var players = [];
+  for (var i = 0; i < 30; i++) {
+    players.push({ player_id: 'p' + (i + 1), first_name: first[i], last_name: last[i], shirt_number: i < 26 ? [1,4,5,2,3,6,8,10,7,11,9,14,16,12,13,15,17,18,19,20,21,22,23,24,25,27][i] : null,
+      position: i === 0 || i === 17 ? 'שוער' : pos[Math.floor(rnd() * pos.length)], birth_year: 2013 + Math.floor(rnd() * 3),
+      foot: feet[Math.floor(rnd() * feet.length)], team: teams[Math.floor(rnd() * teams.length)] });
+  }
+  var biz = { id: 'b1', name: 'דני כהן · אימוני כדורגל', sport: 'football' };
+  var sessions = [], bookings = [];
+  function S(id, d, h, title, cap, venue) { var s = { id: id, title: title, starts_at: D(d, h), ends_at: D(d, h + 1), venue: venue || 'מגרש הדר יוסף', capacity: cap, status: 'scheduled', group_id: null }; sessions.push(s); return s; }
+  // last 10 weeks: two group sessions a week + private ones; growth over time
+  for (var w = 10; w >= 1; w--) {
+    var size = Math.min(14, 6 + Math.round((10 - w) * 0.8));
+    [[-7 * w + 1, 17, 'קבוצת חלוצים'], [-7 * w + 4, 17, 'טכניקה וכדרור']].forEach(function (x, k) {
+      var s = S('h' + w + k, x[0], x[1], x[2], 14);
+      var pool = players.slice(0, 18 + Math.round((10 - w) * 1.2));
+      for (var j = 0; j < size; j++) {
+        var p = pool[Math.floor(rnd() * pool.length)];
+        if (bookings.some(function (b) { return b.session_id === s.id && b.player_id === p.player_id; })) continue;
+        bookings.push({ session_id: s.id, player_id: p.player_id, status: 'booked', attendance: rnd() < 0.88 ? 'present' : (rnd() < 0.5 ? 'late' : 'absent'), cancelled_at: null, booked_at: D(x[0] - 3) });
+      }
+    });
+    var pp = players[Math.floor(rnd() * 30)];
+    var ps = S('pv' + w, -7 * w + 2, 16, 'אימון אישי · ' + pp.first_name, 1, 'פארק הירקון');
+    bookings.push({ session_id: ps.id, player_id: pp.player_id, status: 'booked', attendance: 'present', cancelled_at: null, booked_at: D(-7 * w - 2) });
+  }
+  var hr = new Date().getHours();
+  var today = S('s1', 0, Math.min(hr + 2, 21), 'קבוצת חלוצים', 14);
+  var up = [today, S('s2', 2, 17, 'טכניקה וכדרור', 14), S('s3', 3, 16, 'אימון אישי · מאיה', 1, 'פארק הירקון'), S('s4', 5, 10, 'סדנת בעיטות', 16), S('s5', 7, 17, 'קבוצת חלוצים', 14)];
+  [12, 9, 1, 13, 4].forEach(function (n, k) {
+    var sh = players.slice().sort(function () { return rnd() - 0.5; });
+    if (k === 2) sh = [players[26]];
+    for (var j = 0; j < n; j++) bookings.push({ session_id: up[k].id, player_id: sh[j].player_id, status: 'booked', attendance: 'pending', cancelled_at: null, booked_at: D(-1 - (j % 3)) });
+  });
+  var ledger = [];
+  for (var m = 0; m < 6; m++) {
+    var b = -30 * m;
+    ledger.push({ id: 'li' + m, business_id: 'b1', kind: 'income', category: 'lesson', amount: 5200 - m * 450, occurred_on: day(b - 3), note: '', player_id: null },
+      { id: 'lp' + m, business_id: 'b1', kind: 'income', category: 'package', amount: 1800, occurred_on: day(b - 10), note: 'כרטיסייה', player_id: 'p' + (m + 1) },
+      { id: 'lv' + m, business_id: 'b1', kind: 'expense', category: 'venue', amount: 1400, occurred_on: day(b - 5), note: 'מגרש הדר יוסף', player_id: null },
+      { id: 'le' + m, business_id: 'b1', kind: 'expense', category: m % 2 ? 'equipment' : 'coach', amount: m % 2 ? 420 : 900, occurred_on: day(b - 12), note: m % 2 ? 'כדורים וקונוסים' : 'עוזר מאמן', player_id: null });
+  }
+  var games = [];
+  players.forEach(function (p, k) { if (k % 3 === 0) games.push({ player_id: p.player_id, match_id: 'm' + (k % 4), team_name: p.team, starts_at: D(1 + (k % 6), 10 + (k % 3)), opponent: pick(['מכבי תל אביב', 'הפועל חולון', 'בית״ר ת״א', 'עירוני ר״ג']), home: k % 2 === 0, competition: 'league' }); });
+  games.sort(function (a, b) { return a.starts_at < b.starts_at ? -1 : 1; });
+  var dev = [];
+  [['ספרינט 20 מ׳', 'שנ׳', [3.9, 3.82, 3.74, 3.66]], ['קפיצה לרוחק', 'ס״מ', [160, 166, 171]], ['ג׳אגלינג', 'נגיעות', [18, 26, 41]]].forEach(function (m, k) {
+    m[2].forEach(function (v, j) { dev.push({ id: 'd' + k + j, business_id: 'b1', player_id: 'p1', kind: 'measurement', title: m[0], notes: '', measured_value: v, unit: m[1], recorded_at: D(-120 + j * 35), visibility: 'family' }); });
+  });
+  dev.push({ id: 'g1', business_id: 'b1', player_id: 'p1', kind: 'goal', title: 'ספרינט 20 מ׳ מתחת ל-3.6', notes: '', measured_value: null, unit: null, recorded_at: D(-30), visibility: 'family', achieved_at: null },
+    { id: 'g2', business_id: 'b1', player_id: 'p1', kind: 'goal', title: '40 נגיעות רצופות', notes: '', measured_value: null, unit: null, recorded_at: D(-60), visibility: 'family', achieved_at: D(-4) },
+    { id: 'f1', business_id: 'b1', player_id: 'p1', kind: 'feedback', title: 'דוח אימון · קבוצת חלוצים', notes: 'קבלה בסיבוב · סיום מול שוער\nעבודה טובה על הסיבוב לצד החלש.', measured_value: null, unit: null, recorded_at: D(-4), visibility: 'family' });
+  var tasks = [{ id: 't1', business_id: 'b1', player_id: 'p1', title: 'נגיעות ברגל שמאל', instructions: '', repetitions: '3×20', due_date: day(3), coaching_home_completions: [] }];
+  var me = players[0];
+  var children = [{ player_id: 'p1', first_name: me.first_name, last_name: me.last_name, birth_year: me.birth_year, shirt_number: me.shirt_number, position: me.position, team_names: [me.team], is_self: mode === 'player' }];
+  var fam = up.filter(function (s) { return s.id !== 's3'; }).map(function (s) {
+    var n = bookings.filter(function (b) { return b.session_id === s.id; }).length;
+    return { session_id: s.id, player_id: 'p1', player_name: me.first_name + ' ' + me.last_name, business_name: biz.name, title: s.title, starts_at: s.starts_at, ends_at: s.ends_at, venue: s.venue, capacity: s.capacity, booked: n, is_booked: bookings.some(function (b) { return b.session_id === s.id && b.player_id === 'p1'; }) };
+  });
+  var teamEvents = [{ kind: 'training', id: 'e1', player_id: 'p1', first_name: me.first_name, team_id: 't1', team_name: me.team, title: 'אימון קבוצתי', starts_at: D(1, 17), minutes: 90, venue: 'מגרש רמת חן', canceled: false, absent: false, drivers: 2, free_seats: 3, needs: 1, seated: false, needs_ride: false },
+    { kind: 'match', id: 'e2', player_id: 'p1', first_name: me.first_name, team_id: 't1', team_name: me.team, title: 'משחק מול מכבי תל אביב', starts_at: D(4, 10), minutes: 90, venue: 'אצטדיון וינטר', canceled: false, absent: false, drivers: 1, free_seats: 2, needs: 2, seated: false, needs_ride: false }];
+
+  function rpc(name, body) {
+    switch (name) {
+      case 'studio_pilot_enabled': return true;
+      case 'os_pilot_enabled': return false;
+      case 'studio_roster': return players.map(function (p) { return { player_id: p.player_id, first_name: p.first_name, last_name: p.last_name, shirt_number: p.shirt_number, position: p.position, birth_year: p.birth_year }; });
+      case 'studio_roster_profile': return players.map(function (p) { return { player_id: p.player_id, strong_foot: p.foot, secondary_positions: [], team_names: [p.team], sport: 'football' }; });
+      case 'studio_roster_games': return games;
+      case 'studio_player_summary': return [{ attended: 31, past_sessions: 34, streak: 9 }];
+      case 'studio_cohort_bands': return [{ title: 'ספרינט 20 מ׳', unit: 'שנ׳', band: 'top25', cohort: 41 }];
+      case 'studio_team_private_count': return 4;
+      case 'coaching_invite_name': return biz.name;
+      case 'create_coaching_invite': return '11111111-2222-4333-8444-555555555555';
+      case 'coaching_attendance': return bookings.filter(function (b) { return b.session_id === body.p_session && b.status === 'booked'; }).map(function (b) { var p = players.find(function (x) { return x.player_id === b.player_id; }); return { player_id: b.player_id, player_name: p.first_name + ' ' + p.last_name, attendance: b.attendance }; });
+      case 'set_coaching_attendance': bookings.forEach(function (b) { if (b.session_id === body.p_session && b.player_id === body.p_player) b.attendance = body.p_status; }); return null;
+      case 'studio_children': return children;
+      case 'parent_coaching_sessions': return fam;
+      case 'studio_family_team_events': return teamEvents;
+      case 'studio_set_team_attendance': teamEvents.forEach(function (e) { if (e.id === body.p_event) e.absent = !body.p_coming; }); return 'ok';
+      case 'studio_child_profile': return { strong_foot: me.foot, teams: [{ team_id: 't1', name: me.team, club: me.team.split(' ').slice(2).join(' '), sport: 'football', age_group: 'ילדים ב׳', member: true }], pending: [], events: teamEvents };
+            case 'event_rides': return { rides: [{ id: 'r1', driver_id: 'u2', driver_name: 'מיכל ברק', driver_phone: null, direction: 'both', seats: 4, leaves_at: '16:30', meet_point: 'כיכר המייסדים', note: '', passengers: [{ player_id: 'p2', first_name: 'נועם', added_by: null }] }], needs: [{ player_id: 'p5', first_name: 'עידו', direction: 'both', note: '' }] };
+      case 'studio_player_albums': return [{ id: 'a1', session_id: 'h10', session_title: 'קבוצת חלוצים', starts_at: D(-6, 17), title: 'סיומים מול שוער', provider: 'google_photos', url: 'https://photos.google.com/' }];
+      case 'studio_session_albums': return [];
+      case 'find_players': case 'find_teams': return [];
+      default: return null;
+    }
+  }
+  function table(path, q, method, body) {
+    if (path.endsWith('/profiles')) return { id: uid, full_name: mode === 'player' ? me.first_name + ' ' + me.last_name : 'דני כהן', account_types: mode === 'player' ? ['player'] : ['coach'] };
+    if (path.endsWith('/coaching_businesses')) return [biz];
+    if (path.endsWith('/coaching_sessions')) {
+      if (method === 'POST') { var s = Object.assign({ id: 'n' + Date.now(), status: 'scheduled', group_id: null }, body); sessions.push(s); return s; }
+      var id = q.get('id'); var list = sessions;
+      if (id) list = list.filter(function (x) { return id.indexOf(x.id) >= 0; });
+      var gte = q.get('starts_at'); var all = q.getAll('starts_at');
+      all.forEach(function (c) { var v = c.slice(4); if (c.indexOf('gte.') === 0) list = list.filter(function (x) { return x.starts_at >= v; }); if (c.indexOf('lt.') === 0) list = list.filter(function (x) { return x.starts_at < c.slice(3); }); });
+      return list.slice().sort(function (a, b) { return a.starts_at < b.starts_at ? -1 : 1; });
+    }
+    if (path.endsWith('/coaching_bookings')) { var pl = q.get('player_id'); return pl ? bookings.filter(function (b) { return 'eq.' + b.player_id === pl; }) : bookings; }
+    if (path.endsWith('/coaching_development')) { if (method === 'POST') return Object.assign({ id: 'nd' + Date.now(), recorded_at: new Date().toISOString() }, body); var pd = q.get('player_id'); return dev.filter(function (d) { return 'eq.' + d.player_id === pd; }); }
+    if (path.endsWith('/coaching_home_tasks')) { var pt = q.get('player_id'); return tasks.filter(function (d) { return 'eq.' + d.player_id === pt; }); }
+    if (path.endsWith('/coaching_groups')) return [];
+    if (path.endsWith('/coaching_ledger')) { if (method === 'POST') { var e = Object.assign({ id: 'nl' + Date.now() }, body); ledger.unshift(e); return e; } return ledger; }
+    return [];
+  }
+
+  function demoFetch(input, init) {
+    var url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    init = init || {};
+    var u = new URL(url); var method = (init.method || 'GET').toUpperCase();
+    var headers = new Headers(init.headers || {});
+    var body = null; try { body = init.body ? JSON.parse(init.body) : null; } catch (e) {}
+    var data;
+    if (u.hostname !== 'demo.iplays.invalid') data = null;
+    else if (u.pathname.indexOf('/auth/v1/') === 0) data = u.pathname.indexOf('/user') > 0 ? user : session;
+    else if (u.pathname.indexOf('/rest/v1/rpc/') === 0) data = rpc(u.pathname.split('/').pop(), body || {});
+    else data = table(u.pathname, u.searchParams, method, body);
+    if ((headers.get('accept') || '').indexOf('vnd.pgrst.object') >= 0 && Array.isArray(data)) data = data[0] || null;
+    return Promise.resolve(new Response(JSON.stringify(data), { status: 200, headers: { 'content-type': 'application/json' } }));
+  }
+  return { session: session, fetch: demoFetch as typeof fetch };
+}
