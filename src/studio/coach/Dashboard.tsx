@@ -51,6 +51,11 @@ export function CoachDashboard({ business }: { business: Business }) {
             <Icon name="chevron" size={18} />
           </a>
         )}
+        <a className="st-todo" href="#studio/coach/messages">
+          <span className="ic sky"><Icon name="chat" size={22} /></span>
+          <span className="grow"><b>הודעה למתאמנים</b><span className="sub">לכולם, לקבוצה או למתאמן אחד · מגיעה להורים באפליקציה</span></span>
+          <Icon name="chevron" size={18} />
+        </a>
         {!m ? <Loading /> : (
           <>
             <section className="st-hero vio" style={{ display: 'grid', gap: 12 }}>

@@ -17,6 +17,7 @@ import { WeekView } from '../WeekView';
 import { SessionAlbums } from './Albums';
 import { CoachSettings } from './Settings';
 import { Flow } from '../ui';
+import { CoachMessages, SessionRemind } from './Messages';
 
 const nav: NavItem[] = [
   { id: 'dash', label: 'לוח', icon: 'grid' },
@@ -45,7 +46,7 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
 
-  const active = nav.some((n) => n.id === tab) || tab === 'settings' ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : 'dash';
+  const active = nav.some((n) => n.id === tab) || tab === 'settings' || tab === 'messages' ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : 'dash';
   const first = profile?.full_name?.split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'בוקר טוב' : hour < 18 ? 'צהריים טובים' : 'ערב טוב';
@@ -53,6 +54,7 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
 
   let body;
   if (active === 'settings') body = <CoachSettings business={business} onSaved={(b) => setBiz([b])} />;
+  else if (active === 'messages') body = <CoachMessages key={param} business={business} playerId={param || undefined} />;
   else if (active === 'calendar') body = <CoachCalendar business={business} openNew={param === 'new'} />;
   else if (active === 'players')
     body = param && param !== 'invite' ? <TraineeCard business={business} playerId={param} /> : <Squad business={business} />;
@@ -62,7 +64,7 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
 
   return (
     <Shell
-      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'today' ? 'היום שלך' : active === 'settings' ? 'הגדרות' : nav.find((n) => n.id === active)!.label}
+      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'today' ? 'היום שלך' : active === 'settings' ? 'הגדרות' : active === 'messages' ? 'הודעות' : nav.find((n) => n.id === active)!.label}
       subtitle={active === 'dash' || active === 'today' ? today : business.name}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
@@ -428,7 +430,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
               <b className="grow">{fmtDay(picked.starts_at)} · {fmtTime(picked.starts_at)} · {picked.title}</b>
               {picked.series_id && <span className="st-tag gold">קבוע</span>}
             </div>
-            {picked.status === 'scheduled' ? <SessionPanel key={picked.id} session={picked} onChanged={reloadAll} /> : <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>}
+            {picked.status === 'scheduled' ? <SessionPanel key={picked.id} businessId={business.id} session={picked} onChanged={reloadAll} /> : <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>}
           </section>
         )}
       </div>
@@ -463,7 +465,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
                     </span>
                     {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span> : <span className={n >= s.capacity ? 'st-tag gold' : 'st-tag'}>{n}/{s.capacity}</span>}
                   </button>
-                  {open === s.id && s.status === 'scheduled' && <SessionPanel session={s} onChanged={reloadAll} />}
+                  {open === s.id && s.status === 'scheduled' && <SessionPanel businessId={business.id} session={s} onChanged={reloadAll} />}
                 </div>
               );
             })}
@@ -474,7 +476,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
   );
 }
 
-function SessionPanel({ session, onChanged }: { session: Session; onChanged: () => void }) {
+function SessionPanel({ businessId, session, onChanged }: { businessId: string; session: Session; onChanged: () => void }) {
   const [editing, setEditing] = useState(false);
   const [rows, setRows] = useState<{ player_id: string; player_name: string; attendance: string }[] | null>(null);
   const [error, setError] = useState('');
@@ -516,6 +518,7 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
         {started && <a className="st-btn ghost" href={`#studio/coach/report/${session.id}`}>דוח אימון</a>}
         <button type="button" className="st-btn line" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> עריכה</button>
       </div>
+      {!started && rows && <SessionRemind businessId={businessId} session={session} booked={rows.length} />}
       <SessionAlbums sessionId={session.id} />
       {session.series_id && <SeriesActions series={session.series_id} onChanged={onChanged} />}
       {!started && (!cancelOpen ? (

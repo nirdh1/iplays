@@ -21,6 +21,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
     cancelHours: business.cancel_hours ?? 24,
     lateCharge: business.late_cancel_charge ?? true,
     selfBooking: business.self_booking ?? false,
+    remindHours: business.remind_hours ?? 24,
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -47,6 +48,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
                 name: f.name.trim(), sport: f.sport, phone: f.phone.trim(), bio: f.bio.trim(),
                 default_price: price, default_venue: f.venue.trim(), default_minutes: f.minutes,
                 cancel_hours: f.cancelHours, late_cancel_charge: f.lateCharge, self_booking: f.selfBooking,
+                ...(business.remind_hours !== undefined ? { remind_hours: f.remindHours } : {}),
               });
               onSaved(b);
               setMsg('נשמר');
@@ -83,6 +85,15 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
               </label>
             )}
             <span className="st-mut">ההורים רואים את המדיניות לפני שהם מבטלים. אם מישהו מרשימת ההמתנה תופס את המקום, הביטול לא מחויב. אפשר גם לוותר על חיוב באימון עצמו.</span>
+
+            {business.remind_hours !== undefined && (
+              <>
+                <h2 style={{ margin: '8px 0 0' }}>תזכורת לפני אימון</h2>
+                <label>ההורים מקבלים תזכורת<select value={f.remindHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, remindHours: Number(e.target.value) })); }}>
+                  {[0, 2, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? 'בלי תזכורת' : h === 24 ? 'יום לפני (24 שעות)' : `${h} שעות לפני`}</option>)}
+                </select></label>
+              </>
+            )}
 
             <h2 style={{ margin: '8px 0 0' }}>קביעת אימון עצמית</h2>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
