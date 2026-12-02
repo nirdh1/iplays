@@ -66,9 +66,25 @@ export function demoBackend(mode: DemoMode) {
   for (var m = 0; m < 6; m++) {
     var b = -30 * m;
     ledger.push({ id: 'li' + m, business_id: 'b1', kind: 'income', category: 'lesson', amount: 5200 - m * 450, occurred_on: day(b - 3), note: '', player_id: null },
-      { id: 'lp' + m, business_id: 'b1', kind: 'income', category: 'package', amount: 1800, occurred_on: day(b - 10), note: 'כרטיסייה', player_id: 'p' + (m + 1) },
+      { id: 'lp' + m, business_id: 'b1', kind: 'income', category: 'package', amount: 1800, occurred_on: day(b - 10), note: 'כרטיסייה', player_id: 'p' + (m + 1), method: m % 2 ? 'cash' : 'bit' },
       { id: 'lv' + m, business_id: 'b1', kind: 'expense', category: 'venue', amount: 1400, occurred_on: day(b - 5), note: 'מגרש הדר יוסף', player_id: null },
       { id: 'le' + m, business_id: 'b1', kind: 'expense', category: m % 2 ? 'equipment' : 'coach', amount: m % 2 ? 420 : 900, occurred_on: day(b - 12), note: m % 2 ? 'כדורים וקונוסים' : 'עוזר מאמן', player_id: null });
+  }
+  // punch cards: invented, kept simple (the real server punches on attendance)
+  var cards = [], owed = { p3: 300, p7: 150, p11: 1300, p2: -100, p19: 450 };
+  for (var ci = 1; ci <= 14; ci++) {
+    cards.push({ id: 'c' + ci, player_id: 'p' + ci, sessions_total: 10, price: ci === 1 ? 1400 : 1300, started_on: day(-40 + ci), expires_on: ci % 4 === 0 ? day(5) : null,
+      note: '', closed: false, used: ci === 1 ? 7 : [3, 9, 5, 2, 9, 6, 4, 8, 1, 10, 7, 3, 9][ci - 2], manual: 0 });
+  }
+  cards.push({ id: 'c0', player_id: 'p1', sessions_total: 10, price: 1400, started_on: day(-110), expires_on: null, note: 'כרטיסייה ראשונה', closed: false, used: 10, manual: 0 });
+  function account(pid) {
+    var mine = cards.filter(function (c) { return c.player_id === pid; });
+    var open = mine.filter(function (c) { return !c.closed && c.used < c.sessions_total; });
+    var charged = mine.reduce(function (n, c) { return n + c.price; }, 0) + (pid === 'p7' ? 150 : 0);
+    var bal = owed[pid] || 0;
+    var exp = open.map(function (c) { return c.expires_on; }).filter(Boolean).sort()[0] || null;
+    return { player_id: pid, charged: charged, paid: charged - bal, balance: bal, uncovered: pid === 'p7' ? 1 : 0,
+      sessions_left: open.reduce(function (n, c) { return n + c.sessions_total - c.used; }, 0), cards_open: open.length, next_expiry: exp };
   }
   var games = [];
   players.forEach(function (p, k) { if (k % 3 === 0) games.push({ player_id: p.player_id, match_id: 'm' + (k % 4), team_name: p.team, starts_at: D(1 + (k % 6), 10 + (k % 3)), opponent: pick(['מכבי תל אביב', 'הפועל חולון', 'בית״ר ת״א', 'עירוני ר״ג']), home: k % 2 === 0, competition: 'league' }); });
@@ -120,6 +136,12 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_invite_trainee': return { player_id: 'p30', first_name: 'יעל', birth_year: 2014, relation: body.p_token && body.p_token.charAt(0) === '3' ? 'self' : 'parent' };
       case 'studio_claim_trainee': return 'p30';
       case 'studio_trainee_has_family': return !(String(body.p_player).charAt(0) === 'n' || Number(String(body.p_player).slice(1)) > 24);
+      case 'studio_accounts': return players.map(function (p) { return account(p.player_id); });
+      case 'studio_trainee_account': return { account: account(body.p_player), cards: cards.filter(function (c) { return c.player_id === body.p_player; }).sort(function (a, b) { return a.started_on < b.started_on ? 1 : -1; }) };
+      case 'studio_add_package': var nc = { id: 'nc' + Date.now(), player_id: body.p_player, sessions_total: body.p_sessions, price: body.p_price, started_on: body.p_started, expires_on: body.p_expires, note: body.p_note || '', closed: false, used: 0, manual: 0 }; cards.push(nc); owed[body.p_player] = (owed[body.p_player] || 0) + Number(body.p_price); return nc.id;
+      case 'studio_package_adjust': var ac = cards.find(function (c) { return c.id === body.p_package; }); if (body.p_add) { if (ac.used >= ac.sessions_total) throw new Error('card full'); ac.used++; ac.manual++; } else if (ac.manual > 0) { ac.used--; ac.manual--; } return null;
+      case 'studio_close_package': var cc = cards.find(function (c) { return c.id === body.p_package; }); if (cc.used === 0) { cards = cards.filter(function (c) { return c !== cc; }); owed[cc.player_id] = (owed[cc.player_id] || 0) - cc.price; } else cc.closed = true; return null;
+      case 'studio_family_account': var fa = account(body.p_player); var ft = cards.find(function (c) { return c.player_id === body.p_player && !c.closed && c.used < c.sessions_total; }); return [{ business_name: biz.name, balance: fa.balance, sessions_left: fa.sessions_left, cards_open: fa.cards_open, next_expiry: fa.next_expiry, card_total: ft ? ft.sessions_total : null }];
       case 'studio_trainee_invite': return '22222222-3333-4444-8555-666666666666';
       default: return null;
     }
@@ -144,7 +166,7 @@ export function demoBackend(mode: DemoMode) {
     if (path.endsWith('/coaching_development')) { if (method === 'POST') return Object.assign({ id: 'nd' + Date.now(), recorded_at: new Date().toISOString() }, body); var pd = q.get('player_id'); return dev.filter(function (d) { return 'eq.' + d.player_id === pd; }); }
     if (path.endsWith('/coaching_home_tasks')) { var pt = q.get('player_id'); return tasks.filter(function (d) { return 'eq.' + d.player_id === pt; }); }
     if (path.endsWith('/coaching_groups')) return [];
-    if (path.endsWith('/coaching_ledger')) { if (method === 'PATCH') { var lid = (q.get('id') || '').replace('eq.', ''); ledger.forEach(function (x) { if (x.id === lid) Object.assign(x, body); }); return null; } if (method === 'POST') { var e = Object.assign({ id: 'nl' + Date.now() }, body); ledger.unshift(e); return e; } return ledger; }
+    if (path.endsWith('/coaching_ledger')) { if (method === 'PATCH') { var lid = (q.get('id') || '').replace('eq.', ''); ledger.forEach(function (x) { if (x.id === lid) Object.assign(x, body); }); return null; } if (method === 'POST') { var e = Object.assign({ id: 'nl' + Date.now() }, body); ledger.unshift(e); if (e.kind === 'income' && e.player_id) owed[e.player_id] = (owed[e.player_id] || 0) - Number(e.amount); return e; } return ledger; }
     return [];
   }
 

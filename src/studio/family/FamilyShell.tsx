@@ -10,6 +10,7 @@ import {
 } from '../data';
 import { QuickChild } from './FamilyJoin';
 import { PlayerCard } from './PlayerCard';
+import { FamilyCards } from './Cards';
 import { PlayerDashboard } from './Dashboard';
 import { PlayerProfile } from './Profile';
 
@@ -265,6 +266,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
             <b style={{ color: 'var(--st-vio-ink)', fontSize: 14 }}>לכרטיס השחקן ←</b>
           </a>
         )}
+        <FamilyCards playerId={child.player_id} />
         <section className="st-card">
           <h2>תרגול בבית</h2>
           {!tasks ? <Loading /> : todo.length === 0 ? <Empty>אין משימות פתוחות</Empty> : todo.map((t) => (
