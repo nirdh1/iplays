@@ -26,6 +26,8 @@ export type Business = {
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
   status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null; series_id?: string | null; note?: string;
+  /** the staff coach who runs it (null: the owner); undefined before the SQL runs */
+  coach_user_id?: string | null;
 };
 export type Booking = { session_id: string; player_id: string; status: 'booked' | 'cancelled'; attendance: string; cancelled_at: string | null; booked_at: string | null };
 export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
@@ -57,7 +59,8 @@ export const createBusiness = (name: string, sport: Sport) =>
   must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
 
 // note comes with the coach-updates migration; until it runs, sessions load without it
-let sessionCols = 'id,title,starts_at,ends_at,venue,capacity,status,group_id,price,series_id,note';
+// columns newer migrations add; until a migration runs the calendar works without them
+let sessionCols = 'id,title,starts_at,ends_at,venue,capacity,status,group_id,price,series_id,note,coach_user_id';
 export async function sessionsBetween(business: string, from: Date, to: Date): Promise<Session[]> {
   try {
     return await must<Session[]>(
@@ -65,8 +68,10 @@ export async function sessionsBetween(business: string, from: Date, to: Date): P
         .eq('business_id', business).gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString()).order('starts_at'),
     );
   } catch (e) {
-    if (!sessionCols.endsWith(',note') || !String((e as { message?: string })?.message ?? '').includes('note')) throw e;
-    sessionCols = sessionCols.replace(/,note$/, '');
+    const m = String((e as { message?: string })?.message ?? '');
+    const col = ['coach_user_id', 'note'].find((c) => sessionCols.endsWith(',' + c) && m.includes(c));
+    if (!col) throw e;
+    sessionCols = sessionCols.slice(0, -(col.length + 1));
     return sessionsBetween(business, from, to);
   }
 }
@@ -307,6 +312,9 @@ export function friendly(e: unknown): string {
   if (m.includes('2 to 8 stations')) return 'בבלוק תחנות צריך 2 עד 8 תחנות';
   if (m.includes('needs an exercise or a title')) return 'לכל שלב צריך תרגיל או כותרת';
   if (m.includes('plan not found')) return 'המערך לא נמצא';
+  if (m.includes('not on staff')) return 'המאמן כבר לא בצוות';
+  if (m.includes('own club')) return 'זה המועדון שלך, אין צורך להצטרף';
+  if (m.includes('too many invites')) return 'נוצרו היום הרבה קישורים. נסו שוב מחר';
   if (m.includes('session in use')) return 'כבר נרשמו לאימון הזה, אז אפשר רק לבטל אותו. הנרשמים יקבלו הודעה';
   if (m.includes('bad time')) return 'השעה או המשך לא תקינים';
   if (m.includes('check constraint') || m.includes('some_value')) return 'אחד הערכים לא הגיוני. בדקו את המספרים';
@@ -582,3 +590,27 @@ export const saveEvent = (e: { id: string | null; player: string | null; kind: E
 export const removeEvent = (id: string) => must<null>(db().rpc('studio_remove_event', { p_id: id }));
 /** Deletes a session nobody booked; otherwise throws 'session in use' (cancel it instead). */
 export const deleteSession = (id: string) => must<null>(db().rpc('studio_delete_session', { p_session: id }));
+
+/* ------------------------------------------------------------ club staff */
+/** A club where the signed-in coach is on the staff. */
+export type Club = { id: string; name: string; sport: Sport };
+/** [] before the SQL runs. */
+export const myClubs = () => must<Club[] | null>(db().rpc('studio_my_clubs')).then((r) => r ?? []).catch(() => [] as Club[]);
+/** A session the staff coach runs: no price. */
+export type StaffSession = Session & { business_id: string; business_name: string; booked: number };
+export const staffSessions = (business: string | null, from: Date, to: Date) =>
+  must<StaffSession[] | null>(db().rpc('studio_staff_sessions', { p_business: business, p_from: from.toISOString(), p_to: to.toISOString() })).then((r) => r ?? []);
+/** One session the caller runs (owner or the assigned staff coach), without the price. */
+export const runSession = (id: string) => must<Session | null>(db().rpc('studio_run_session', { p_session: id }));
+/** The session for live check-in, the report and training mode (owner or staff coach); the table read before the SQL runs. */
+export const sessionToRun = (id: string) => runSession(id).then((s) => s ?? sessionById(id), () => sessionById(id));
+export type StaffMember = { user_id: string; name: string; joined_at: string; sessions_ahead: number };
+export type StaffInvite = { token: string; created_at: string; expires_at: string };
+export const staffList = (business: string) => must<{ staff: StaffMember[]; invites: StaffInvite[] } | null>(db().rpc('studio_staff', { p_business: business }));
+export const staffInvite = (business: string) => must<string>(db().rpc('studio_staff_invite', { p_business: business }));
+export const staffRevokeInvite = (token: string) => must<null>(db().rpc('studio_staff_revoke_invite', { p_token: token }));
+export const staffRemove = (business: string, user: string) => must<number>(db().rpc('studio_staff_remove', { p_business: business, p_user: user }));
+export const assignCoach = (session: string, user: string | null) => must<null>(db().rpc('studio_assign_coach', { p_session: session, p_user: user }));
+export const staffInviteName = (token: string) => must<string | null>(db().rpc('studio_staff_invite_name', { p_token: token }));
+export const staffAccept = (token: string) => must<string>(db().rpc('studio_staff_accept', { p_token: token }));
+export const staffLink = (token: string) => `${window.location.origin}${window.location.pathname}#studio/staff/${token}`;

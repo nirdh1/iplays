@@ -54,5 +54,7 @@ export function rememberWorkspace(w: Workspace) {
 export const isStudioHash = (h: string) => /^#studio(\/|$)/.test(h);
 export function readStudioHash() {
   const [, ws, tab, param, sub] = window.location.hash.replace('#', '').split('/');
-  return { ws: ws === 'coach' || ws === 'family' || ws === 'admin' ? (ws as 'coach' | 'family' | 'admin') : null, tab: tab || '', param: param || '', sub: sub || '' };
+  const known = ['coach', 'family', 'admin', 'club', 'staff'] as const;
+  type Ws = (typeof known)[number];
+  return { ws: (known as readonly string[]).includes(ws) ? (ws as Ws) : null, tab: tab || '', param: param || '', sub: sub || '' };
 }

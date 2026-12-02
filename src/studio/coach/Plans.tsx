@@ -15,6 +15,7 @@ import { LibraryBase } from '../../os/libraryBase';
 import { useTopics, TopicChips } from '../../os/TopicChips';
 import { byTopics } from '../../os/topics';
 import '../../os/obsidian.css';
+import { isClubBase, useCoachBase } from './base';
 
 const kindLabel: Record<BlockKind, string> = { exercise: 'תרגיל', stations: 'תחנות', break: 'הפסקה' };
 
@@ -267,6 +268,7 @@ function ExercisePicker({ cats, onPick, onClose }: { cats: Category[]; onPick: (
 /* ------------------------------------------------------------ in the session panel */
 /** The plan of one session: assign, change, remove, and open the training mode. */
 export function SessionPlan({ businessId, s }: { businessId: string; s: Session }) {
+  const base = useCoachBase();
   const [link, setLink] = useState<SessionPlanLink | null | undefined>(undefined);
   const [plans, setPlans] = useState<StudioPlanRow[] | null>(null);
   const [choosing, setChoosing] = useState(false);
@@ -288,7 +290,7 @@ export function SessionPlan({ businessId, s }: { businessId: string; s: Session 
             <b>{link.snapshot.title}</b>
             <small className="st-mut">{link.snapshot.total_min} דק׳{link.snapshot.goal ? ` · ${link.snapshot.goal}` : ''}</small>
           </span>
-          <a className="st-btn" style={{ minHeight: 38 }} href={`#studio/coach/run/${s.id}`}>מצב אימון</a>
+          <a className="st-btn" style={{ minHeight: 38 }} href={`#${base}/run/${s.id}`}>מצב אימון</a>
           <button type="button" className="st-btn plain" style={{ minHeight: 38 }} onClick={open}>החלפה</button>
           <button type="button" className="st-btn plain" style={{ minHeight: 38 }} onClick={async () => {
             try { await unassignStudioPlan(s.id); setLink(null); } catch (e) { setError(friendly(e)); }
@@ -300,7 +302,8 @@ export function SessionPlan({ businessId, s }: { businessId: string; s: Session 
       {choosing && (
         <div style={{ display: 'grid', gap: 6 }}>
           {!plans ? <Loading /> : plans.length === 0 ? (
-            <span className="st-mut">עוד אין מערכים. <a href="#studio/coach/plans/new">בניית מערך</a></span>
+            isClubBase(base) ? <span className="st-mut">במועדון עוד אין מערכים. בעל המועדון בונה אותם.</span>
+            : <span className="st-mut">עוד אין מערכים. <a href="#studio/coach/plans/new">בניית מערך</a></span>
           ) : plans.map((p) => (
             <button key={p.id} type="button" className="st-row st-pick" onClick={async () => {
               try { await assignStudioPlan(s.id, p.id); setChoosing(false); load(); } catch (e) { setError(friendly(e)); }
@@ -320,6 +323,7 @@ export function SessionPlan({ businessId, s }: { businessId: string; s: Session 
 /* ------------------------------------------------------------ training mode */
 /** Full screen during the session: one block at a time, with its drawing and a timer. */
 export function CoachRun({ business, sessionId, session }: { business: Business; sessionId: string; session: Session | null }) {
+  const coachBase = useCoachBase();
   const [plan, setPlan] = useState<(Plan & { total_min?: number }) | null | undefined>(undefined);
   const [i, setI] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -338,7 +342,7 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
     return () => clearInterval(t);
   }, [startedAt]);
 
-  const back = '#studio/coach/today';
+  const back = `#${coachBase}/today`;
   if (plan === undefined) return <Flow back={back}><Loading /></Flow>;
   if (!plan || !plan.blocks.length) return <Flow back={back}><Empty>לאימון הזה אין מערך. משייכים מערך מתוך האימון ביומן.</Empty></Flow>;
   const b = plan.blocks[Math.min(i, plan.blocks.length - 1)];
@@ -386,7 +390,7 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
         <button type="button" className="st-btn line" disabled={i === 0} onClick={() => go(i - 1)}>הקודם</button>
         {i < plan.blocks.length - 1
           ? <button type="button" className="st-btn" onClick={() => go(i + 1)}>השלב הבא: {plan.blocks[i + 1].exercise?.title || plan.blocks[i + 1].title || kindLabel[plan.blocks[i + 1].kind]}</button>
-          : <a className="st-btn" href={`#studio/coach/report/${sessionId}`}>סיום ודוח אימון</a>}
+          : <a className="st-btn" href={`#${coachBase}/report/${sessionId}`}>סיום ודוח אימון</a>}
       </div>
     </Flow>
   );

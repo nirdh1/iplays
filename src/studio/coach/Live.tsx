@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Flow, Loading, ErrorLine, Empty, Ring } from '../ui';
+import { useCoachBase } from './base';
 import {
   addDays, addDev, addTask, attendance, devFor, fmtDay, fmtTime, focusTags, friendly, lowerIsBetter, markAttendance, measures,
-  REPORT_PREFIX, roster, sessionById, type Business, type DevEntry, type Session, type Trainee,
+  REPORT_PREFIX, roster, sessionToRun, type Business, type DevEntry, type Session, type Trainee,
 } from '../data';
 
 type Row = { player_id: string; player_name: string; attendance: string };
@@ -30,7 +31,8 @@ function useSessionPlayers(business: Business, sessionId: string) {
   const [team, setTeam] = useState<Trainee[]>([]);
   const [error, setError] = useState('');
   useEffect(() => {
-    Promise.all([sessionById(sessionId), attendance(sessionId), roster(business.id)])
+    // a staff coach: no roster of the club (shirt numbers stay empty), the session without its price
+    Promise.all([sessionToRun(sessionId), attendance(sessionId), roster(business.id).catch(() => [] as Trainee[])])
       .then(([a, b, c]) => {
         setS(a);
         setRows(b);
@@ -47,6 +49,7 @@ const labels: Record<string, string> = { pending: 'לחצו', present: 'הגיע
 
 /* ------------------------------------------------------------ live check-in */
 export function LiveCheckin({ business, sessionId }: { business: Business; sessionId: string }) {
+  const base = useCoachBase();
   const { s, rows, setRows, numberOf, error } = useSessionPlayers(business, sessionId);
   const [fail, setFail] = useState('');
   const here = (rows ?? []).filter((r) => r.attendance === 'present' || r.attendance === 'late').length;
@@ -64,7 +67,7 @@ export function LiveCheckin({ business, sessionId }: { business: Business; sessi
   const count = (k: string) => (rows ?? []).filter((r) => r.attendance === k).length;
   const started = s ? new Date(s.starts_at) <= new Date() : false;
   return (
-    <Flow wide back="#studio/coach/today" label={undefined} right={started ? <Clock from={s!.starts_at} /> : <span style={{ width: 44 }} />}>
+    <Flow wide back={`#${base}/today`} label={undefined} right={started ? <Clock from={s!.starts_at} /> : <span style={{ width: 44 }} />}>
       <ErrorLine text={error || fail} />
       {!rows || !s ? <Loading /> : (
         <div className="st-live" style={{ display: 'contents' }}>
@@ -91,11 +94,11 @@ export function LiveCheckin({ business, sessionId }: { business: Business; sessi
           </div>
           <span className="fill" />
           {here > 0 && started ? (
-            <a className="st-btn big" href={`#studio/coach/report/${sessionId}`}>סיום אימון ומעבר לדוח</a>
+            <a className="st-btn big" href={`#${base}/report/${sessionId}`}>סיום אימון ומעבר לדוח</a>
           ) : (
-            <a className="st-btn big" href="#studio/coach/today">{started ? 'שמור וחזור' : 'חזרה למרכז השליטה'}</a>
+            <a className="st-btn big" href={`#${base}/today`}>{started ? 'שמור וחזור' : 'חזרה למרכז השליטה'}</a>
           )}
-          {here > 0 && started && <a className="st-btn plain" href="#studio/coach/today">שמור, אכתוב דוח אחר כך</a>}
+          {here > 0 && started && <a className="st-btn plain" href={`#${base}/today`}>שמור, אכתוב דוח אחר כך</a>}
         </div>
       )}
     </Flow>
@@ -120,6 +123,7 @@ type Draft = { measure: number; value: string; tags: string[]; note: string; tas
 const emptyDraft = (): Draft => ({ measure: 1, value: '', tags: [], note: '', task: '' });
 
 export function TrainingReport({ business, sessionId }: { business: Business; sessionId: string }) {
+  const base = useCoachBase();
   const { s, rows, numberOf, error } = useSessionPlayers(business, sessionId);
   const players = useMemo(() => (rows ?? []).filter((r) => r.attendance === 'present' || r.attendance === 'late'), [rows]);
   const [i, setI] = useState(0);
@@ -137,14 +141,14 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
     devFor(cur.player_id, business.id).then(setHistory).catch(() => setHistory([]));
   }, [cur, business.id]);
 
-  if (error) return <Flow back="#studio/coach/today"><ErrorLine text={error} /></Flow>;
-  if (!rows || !s) return <Flow back="#studio/coach/today"><Loading /></Flow>;
+  if (error) return <Flow back={`#${base}/today`}><ErrorLine text={error} /></Flow>;
+  if (!rows || !s) return <Flow back={`#${base}/today`}><Loading /></Flow>;
   if (!players.length)
     return (
-      <Flow back="#studio/coach/today" label="דוח אימון">
+      <Flow back={`#${base}/today`} label="דוח אימון">
         <h1>קודם מסמנים נוכחות</h1>
         <p className="st-mut">הדוח נכתב לשחקנים שהגיעו.</p>
-        <a className="st-btn big" href={`#studio/coach/live/${sessionId}`}>לנוכחות</a>
+        <a className="st-btn big" href={`#${base}/live/${sessionId}`}>לנוכחות</a>
       </Flow>
     );
   if (finished || done.length >= players.length || !cur)
@@ -161,7 +165,7 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
           <div><b>{stats.tasks}</b><small>משימות לבית</small></div>
         </div>
         <span className="fill" />
-        <a className="st-btn big" href="#studio/coach/today">חזרה למרכז השליטה</a>
+        <a className="st-btn big" href={`#${base}/today`}>חזרה למרכז השליטה</a>
       </Flow>
     );
 
@@ -220,7 +224,7 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
   const last = done.length + 1 >= players.length && !done.includes(cur.player_id);
 
   return (
-    <Flow back="#studio/coach/today" label={`${s.title} · ${fmtDay(s.starts_at)}`} right={<span className="st-k">שחקן <b className="st-num" style={{ color: '#fff', fontSize: 16 }}>{Math.min(done.length + 1, players.length)}/{players.length}</b></span>}>
+    <Flow back={`#${base}/today`} label={`${s.title} · ${fmtDay(s.starts_at)}`} right={<span className="st-k">שחקן <b className="st-num" style={{ color: '#fff', fontSize: 16 }}>{Math.min(done.length + 1, players.length)}/{players.length}</b></span>}>
       <div className="st-rail" role="tablist" aria-label="שחקנים">
         {players.map((p, k) => (
           <button key={p.player_id} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : done.includes(p.player_id) ? 'done' : ''}
