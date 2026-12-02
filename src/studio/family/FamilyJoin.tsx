@@ -3,7 +3,7 @@ import { Icon } from '../../components/Icon';
 import { clearPendingCoachInvite } from '../../lib/coachInvite';
 import { rememberWorkspace } from '../access';
 import { Flow, Loading, ErrorLine, Empty } from '../ui';
-import { acceptInvite, addChild, book, familySessions, fmtDay, fmtTime, friendly, inviteName, myChildren, type Child, type OpenSession } from '../data';
+import { acceptInvite, addChild, book, claimTrainee, familySessions, fmtDay, fmtTime, friendly, inviteName, inviteTrainee, myChildren, type Child, type InviteTrainee, type OpenSession } from '../data';
 import { initials } from '../StudioApp';
 
 /** A parent opens the coach's link: pick the child, join, book a first session. Three taps. */
@@ -17,8 +17,12 @@ export function FamilyJoin({ token }: { token: string }) {
   const [pick, setPick] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // A personal link: the coach already added this child; the family takes over that record.
+  const [claim, setClaim] = useState<InviteTrainee | null>(null);
+  const [claimName, setClaimName] = useState('');
 
   useEffect(() => {
+    inviteTrainee(token).then((c) => setClaim(c ?? null)).catch(() => setClaim(null));
     inviteName(token)
       .then((n) => {
         setBiz(n);
@@ -39,20 +43,38 @@ export function FamilyJoin({ token }: { token: string }) {
     window.location.hash = 'studio/family/home';
   };
   const child = kids?.find((k) => k.player_id === kid);
-  const name = child ? (child.is_self ? 'אותי' : `את ${child.first_name}`) : '';
+  const name = claimName || (child ? (child.is_self ? 'אותי' : `את ${child.first_name}`) : '');
 
+  const afterJoin = async (player: string) => {
+    clearPendingCoachInvite();
+    setJoined(true);
+    const all = await familySessions();
+    const mine = all.filter((s) => s.player_id === player && s.business_name === biz && !s.is_booked);
+    setSessions(mine);
+    setPick(mine.find((s) => s.booked < s.capacity)?.session_id ?? '');
+  };
+  const takeOver = async (self: boolean) => {
+    if (!claim || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const id = await claimTrainee(token, self);
+      setKid(id);
+      setClaimName(self ? 'אותי' : `את ${claim.first_name}`);
+      await afterJoin(id);
+    } catch (e) {
+      setError(friendly(e) === 'משהו השתבש. נסו שוב.' ? 'הקישור כבר נוצל או שפג תוקפו. בקשו מהמאמן קישור חדש.' : friendly(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   const join = async () => {
     if (!kid || busy) return;
     setBusy(true);
     setError('');
     try {
       await acceptInvite(token, kid);
-      clearPendingCoachInvite();
-      setJoined(true);
-      const all = await familySessions();
-      const mine = all.filter((s) => s.player_id === kid && s.business_name === biz && !s.is_booked);
-      setSessions(mine);
-      setPick(mine.find((s) => s.booked < s.capacity)?.session_id ?? '');
+      await afterJoin(kid);
     } catch (e) {
       setError(friendly(e) === 'משהו השתבש. נסו שוב.' ? 'לא ניתן לאשר. יש לוודא שאתם הורי הילד ושההזמנה בתוקף.' : friendly(e));
     } finally {
@@ -95,7 +117,23 @@ export function FamilyJoin({ token }: { token: string }) {
         </div>
       </div>
       <div className="st-flow" style={{ minHeight: 0, paddingTop: 18 }}>
-        {!joined ? (
+        {!joined && claim ? (
+          <>
+            <span className="st-k">שלב 1 מתוך 2 · אישור</span>
+            <div className="st-card" style={{ display: 'grid', gap: 6 }}>
+              <b style={{ fontSize: 20 }}>{claim.first_name}{claim.birth_year ? ` · ${claim.birth_year}` : ''}</b>
+              <span className="st-mut">המאמן כבר רשם את {claim.first_name}. אשרו, והכרטיס, האימונים וההתקדמות יעברו לחשבון שלכם.</span>
+            </div>
+            <div className="st-card" style={{ display: 'grid', gap: 8, padding: '12px 14px' }}>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>חינם להורים ולשחקנים</span>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>המאמן רואה רק את השם, ההרשמות והנוכחות אצלו</span>
+            </div>
+            <ErrorLine text={error} />
+            <span className="fill" />
+            <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(false)}>{busy ? 'מאשר…' : `כן, אני ההורה של ${claim.first_name}`}</button>
+            <button type="button" className="st-btn plain" disabled={busy} onClick={() => void takeOver(true)}>זה אני (מעל גיל 18)</button>
+          </>
+        ) : !joined ? (
           <>
             <span className="st-k">שלב 1 מתוך 2 · מי מתאמן?</span>
             {kids.length > 0 && (
@@ -112,7 +150,7 @@ export function FamilyJoin({ token }: { token: string }) {
               <QuickChild onAdded={(c) => { setKids((o) => [...(o ?? []), c]); setKid(c.player_id); setAdding(false); }} />
             )}
             <div className="st-card" style={{ display: 'grid', gap: 8, padding: '12px 14px' }}>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>חינם בתקופת ההשקה, בלי כרטיס אשראי</span>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>חינם להורים ולשחקנים</span>
               <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>המאמן רואה רק את השם, ההרשמות והנוכחות אצלו</span>
             </div>
             <ErrorLine text={error} />

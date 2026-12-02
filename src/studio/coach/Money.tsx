@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
 import {
-  addDays, addLedger, deleteLedger, friendly, isoDay, ledgerBetween, ledgerCategories, money, roster,
+  addDays, addLedger, deleteLedger, friendly, updateLedger, isoDay, ledgerBetween, ledgerCategories, money, roster,
   type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type Trainee,
 } from '../data';
 
@@ -11,6 +11,7 @@ export function CoachMoney({ business, openNew }: { business: Business; openNew:
   const [list, setList] = useState<LedgerEntry[] | null>(null);
   const [players, setPlayers] = useState<Trainee[]>([]);
   const [adding, setAdding] = useState(openNew);
+  const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [rev, setRev] = useState(0);
   useEffect(() => {
@@ -44,7 +45,11 @@ export function CoachMoney({ business, openNew }: { business: Business; openNew:
         <section className="st-card">
           <h2>רישומים אחרונים</h2>
           {!list ? <Loading /> : list.length === 0 ? <Empty>עוד אין רישומים. רשום תשלום שקיבלת או הוצאה על מגרש, ציוד או מאמן.</Empty> : list.slice(0, 60).map((e) => (
-            <Row key={e.id} e={e} title={label(e.category)} who={name(e.player_id)} onDeleted={() => setRev((r) => r + 1)} />
+            editing === e.id ? (
+              <NewEntry key={e.id} business={business} players={players} initial={e} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setRev((r) => r + 1); }} />
+            ) : (
+              <Row key={e.id} e={e} title={label(e.category)} who={name(e.player_id)} onEdit={() => setEditing(e.id)} onDeleted={() => setRev((r) => r + 1)} />
+            )
           ))}
         </section>
       </div>
@@ -58,7 +63,7 @@ export function CoachMoney({ business, openNew }: { business: Business; openNew:
   );
 }
 
-function Row({ e, title, who, onDeleted }: { e: LedgerEntry; title: string; who: string; onDeleted: () => void }) {
+function Row({ e, title, who, onEdit, onDeleted }: { e: LedgerEntry; title: string; who: string; onEdit: () => void; onDeleted: () => void }) {
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const inc = e.kind === 'income';
@@ -72,6 +77,7 @@ function Row({ e, title, who, onDeleted }: { e: LedgerEntry; title: string; who:
         <span className="st-mut">{new Date(`${e.occurred_on}T12:00:00`).toLocaleDateString('he-IL')}{e.note ? ` · ${e.note}` : ''}</span>
       </span>
       <b className="st-num" style={{ fontSize: 20, color: inc ? 'var(--st-sky)' : '#ff8f9a' }}><bdi dir="ltr">{inc ? '+' : '−'}{money(e.amount)}</bdi></b>
+      <button type="button" aria-label="תיקון רישום" onClick={onEdit} style={{ background: 'none', border: 0, color: 'var(--st-mut)', cursor: 'pointer', padding: 6 }}><Icon name="edit" size={16} /></button>
       {ask ? (
         <button type="button" className="st-btn line" style={{ minHeight: 36, padding: '0 10px' }} disabled={busy}
           onClick={async () => { setBusy(true); try { await deleteLedger(e.id); onDeleted(); } finally { setBusy(false); } }}>מחק</button>
@@ -82,13 +88,13 @@ function Row({ e, title, who, onDeleted }: { e: LedgerEntry; title: string; who:
   );
 }
 
-function NewEntry({ business, players, onClose, onSaved }: { business: Business; players: Trainee[]; onClose: () => void; onSaved: () => void }) {
-  const [kind, setKind] = useState<LedgerKind>('income');
-  const [cat, setCat] = useState<LedgerCategory>('lesson');
-  const [amount, setAmount] = useState('');
-  const [date, setDate] = useState(isoDay(new Date()));
-  const [player, setPlayer] = useState('');
-  const [note, setNote] = useState('');
+function NewEntry({ business, players, initial, onClose, onSaved }: { business: Business; players: Trainee[]; initial?: LedgerEntry; onClose: () => void; onSaved: () => void }) {
+  const [kind, setKind] = useState<LedgerKind>(initial?.kind ?? 'income');
+  const [cat, setCat] = useState<LedgerCategory>(initial?.category ?? 'lesson');
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
+  const [date, setDate] = useState(initial?.occurred_on ?? isoDay(new Date()));
+  const [player, setPlayer] = useState(initial?.player_id ?? '');
+  const [note, setNote] = useState(initial?.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pick = (k: LedgerKind) => {
@@ -107,13 +113,16 @@ function NewEntry({ business, players, onClose, onSaved }: { business: Business;
         setBusy(true);
         setError('');
         try {
-          await addLedger({ business_id: business.id, kind, category: cat, amount: Math.round(n * 100) / 100, occurred_on: date, note: note.trim(), player_id: kind === 'income' && player ? player : null });
+          const row = { kind, category: cat, amount: Math.round(n * 100) / 100, occurred_on: date, note: note.trim(), player_id: kind === 'income' && player ? player : null };
+          if (initial) await updateLedger(initial.id, row);
+          else await addLedger({ business_id: business.id, ...row });
           onSaved();
         } catch (e) {
           setError(friendly(e));
           setBusy(false);
         }
       }}>
+        {initial && <b>תיקון רישום</b>}
         <div className="st-seg">
           <button type="button" className={kind === 'income' ? 'yes' : ''} onClick={() => pick('income')}>הכנסה</button>
           <button type="button" className={kind === 'expense' ? 'no' : ''} onClick={() => pick('expense')}>הוצאה</button>

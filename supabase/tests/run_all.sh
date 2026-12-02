@@ -36,4 +36,10 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261201120000_studio_team_schedule.down.sql
 run supabase/migrations/20261201120000_studio_team_schedule.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_team_schedule.sql
+# the dashboard round trip above recreates coaching_ledger: apply this migration again first
+run supabase/migrations/20261202100000_studio_coach_manage.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_manage.sql
+run supabase/rollback/20261202100000_studio_coach_manage.down.sql
+run supabase/migrations/20261202100000_studio_coach_manage.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_manage.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

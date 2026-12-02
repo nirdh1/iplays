@@ -118,6 +118,7 @@ export function WorkspaceMenu({ current, onClose }: { current: 'coach' | 'family
   return (
     <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        {current === 'coach' && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
         {current !== 'coach' && <button type="button" onClick={() => go('studio/coach', 'coach')}>מעבר לסביבת המאמן</button>}
         {current !== 'family' && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
         <button type="button" onClick={() => go('me')}>הפרטים שלי</button>

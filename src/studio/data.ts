@@ -15,25 +15,36 @@ export type Sport = 'football' | 'basketball' | 'tennis' | 'swimming' | 'athleti
 export const sports: [Sport, string][] = [
   ['football', 'כדורגל'], ['basketball', 'כדורסל'], ['tennis', 'טניס'], ['swimming', 'שחייה'], ['athletics', 'אתלטיקה'], ['other', 'אחר'],
 ];
-export type Business = { id: string; name: string; sport: Sport };
+export type Business = {
+  id: string; name: string; sport: Sport;
+  phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
+};
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
-  status: 'scheduled' | 'cancelled'; group_id: string | null;
+  status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null;
 };
 export type Booking = { session_id: string; player_id: string; status: 'booked' | 'cancelled'; attendance: string; cancelled_at: string | null; booked_at: string | null };
 export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
 export type Group = { id: string; name: string };
 
+const bizCols = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes';
 export const myBusinesses = (userId: string) =>
-  must<Business[]>(db().from('coaching_businesses').select('id,name,sport').eq('owner_id', userId).order('created_at'));
+  must<Business[]>(db().from('coaching_businesses').select(bizCols).eq('owner_id', userId).order('created_at'));
+export type BusinessPatch = Pick<Business, 'name' | 'sport'> & { phone: string; bio: string; default_price: number | null; default_venue: string; default_minutes: number };
+export const updateBusiness = (id: string, patch: BusinessPatch) =>
+  must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols).single());
 export const createBusiness = (name: string, sport: Sport) =>
   must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
 
 export const sessionsBetween = (business: string, from: Date, to: Date) =>
   must<Session[]>(
-    db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id')
+    db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id,price')
       .eq('business_id', business).gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString()).order('starts_at'),
   );
+export const updateSession = (id: string, s: { title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price: number | null }) =>
+  must<null>(db().rpc('studio_update_session', {
+    p_session: id, p_title: s.title, p_starts: s.starts_at, p_ends: s.ends_at, p_venue: s.venue, p_capacity: s.capacity, p_price: s.price,
+  }));
 export const bookingsFor = (business: string, sessionIds: string[]) =>
   sessionIds.length
     ? must<Booking[]>(db().from('coaching_bookings').select('session_id,player_id,status,attendance,cancelled_at,booked_at')
@@ -45,7 +56,7 @@ export const roster = (business: string) => must<Trainee[]>(db().rpc('studio_ros
 export const groups = (business: string) =>
   must<Group[]>(db().from('coaching_groups').select('id,name').eq('business_id', business).order('name'));
 
-export const createSession = (b: { business_id: string; group_id: string | null; title: string; starts_at: string; ends_at: string; venue: string; capacity: number }) =>
+export const createSession = (b: { business_id: string; group_id: string | null; title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price?: number | null }) =>
   must<Session>(db().from('coaching_sessions').insert(b).select('id,title,starts_at,ends_at,venue,capacity,status,group_id').single());
 export const cancelSession = (id: string, reason: string) => must<number>(db().rpc('cancel_coaching_session', { p_session: id, p_reason: reason }));
 export const attendance = (session: string) =>
@@ -108,6 +119,8 @@ export const ledgerBetween = async (business: string, from: Date, to: Date) =>
     .map((e) => ({ ...e, amount: Number(e.amount) }));
 export const addLedger = (e: { business_id: string; kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null }) =>
   must<LedgerEntry>(db().from('coaching_ledger').insert(e).select(ledgerCols).single());
+export const updateLedger = (id: string, e: { kind: LedgerKind; category: LedgerCategory; amount: number; occurred_on: string; note: string; player_id: string | null }) =>
+  must<null>(db().from('coaching_ledger').update(e).eq('id', id));
 export const deleteLedger = (id: string) => must<null>(db().from('coaching_ledger').delete().eq('id', id));
 export function isoDay(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -250,3 +263,26 @@ export function measurementSeries(entries: DevEntry[]) {
     return { title, unit, pts, best, first, last, improved, lowerBetter };
   });
 }
+
+/* ------------------------------------------------------------ coach's own trainee records */
+/** The coach's private card for one trainee. Families never see it. */
+export type TraineeDetails = { contact_name: string; contact_phone: string; price: number | null; notes: string };
+export const traineeDetails = async (business: string, player: string) =>
+  (await must<TraineeDetails[]>(db().from('coaching_trainee_details').select('contact_name,contact_phone,price,notes')
+    .eq('business_id', business).eq('player_id', player)))[0] ?? null;
+export const saveTraineeDetails = (business: string, player: string, d: TraineeDetails) =>
+  must<null>(db().from('coaching_trainee_details').upsert(
+    { business_id: business, player_id: player, ...d, updated_at: new Date().toISOString() },
+    { onConflict: 'business_id,player_id' },
+  ));
+/** The coach adds a child by name, before the family has an account. */
+export const addTrainee = (business: string, first: string, last: string, birthYear: number | null) =>
+  must<string>(db().rpc('studio_add_trainee', { p_business: business, p_first: first, p_last: last, p_birth_year: birthYear }));
+export const traineeHasFamily = (business: string, player: string) =>
+  must<boolean | null>(db().rpc('studio_trainee_has_family', { p_business: business, p_player: player }));
+/** One-use link (14 days) that lets the family take over the child the coach added. */
+export const traineeInvite = (business: string, player: string) =>
+  must<string>(db().rpc('studio_trainee_invite', { p_business: business, p_player: player }));
+export type InviteTrainee = { player_id: string; first_name: string; birth_year: number | null };
+export const inviteTrainee = (token: string) => must<InviteTrainee | null>(db().rpc('studio_invite_trainee', { p_token: token }));
+export const claimTrainee = (token: string, self: boolean) => must<string>(db().rpc('studio_claim_trainee', { p_token: token, p_self: self }));

@@ -34,9 +34,10 @@ export function demoBackend(mode: DemoMode) {
       position: i === 0 || i === 17 ? 'שוער' : pos[Math.floor(rnd() * pos.length)], birth_year: 2013 + Math.floor(rnd() * 3),
       foot: feet[Math.floor(rnd() * feet.length)], team: teams[Math.floor(rnd() * teams.length)] });
   }
-  var biz = { id: 'b1', name: 'דני כהן · אימוני כדורגל', sport: 'football' };
+  var biz = { id: 'b1', name: 'דני כהן · אימוני כדורגל', sport: 'football', phone: '050-0000000', bio: 'מאמן כדורגל, 10 שנות ניסיון עם ילדים', default_price: 150, default_venue: 'מגרש הדר יוסף', default_minutes: 60 };
+  var details = { p1: { contact_name: 'מיכל לוי', contact_phone: '050-0000001', price: 140, notes: 'רגל שמאל חלשה, לעבוד על קבלה בסיבוב' } };
   var sessions = [], bookings = [];
-  function S(id, d, h, title, cap, venue) { var s = { id: id, title: title, starts_at: D(d, h), ends_at: D(d, h + 1), venue: venue || 'מגרש הדר יוסף', capacity: cap, status: 'scheduled', group_id: null }; sessions.push(s); return s; }
+  function S(id, d, h, title, cap, venue) { var s = { id: id, title: title, starts_at: D(d, h), ends_at: D(d, h + 1), venue: venue || 'מגרש הדר יוסף', capacity: cap, status: 'scheduled', group_id: null, price: cap === 1 ? 250 : 120 }; sessions.push(s); return s; }
   // last 10 weeks: two group sessions a week + private ones; growth over time
   for (var w = 10; w >= 1; w--) {
     var size = Math.min(14, 6 + Math.round((10 - w) * 0.8));
@@ -112,12 +113,21 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_player_albums': return [{ id: 'a1', session_id: 'h10', session_title: 'קבוצת חלוצים', starts_at: D(-6, 17), title: 'סיומים מול שוער', provider: 'google_photos', url: 'https://photos.google.com/' }];
       case 'studio_session_albums': return [];
       case 'find_players': case 'find_teams': return [];
+      case 'studio_update_session': sessions.forEach(function (s) { if (s.id === body.p_session) Object.assign(s, { title: body.p_title, starts_at: body.p_starts, ends_at: body.p_ends, venue: body.p_venue, capacity: body.p_capacity, price: body.p_price }); }); return null;
+      case 'studio_add_trainee': var np = { player_id: 'n' + Date.now(), first_name: body.p_first, last_name: body.p_last || '', shirt_number: null, position: '', birth_year: body.p_birth_year, foot: null, team: '' }; players.push(np); return np.player_id;
+      case 'studio_trainee_has_family': return !(String(body.p_player).charAt(0) === 'n' || Number(String(body.p_player).slice(1)) > 24);
+      case 'studio_trainee_invite': return '22222222-3333-4444-8555-666666666666';
       default: return null;
     }
   }
   function table(path, q, method, body) {
     if (path.endsWith('/profiles')) return { id: uid, full_name: mode === 'player' ? me.first_name + ' ' + me.last_name : 'דני כהן', account_types: mode === 'player' ? ['player'] : ['coach'] };
-    if (path.endsWith('/coaching_businesses')) return [biz];
+    if (path.endsWith('/coaching_businesses')) { if (method === 'PATCH') Object.assign(biz, body); return [biz]; }
+    if (path.endsWith('/coaching_trainee_details')) {
+      var tp = (q.get('player_id') || '').replace('eq.', '');
+      if (method === 'POST') { details[body.player_id] = body; return null; }
+      return details[tp] ? [details[tp]] : [];
+    }
     if (path.endsWith('/coaching_sessions')) {
       if (method === 'POST') { var s = Object.assign({ id: 'n' + Date.now(), status: 'scheduled', group_id: null }, body); sessions.push(s); return s; }
       var id = q.get('id'); var list = sessions;
@@ -130,7 +140,7 @@ export function demoBackend(mode: DemoMode) {
     if (path.endsWith('/coaching_development')) { if (method === 'POST') return Object.assign({ id: 'nd' + Date.now(), recorded_at: new Date().toISOString() }, body); var pd = q.get('player_id'); return dev.filter(function (d) { return 'eq.' + d.player_id === pd; }); }
     if (path.endsWith('/coaching_home_tasks')) { var pt = q.get('player_id'); return tasks.filter(function (d) { return 'eq.' + d.player_id === pt; }); }
     if (path.endsWith('/coaching_groups')) return [];
-    if (path.endsWith('/coaching_ledger')) { if (method === 'POST') { var e = Object.assign({ id: 'nl' + Date.now() }, body); ledger.unshift(e); return e; } return ledger; }
+    if (path.endsWith('/coaching_ledger')) { if (method === 'PATCH') { var lid = (q.get('id') || '').replace('eq.', ''); ledger.forEach(function (x) { if (x.id === lid) Object.assign(x, body); }); return null; } if (method === 'POST') { var e = Object.assign({ id: 'nl' + Date.now() }, body); ledger.unshift(e); return e; } return ledger; }
     return [];
   }
 
