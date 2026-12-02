@@ -348,3 +348,7 @@
   .st-wk-day { grid-template-columns: 1fr; border-top: 0; padding: 0; }
   .st-wk-head { grid-auto-flow: column; justify-content: center; gap: 6px; }
 }
+
+/* the coach's note on a session ("להגיע עם נעלי ספורט") */
+.st .st-note { font-size: 14px; line-height: 1.45; color: var(--st-ink); background: rgba(255, 196, 64, .12); border: 1px solid rgba(255, 196, 64, .28); border-radius: 10px; padding: 6px 10px; justify-self: start; }
+.st .st-note b { color: #ffc440; font-weight: 700; }

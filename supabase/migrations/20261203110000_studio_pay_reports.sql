@@ -84,7 +84,7 @@ begin
   select first_name into v_first from public.players where id = p_player;
   v_label := case p_method when 'bit' then 'בביט' when 'paybox' then 'ב-PayBox' else 'במזומן' end;
   perform public.notify_users(array[v_owner], null, 'payment', 'דיווח על תשלום',
-    'המשפחה של ' || v_first || ' דיווחה על תשלום של ₪' || trim(to_char(round(p_amount, 2), 'FM999999990.##')) || ' ' || v_label || '. צריך לאשר.',
+    'המשפחה של ' || v_first || ' דיווחה על תשלום של ₪' || rtrim(to_char(round(p_amount, 2), 'FM999999990.99'), '.') || ' ' || v_label || '. צריך לאשר.',
     '#studio/coach/money', v_id, null);
   return v_id;
 end $$;
@@ -138,12 +138,12 @@ begin
     returning id into v_ledger;
     update public.coaching_pay_reports set status = 'confirmed', decided_at = now(), ledger_id = v_ledger, amount = v_amount where id = p_report;
     perform public.notify_users(array(select g.user_id from public.player_guardians g where g.player_id = r.player_id and g.relation in ('parent', 'self')),
-      null, 'payment', 'התשלום אושר', 'המאמן אישר תשלום של ₪' || trim(to_char(v_amount, 'FM999999990.##')) || ' עבור ' || v_first,
+      null, 'payment', 'התשלום אושר', 'המאמן אישר תשלום של ₪' || rtrim(to_char(v_amount, 'FM999999990.99'), '.') || ' עבור ' || v_first,
       '#studio/family/home', p_report, null);
   else
     update public.coaching_pay_reports set status = 'rejected', decided_at = now() where id = p_report;
     perform public.notify_users(array(select g.user_id from public.player_guardians g where g.player_id = r.player_id and g.relation in ('parent', 'self')),
-      null, 'payment', 'התשלום לא אושר', 'המאמן לא מצא את התשלום של ₪' || trim(to_char(r.amount, 'FM999999990.##')) || ' עבור ' || v_first || '. כדאי לבדוק איתו.',
+      null, 'payment', 'התשלום לא אושר', 'המאמן לא מצא את התשלום של ₪' || rtrim(to_char(r.amount, 'FM999999990.99'), '.') || ' עבור ' || v_first || '. כדאי לבדוק איתו.',
       '#studio/family/home', p_report, null);
   end if;
 end $$;

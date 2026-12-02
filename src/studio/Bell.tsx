@@ -7,6 +7,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '../components/Icon';
 import { ago, inbox, markInboxRead, queueMyReminders, unreadInbox, type InboxRow } from './data';
+import { disablePush, enablePush, pushState, type PushState } from '../lib/push';
+import { studioDemo } from '../lib/supabase';
 
 const POLL_MS = 60_000;
 let remindersQueued = false;
@@ -76,6 +78,7 @@ export function Bell() {
               <b>התראות</b>
               <button type="button" className="x" onClick={() => setOpen(false)} aria-label="סגירה"><Icon name="close" size={20} /></button>
             </div>
+            <PushRow />
             {items === null ? (
               <p className="st-mut" style={{ padding: 12 }}>טוען…</p>
             ) : items.length === 0 ? (
@@ -102,5 +105,34 @@ export function Bell() {
         document.querySelector('.st') ?? document.body,
       )}
     </>
+  );
+}
+
+/** Notifications on this phone (Web Push). Hidden until push is set up on the server. */
+function PushRow() {
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!studioDemo) void pushState().then(setState).catch(() => undefined);
+  }, []);
+  if (!state || state === 'not-configured') return null;
+  const text: Record<PushState, string> = {
+    unsupported: 'כדי לקבל התראות בטלפון: באייפון מוסיפים את iPlays למסך הבית ופותחים משם.',
+    'not-configured': '',
+    denied: 'ההתראות חסומות בהגדרות הדפדפן. אפשר לשחרר אותן בהגדרות האתר.',
+    off: 'לקבל את ההתראות גם בטלפון, גם כשהאפליקציה סגורה.',
+    on: 'ההתראות פעילות בטלפון הזה.',
+  };
+  return (
+    <div className="st-row" style={{ alignItems: 'center', margin: '0 12px 8px', flexWrap: 'wrap' }}>
+      <span className="grow st-mut" style={{ minWidth: 160 }}>{text[state]}</span>
+      {(state === 'off' || state === 'on') && (
+        <button type="button" className={state === 'on' ? 'st-btn plain' : 'st-btn'} style={{ minHeight: 34 }} disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try { setState(state === 'on' ? await disablePush() : await enablePush()); } catch { /* left as it was */ } finally { setBusy(false); }
+          }}>{state === 'on' ? 'כיבוי' : 'הפעלת התראות'}</button>
+      )}
+    </div>
   );
 }

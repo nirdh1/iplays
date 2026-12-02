@@ -23,7 +23,7 @@ export type Business = {
 };
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
-  status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null; series_id?: string | null;
+  status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null; series_id?: string | null; note?: string;
 };
 export type Booking = { session_id: string; player_id: string; status: 'booked' | 'cancelled'; attendance: string; cancelled_at: string | null; booked_at: string | null };
 export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
@@ -54,11 +54,20 @@ export const updateBusiness = (id: string, patch: BusinessPatch) =>
 export const createBusiness = (name: string, sport: Sport) =>
   must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
 
-export const sessionsBetween = (business: string, from: Date, to: Date) =>
-  must<Session[]>(
-    db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id,price,series_id')
-      .eq('business_id', business).gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString()).order('starts_at'),
-  );
+// note comes with the coach-updates migration; until it runs, sessions load without it
+let sessionCols = 'id,title,starts_at,ends_at,venue,capacity,status,group_id,price,series_id,note';
+export async function sessionsBetween(business: string, from: Date, to: Date): Promise<Session[]> {
+  try {
+    return await must<Session[]>(
+      db().from('coaching_sessions').select(sessionCols as '*')
+        .eq('business_id', business).gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString()).order('starts_at'),
+    );
+  } catch (e) {
+    if (!sessionCols.endsWith(',note') || !String((e as { message?: string })?.message ?? '').includes('note')) throw e;
+    sessionCols = sessionCols.replace(/,note$/, '');
+    return sessionsBetween(business, from, to);
+  }
+}
 export const updateSession = (id: string, s: { title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price: number | null }) =>
   must<null>(db().rpc('studio_update_session', {
     p_session: id, p_title: s.title, p_starts: s.starts_at, p_ends: s.ends_at, p_venue: s.venue, p_capacity: s.capacity, p_price: s.price,
@@ -74,7 +83,7 @@ export const roster = (business: string) => must<Trainee[]>(db().rpc('studio_ros
 export const groups = (business: string) =>
   must<Group[]>(db().from('coaching_groups').select('id,name').eq('business_id', business).order('name'));
 
-export const createSession = (b: { business_id: string; group_id: string | null; title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price?: number | null }) =>
+export const createSession = (b: { business_id: string; group_id: string | null; title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price?: number | null; note?: string }) =>
   must<Session>(db().from('coaching_sessions').insert(b).select('id,title,starts_at,ends_at,venue,capacity,status,group_id').single());
 export const cancelSession = (id: string, reason: string) => must<number>(db().rpc('cancel_coaching_session', { p_session: id, p_reason: reason }));
 export const attendance = (session: string) =>
@@ -159,6 +168,8 @@ export type Child = {
 export type OpenSession = {
   session_id: string; player_id: string; player_name: string; business_name: string; title: string;
   starts_at: string; ends_at: string; venue: string; capacity: number; booked: number; is_booked: boolean;
+  /** the coach's note to participants ("להגיע עם נעלי ספורט"); empty before the SQL runs */
+  note?: string;
 };
 export const myChildren = () => must<Child[]>(db().rpc('studio_children'));
 export const setPlayerCard = (player: string, num: number | null, position: string) =>
@@ -173,7 +184,16 @@ export const inviteName = (token: string) => must<string | null>(db().rpc('coach
 export const acceptInvite = (token: string, player: string) => must<null>(db().rpc('accept_coaching_invite', { p_token: token, p_player: player }));
 export const addChild = (first: string, last: string, birthYear: number | null) =>
   must<string>(db().rpc('add_family_child', { p_first: first, p_last: last, p_birth_year: birthYear }));
-export const familySessions = () => must<OpenSession[]>(db().rpc('parent_coaching_sessions'));
+export async function familySessions(): Promise<OpenSession[]> {
+  const [list, notes] = await Promise.all([
+    must<OpenSession[]>(db().rpc('parent_coaching_sessions')),
+    must<{ session_id: string; note: string }[]>(db().rpc('studio_family_session_notes')).catch(() => []),
+  ]);
+  const byId = new Map((notes ?? []).map((n) => [n.session_id, n.note]));
+  return list.map((x) => (byId.has(x.session_id) ? { ...x, note: byId.get(x.session_id) } : x));
+}
+export const setSessionNote = (session: string, note: string) =>
+  must<number>(db().rpc('studio_set_session_note', { p_session: session, p_note: note }));
 export const book = (session: string, player: string, on: boolean) =>
   must<null>(db().rpc('set_coaching_booking', { p_session: session, p_player: player, p_book: on }));
 
