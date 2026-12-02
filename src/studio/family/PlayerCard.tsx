@@ -6,6 +6,7 @@ import {
   type Band, type Child, type DevEntry, type HomeTask, type Summary,
 } from '../data';
 import { ReportNotes } from './FamilyShell';
+import { BodyCard } from './Body';
 
 const bandText: Record<Band['band'], string> = { top10: '10% העליונים', top25: 'רבע עליון', top50: 'חצי עליון', progress: '' };
 const bandCells: Record<Band['band'], number> = { top10: 3, top25: 3, top50: 2, progress: -1 };
@@ -71,6 +72,7 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
         {!dev ? <Loading /> : series.length === 0 ? (
           <section className="st-card"><Empty>אחרי המדידה הראשונה אצל המאמן, הנתונים והשיאים יופיעו כאן.</Empty></section>
         ) : series.map((s) => <SeriesCard key={s.title} s={s} />)}
+        <BodyCard playerId={child.player_id} isSelf={!!child.is_self} firstName={child.first_name} />
       </div>
 
       <div>

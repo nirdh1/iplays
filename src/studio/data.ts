@@ -291,6 +291,8 @@ export function friendly(e: unknown): string {
   if (m.includes('reminder sent')) return 'כבר נשלחה תזכורת לאימון הזה בחצי השעה האחרונה';
   if (m.includes('bad message')) return 'ההודעה ריקה או ארוכה מדי';
   if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
+  if (m.includes('date in the future')) return 'התאריך עוד לא הגיע';
+  if (m.includes('check constraint') || m.includes('some_value')) return 'אחד הערכים לא הגיוני. בדקו את המספרים';
   return 'משהו השתבש. נסו שוב.';
 }
 
@@ -494,3 +496,30 @@ export type TraineeGame = {
 };
 export const traineeGames = (business: string, from: Date, to: Date) =>
   must<TraineeGame[]>(db().rpc('studio_trainee_games', { p_business: business, p_from: from.toISOString(), p_to: to.toISOString() }));
+
+/* ------------------------------------------------------------ body metrics (player + parent; coach only if shared) */
+export type BodyKey = 'height_cm' | 'weight_kg' | 'arm_cm' | 'chest_cm' | 'thigh_cm';
+export const BODY_FIELDS: { key: BodyKey; label: string; unit: string; min: number; max: number }[] = [
+  { key: 'weight_kg', label: 'משקל', unit: 'ק"ג', min: 10, max: 200 },
+  { key: 'height_cm', label: 'גובה', unit: 'ס"מ', min: 50, max: 250 },
+  { key: 'arm_cm', label: 'היקף זרוע', unit: 'ס"מ', min: 5, max: 60 },
+  { key: 'chest_cm', label: 'היקף חזה', unit: 'ס"מ', min: 30, max: 200 },
+  { key: 'thigh_cm', label: 'היקף ירך', unit: 'ס"מ', min: 10, max: 120 },
+];
+export type BodyRow = { id: string; date: string; note?: string; mine?: boolean } & Partial<Record<BodyKey, number | null>>;
+export type BodyView = { measurements: BodyRow[]; coaches: { business_id: string; business_name: string; share_body: boolean }[] };
+export const bodyMetrics = (player: string) => must<BodyView | null>(db().rpc('studio_body_metrics', { p_player: player }));
+export const addBody = (player: string, on: string, values: Partial<Record<BodyKey, number>>, note: string) =>
+  must<string>(db().rpc('add_body_measurement', { p_player: player, p_on: on, p_values: values, p_custom: [], p_note: note }));
+export const removeBody = (id: string) => must<null>(db().rpc('studio_remove_body', { p_id: id }));
+export const setShareBody = (business: string, player: string, on: boolean) =>
+  must<null>(db().rpc('studio_set_share_body', { p_business: business, p_player: player, p_on: on }));
+export const traineeBody = (business: string, player: string) =>
+  must<BodyRow[] | null>(db().rpc('studio_trainee_body', { p_business: business, p_player: player }));
+/** BMI from the latest height and weight (each may come from a different day). A number only: no category. */
+export function bodyBmi(rows: BodyRow[]): number | null {
+  const last = (k: BodyKey) => [...rows].reverse().find((r) => r[k] != null)?.[k] ?? null;
+  const h = last('height_cm'), w = last('weight_kg');
+  if (!h || !w) return null;
+  return Math.round((Number(w) / (Number(h) / 100) ** 2) * 10) / 10;
+}
