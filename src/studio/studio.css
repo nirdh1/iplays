@@ -352,3 +352,9 @@
 /* the coach's note on a session ("להגיע עם נעלי ספורט") */
 .st .st-note { font-size: 14px; line-height: 1.45; color: var(--st-ink); background: rgba(255, 196, 64, .12); border: 1px solid rgba(255, 196, 64, .28); border-radius: 10px; padding: 6px 10px; justify-self: start; }
 .st .st-note b { color: #ffc440; font-weight: 700; }
+
+/* body metrics: latest values in small cells */
+.st-body-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.st-body-cell { display: grid; gap: 2px; align-content: start; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--st-line); min-width: 0; }
+.st-body-cell > b { font-size: 22px; line-height: 1.2; }
+.st-body-cell > b small { font-size: 12px; font-weight: 500; color: var(--st-mut, inherit); }

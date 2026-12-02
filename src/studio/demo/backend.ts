@@ -159,6 +159,13 @@ export function demoBackend(mode: DemoMode) {
     { id: 'i2', kind: 'coaching_session_changed', title: 'נכנס מרשימת ההמתנה', body: 'אגם קיבל מקום בקבוצת חלוצים', url: '#studio/coach/calendar', created_at: D(-1, 18), read_at: D(-1, 19) },
   ];
   var shareGames = false;
+  // body metrics the player fills in; shared with the demo coach
+  var shareBody = true;
+  var bodyRows = [
+    { id: 'bd1', date: D(-120, 9).slice(0, 10), height_cm: 148, weight_kg: 39, arm_cm: 21, chest_cm: 68, thigh_cm: 40, note: '', mine: true },
+    { id: 'bd2', date: D(-60, 9).slice(0, 10), height_cm: 150.5, weight_kg: 40.2, arm_cm: 21.5, chest_cm: 69, thigh_cm: 41, note: '', mine: true },
+    { id: 'bd3', date: D(-7, 9).slice(0, 10), height_cm: 152, weight_kg: 41.5, arm_cm: 22, chest_cm: 70.5, thigh_cm: 42, note: 'בבוקר', mine: true },
+  ];
   // payment reports: one waiting for the coach
   var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
   function rpc(name, body) {
@@ -167,6 +174,11 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_set_session_note': sessions.forEach(function (x) { if (x.id === body.p_session) x.note = body.p_note; }); return bookings.filter(function (b) { return b.session_id === body.p_session && b.status === 'booked'; }).length;
       case 'studio_family_game_setup': return { teams: [{ team_id: 't1', team_name: me.team, first_names: [me.first_name], games_ahead: teamEvents.filter(function (e) { return e.kind === 'match'; }).length }], coaches: [{ business_id: 'b1', business_name: biz.name, player_id: 'p1', first_name: me.first_name, share_games: shareGames }] };
       case 'studio_set_share_games': shareGames = !!body.p_on; return null;
+      case 'studio_body_metrics': return { measurements: bodyRows, coaches: [{ business_id: 'b1', business_name: biz.name, share_body: shareBody }] };
+      case 'add_body_measurement': var bid = 'bd' + Date.now(); bodyRows.push(Object.assign({ id: bid, date: body.p_on, note: body.p_note || '', mine: true }, body.p_values)); bodyRows.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); return bid;
+      case 'studio_remove_body': bodyRows = bodyRows.filter(function (r) { return r.id !== body.p_id; }); return null;
+      case 'studio_set_share_body': shareBody = !!body.p_on; return null;
+      case 'studio_trainee_body': return shareBody && body.p_player === 'p1' ? bodyRows.map(function (r) { return { id: r.id, date: r.date, height_cm: r.height_cm, weight_kg: r.weight_kg, arm_cm: r.arm_cm, chest_cm: r.chest_cm, thigh_cm: r.thigh_cm }; }) : null;
       case 'import_team_matches': (body.p_games || []).forEach(function (g, k) { teamEvents.push({ kind: 'match', id: 'im' + Date.now() + k, player_id: 'p1', first_name: me.first_name, team_id: 't1', team_name: me.team, title: 'משחק מול ' + g.opponent, starts_at: g.starts_at, minutes: 90, venue: g.venue, canceled: false, absent: false, drivers: 0, free_seats: 0, needs: 0, seated: false, needs_ride: false }); }); return { added: (body.p_games || []).length, skipped: 0 };
       case 'studio_trainee_games': return [{ id: 'tg1', player_id: 'p1', first_name: players[0].first_name, last_name: players[0].last_name, team_name: players[0].team, opponent: 'מכבי תל אביב', home: false, starts_at: D(4, 10), time_known: true, venue: 'אצטדיון וינטר', canceled: false },
         { id: 'tg2', player_id: 'p7', first_name: players[6].first_name, last_name: players[6].last_name, team_name: players[6].team, opponent: 'הפועל חולון', home: true, starts_at: D(5, 11), time_known: true, venue: 'מגרש הדר יוסף', canceled: false }]

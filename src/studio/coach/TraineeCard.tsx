@@ -9,6 +9,7 @@ import { DevList, MeasurementCharts } from '../Progress';
 import { FamilyLinkCard, TraineeDetailsCard } from './TraineeDetails';
 import { AccountCard } from './Account';
 import { Empty, ErrorLine, Jersey, Loading } from '../ui';
+import { CoachBodyCard } from '../family/Body';
 
 type Tab = 'overview' | 'dev' | 'tasks';
 const attLabel: Record<string, string> = { pending: 'לא סומן', present: 'הגיע', late: 'איחר', absent: 'לא הגיע' };
@@ -82,6 +83,7 @@ export function TraineeCard({ business, playerId }: { business: Business; player
         <>
           <AddDev business={business} playerId={playerId} onAdded={(e) => setDev((o) => [e, ...(o ?? [])])} />
           <section className="st-card"><h2>מדידות</h2>{dev ? <MeasurementCharts entries={dev} /> : <Loading />}</section>
+          <CoachBodyCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <section className="st-card"><h2>יעדים, חוזקות ומשובים</h2>{dev ? <DevList entries={dev} kinds={['goal', 'strength', 'improvement', 'feedback']} onAchieve={async (e) => {
             const on = !e.achieved_at;
             setDev((o) => o && o.map((x) => (x.id === e.id ? { ...x, achieved_at: on ? new Date().toISOString() : null } : x)));

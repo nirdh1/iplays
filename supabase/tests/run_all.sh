@@ -98,4 +98,10 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261203130000_studio_coach_updates.down.sql
 run supabase/migrations/20261203130000_studio_coach_updates.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_updates.sql
+# the round trips above reset player_measurements' policy and add_body_measurement: apply again first
+run supabase/migrations/20261203140000_studio_body_metrics.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_body_metrics.sql
+run supabase/rollback/20261203140000_studio_body_metrics.down.sql
+run supabase/migrations/20261203140000_studio_body_metrics.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_body_metrics.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

@@ -22,4 +22,5 @@ reseed; node flows2.cjs
 reseed; node flows-pay.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/games node flows-games.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/updates node flows-updates.cjs
+reseed; QA_SHOTS=$ROOT/docs/studio-screens/body node flows-body.cjs
 reseed; node overflow.cjs
