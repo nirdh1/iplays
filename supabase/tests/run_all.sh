@@ -42,4 +42,11 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261202100000_studio_coach_manage.down.sql
 run supabase/migrations/20261202100000_studio_coach_manage.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_manage.sql
+# the coach-manage round trip above restored the older functions: apply this migration again first
+run supabase/migrations/20261202120000_studio_trainee_links.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_trainee_links.sql
+run supabase/rollback/20261202120000_studio_trainee_links.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_manage.sql
+run supabase/migrations/20261202120000_studio_trainee_links.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_trainee_links.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

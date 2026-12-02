@@ -43,7 +43,7 @@ import { useOsAccess } from './os/useOsAccess';
 import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
 import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
 import { PrivateCoachParent } from './screens/PrivateCoachParent';
-import { isStudioHash, useStudioAccess } from './studio/access';
+import { isStudioHash, STUDIO_OPEN, useStudioAccess } from './studio/access';
 import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
@@ -136,7 +136,8 @@ export function App() {
   // empty, and deciding then sent returning users back into onboarding.
   const ready = !!auth.session && !auth.loading;
   const needsName = ready && !auth.profile?.full_name;
-  const needsTeam = ready && auth.teams.length === 0 && !openRoute && !wasOnboarded();
+  // With the studio open to everyone there is no team step: new coaches and families start in the studio.
+  const needsTeam = ready && auth.teams.length === 0 && !openRoute && !wasOnboarded() && !STUDIO_OPEN;
   const needsOnboarding = needsName || needsTeam;
 
   useEffect(() => {
@@ -261,7 +262,7 @@ export function App() {
     if (needsOnboarding || onboarding) {
       return (
         <div className="ip-app">
-          <OnboardingScreen skipTeamStep={openRoute} onDone={() => setOnboarding(false)} />
+          <OnboardingScreen skipTeamStep={openRoute || STUDIO_OPEN} onDone={() => setOnboarding(false)} />
         </div>
       );
     }

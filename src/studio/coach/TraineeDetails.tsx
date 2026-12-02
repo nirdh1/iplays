@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine, Loading } from '../ui';
-import { friendly, saveTraineeDetails, traineeDetails, traineeHasFamily, traineeInvite, type TraineeDetails } from '../data';
+import { friendly, saveTraineeDetails, traineeDetails, traineeFamily, traineeLink, type TraineeDetails } from '../data';
 
 const empty: TraineeDetails = { contact_name: '', contact_phone: '', price: null, notes: '' };
 const waPhone = (p: string) => {
@@ -90,43 +90,64 @@ export function TraineeDetailsCard({ business, playerId, firstName }: { business
   );
 }
 
-/** A one-use link for the family of a child the coach added, so they take over that same child. */
+/** Personal one-use links for a child the coach added: one for the parent, one for the child. Both reach the same card. */
 export function FamilyLinkCard({ business, playerId, firstName }: { business: string; playerId: string; firstName: string }) {
-  const [link, setLink] = useState('');
-  const [state, setState] = useState<'checking' | 'idle' | 'busy' | 'joined'>('checking');
+  const [joined, setJoined] = useState<{ parent: boolean; self: boolean } | null | undefined>(undefined);
   useEffect(() => {
-    traineeHasFamily(business, playerId).then((has) => setState(has === false ? 'idle' : 'joined')).catch(() => setState('joined'));
+    traineeFamily(business, playerId).then((f) => setJoined(f ?? null)).catch(() => setJoined(null));
   }, [business, playerId]);
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState('');
-  const make = async () => {
-    setState('busy');
-    setError('');
-    try {
-      const token = await traineeInvite(business, playerId);
-      setLink(`${window.location.origin}${window.location.pathname}#private-coach/join/${token}`);
-      setState('idle');
-    } catch (e) {
-      if (/already has a family/.test(String((e as { message?: string })?.message ?? e))) setState('joined');
-      else {
-        setError(friendly(e));
-        setState('idle');
-      }
-    }
-  };
-  if (state === 'joined' || state === 'checking') return null;
-  const text = `היי, זה הקישור להצטרפות לאימונים שלי עם ${firstName}: ${link}`;
+  if (!joined || (joined.parent && joined.self)) return null;
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-      <h2 style={{ margin: 0 }}>חיבור המשפחה</h2>
-      <span className="st-mut">אם הוספת את {firstName} בעצמך, שלח להורה קישור אישי. ההורה נכנס ומקבל את אותו כרטיס, בלי ליצור שחקן כפול. הקישור טוב לשימוש אחד, ל-14 יום.</span>
-      {!link ? (
-        <button type="button" className="st-btn line" disabled={state === 'busy'} onClick={make}>{state === 'busy' ? 'יוצר…' : 'יצירת קישור אישי להורה'}</button>
-      ) : (
+      <h2 style={{ margin: 0 }}>הזמנה לאפליקציה</h2>
+      <span className="st-mut">שלח קישור אישי. מי שנכנס מגיע לכרטיס של {firstName}, בלי ליצור שחקן כפול. כל קישור טוב לשימוש אחד, ל-14 יום.</span>
+      <LinkRow business={business} playerId={playerId} relation="self" done={joined.self} label={`קישור ל${firstName}`}
+        text={(l) => `היי ${firstName}, זה הקישור שלך לאפליקציית האימונים שלנו. נכנסים ורואים אימונים, מדדים ומשימות: ${l}`} />
+      <LinkRow business={business} playerId={playerId} relation="parent" done={joined.parent} label="קישור להורה"
+        text={(l) => `שלום, זה הקישור להצטרפות לאימונים שלי עם ${firstName}. רואים לו"ז, נרשמים לאימונים ומקבלים עדכונים: ${l}`} />
+    </section>
+  );
+}
+
+function LinkRow({ business, playerId, relation, done, label, text }: {
+  business: string; playerId: string; relation: 'parent' | 'self'; done: boolean; label: string; text: (link: string) => string;
+}) {
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+  if (done) {
+    return (
+      <div className="st-row">
+        <span className="grow"><b>{label}</b></span>
+        <span className="st-tag sky"><Icon name="check" size={14} /> הצטרף</span>
+      </div>
+    );
+  }
+  return (
+    <div style={{ display: 'grid', gap: 8, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <b style={{ flex: 1 }}>{label}</b>
+        {!link && (
+          <button type="button" className="st-btn line" style={{ minHeight: 36 }} disabled={busy} onClick={async () => {
+            setBusy(true);
+            setError('');
+            try {
+              const token = await traineeLink(business, playerId, relation);
+              setLink(`${window.location.origin}${window.location.pathname}#private-coach/join/${token}`);
+            } catch (e) {
+              setError(friendly(e));
+            } finally {
+              setBusy(false);
+            }
+          }}>{busy ? 'יוצר…' : 'יצירת קישור'}</button>
+        )}
+      </div>
+      {link && (
         <>
-          <input readOnly dir="ltr" value={link} onFocus={(e) => e.currentTarget.select()} style={{ font: 'inherit', fontSize: 14, padding: 10, borderRadius: 12, border: '1px solid var(--st-line)', background: 'rgba(255,255,255,.05)', color: 'var(--st-ink)' }} />
+          <input readOnly dir="ltr" aria-label={label} value={link} onFocus={(e) => e.currentTarget.select()} style={{ font: 'inherit', fontSize: 14, padding: 10, borderRadius: 12, border: '1px solid var(--st-line)', background: 'rgba(255,255,255,.05)', color: 'var(--st-ink)' }} />
           <div className="st-actions">
-            <a className="st-btn" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} /> שליחה בוואטסאפ</a>
+            <a className="st-btn" href={`https://wa.me/?text=${encodeURIComponent(text(link))}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} /> וואטסאפ</a>
             <button type="button" className="st-btn line" onClick={async () => {
               try {
                 await navigator.clipboard.writeText(link);
@@ -139,6 +160,6 @@ export function FamilyLinkCard({ business, playerId, firstName }: { business: st
         </>
       )}
       <ErrorLine text={error} />
-    </section>
+    </div>
   );
 }
