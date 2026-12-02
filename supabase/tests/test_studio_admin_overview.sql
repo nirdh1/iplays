@@ -55,7 +55,11 @@ set local role authenticated;
 -- not an admin: refused (coach, parent)
 select pg_temp.as_user('f1000000-0000-4000-8000-0000000000c1');
 select pg_temp.expect_error($$select studio_admin_overview()$$, 'not authorized');
+select pg_temp.expect_error($$select studio_admin_business('f1000000-0000-4000-8000-0000000000b2')$$, 'not authorized');
+-- a coach still cannot read another coach's business row
+select pg_temp.check((select count(*) from coaching_businesses where id = 'f1000000-0000-4000-8000-0000000000b2') = 0, 'coach sees only own business');
 select pg_temp.as_user('f1000000-0000-4000-8000-0000000000a1');
+select pg_temp.expect_error($$select studio_admin_business('f1000000-0000-4000-8000-0000000000b1')$$, 'not authorized');
 select pg_temp.expect_error($$select studio_admin_overview()$$, 'not authorized');
 
 select pg_temp.as_user('f1000000-0000-4000-8000-0000000000ad');
@@ -74,4 +78,10 @@ select pg_temp.check((select jsonb_array_length(j->'daily') = 30 from r), '30 da
 -- the coach list never carries money
 select pg_temp.check((select bool_and(not (c ? 'income') and not (c ? 'amount')) from r, jsonb_array_elements(j->'coach_list') c), 'no per-coach money');
 select pg_temp.check((select exists (select 1 from jsonb_array_elements(j->'coach_list') c where c->>'business' = 'OV One' and (c->>'trainees')::int = 2) from r), 'coach list trainees');
+-- admin opens one business card: details, trainees, sessions, never money
+create temp table c as select studio_admin_business('f1000000-0000-4000-8000-0000000000b1') as j;
+select pg_temp.check((select j->>'business' = 'OV One' and (j->'stats'->>'trainees')::int = 2 and jsonb_array_length(j->'trainees') = 2 from c), 'business card');
+select pg_temp.check((select jsonb_array_length(j->'sessions') = 2 and (j->'stats'->>'present_30d')::int = 1 from c), 'business sessions');
+select pg_temp.check((select not (j::text like '%income%') and not (j::text like '%ledger%') from c), 'no money on the card');
+select pg_temp.check((select studio_admin_business('f1000000-0000-4000-8000-0000000000ff') is null), 'unknown business');
 rollback;

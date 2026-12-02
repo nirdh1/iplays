@@ -36,7 +36,7 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
   if (joinToken) return <FamilyJoin token={joinToken} />;
   const page = route.ws === 'coach' ? <CoachShell tab={route.tab} param={route.param} />
     : route.ws === 'family' ? <FamilyShell tab={route.tab} param={route.param} />
-    : route.ws === 'admin' ? <AdminOverview tab={route.tab} />
+    : route.ws === 'admin' ? <AdminOverview tab={route.tab} param={route.param} />
     : <Welcome />;
   if (!studioDemo) return page;
   return (
