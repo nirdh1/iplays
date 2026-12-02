@@ -17,6 +17,7 @@ import { EventForm } from './Events';
 import { SessionRides } from './Rides';
 import { lateText, SlotPicker, usePolicies } from './Booking';
 import { PlayerDashboard } from './Dashboard';
+import { HealthNudge } from './Health';
 import { PlayerProfile } from './Profile';
 import { GamesCard } from './Games';
 
@@ -232,6 +233,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
     <div className="st-cols">
       <div>
         <PlayerDashboard child={child} dev={dev} tasks={tasks} />
+        <HealthNudge child={child} />
         <div className="st-next2">
           {[
             { k: 'team' as const, at: nextTeam?.starts_at },

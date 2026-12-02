@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Fill } from '../ui';
+import { TrialInbox } from './PublicPage';
 import {
   addDays, bookingsFor, fmtDay, fmtTime, sameDay, ledgerBetween, ledgerCategories, money, sessionsBetween,
   type Booking, type Business, type LedgerEntry, type Session,
@@ -56,6 +57,7 @@ export function CoachDashboard({ business }: { business: Business }) {
           <span className="grow"><b>הודעה למתאמנים</b><span className="sub">לכולם, לקבוצה או למתאמן אחד · מגיעה להורים באפליקציה</span></span>
           <Icon name="chevron" size={18} />
         </a>
+        <TrialInbox business={business} />
         {!m ? <Loading /> : (
           <>
             <section className="st-hero vio" style={{ display: 'grid', gap: 12 }}>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
+import { HealthCard } from './Health';
 import {
   childProfile, fmtDay, fmtTime, footLabel, friendly, playerAlbums, positionsFor, setPlayerProfile,
   type Child, type ChildProfile, type Foot, type PlayerAlbum, type TeamEvent,
@@ -34,6 +35,7 @@ export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: (
     <div className="st-cols">
       <div>
         <ProfileForm child={child} foot={p.strong_foot} sport={sport} onSaved={() => { onChanged(); reload(); }} />
+        <HealthCard child={child} />
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <h2 style={{ margin: 0 }}>הקבוצה {who}</h2>
           {p.teams.length === 0 && p.pending.length === 0 && (
