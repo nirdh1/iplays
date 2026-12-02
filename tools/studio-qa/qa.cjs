@@ -25,4 +25,18 @@ async function page(browser, who, width) {
   p.on('dialog', (d) => d.dismiss()); p.setDefaultTimeout(5000);
   return p;
 }
-module.exports = { page, log, srv, pool, USERS };
+/** On the phone calendar board (one day at a time): open days, this week then next, until an item matches
+ * (a name pattern, or an item id as a string). */
+async function findOnBoard(p, name) {
+  for (let w = 0; w < 2; w++) {
+    const tabs = p.getByRole('tablist', { name: 'בחירת יום' }).getByRole('tab');
+    for (let i = 0; i < await tabs.count(); i++) {
+      await tabs.nth(i).click(); await p.waitForTimeout(150);
+      const hit = typeof name === 'string' ? p.locator(`[data-id="${name}"]`) : p.getByRole('button', { name });
+      if (await hit.count()) return hit.first();
+    }
+    await p.getByRole('button', { name: 'השבוע הבא' }).click(); await p.waitForTimeout(1000);
+  }
+  throw new Error('not on the board: ' + name);
+}
+module.exports = { page, log, srv, pool, USERS, findOnBoard };

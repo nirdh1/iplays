@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
-import { Loading, ErrorLine, Empty } from '../ui';
+import { Loading, ErrorLine } from '../ui';
 import {
   cohortBands, devFor, measurementSeries, playerSummary, REPORT_PREFIX, setPlayerCard, setTaskDone, tasksFor, teamPrivateCount,
   type Band, type Child, type DevEntry, type HomeTask, type Summary,
@@ -69,9 +69,8 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
           <div className="st-stat"><b>{headline ? headline.best : '–'}</b><small>{headline ? `שיא · ${headline.title}` : 'שיא אישי'}</small></div>
         </div>
 
-        {!dev ? <Loading /> : series.length === 0 ? (
-          <section className="st-card"><Empty>אחרי המדידה הראשונה אצל המאמן, הנתונים והשיאים יופיעו כאן.</Empty></section>
-        ) : series.map((s) => <SeriesCard key={s.title} s={s} />)}
+        {/* the coach's test results (sprint, juggling...) only when there are some; body metrics are the player's own */}
+        {!dev ? <Loading /> : series.map((s) => <SeriesCard key={s.title} s={s} />)}
         <BodyCard playerId={child.player_id} isSelf={!!child.is_self} firstName={child.first_name} />
       </div>
 

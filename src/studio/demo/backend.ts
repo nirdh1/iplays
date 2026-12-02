@@ -175,6 +175,8 @@ export function demoBackend(mode: DemoMode) {
     { id: 'bd2', date: D(-60, 9).slice(0, 10), height_cm: 150.5, weight_kg: 40.2, arm_cm: 21.5, chest_cm: 69, thigh_cm: 41, note: '', mine: true },
     { id: 'bd3', date: D(-7, 9).slice(0, 10), height_cm: 152, weight_kg: 41.5, arm_cm: 22, chest_cm: 70.5, thigh_cm: 42, note: 'בבוקר', mine: true },
   ];
+  // the player's own calendar items (family only)
+  var ownEvents = [{ id: 'oe1', player_id: 'p1', first_name: me.first_name, kind: 'fitness', title: 'חדר כושר', starts_at: D(2, 18), ends_at: new Date(new Date(D(2, 18)).getTime() + 45 * 6e4).toISOString(), venue: 'מתנ"ס', note: '' }];
   // payment reports: one waiting for the coach
   var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
   function rpc(name, body) {
@@ -195,6 +197,15 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_body_metrics': return { measurements: bodyRows, coaches: [{ business_id: 'b1', business_name: biz.name, share_body: shareBody }] };
       case 'add_body_measurement': var bid = 'bd' + Date.now(); bodyRows.push(Object.assign({ id: bid, date: body.p_on, note: body.p_note || '', mine: true }, body.p_values)); bodyRows.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); return bid;
       case 'studio_remove_body': bodyRows = bodyRows.filter(function (r) { return r.id !== body.p_id; }); return null;
+      case 'studio_family_events': return ownEvents.filter(function (e) { return e.starts_at < body.p_to && e.ends_at > body.p_from; }).sort(function (a, b) { return a.starts_at < b.starts_at ? -1 : 1; });
+      case 'studio_save_event':
+        var evEnd = new Date(new Date(body.p_starts).getTime() + body.p_minutes * 6e4).toISOString();
+        if (body.p_id) { ownEvents = ownEvents.map(function (e) { return e.id === body.p_id ? Object.assign({}, e, { kind: body.p_kind, title: body.p_title, starts_at: body.p_starts, ends_at: evEnd, venue: body.p_venue, note: body.p_note }) : e; }); return body.p_id; }
+        var eid = 'oe' + Date.now(); ownEvents.push({ id: eid, player_id: body.p_player, first_name: me.first_name, kind: body.p_kind, title: body.p_title, starts_at: body.p_starts, ends_at: evEnd, venue: body.p_venue, note: body.p_note }); return eid;
+      case 'studio_remove_event': ownEvents = ownEvents.filter(function (e) { return e.id !== body.p_id; }); return null;
+      case 'studio_delete_session':
+        if (bookings.some(function (b) { return b.session_id === body.p_session; })) throw { message: 'session in use' };
+        sessions = sessions.filter(function (x) { return x.id !== body.p_session; }); return null;
       case 'studio_set_share_body': shareBody = !!body.p_on; return null;
       case 'studio_trainee_body': return shareBody && body.p_player === 'p1' ? bodyRows.map(function (r) { return { id: r.id, date: r.date, height_cm: r.height_cm, weight_kg: r.weight_kg, arm_cm: r.arm_cm, chest_cm: r.chest_cm, thigh_cm: r.thigh_cm }; }) : null;
       case 'import_team_matches': (body.p_games || []).forEach(function (g, k) { teamEvents.push({ kind: 'match', id: 'im' + Date.now() + k, player_id: 'p1', first_name: me.first_name, team_id: 't1', team_name: me.team, title: 'משחק מול ' + g.opponent, starts_at: g.starts_at, minutes: 90, venue: g.venue, canceled: false, absent: false, drivers: 0, free_seats: 0, needs: 0, seated: false, needs_ride: false }); }); return { added: (body.p_games || []).length, skipped: 0 };
@@ -312,7 +323,11 @@ export function demoBackend(mode: DemoMode) {
     var data;
     if (u.hostname !== 'demo.iplays.invalid') data = null;
     else if (u.pathname.indexOf('/auth/v1/') === 0) data = u.pathname.indexOf('/user') > 0 ? user : session;
-    else if (u.pathname.indexOf('/rest/v1/rpc/') === 0) data = rpc(u.pathname.split('/').pop(), body || {});
+    else if (u.pathname.indexOf('/rest/v1/rpc/') === 0) {
+      try { data = rpc(u.pathname.split('/').pop(), body || {}); } catch (e) {
+        return Promise.resolve(new Response(JSON.stringify({ message: (e && e.message) || 'error', code: 'P0001' }), { status: 400, headers: { 'content-type': 'application/json' } }));
+      }
+    }
     else data = table(u.pathname, u.searchParams, method, body);
     if ((headers.get('accept') || '').indexOf('vnd.pgrst.object') >= 0 && Array.isArray(data)) data = data[0] || null;
     if (method === 'HEAD' && u.pathname.endsWith('/notification_outbox')) {

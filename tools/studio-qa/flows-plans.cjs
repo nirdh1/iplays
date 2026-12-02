@@ -1,7 +1,7 @@
 // Training boards: the private coach uses the exercise library, builds a plan, assigns it to a session
 // and runs it with a timer; families see only the plan title and goal.
 const { chromium } = require('playwright');
-const { page, log, srv, pool } = require('./qa.cjs');
+const { page, log, srv, pool, findOnBoard } = require('./qa.cjs');
 const res = [];
 const q = async (sql, v) => (await pool.query(sql, v)).rows;
 async function step(name, fn) {
@@ -59,7 +59,7 @@ const SESSION = 'c0000000-0000-4000-8000-000000000001';
   });
   await step('coach assigns the plan to a session from the calendar', async () => {
     await go(c, 'studio/coach/calendar');
-    await c.getByRole('button', { name: /קבוצת חלוצים/ }).first().click(); await c.waitForTimeout(1000);
+    await (await findOnBoard(c, SESSION)).click(); await c.waitForTimeout(1000);
     await c.getByRole('button', { name: /מערך אימון/ }).first().click(); await c.waitForTimeout(800);
     await c.getByRole('button', { name: /מסירה ראשונה/ }).first().click(); await c.waitForTimeout(1200);
     expect((await q(`select count(*)::int n from coaching_plan_assignments where session_id=$1`, [SESSION]))[0].n === 1, 'not assigned');
