@@ -21,7 +21,7 @@ export type Business = {
 };
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
-  status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null;
+  status: 'scheduled' | 'cancelled'; group_id: string | null; price?: number | null; series_id?: string | null;
 };
 export type Booking = { session_id: string; player_id: string; status: 'booked' | 'cancelled'; attendance: string; cancelled_at: string | null; booked_at: string | null };
 export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
@@ -38,7 +38,7 @@ export const createBusiness = (name: string, sport: Sport) =>
 
 export const sessionsBetween = (business: string, from: Date, to: Date) =>
   must<Session[]>(
-    db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id,price')
+    db().from('coaching_sessions').select('id,title,starts_at,ends_at,venue,capacity,status,group_id,price,series_id')
       .eq('business_id', business).gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString()).order('starts_at'),
   );
 export const updateSession = (id: string, s: { title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price: number | null }) =>
@@ -238,6 +238,8 @@ export function friendly(e: unknown): string {
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
   if (m.includes('capacity below')) return 'יש יותר נרשמים מהמספר החדש';
   if (m.includes('not authorized')) return 'אין הרשאה לפעולה הזו';
+  if (m.includes('series ended')) return 'האימון הקבוע כבר הסתיים';
+  if (m.includes('start in the past')) return 'התאריך כבר עבר';
   if (m.includes('card full')) return 'הכרטיסייה מלאה';
   if (m.includes('no manual punch')) return 'אין ניקוב ידני לביטול';
   if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
@@ -321,3 +323,17 @@ export const closeCard = (card: string) => must<null>(db().rpc('studio_close_pac
 export type FamilyAccount = { business_name: string; balance: number; sessions_left: number; cards_open: number; next_expiry: string | null; card_total: number | null };
 export const familyAccount = async (player: string) =>
   (await must<FamilyAccount[]>(db().rpc('studio_family_account', { p_player: player }))).map((a) => ({ ...a, balance: Number(a.balance) }));
+
+/* ------------------------------------------------------------ fixed (weekly) sessions */
+export const createSeries = (b: {
+  business: string; title: string; first: string; minutes: number; venue: string; capacity: number; price: number | null;
+  weeks: number; group: string | null; players: string[];
+}) => must<string>(db().rpc('studio_create_series', {
+  p_business: b.business, p_title: b.title, p_first: b.first, p_minutes: b.minutes, p_venue: b.venue, p_capacity: b.capacity,
+  p_price: b.price, p_weeks: b.weeks, p_group: b.group, p_players: b.players,
+}));
+export const extendSeries = (series: string, weeks: number) => must<number>(db().rpc('studio_extend_series', { p_series: series, p_weeks: weeks }));
+export const endSeries = (series: string, reason: string) => must<number>(db().rpc('studio_end_series', { p_series: series, p_reason: reason }));
+export const seriesMembers = (series: string) =>
+  must<{ player_id: string }[]>(db().from('coaching_series_members').select('player_id').eq('series_id', series));
+export const familyFixed = () => must<{ session_id: string; player_id: string; series_id: string }[]>(db().rpc('studio_family_fixed'));

@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSession, fmtDay, fmtTime,
+  addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
   type Booking, type Business, type Group, type Session, type Sport, type Trainee,
 } from '../data';
@@ -13,6 +13,7 @@ import { LiveCheckin, TrainingReport, wasReported } from './Live';
 import { CoachDashboard } from './Dashboard';
 import { CoachMoney } from './Money';
 import { Squad } from './Squad';
+import { WeekView } from '../WeekView';
 import { SessionAlbums } from './Albums';
 import { CoachSettings } from './Settings';
 import { Flow } from '../ui';
@@ -369,16 +370,70 @@ function CoachToday({ business }: { business: Business }) {
 }
 
 /* ------------------------------------------------------------ calendar */
+function useWeekData(business: string, start: Date, rev: number) {
+  const [data, setData] = useState<{ sessions: Session[]; bookings: Booking[] } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setData(null);
+    (async () => {
+      const sessions = await sessionsBetween(business, start, addDays(start, 7));
+      const bookings = await bookingsFor(business, sessions.map((s) => s.id));
+      if (live) setData({ sessions, bookings });
+    })().catch(() => live && setData({ sessions: [], bookings: [] }));
+    return () => { live = false; };
+  }, [business, start, rev]);
+  return data;
+}
+
 function CoachCalendar({ business, openNew }: { business: Business; openNew: boolean }) {
   const { data, error, reload } = useWindowData(business.id, -7, 42);
   const [grp, setGrp] = useState<Group[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(openNew);
+  const [view, setView] = useState<'week' | 'list'>('week');
+  const [start, setStart] = useState(() => startOfWeek());
+  const [rev, setRev] = useState(0);
+  const week = useWeekData(business.id, start, rev);
+  const reloadAll = useCallback(() => { reload(); setRev((r) => r + 1); }, [reload]);
   useEffect(() => {
     loadGroups(business.id).then(setGrp).catch(() => undefined);
   }, [business.id]);
   if (error) return <ErrorLine text={error} />;
   if (!data) return <Loading />;
+  const seg = (
+    <div className="st-seg" role="tablist" aria-label="תצוגה">
+      {([['week', 'שבוע'], ['list', 'רשימה']] as const).map(([k, l]) => (
+        <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => { setView(k); setOpen(null); }}>{l}</button>
+      ))}
+    </div>
+  );
+  if (view === 'week') {
+    const wb = (id: string) => (week?.bookings ?? []).filter((b) => b.session_id === id && b.status === 'booked').length;
+    const picked = week?.sessions.find((s) => s.id === open);
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        {!adding && <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> אימון חדש</button>}
+        {adding && <NewSession business={business} groups={grp} onClose={() => setAdding(false)} onCreated={reloadAll} />}
+        {seg}
+        {!week ? <Loading /> : (
+          <WeekView start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={(id) => setOpen(open === id ? null : id)} emptyText="אין אימונים בשבוע הזה"
+            items={week.sessions.map((s) => ({
+              id: s.id, at: s.starts_at, title: s.title, kind: 'solo' as const, fixed: !!s.series_id, cancelled: s.status === 'cancelled',
+              sub: `${wb(s.id)}/${s.capacity} · ${s.venue}`,
+            }))} />
+        )}
+        {picked && (
+          <section className="st-card" style={{ display: 'grid', gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <b className="grow">{fmtDay(picked.starts_at)} · {fmtTime(picked.starts_at)} · {picked.title}</b>
+              {picked.series_id && <span className="st-tag gold">קבוע</span>}
+            </div>
+            {picked.status === 'scheduled' ? <SessionPanel key={picked.id} session={picked} onChanged={reloadAll} /> : <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>}
+          </section>
+        )}
+      </div>
+    );
+  }
   const byDay = new Map<string, Session[]>();
   data.sessions.forEach((s) => {
     const k = new Date(s.starts_at).toDateString();
@@ -389,7 +444,8 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
     <div className="st-cols">
       <div>
         {!adding && <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> אימון חדש</button>}
-        {adding && <NewSession business={business} groups={grp} onClose={() => setAdding(false)} onCreated={reload} />}
+        {adding && <NewSession business={business} groups={grp} onClose={() => setAdding(false)} onCreated={reloadAll} />}
+        {seg}
         {byDay.size === 0 && <Empty>אין אימונים בשבועות הקרובים</Empty>}
         {[...byDay.entries()].map(([k, list]) => (
           <section key={k} className="st-card">
@@ -402,12 +458,12 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
                     onClick={() => setOpen(open === s.id ? null : s.id)} aria-expanded={open === s.id}>
                     <b className="st-num" style={{ fontSize: 20 }}>{fmtTime(s.starts_at)}</b>
                     <span className="grow" style={{ display: 'grid' }}>
-                      <span style={{ fontWeight: 600 }}>{s.title}</span>
+                      <span style={{ fontWeight: 600 }}>{s.title}{s.series_id && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</span>
                       <span className="st-mut">{s.venue}</span>
                     </span>
                     {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span> : <span className={n >= s.capacity ? 'st-tag gold' : 'st-tag'}>{n}/{s.capacity}</span>}
                   </button>
-                  {open === s.id && s.status === 'scheduled' && <SessionPanel session={s} onChanged={reload} />}
+                  {open === s.id && s.status === 'scheduled' && <SessionPanel session={s} onChanged={reloadAll} />}
                 </div>
               );
             })}
@@ -441,8 +497,9 @@ function SessionPanel({ session, onChanged }: { session: Session; onChanged: () 
         <button type="button" className="st-btn line" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> עריכה</button>
       </div>
       <SessionAlbums sessionId={session.id} />
+      {session.series_id && <SeriesActions series={session.series_id} onChanged={onChanged} />}
       {!started && (!cancelOpen ? (
-        <button type="button" className="st-btn plain" onClick={() => setCancelOpen(true)}>ביטול האימון</button>
+        <button type="button" className="st-btn plain" onClick={() => setCancelOpen(true)}>{session.series_id ? 'ביטול האימון הזה בלבד' : 'ביטול האימון'}</button>
       ) : (
         <div className="st-form">
           <label>סיבה (תישלח לנרשמים)<input maxLength={120} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
@@ -474,8 +531,14 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [players, setPlayers] = useState<Trainee[]>([]);
+  const [fixed, setFixed] = useState<string[]>([]);
+  useEffect(() => {
+    roster(business.id).then(setPlayers).catch(() => undefined);
+  }, [business.id]);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
     setF((o) => ({ ...o, [k]: typeof o[k] === 'number' ? Number(e.target.value) : e.target.value }));
+  const toggle = (id: string) => setFixed((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   return (
     <section className="st-card">
       <h2>אימון חדש</h2>
@@ -492,19 +555,27 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
           setError('מחיר לא תקין');
           return;
         }
+        if (fixed.length > f.capacity) {
+          setError('יש יותר מתאמנים קבועים ממקומות');
+          return;
+        }
         setBusy(true);
         try {
-          for (let w = 0; w < f.weeks; w++) {
-            const s = addDays(start, 7 * w);
+          if (f.weeks > 1) {
+            await createSeries({
+              business: business.id, title: f.title.trim(), first: start.toISOString(), minutes: f.minutes, venue: f.venue.trim(),
+              capacity: f.capacity, price, weeks: f.weeks, group: f.group || null, players: fixed,
+            });
+          } else {
             await createSession({
               business_id: business.id, group_id: f.group || null, title: f.title.trim(), venue: f.venue.trim(), capacity: f.capacity, price,
-              starts_at: s.toISOString(), ends_at: new Date(s.getTime() + f.minutes * 60000).toISOString(),
+              starts_at: start.toISOString(), ends_at: new Date(start.getTime() + f.minutes * 60000).toISOString(),
             });
           }
           onCreated();
           onClose();
-        } catch {
-          setError('יצירת האימון נכשלה');
+        } catch (x) {
+          setError(friendly(x) === 'משהו השתבש. נסו שוב.' ? 'יצירת האימון נכשלה' : friendly(x));
           setBusy(false);
         }
       }}>
@@ -520,8 +591,21 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
         </div>
         <div className="st-grid2">
           <label>מחיר לשחקן (₪, לא חובה)<input inputMode="decimal" placeholder="150" value={f.price} onChange={set('price')} /></label>
-          <label>חוזר<select value={f.weeks} onChange={set('weeks')}>{[1, 4, 8, 12].map((n) => <option key={n} value={n}>{n === 1 ? 'פעם אחת' : `כל שבוע · ${n} שבועות`}</option>)}</select></label>
+          <label>חוזר<select value={f.weeks} onChange={set('weeks')}>{[1, 4, 8, 12, 26].map((n) => <option key={n} value={n}>{n === 1 ? 'פעם אחת' : n === 26 ? 'אימון קבוע · חצי שנה' : `אימון קבוע · ${n} שבועות`}</option>)}</select></label>
         </div>
+        {f.weeks > 1 && players.length > 0 && (
+          <div style={{ display: 'grid', gap: 6 }}>
+            <b style={{ fontSize: 14 }}>מתאמנים קבועים (לא חובה)</b>
+            <span className="st-mut">הם נרשמים לכל המפגשים מראש ומקבלים הודעה. אפשר לבטל מפגש בודד כרגיל.</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 180, overflow: 'auto' }}>
+              {players.map((p) => (
+                <button key={p.player_id} type="button" className={fixed.includes(p.player_id) ? 'st-toggle on' : 'st-toggle'} aria-pressed={fixed.includes(p.player_id)} onClick={() => toggle(p.player_id)}>
+                  {p.first_name} {p.last_name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="st-grid2">
           {groups.length > 0 && (
             <label>למי<select value={f.group} onChange={set('group')}><option value="">כל השחקנים</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
@@ -534,6 +618,34 @@ function NewSession({ business, groups, onClose, onCreated }: { business: Busine
         <ErrorLine text={error} />
       </form>
     </section>
+  );
+}
+
+/** A fixed weekly session: add weeks, or stop it from now on. */
+function SeriesActions({ series, onChanged }: { series: string; onChanged: () => void }) {
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+  const run = async (f: () => Promise<number>, done: (n: number) => string) => {
+    setBusy(true);
+    setError('');
+    try { setMsg(done(await f())); onChanged(); } catch (e) { setError(friendly(e)); } finally { setBusy(false); setAsk(false); }
+  };
+  return (
+    <div style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
+      <b style={{ fontSize: 14 }}>אימון קבוע</b>
+      <div className="st-actions" style={{ flexWrap: 'wrap' }}>
+        <button type="button" className="st-btn line" disabled={busy} onClick={() => run(() => extendSeries(series, 4), () => 'נוספו 4 שבועות')}>הוספת 4 שבועות</button>
+        {ask ? (
+          <button type="button" className="st-btn plain" style={{ color: '#ff8f9a' }} disabled={busy} onClick={() => run(() => endSeries(series, ''), (n) => `האימון הקבוע הסתיים, ${n} מפגשים בוטלו`)}>לסיים את כל המפגשים הבאים?</button>
+        ) : (
+          <button type="button" className="st-btn plain" onClick={() => setAsk(true)}>סיום האימון הקבוע</button>
+        )}
+      </div>
+      {msg && <span className="st-tag sky" style={{ justifySelf: 'start' }}>{msg}</span>}
+      <ErrorLine text={error} />
+    </div>
   );
 }
 
