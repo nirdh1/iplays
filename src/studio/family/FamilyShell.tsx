@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Flow, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
-  book, devFor, familyFixed, familyRides, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
+  book, devFor, myWaitlist, setWaitlist, familyFixed, familyRides, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
   setTaskDone, setTeamAttendance, tasksFor,
   type Child, type DevEntry, type HomeTask, type OpenSession, type TeamItem,
 } from '../data';
@@ -13,6 +13,7 @@ import { PlayerCard } from './PlayerCard';
 import { FamilyCards } from './Cards';
 import { WeekView } from '../WeekView';
 import { SessionRides } from './Rides';
+import { lateText, SlotPicker, usePolicies } from './Booking';
 import { PlayerDashboard } from './Dashboard';
 import { PlayerProfile } from './Profile';
 
@@ -109,53 +110,83 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   );
 }
 
-function BookButton({ s, onChanged, label, className }: { s: OpenSession; onChanged: () => void; label?: string; className?: string }) {
+function BookButton({ s, onChanged, label, className, waitPlace }: { s: OpenSession; onChanged: () => void; label?: string; className?: string; waitPlace?: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [ask, setAsk] = useState(false);
+  const policies = usePolicies();
   const full = !s.is_booked && s.booked >= s.capacity;
+  const late = s.is_booked ? lateText(s, policies) : null;
+  const run = async (f: () => Promise<unknown>) => {
+    setBusy(true);
+    setError('');
+    try {
+      await f();
+      setAsk(false);
+      onChanged();
+    } catch (e) {
+      setError(friendly(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (full) {
+    return (
+      <>
+        <button type="button" className={waitPlace ? 'st-btn ghost' : 'st-btn line'} disabled={busy}
+          onClick={() => run(() => setWaitlist(s.session_id, s.player_id, !waitPlace))}>
+          {waitPlace ? `ברשימת המתנה (מקום ${waitPlace}) · יציאה` : 'מלא · לרשימת המתנה'}
+        </button>
+        <ErrorLine text={error} />
+      </>
+    );
+  }
+  if (ask && late) {
+    return (
+      <div style={{ display: 'grid', gap: 6, flexBasis: '100%' }}>
+        <span className="st-mut" style={{ color: 'var(--st-gold)' }}>{late}</span>
+        <div className="st-actions">
+          <button type="button" className="st-btn line" disabled={busy} onClick={() => run(() => book(s.session_id, s.player_id, false))}>לבטל בכל זאת</button>
+          <button type="button" className="st-btn plain" onClick={() => setAsk(false)}>חזרה</button>
+        </div>
+        <ErrorLine text={error} />
+      </div>
+    );
+  }
   return (
     <>
-      <button type="button" className={className ?? (s.is_booked ? 'st-btn ghost' : 'st-btn')} disabled={busy || full}
-        onClick={async () => {
-          setBusy(true);
-          setError('');
-          try {
-            await book(s.session_id, s.player_id, !s.is_booked);
-            onChanged();
-          } catch (e) {
-            setError(friendly(e));
-          } finally {
-            setBusy(false);
-          }
-        }}>
-        {label ?? (s.is_booked ? 'ביטול הרשמה' : full ? 'מלא' : 'הרשמה')}
+      <button type="button" className={className ?? (s.is_booked ? 'st-btn ghost' : 'st-btn')} disabled={busy}
+        onClick={() => (late ? setAsk(true) : run(() => book(s.session_id, s.player_id, !s.is_booked)))}>
+        {label ?? (s.is_booked ? 'ביטול הרשמה' : 'הרשמה')}
       </button>
       <ErrorLine text={error} />
     </>
   );
 }
-
-/** Coming / not coming, one tap. "Not coming" frees the seat for someone else. */
 function Attend({ s, onChanged }: { s: OpenSession; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [ask, setAsk] = useState(false);
+  const late = lateText(s, usePolicies());
+  const cancel = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await book(s.session_id, s.player_id, false);
+      onChanged();
+    } catch (e) {
+      setError(friendly(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
       <div className="st-seg" role="group" aria-label="הגעה לאימון">
         <button type="button" className="yes" aria-pressed="true"><Icon name="check" size={17} /> מגיע</button>
-        <button type="button" aria-pressed="false" disabled={busy} onClick={async () => {
-          setBusy(true);
-          setError('');
-          try {
-            await book(s.session_id, s.player_id, false);
-            onChanged();
-          } catch (e) {
-            setError(friendly(e));
-          } finally {
-            setBusy(false);
-          }
-        }}>{busy ? 'מעדכן…' : 'לא מגיע'}</button>
+        <button type="button" aria-pressed="false" disabled={busy} onClick={() => (late && !ask ? setAsk(true) : cancel())}>{busy ? 'מעדכן…' : ask ? 'לבטל בכל זאת' : 'לא מגיע'}</button>
       </div>
+      {ask && late && <span className="st-mut" style={{ color: 'var(--st-gold)' }}>{late}</span>}
       <ErrorLine text={error} />
     </>
   );
@@ -171,6 +202,10 @@ function whenLabel(iso: string) {
 function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessions: OpenSession[] | null; team: TeamItem[]; onChanged: () => void }) {
   const [tasks, setTasks] = useState<HomeTask[] | null>(null);
   const [dev, setDev] = useState<DevEntry[] | null>(null);
+  const [waits, setWaits] = useState<Map<string, number>>(new Map());
+  useEffect(() => {
+    myWaitlist().then((r) => setWaits(new Map(r.map((x) => [x.session_id + x.player_id, x.place])))).catch(() => undefined);
+  }, [sessions]);
   useEffect(() => {
     setTasks(null);
     setDev(null);
@@ -241,12 +276,13 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                     <span className="st-mut">{s.title} · {s.business_name}</span>
                   </span>
                   <span className={left <= 0 ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{left <= 0 ? 'מלא' : `נשארו ${left}`}</span>
-                  <BookButton s={s} onChanged={onChanged} />
+                  <BookButton s={s} onChanged={onChanged} waitPlace={waits.get(s.session_id + s.player_id)} />
                 </div>
               );
             })}
           </section>
         )}
+        <SlotPicker playerId={child.player_id} firstName={child.first_name} onBooked={onChanged} />
       </div>
       <div>
         {(report || pb) && (

@@ -62,4 +62,12 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261202180000_studio_rides.down.sql
 run supabase/migrations/20261202180000_studio_rides.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_rides.sql
+# the packages round trip above restored the older card functions: apply this migration again first
+run supabase/migrations/20261202200000_studio_booking.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_booking.sql
+run supabase/rollback/20261202200000_studio_booking.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_packages.sql
+run supabase/migrations/20261202200000_studio_booking.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_booking.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_packages.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

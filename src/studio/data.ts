@@ -18,6 +18,7 @@ export const sports: [Sport, string][] = [
 export type Business = {
   id: string; name: string; sport: Sport;
   phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
+  cancel_hours?: number; late_cancel_charge?: boolean; self_booking?: boolean;
 };
 export type Session = {
   id: string; title: string; starts_at: string; ends_at: string; venue: string; capacity: number;
@@ -27,10 +28,13 @@ export type Booking = { session_id: string; player_id: string; status: 'booked' 
 export type Trainee = { player_id: string; first_name: string; last_name: string; shirt_number: number | null; position: string; birth_year: number | null };
 export type Group = { id: string; name: string };
 
-const bizCols = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes';
+const bizCols = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes,cancel_hours,late_cancel_charge,self_booking';
 export const myBusinesses = (userId: string) =>
   must<Business[]>(db().from('coaching_businesses').select(bizCols).eq('owner_id', userId).order('created_at'));
-export type BusinessPatch = Pick<Business, 'name' | 'sport'> & { phone: string; bio: string; default_price: number | null; default_venue: string; default_minutes: number };
+export type BusinessPatch = Pick<Business, 'name' | 'sport'> & {
+  phone: string; bio: string; default_price: number | null; default_venue: string; default_minutes: number;
+  cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean;
+};
 export const updateBusiness = (id: string, patch: BusinessPatch) =>
   must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols).single());
 export const createBusiness = (name: string, sport: Sport) =>
@@ -238,6 +242,10 @@ export function friendly(e: unknown): string {
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
   if (m.includes('capacity below')) return 'יש יותר נרשמים מהמספר החדש';
   if (m.includes('not authorized')) return 'אין הרשאה לפעולה הזו';
+  if (m.includes('slot unavailable')) return 'השעה הזו כבר נתפסה. בחרו שעה אחרת';
+  if (m.includes('too many bookings')) return 'יש כבר הרבה אימונים קבועים מראש. בטלו אחד או דברו עם המאמן';
+  if (m.includes('not full')) return 'יש עוד מקום, אפשר להירשם';
+  if (m.includes('already booked')) return 'כבר רשומים לאימון הזה';
   if (m.includes('ride taken')) return 'מישהו אחר כבר לקח את הטרמפ';
   if (m.includes('not booked')) return 'צריך להירשם לאימון קודם';
   if (m.includes('series ended')) return 'האימון הקבוע כבר הסתיים';
@@ -354,3 +362,24 @@ export const requestRide = (session: string, player: string, dir: RideDir, area:
 export const withdrawRide = (need: string) => must<null>(db().rpc('studio_ride_withdraw', { p_need: need }));
 export const takeRide = (need: string, take: boolean) => must<null>(db().rpc('studio_ride_take', { p_need: need, p_take: take }));
 export const familyRides = () => must<{ session_id: string; open_needs: number; my_status: 'waiting' | 'taken' | null }[]>(db().rpc('studio_family_rides'));
+
+/* ------------------------------------------------------------ free hours, self booking, waitlist, cancel policy */
+export type Availability = { id: string; weekday: number; start_time: string; end_time: string; slot_minutes: number; venue: string; price: number | null };
+export const availability = (business: string) =>
+  must<Availability[]>(db().from('coaching_availability').select('id,weekday,start_time,end_time,slot_minutes,venue,price')
+    .eq('business_id', business).order('weekday').order('start_time'));
+export const addAvailability = (business: string, a: Omit<Availability, 'id'>) =>
+  must<null>(db().from('coaching_availability').insert({ business_id: business, ...a }));
+export const deleteAvailability = (id: string) => must<null>(db().from('coaching_availability').delete().eq('id', id));
+export type Slot = { business_id: string; business_name: string; starts_at: string; ends_at: string; venue: string; price: number | null };
+export const familySlots = (player: string, days = 14) => must<Slot[]>(db().rpc('studio_family_slots', { p_player: player, p_days: days }));
+export const bookSlot = (player: string, business: string, starts: string) =>
+  must<string>(db().rpc('studio_book_slot', { p_player: player, p_business: business, p_starts: starts }));
+export const setWaitlist = (session: string, player: string, on: boolean) =>
+  must<null>(db().rpc('studio_set_waitlist', { p_session: session, p_player: player, p_on: on }));
+export const myWaitlist = () => must<{ session_id: string; player_id: string; place: number }[]>(db().rpc('studio_my_waitlist'));
+export type Policy = { business_id: string; business_name: string; cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean };
+export const familyPolicies = () => must<Policy[]>(db().rpc('studio_family_policies'));
+export type SessionExtras = { waitlist: { player_id: string; first_name: string; last_name: string }[]; late: { player_id: string; first_name: string; last_name: string; cancelled_at: string }[] };
+export const sessionExtras = (session: string) => must<SessionExtras | null>(db().rpc('studio_session_extras', { p_session: session }));
+export const waiveLateCancel = (session: string, player: string) => must<null>(db().rpc('studio_waive_late_cancel', { p_session: session, p_player: player }));
