@@ -1,4 +1,6 @@
 import { supabase } from '../lib/supabase';
+import { fromJson, toSaveJson, type Plan } from '../os/plans/model';
+import { fixDiagrams } from '../os/plans/api';
 
 function db() {
   if (!supabase) throw new Error('no backend');
@@ -170,6 +172,8 @@ export type OpenSession = {
   starts_at: string; ends_at: string; venue: string; capacity: number; booked: number; is_booked: boolean;
   /** the coach's note to participants ("להגיע עם נעלי ספורט"); empty before the SQL runs */
   note?: string;
+  /** the topic of the session from the coach's plan: title and goal only, never the exercises */
+  topic?: string;
 };
 export const myChildren = () => must<Child[]>(db().rpc('studio_children'));
 export const setPlayerCard = (player: string, num: number | null, position: string) =>
@@ -185,12 +189,18 @@ export const acceptInvite = (token: string, player: string) => must<null>(db().r
 export const addChild = (first: string, last: string, birthYear: number | null) =>
   must<string>(db().rpc('add_family_child', { p_first: first, p_last: last, p_birth_year: birthYear }));
 export async function familySessions(): Promise<OpenSession[]> {
-  const [list, notes] = await Promise.all([
+  const [list, notes, plans] = await Promise.all([
     must<OpenSession[]>(db().rpc('parent_coaching_sessions')),
     must<{ session_id: string; note: string }[]>(db().rpc('studio_family_session_notes')).catch(() => []),
+    familyPlanSummaries(),
   ]);
   const byId = new Map((notes ?? []).map((n) => [n.session_id, n.note]));
-  return list.map((x) => (byId.has(x.session_id) ? { ...x, note: byId.get(x.session_id) } : x));
+  const planOf = new Map((plans ?? []).map((p) => [p.session_id, p.goal ? `${p.title} · ${p.goal}` : p.title]));
+  return list.map((x) => ({
+    ...x,
+    ...(byId.has(x.session_id) ? { note: byId.get(x.session_id) } : {}),
+    ...(planOf.has(x.session_id) ? { topic: planOf.get(x.session_id) } : {}),
+  }));
 }
 export const setSessionNote = (session: string, note: string) =>
   must<number>(db().rpc('studio_set_session_note', { p_session: session, p_note: note }));
@@ -292,6 +302,11 @@ export function friendly(e: unknown): string {
   if (m.includes('bad message')) return 'ההודעה ריקה או ארוכה מדי';
   if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
   if (m.includes('date in the future')) return 'התאריך עוד לא הגיע';
+  if (m.includes('exercise not found')) return 'אחד התרגילים כבר לא זמין. בחרו תרגיל אחר';
+  if (m.includes('more rounds than stations')) return 'יותר סבבים מתחנות';
+  if (m.includes('2 to 8 stations')) return 'בבלוק תחנות צריך 2 עד 8 תחנות';
+  if (m.includes('needs an exercise or a title')) return 'לכל שלב צריך תרגיל או כותרת';
+  if (m.includes('plan not found')) return 'המערך לא נמצא';
   if (m.includes('check constraint') || m.includes('some_value')) return 'אחד הערכים לא הגיוני. בדקו את המספרים';
   return 'משהו השתבש. נסו שוב.';
 }
@@ -523,3 +538,24 @@ export function bodyBmi(rows: BodyRow[]): number | null {
   if (!h || !w) return null;
   return Math.round((Number(w) / (Number(h) / 100) ** 2) * 10) / 10;
 }
+
+/* ------------------------------------------------------------ training plans (the coach's own; families see title + goal) */
+export type StudioPlanRow = { id: string; title: string; goal: string; total_min: number; blocks: number; assigned: number; updated_at: string };
+export type SessionPlanLink = { session_id: string; plan_id: string | null; assigned_at: string; snapshot: Parameters<typeof fromJson>[0] & { total_min: number } };
+export const studioPlans = (business: string) => must<StudioPlanRow[]>(db().rpc('studio_plans', { p_business: business }));
+export async function studioPlan(id: string): Promise<Plan | null> {
+  const j = await must<Parameters<typeof fromJson>[0] | null>(db().rpc('studio_plan', { p_plan: id }));
+  return j ? fromJson(fixDiagrams(j)) : null;
+}
+/** Plan.team_id carries the business id here (the Club OS model is shared). */
+export const saveStudioPlan = (p: Plan) =>
+  must<string>(db().rpc('studio_save_plan', { p_id: p.id, p_business: p.team_id, p: toSaveJson(p) }));
+export const archiveStudioPlan = (id: string) => must<null>(db().rpc('studio_archive_plan', { p_id: id }));
+export const assignStudioPlan = (session: string, plan: string) => must<null>(db().rpc('studio_assign_plan', { p_session: session, p_plan: plan }));
+export const unassignStudioPlan = (session: string) => must<null>(db().rpc('studio_unassign_plan', { p_session: session }));
+export async function sessionPlanLinks(business: string, from: Date, to: Date): Promise<SessionPlanLink[]> {
+  const rows = await must<SessionPlanLink[]>(db().rpc('studio_session_plans', { p_business: business, p_from: from.toISOString(), p_to: to.toISOString() }));
+  return fixDiagrams(rows ?? []);
+}
+export const familyPlanSummaries = () =>
+  must<{ session_id: string; title: string; goal: string }[]>(db().rpc('studio_family_plan_summaries')).catch(() => []);
