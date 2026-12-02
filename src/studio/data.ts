@@ -304,11 +304,14 @@ export type TraineeDetails = { contact_name: string; contact_phone: string; pric
 export const traineeDetails = async (business: string, player: string) =>
   (await must<TraineeDetails[]>(db().from('coaching_trainee_details').select('contact_name,contact_phone,price,notes')
     .eq('business_id', business).eq('player_id', player)))[0] ?? null;
-export const saveTraineeDetails = (business: string, player: string, d: TraineeDetails) =>
-  must<null>(db().from('coaching_trainee_details').upsert(
-    { business_id: business, player_id: player, ...d, updated_at: new Date().toISOString() },
-    { onConflict: 'business_id,player_id' },
-  ));
+export async function saveTraineeDetails(business: string, player: string, d: TraineeDetails) {
+  const fields = { ...d, updated_at: new Date().toISOString() };
+  const updated = await must<{ player_id: string }[]>(
+    db().from('coaching_trainee_details').update(fields).eq('business_id', business).eq('player_id', player).select('player_id'),
+  );
+  if (updated.length) return null;
+  return must<null>(db().from('coaching_trainee_details').insert({ business_id: business, player_id: player, ...fields }));
+}
 /** The coach adds a child by name, before the family has an account. */
 export const addTrainee = (business: string, first: string, last: string, birthYear: number | null) =>
   must<string>(db().rpc('studio_add_trainee', { p_business: business, p_first: first, p_last: last, p_birth_year: birthYear }));

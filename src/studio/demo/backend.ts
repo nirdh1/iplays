@@ -236,6 +236,7 @@ export function demoBackend(mode: DemoMode) {
     if (path.endsWith('/coaching_trainee_details')) {
       var tp = (q.get('player_id') || '').replace('eq.', '');
       if (method === 'POST') { details[body.player_id] = body; return null; }
+      if (method === 'PATCH' && details[tp]) Object.assign(details[tp], body);
       return details[tp] ? [details[tp]] : [];
     }
     if (path.endsWith('/coaching_sessions')) {
