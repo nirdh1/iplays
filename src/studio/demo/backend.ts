@@ -235,6 +235,7 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_player_summary': return [{ attended: 31, past_sessions: 34, streak: 9 }];
       case 'studio_cohort_bands': return [{ title: 'ספרינט 20 מ׳', unit: 'שנ׳', band: 'top25', cohort: 41 }];
       case 'studio_team_private_count': return 4;
+      case 'studio_peer_rhythm': return { birth_year: 2014, cohort: 212, source: 'data', typical_team: 3, typical_extra: 1, extra_share: 58, mine_team: 3, mine_extra: 0.5, week_team: 2, week_extra: 0, week_done: 1, band: null };
       case 'coaching_invite_name': return biz.name;
       case 'create_coaching_invite': return '11111111-2222-4333-8444-555555555555';
       case 'coaching_attendance': return bookings.filter(function (b) { return b.session_id === body.p_session && b.status === 'booked'; }).map(function (b) { var p = players.find(function (x) { return x.player_id === b.player_id; }); return { player_id: b.player_id, player_name: p.first_name + ' ' + p.last_name, attendance: b.attendance }; });
