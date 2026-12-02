@@ -159,6 +159,15 @@ export function demoBackend(mode: DemoMode) {
     { id: 'i2', kind: 'coaching_session_changed', title: 'נכנס מרשימת ההמתנה', body: 'אגם קיבל מקום בקבוצת חלוצים', url: '#studio/coach/calendar', created_at: D(-1, 18), read_at: D(-1, 19) },
   ];
   var shareGames = false;
+  // training boards: two library exercises, one plan, assigned to today's session
+  var exA = { id: 'ex1', scope: 'iplays', owner_id: null, club_id: null, status: 'active', review_status: 'approved', title: 'ריבוע מסירות: מוסר ורץ', description: 'ארבעה שחקנים בפינות, מוסרים ורצים אחרי הכדור.', coaching_points: 'פתיחת גוף לפני הקבלה\nמסירה לרגל הרחוקה', category: 'technique', difficulty: 2, age_from: 8, age_to: 16, players_min: 4, players_max: 8, duration_min: 12, pitch_preset: 'custom', area_w_m: 15, area_l_m: 15, equipment: ['4 קונוסים', 'כדור'], topics: [], video_url: null, copied_from: null, updated_at: D(-10, 9),
+    diagram: { v: 1, elements: [{ id: 'c1', type: 'cone', x: 2, y: 2 }, { id: 'c2', type: 'cone', x: 13, y: 2 }, { id: 'c3', type: 'cone', x: 13, y: 13 }, { id: 'c4', type: 'cone', x: 2, y: 13 }, { id: 'p1', type: 'player', x: 2, y: 2, team: 'a' }, { id: 'p2', type: 'player', x: 13, y: 2, team: 'a' }, { id: 'p3', type: 'player', x: 13, y: 13, team: 'a' }, { id: 'b1', type: 'ball', x: 3, y: 3 }], lines: [{ id: 'l1', type: 'pass', pts: [[2, 2], [13, 2]] }, { id: 'l2', type: 'run', pts: [[2, 2], [12, 3]] }] } };
+  var exB = Object.assign({}, exA, { id: 'ex2', title: 'בעיטות לשער אחרי כדרור', category: 'finishing', duration_min: 15, coaching_points: 'מבט לשער לפני הבעיטה', pitch_preset: 'third', area_w_m: null, area_l_m: null,
+    diagram: { v: 1, elements: [{ id: 'g', type: 'goal', x: 34, y: 34 }, { id: 'p', type: 'player', x: 12, y: 30, team: 'a' }, { id: 'b', type: 'ball', x: 13, y: 31 }], lines: [{ id: 'd', type: 'dribble', pts: [[12, 30], [24, 33]] }, { id: 's', type: 'shot', pts: [[24, 33], [34, 34]] }] } });
+  var pick = function (e) { return { id: e.id, title: e.title, category: e.category, pitch_preset: e.pitch_preset, area_w_m: e.area_w_m, area_l_m: e.area_l_m, diagram: e.diagram, coaching_points: e.coaching_points, equipment: e.equipment }; };
+  var demoPlan = { id: 'pl1', team_id: 'b1', title: 'מסירה ראשונה וסיומת', goal: 'פתיחת גוף לפני קבלת הכדור', notes: '', status: 'ready', updated_at: D(-2, 9),
+    blocks: [{ kind: 'exercise', title: '', goal: '', duration_min: 12, minutes: 12, exercise: pick(exA), stations: [] }, { kind: 'break', title: 'הפסקת שתייה', goal: '', duration_min: 3, minutes: 3, exercise: null, stations: [] }, { kind: 'exercise', title: '', goal: 'רגל חלשה', duration_min: 15, minutes: 15, exercise: pick(exB), stations: [] }], total_min: 30 };
+  var planLinks = [{ session_id: 's1', plan_id: 'pl1', assigned_at: D(-1, 9), snapshot: demoPlan }];
   // body metrics the player fills in; shared with the demo coach
   var shareBody = true;
   var bodyRows = [
@@ -173,6 +182,15 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_family_session_notes': return sessions.filter(function (x) { return x.note; }).map(function (x) { return { session_id: x.id, note: x.note }; });
       case 'studio_set_session_note': sessions.forEach(function (x) { if (x.id === body.p_session) x.note = body.p_note; }); return bookings.filter(function (b) { return b.session_id === body.p_session && b.status === 'booked'; }).length;
       case 'studio_family_game_setup': return { teams: [{ team_id: 't1', team_name: me.team, first_names: [me.first_name], games_ahead: teamEvents.filter(function (e) { return e.kind === 'match'; }).length }], coaches: [{ business_id: 'b1', business_name: biz.name, player_id: 'p1', first_name: me.first_name, share_games: shareGames }] };
+      case 'studio_plans': return [{ id: demoPlan.id, title: demoPlan.title, goal: demoPlan.goal, status: 'ready', updated_at: demoPlan.updated_at, blocks: demoPlan.blocks.length, total_min: demoPlan.total_min, assigned: planLinks.length }];
+      case 'studio_plan': return body.p_plan === demoPlan.id ? demoPlan : null;
+      case 'studio_save_plan': return demoPlan.id;
+      case 'studio_archive_plan': return null;
+      case 'studio_assign_plan': planLinks = planLinks.filter(function (l) { return l.session_id !== body.p_session; }).concat([{ session_id: body.p_session, plan_id: demoPlan.id, assigned_at: new Date().toISOString(), snapshot: demoPlan }]); return null;
+      case 'studio_unassign_plan': planLinks = planLinks.filter(function (l) { return l.session_id !== body.p_session; }); return null;
+      case 'studio_session_plans': return planLinks.filter(function (l) { var x = sessions.find(function (q) { return q.id === l.session_id; }); return x && x.starts_at >= body.p_from && x.starts_at < body.p_to; });
+      case 'studio_family_plan_summaries': return planLinks.map(function (l) { return { session_id: l.session_id, title: l.snapshot.title, goal: l.snapshot.goal }; });
+      case 'my_exercise_clubs': return [];
       case 'studio_set_share_games': shareGames = !!body.p_on; return null;
       case 'studio_body_metrics': return { measurements: bodyRows, coaches: [{ business_id: 'b1', business_name: biz.name, share_body: shareBody }] };
       case 'add_body_measurement': var bid = 'bd' + Date.now(); bodyRows.push(Object.assign({ id: bid, date: body.p_on, note: body.p_note || '', mine: true }, body.p_values)); bodyRows.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); return bid;
@@ -279,6 +297,8 @@ export function demoBackend(mode: DemoMode) {
     if (path.endsWith('/coaching_development')) { if (method === 'POST') return Object.assign({ id: 'nd' + Date.now(), recorded_at: new Date().toISOString() }, body); var pd = q.get('player_id'); return dev.filter(function (d) { return 'eq.' + d.player_id === pd; }); }
     if (path.endsWith('/coaching_home_tasks')) { var pt = q.get('player_id'); return tasks.filter(function (d) { return 'eq.' + d.player_id === pt; }); }
     if (path.endsWith('/coaching_groups')) return [];
+    if (path.endsWith('/exercises')) { var eid = (q.get('id') || '').replace('eq.', ''); return eid ? [exA, exB].filter(function (e) { return e.id === eid; }) : [exA, exB]; }
+    if (path.endsWith('/exercise_categories')) return [{ code: 'technique', label: 'טכניקה', sort: 3, approved: true }, { code: 'finishing', label: 'סיומת', sort: 7, approved: true }, { code: 'warmup', label: 'חימום וקואורדינציה', sort: 1, approved: true }];
     if (path.endsWith('/coaching_ledger')) { if (method === 'PATCH') { var lid = (q.get('id') || '').replace('eq.', ''); ledger.forEach(function (x) { if (x.id === lid) Object.assign(x, body); }); return null; } if (method === 'POST') { var e = Object.assign({ id: 'nl' + Date.now() }, body); ledger.unshift(e); if (e.kind === 'income' && e.player_id) owed[e.player_id] = (owed[e.player_id] || 0) - Number(e.amount); return e; } return ledger; }
     return [];
   }

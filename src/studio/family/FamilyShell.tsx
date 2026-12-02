@@ -254,6 +254,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                   <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
                   <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue} · {next.business_name}</span>
                   {next.note && <span className="st-note"><b>מהמאמן:</b> {next.note}</span>}
+{next.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {next.topic}</span>}
                 </div>
                 <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
                   href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>
@@ -279,6 +280,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                     <b style={{ fontSize: 16 }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
                     <span className="st-mut">{s.title} · {s.business_name}</span>
                     {s.note && <span className="st-note"><b>מהמאמן:</b> {s.note}</span>}
+{s.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {s.topic}</span>}
                   </span>
                   <span className={left <= 0 ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{left <= 0 ? 'מלא' : `נשארו ${left}`}</span>
                   <BookButton s={s} onChanged={onChanged} waitPlace={waits.get(s.session_id + s.player_id)} />
@@ -430,6 +432,7 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
             </div>
             <span className="st-mut">{picked.venue} · {picked.business_name}</span>
             {picked.note && <span className="st-note"><b>מהמאמן:</b> {picked.note}</span>}
+{picked.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {picked.topic}</span>}
             <b style={{ fontSize: 15 }}>טרמפים</b>
             <SessionRides sessionId={picked.session_id} kids={kidsOf(picked.session_id)} />
           </section>
@@ -448,6 +451,7 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
                 <b>{x.s.title}{fixed.has(x.s.session_id + x.s.player_id) && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</b>
                 <span className="st-mut">{x.s.player_name.split(' ')[0]} · {x.s.venue}</span>
                 {x.s.note && <span className="st-note"><b>מהמאמן:</b> {x.s.note}</span>}
+{x.s.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {x.s.topic}</span>}
               </span>
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 {rideTag(x.s.session_id)}

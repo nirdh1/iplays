@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, sessionById, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -18,16 +18,18 @@ import { SessionAlbums } from './Albums';
 import { CoachSettings } from './Settings';
 import { Flow } from '../ui';
 import { CoachMessages, SessionRemind } from './Messages';
+import { CoachRun, CoachTraining, SessionPlan } from './Plans';
 
 const nav: NavItem[] = [
   { id: 'dash', label: 'לוח', icon: 'grid' },
   { id: 'today', label: 'היום', icon: 'whistle' },
   { id: 'calendar', label: 'יומן', icon: 'calendar' },
   { id: 'players', label: 'שחקנים', icon: 'team' },
+  { id: 'plans', label: 'אימונים', icon: 'ball' },
   { id: 'money', label: 'כסף', icon: 'wallet' },
 ];
 
-export function CoachShell({ tab, param }: { tab: string; param: string }) {
+export function CoachShell({ tab, param, sub = '' }: { tab: string; param: string; sub?: string }) {
   const { session, profile } = useAuth();
   const userId = session?.user.id;
   const [biz, setBiz] = useState<Business[] | null>(null);
@@ -45,8 +47,9 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
   if (tab === 'share') return <CoachShare business={business} />;
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
+  if (tab === 'run' && param) return <RunLoader business={business} sessionId={param} />;
 
-  const active = nav.some((n) => n.id === tab) || tab === 'settings' || tab === 'messages' ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : 'dash';
+  const active = nav.some((n) => n.id === tab) || tab === 'settings' || tab === 'messages' ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : tab === 'library' ? 'plans' : 'dash';
   const first = profile?.full_name?.split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'בוקר טוב' : hour < 18 ? 'צהריים טובים' : 'ערב טוב';
@@ -58,6 +61,7 @@ export function CoachShell({ tab, param }: { tab: string; param: string }) {
   else if (active === 'calendar') body = <CoachCalendar business={business} openNew={param === 'new'} />;
   else if (active === 'players')
     body = param && param !== 'invite' ? <TraineeCard business={business} playerId={param} /> : <Squad business={business} />;
+  else if (active === 'plans') body = <CoachTraining business={business} view={tab === 'library' ? 'library' : 'plans'} param={param} sub={sub} />;
   else if (active === 'money') body = <CoachMoney business={business} openNew={param === 'new'} />;
   else if (active === 'today') body = <CoachToday business={business} />;
   else body = <CoachDashboard business={business} />;
@@ -322,6 +326,7 @@ function CoachToday({ business }: { business: Business }) {
             <a className="st-btn big" style={{ marginTop: 14 }} href={`#studio/coach/live/${next.id}`}>
               <Icon name="bolt" size={20} /> {soon ? 'פתח אימון' : 'מי נרשם'}
             </a>
+            <div style={{ marginTop: 10 }}><SessionPlan businessId={business.id} s={next} /></div>
           </section>
         ) : (
           <section className="st-hero vio">
@@ -513,6 +518,7 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
       <ErrorLine text={error} />
       {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString('he-IL')}</span>}
       {session.note !== undefined && session.status === 'scheduled' && <SessionNote session={session} onSaved={onChanged} />}
+      <SessionPlan businessId={businessId} s={session} />
       {!rows ? <Loading /> : <span className="st-mut">{rows.length ? rows.map((r) => r.player_name.split(' ')[0]).join(', ') : 'אין נרשמים עדיין'}</span>}
       {extras && extras.waitlist.length > 0 && (
         <span className="st-mut">רשימת המתנה: {extras.waitlist.map((w, i) => `${i + 1}. ${w.first_name}`).join(' · ')}</span>
@@ -811,4 +817,11 @@ export function InviteCard() {
       <a className="st-btn light" href="#studio/coach/share">ליצירת קישור</a>
     </section>
   );
+}
+
+function RunLoader({ business, sessionId }: { business: Business; sessionId: string }) {
+  const [s, setS] = useState<Session | null | undefined>(undefined);
+  useEffect(() => { sessionById(sessionId).then(setS).catch(() => setS(null)); }, [sessionId]);
+  if (s === undefined) return <Flow><Loading /></Flow>;
+  return <CoachRun business={business} sessionId={sessionId} session={s} />;
 }

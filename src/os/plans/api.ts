@@ -25,7 +25,7 @@ export async function listPlans(teamId: string): Promise<PlanRow[]> {
 }
 
 // diagrams arrive as raw JSON; normalise them like the library does
-function fixDiagrams<T>(j: T): T {
+export function fixDiagrams<T>(j: T): T {
   const walk = (o: unknown): unknown => {
     if (Array.isArray(o)) return o.map(walk);
     if (o && typeof o === 'object') {

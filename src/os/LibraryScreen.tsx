@@ -1,3 +1,4 @@
+import { useLibraryBase } from './libraryBase';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyError } from '../lib/api';
@@ -53,6 +54,7 @@ export function ReviewBadge({ ex }: { ex: Pick<Exercise, 'review_status'> }) {
 type SourceFilter = 'all' | ExerciseScope;
 
 function LibraryList({ cats }: { cats: Category[] }) {
+  const base = useLibraryBase();
   const [rows, setRows] = useState<Exercise[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -96,13 +98,13 @@ function LibraryList({ cats }: { cats: Category[] }) {
       <section className="os-card">
         <div className="os-row">
           <div className="os-seg os-seg--wrap" role="group" aria-label="מקור">
-            {(['all', 'iplays', 'club', 'personal'] as SourceFilter[]).map((s) => (
+            {(['all', 'iplays', 'club', 'personal'] as SourceFilter[]).filter((s) => s !== 'club' || base === 'os/library' || count('club') > 0).map((s) => (
               <button key={s} type="button" className={source === s ? 'is-on is-present' : ''} aria-pressed={source === s} onClick={() => setSource(s)}>
                 {s === 'all' ? `הכול (${rows.length})` : `${scopeLabel[s]} (${count(s)})`}
               </button>
             ))}
           </div>
-          <a className="os-btn" href="#os/library/new">
+          <a className="os-btn" href={`#${base}/new`}>
             + תרגיל חדש
           </a>
         </div>
@@ -136,7 +138,7 @@ function LibraryList({ cats }: { cats: Category[] }) {
             <input type="number" inputMode="numeric" min={1} max={120} value={maxMin} onChange={(e) => setMaxMin(e.target.value)} placeholder="למשל 15" />
           </label>
         </div>
-        {draftCats && <p className="os-muted os-small">רשימת הקטגוריות היא טיוטה עד אישור המנהל המקצועי של מועדון הפיילוט.</p>}
+        {draftCats && base === 'os/library' && <p className="os-muted os-small">רשימת הקטגוריות היא טיוטה עד אישור המנהל המקצועי של מועדון הפיילוט.</p>}
       </section>
 
       <p className="os-muted os-small" aria-live="polite">
@@ -148,7 +150,7 @@ function LibraryList({ cats }: { cats: Category[] }) {
         <ul className="os-ex-grid">
           {shown.map((r) => (
             <li key={r.id}>
-              <a className="os-ex-card" href={`#os/library/${r.id}`}>
+              <a className="os-ex-card" href={`#${base}/${r.id}`}>
                 <Pitch preset={r.pitch_preset} areaW={r.area_w_m} areaL={r.area_l_m} diagram={r.diagram} className="os-pitch--thumb" />
                 <div className="os-ex-card__body">
                   <strong>{r.title}</strong>
@@ -177,6 +179,7 @@ function canWrite(ex: Exercise, me: string | undefined, clubs: ExerciseClub[]) {
 }
 
 function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs: ExerciseClub[] }) {
+  const base = useLibraryBase();
   const auth = useAuth();
   const me = auth.session?.user.id;
   const [ex, setEx] = useState<Exercise | null | undefined>(undefined);
@@ -202,7 +205,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
     setNote(null);
     try {
       const nid = await copyExercise(ex.id, scope, club);
-      window.location.hash = `os/library/${nid}/edit`;
+      window.location.hash = `${base}/${nid}/edit`;
     } catch (e) {
       setNote(friendlyError(e));
     } finally {
@@ -214,7 +217,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
     setBusy(true);
     try {
       await archiveExercise(ex.id, true);
-      window.location.hash = 'os/library';
+      window.location.hash = base;
     } catch (e) {
       setNote(friendlyError(e));
       setBusy(false);
@@ -223,7 +226,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
 
   return (
     <div className="os-stack">
-      <a className="os-back" href="#os/library">
+      <a className="os-back" href={`#${base}`}>
         → לספרייה
       </a>
       <section className="os-card">
@@ -270,7 +273,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
         <h2>פעולות</h2>
         <div className="os-row os-row--start">
           {writable && (
-            <a className="os-btn" href={`#os/library/${ex.id}/edit`}>
+            <a className="os-btn" href={`#${base}/${ex.id}/edit`}>
               עריכה
             </a>
           )}

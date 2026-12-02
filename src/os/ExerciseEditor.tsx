@@ -1,3 +1,4 @@
+import { useLibraryBase } from './libraryBase';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyError } from '../lib/api';
@@ -100,6 +101,7 @@ function EditorBody({
   target: string;
   setTarget: (t: string) => void;
 }) {
+  const base = useLibraryBase();
   const phone = usePhone();
   const [toolKey, setToolKey] = useState('pa');
   const [selected, setSelected] = useState<string | null>(null);
@@ -213,7 +215,7 @@ function EditorBody({
       if (topics.length > 0 && (form.topics.length > 0 || (loaded?.topics.length ?? 0) > 0)) await setExerciseTopics(nid, form.topics);
       const video = (form.video_url ?? '').trim();
       if (video !== (loaded?.video_url ?? '')) await setExerciseVideo(nid, video || null);
-      window.location.hash = `os/library/${nid}`;
+      window.location.hash = `${base}/${nid}`;
     } catch (e) {
       setError(friendlyError(e));
       setSaving(false);
@@ -231,7 +233,7 @@ function EditorBody({
 
   return (
     <div className="os-stack">
-      <a className="os-back" href={id ? `#os/library/${id}` : '#os/library'}>
+      <a className="os-back" href={id ? `#${base}/${id}` : `#${base}`}>
         → {id ? 'לתרגיל' : 'לספרייה'}
       </a>
 
