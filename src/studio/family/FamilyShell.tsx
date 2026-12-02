@@ -17,6 +17,7 @@ import { EventForm } from './Events';
 import { SessionRides } from './Rides';
 import { lateText, SlotPicker, usePolicies } from './Booking';
 import { PlayerDashboard } from './Dashboard';
+import { PeerRhythmCard } from './PeerRhythm';
 import { PlayerProfile } from './Profile';
 import { GamesCard } from './Games';
 
@@ -232,6 +233,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
     <div className="st-cols">
       <div>
         <PlayerDashboard child={child} dev={dev} tasks={tasks} />
+        <PeerRhythmCard child={child} canBook={open.length > 0} />
         <div className="st-next2">
           {[
             { k: 'team' as const, at: nextTeam?.starts_at },
@@ -271,7 +273,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
           ))}
         </div>
         {open.length > 0 && (
-          <section className="st-sec">
+          <section className="st-sec" id="open-sessions" style={{ scrollMarginTop: 12 }}>
             <h2>אימונים אישיים פתוחים להרשמה</h2>
             {open.map((s) => {
               const left = s.capacity - s.booked;
