@@ -39,13 +39,14 @@ const nav: NavItem[] = [
 type Days = 7 | 30 | 90;
 const periods: [Days, string][] = [[7, '7 ימים'], [30, '30 יום'], [90, '3 חודשים']];
 
-export function AdminOverview({ tab }: { tab: string }) {
+export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [days, setDays] = useState<Days>(30);
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
-  const active = nav.some((n) => n.id === tab) ? tab : 'overview';
+  const active = tab === 'coach' ? 'coaches' : nav.some((n) => n.id === tab) ? tab : 'overview';
+  const coachId = tab === 'coach' && param ? param : null;
 
   useEffect(() => {
     void isPlatformAdmin().then(setAllowed).catch(() => setAllowed(false));
@@ -65,6 +66,14 @@ export function AdminOverview({ tab }: { tab: string }) {
     };
   }, [allowed, days]);
 
+  if (coachId && allowed) {
+    return (
+      <Shell title="כרטיס עסק" subtitle="ניהול iPlays · צפייה בלבד" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active="coaches" base="studio/admin" dark>
+        <CoachCard id={coachId} />
+        {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
+      </Shell>
+    );
+  }
   const title = active === 'coaches' ? 'מאמנים' : active === 'users' ? 'משתמשים' : 'מבט על';
   return (
     <Shell title={title} subtitle="ניהול iPlays" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active={active} base="studio/admin" dark>
@@ -185,7 +194,7 @@ export function Coaches({ d }: { d: AdminOverviewData }) {
       <div className="st-form"><input type="search" style={{ width: '100%' }} placeholder="חיפוש מאמן, עסק או אימייל" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש מאמן" /></div>
       <section className="st-card">
         {list.length === 0 ? <span className="st-mut">אין מאמנים להצגה</span> : list.map((c) => (
-          <div key={c.business_id} className="st-row" style={{ alignItems: 'flex-start' }}>
+          <a key={c.business_id} href={`#studio/admin/coach/${c.business_id}`} className="st-row" style={{ alignItems: 'flex-start' }}>
             <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
               <b>{c.business}</b>
               <span className="st-mut" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{[c.owner, c.email].filter(Boolean).join(' · ')}</span>
@@ -197,7 +206,7 @@ export function Coaches({ d }: { d: AdminOverviewData }) {
             <span style={{ display: 'grid', gap: 2, textAlign: 'center', minWidth: 56 }}>
               <b className="st-num" style={{ fontSize: 22 }}>{c.sessions_period}</b><small className="st-mut">אימונים</small>
             </span>
-          </div>
+          </a>
         ))}
       </section>
       {d.coach_list.length >= 200 && <span className="st-k">מוצגים 200 המאמנים האחרונים שנרשמו.</span>}
@@ -301,6 +310,86 @@ function Bars({ label, values, color }: { label: string; values: number[]; color
         {values.map((v, k) => (
           <i key={k} style={{ flex: 1, height: `${Math.max(4, (v / max) * 100)}%`, borderRadius: 3, background: color, opacity: v ? 1 : 0.25 }} />
         ))}
+      </div>
+    </div>
+  );
+}
+
+type BusinessCard = {
+  business_id: string; business: string; sport: string; phone: string; bio: string; default_price: number | null; default_venue: string;
+  default_minutes: number; created_at: string; owner: string; email: string | null; last_seen: string | null;
+  stats: { trainees: number; ended: number; held_30d: number; upcoming_7d: number; cancelled_30d: number; present_30d: number; marked_30d: number };
+  trainees: { player_id: string; name: string; birth_year: number | null; joined_at: string; has_family: boolean; has_own_account: boolean }[];
+  sessions: { id: string; title: string; starts_at: string; venue: string; capacity: number; status: string; booked: number }[];
+};
+
+/** One coach's business, read-only, for platform admins. No money: each coach's books stay his own. */
+export function CoachCard({ id }: { id: string }) {
+  const [c, setC] = useState<BusinessCard | null | undefined>(undefined);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!supabase) return;
+    let live = true;
+    void supabase.rpc('studio_admin_business', { p_business: id }).then(({ data, error: e }) => {
+      if (!live) return;
+      if (e) setError(e.code === 'PGRST202' || e.code === '42883' ? 'קובץ ה-SQL של דף המנהל עוד לא הורץ ב-Supabase.' : 'טעינת כרטיס העסק נכשלה');
+      else setC((data as BusinessCard | null) ?? null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  if (error) return <ErrorLine text={error} />;
+  if (c === undefined) return <Loading />;
+  if (c === null) return <Empty>העסק הזה לא נמצא.</Empty>;
+  const rate = pct(c.stats.present_30d, c.stats.marked_30d);
+  const now = Date.now();
+  return (
+    <div className="st-cols">
+      <div>
+        <a href="#studio/admin/coaches" className="st-k" style={{ fontWeight: 700 }}>חזרה לכל המאמנים</a>
+        <section className="st-hero vio" style={{ display: 'grid', gap: 6 }}>
+          <b style={{ fontSize: 24 }}>{c.business}</b>
+          <span style={{ color: '#e6deff', overflowWrap: 'anywhere' }}>{[c.owner, c.email, c.phone].filter(Boolean).join(' · ')}</span>
+          <span className="st-k" style={{ color: '#e6deff' }}>נרשם {dateText(c.created_at)} · נראה לאחרונה {c.last_seen ? agoText(c.last_seen) : 'אף פעם'}</span>
+          {c.bio && <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{c.bio}</p>}
+          <span className="st-k" style={{ color: '#e6deff' }}>
+            {[c.default_price != null ? `מחיר לאימון ${money(c.default_price)}` : '', c.default_minutes ? `${c.default_minutes} דק׳` : '', c.default_venue].filter(Boolean).join(' · ')}
+          </span>
+        </section>
+        <div className="st-kpis">
+          <Kpi label="מתאמנים" value={n(c.stats.trainees)} sub={c.stats.ended ? `${c.stats.ended} עזבו` : undefined} />
+          <Kpi label="אימונים ב-30 יום" value={n(c.stats.held_30d)} sub={c.stats.cancelled_30d ? `${c.stats.cancelled_30d} בוטלו` : undefined} />
+          <Kpi label="נוכחות" value={rate != null ? `${rate}%` : '–'} sub={`${n(c.stats.upcoming_7d)} אימונים השבוע`} />
+        </div>
+        <span className="st-k">כספי העסק לא מוצגים כאן. ספר ההכנסות של כל מאמן נשאר פרטי שלו.</span>
+      </div>
+      <div>
+        <section className="st-card">
+          <h2 style={{ margin: '0 0 4px' }}>מתאמנים</h2>
+          {c.trainees.length === 0 ? <span className="st-mut">אין עדיין מתאמנים</span> : c.trainees.map((t) => (
+            <div key={t.player_id} className="st-row">
+              <span className="grow" style={{ display: 'grid', gap: 2 }}>
+                <b>{t.name}</b>
+                <span className="st-k">{t.birth_year ?? ''}{t.birth_year ? ' · ' : ''}הצטרף {dateText(t.joined_at)}</span>
+              </span>
+              {t.has_family ? <span className="st-tag sky">הורה רשום</span> : t.has_own_account ? <span className="st-tag gold">חשבון שחקן</span> : <span className="st-tag muted">בלי חשבון</span>}
+            </div>
+          ))}
+        </section>
+        <section className="st-card">
+          <h2 style={{ margin: '0 0 4px' }}>אימונים, 30 יום אחורה ושבועיים קדימה</h2>
+          {c.sessions.length === 0 ? <span className="st-mut">אין אימונים בטווח הזה</span> : c.sessions.map((s) => (
+            <div key={s.id} className="st-row">
+              <span className="grow" style={{ display: 'grid', gap: 2 }}>
+                <b>{s.title}</b>
+                <span className="st-k">{new Date(s.starts_at).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · {s.venue}</span>
+              </span>
+              {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span>
+                : <span className={new Date(s.starts_at).getTime() > now ? 'st-tag sky' : 'st-tag muted'}><bdi dir="ltr">{s.booked}/{s.capacity}</bdi></span>}
+            </div>
+          ))}
+        </section>
       </div>
     </div>
   );
