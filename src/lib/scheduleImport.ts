@@ -673,6 +673,8 @@ export function parseByColumns(rows: string[][], teamName: string): DraftGame[] 
   const cOpp = col(H.opponent);
   const cHome = col(H.home, H.away);
   const cAway = col(H.away);
+  // one column for both ("בית/חוץ"): its cells say which
+  const cWhere = header.findIndex((c) => H.home.test(c) && H.away.test(c));
   const cVenue = col(H.venue);
   const cRound = col(H.round);
   const out: DraftGame[] = [];
@@ -687,6 +689,7 @@ export function parseByColumns(rows: string[][], teamName: string): DraftGame[] 
     if (cOpp >= 0) {
       opponent = cell(cOpp);
       if (cHome >= 0 && cHome !== cOpp) home = /בית|כן|home|v/i.test(cell(cHome));
+      else if (cWhere >= 0 && cWhere !== cOpp) home = !/חוץ|away/i.test(cell(cWhere));
     } else if (cHome >= 0 && cAway >= 0) {
       const h = cell(cHome);
       const a = cell(cAway);

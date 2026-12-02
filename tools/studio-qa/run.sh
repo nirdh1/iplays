@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# End-to-end QA of the studio (coach + family) against a local Postgres with every migration.
+# Needs: a local Postgres (PGHOST/PGPORT/PGUSER), Playwright, and `npm install pg` in this folder.
+# Steps: all migrations + tests (run_all.sh), a fresh QA database with seed data, a build that
+# points at http://stg.local (served by rest.cjs, a small PostgREST stand-in that runs every
+# request as role "authenticated" so RLS and grants apply), then the scripts.
+# Never point this at production.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$ROOT"
+# the QA database holds grants to the shim roles that run_all.sh recreates: drop it first
+psql -q -d postgres -c "drop database if exists iplays_qa"
+bash supabase/tests/run_all.sh
+psql -q -d postgres -c "drop database if exists iplays_qa" -c "create database iplays_qa template iplays_all"
+reseed() { psql -q -d postgres -c "drop database if exists iplays_qa" -c "create database iplays_qa template iplays_all"; psql -q -d iplays_qa -f "$ROOT/tools/studio-qa/seed.sql" > /dev/null; }
+VITE_SUPABASE_URL=http://stg.local VITE_SUPABASE_ANON_KEY=anon npx vite build --base=./ --outDir /var/tmp/studio-qa/dist --emptyOutDir > /dev/null
+cd tools/studio-qa
+[ -d node_modules/pg ] || npm install --no-save --no-package-lock pg@8.13.1 > /dev/null
+reseed; node crawl.cjs
+reseed; node flows.cjs
+reseed; node flows2.cjs
+reseed; node flows-pay.cjs
+reseed; QA_SHOTS=$ROOT/docs/studio-screens/games node flows-games.cjs
+reseed; QA_SHOTS=$ROOT/docs/studio-screens/updates node flows-updates.cjs
+reseed; node overflow.cjs

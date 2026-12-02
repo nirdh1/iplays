@@ -34,10 +34,10 @@ export function demoBackend(mode: DemoMode) {
       position: i === 0 || i === 17 ? 'שוער' : pos[Math.floor(rnd() * pos.length)], birth_year: 2013 + Math.floor(rnd() * 3),
       foot: feet[Math.floor(rnd() * feet.length)], team: teams[Math.floor(rnd() * teams.length)] });
   }
-  var biz = { remind_hours: 24, cancel_hours: 24, late_cancel_charge: true, self_booking: true, id: 'b1', name: 'דני כהן · אימוני כדורגל', sport: 'football', phone: '050-0000000', bio: 'מאמן כדורגל, 10 שנות ניסיון עם ילדים', default_price: 150, default_venue: 'מגרש הדר יוסף', default_minutes: 60 };
+  var biz = { pay_bit_phone: '050-0000000', pay_paybox_url: 'https://payboxapp.page.link/demo', pay_cash: true, remind_hours: 24, cancel_hours: 24, late_cancel_charge: true, self_booking: true, id: 'b1', name: 'דני כהן · אימוני כדורגל', sport: 'football', phone: '050-0000000', bio: 'מאמן כדורגל, 10 שנות ניסיון עם ילדים', default_price: 150, default_venue: 'מגרש הדר יוסף', default_minutes: 60 };
   var details = { p1: { contact_name: 'מיכל לוי', contact_phone: '050-0000001', price: 140, notes: 'רגל שמאל חלשה, לעבוד על קבלה בסיבוב' } };
   var sessions = [], bookings = [];
-  function S(id, d, h, title, cap, venue) { var s = { id: id, title: title, starts_at: D(d, h), ends_at: D(d, h + 1), venue: venue || 'מגרש הדר יוסף', capacity: cap, status: 'scheduled', group_id: null, price: cap === 1 ? 250 : 120 }; sessions.push(s); return s; }
+  function S(id, d, h, title, cap, venue) { var s = { id: id, title: title, starts_at: D(d, h), ends_at: D(d, h + 1), venue: venue || 'מגרש הדר יוסף', capacity: cap, status: 'scheduled', group_id: null, price: cap === 1 ? 250 : 120, note: id === 's2' ? 'להגיע עם נעלי קטרגל ובקבוק מים' : '' }; sessions.push(s); return s; }
   // last 10 weeks: two group sessions a week + private ones; growth over time
   for (var w = 10; w >= 1; w--) {
     var size = Math.min(14, 6 + Math.round((10 - w) * 0.8));
@@ -158,8 +158,24 @@ export function demoBackend(mode: DemoMode) {
     { id: 'i1', kind: 'coaching_session_changed', title: 'נקבע אימון אישי', body: 'מאיה קבעה אימון ביום ' + new Date(D(3, 16)).toLocaleDateString('he-IL', { weekday: 'long' }) + ' ב-16:00', url: '#studio/coach/calendar', created_at: new Date(Date.now() - 30 * 6e4).toISOString(), read_at: null },
     { id: 'i2', kind: 'coaching_session_changed', title: 'נכנס מרשימת ההמתנה', body: 'אגם קיבל מקום בקבוצת חלוצים', url: '#studio/coach/calendar', created_at: D(-1, 18), read_at: D(-1, 19) },
   ];
+  var shareGames = false;
+  // payment reports: one waiting for the coach
+  var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
   function rpc(name, body) {
     switch (name) {
+      case 'studio_family_session_notes': return sessions.filter(function (x) { return x.note; }).map(function (x) { return { session_id: x.id, note: x.note }; });
+      case 'studio_set_session_note': sessions.forEach(function (x) { if (x.id === body.p_session) x.note = body.p_note; }); return bookings.filter(function (b) { return b.session_id === body.p_session && b.status === 'booked'; }).length;
+      case 'studio_family_game_setup': return { teams: [{ team_id: 't1', team_name: me.team, first_names: [me.first_name], games_ahead: teamEvents.filter(function (e) { return e.kind === 'match'; }).length }], coaches: [{ business_id: 'b1', business_name: biz.name, player_id: 'p1', first_name: me.first_name, share_games: shareGames }] };
+      case 'studio_set_share_games': shareGames = !!body.p_on; return null;
+      case 'import_team_matches': (body.p_games || []).forEach(function (g, k) { teamEvents.push({ kind: 'match', id: 'im' + Date.now() + k, player_id: 'p1', first_name: me.first_name, team_id: 't1', team_name: me.team, title: 'משחק מול ' + g.opponent, starts_at: g.starts_at, minutes: 90, venue: g.venue, canceled: false, absent: false, drivers: 0, free_seats: 0, needs: 0, seated: false, needs_ride: false }); }); return { added: (body.p_games || []).length, skipped: 0 };
+      case 'studio_trainee_games': return [{ id: 'tg1', player_id: 'p1', first_name: players[0].first_name, last_name: players[0].last_name, team_name: players[0].team, opponent: 'מכבי תל אביב', home: false, starts_at: D(4, 10), time_known: true, venue: 'אצטדיון וינטר', canceled: false },
+        { id: 'tg2', player_id: 'p7', first_name: players[6].first_name, last_name: players[6].last_name, team_name: players[6].team, opponent: 'הפועל חולון', home: true, starts_at: D(5, 11), time_known: true, venue: 'מגרש הדר יוסף', canceled: false }]
+        .filter(function (g) { return g.starts_at >= body.p_from && g.starts_at < body.p_to; });
+      case 'studio_family_pay_options': return [{ business_id: 'b1', business_name: biz.name, bit_phone: biz.pay_bit_phone || null, paybox_url: biz.pay_paybox_url || null, cash: biz.pay_cash, pending: payRep.filter(function (r) { return r.player_id === body.p_player && r.status === 'pending'; }) }];
+      case 'studio_report_payment': var rid = 'pr' + Date.now(); payRep.unshift({ id: rid, player_id: body.p_player, business_id: body.p_business, amount: body.p_amount, method: body.p_method, note: body.p_note || '', status: 'pending', reported_at: new Date().toISOString(), decided_at: null }); return rid;
+      case 'studio_withdraw_payment': payRep = payRep.filter(function (r) { return r.id !== body.p_report; }); return null;
+      case 'studio_pay_reports': return payRep.map(function (r) { var pp = players.find(function (x) { return x.player_id === r.player_id; }) || {}; return Object.assign({}, r, { first_name: pp.first_name, last_name: pp.last_name, reporter: 'מיכל לוי' }); });
+      case 'studio_decide_payment': var dr = payRep.find(function (r) { return r.id === body.p_report; }); dr.status = body.p_ok ? 'confirmed' : 'rejected'; dr.decided_at = new Date().toISOString(); if (body.p_ok) { dr.amount = body.p_amount || dr.amount; ledger.unshift({ id: 'nl' + Date.now(), business_id: 'b1', kind: 'income', category: 'lesson', amount: dr.amount, occurred_on: dr.reported_at.slice(0, 10), note: 'דיווח משפחה', player_id: dr.player_id, method: dr.method }); owed[dr.player_id] = (owed[dr.player_id] || 0) - Number(dr.amount); } return null;
       case 'mark_notifications_read': inboxRows.forEach(function (n) { if (!n.read_at) n.read_at = new Date().toISOString(); }); return null;
       case 'studio_my_reminders': return 0;
       case 'studio_messages': return msgs;
@@ -236,6 +252,7 @@ export function demoBackend(mode: DemoMode) {
     if (path.endsWith('/coaching_trainee_details')) {
       var tp = (q.get('player_id') || '').replace('eq.', '');
       if (method === 'POST') { details[body.player_id] = body; return null; }
+      if (method === 'PATCH' && details[tp]) Object.assign(details[tp], body);
       return details[tp] ? [details[tp]] : [];
     }
     if (path.endsWith('/coaching_sessions')) {

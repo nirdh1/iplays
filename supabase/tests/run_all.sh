@@ -82,4 +82,20 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261203100000_studio_admin_business.down.sql
 run supabase/migrations/20261203100000_studio_admin_business.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_overview.sql
+# the round trips above re-grant coaching_businesses columns without the pay_* ones: apply again first
+run supabase/migrations/20261203110000_studio_pay_reports.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_pay_reports.sql
+run supabase/rollback/20261203110000_studio_pay_reports.down.sql
+run supabase/migrations/20261203110000_studio_pay_reports.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_pay_reports.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_trainee_games.sql
+run supabase/rollback/20261203120000_studio_trainee_games.down.sql
+run supabase/migrations/20261203120000_studio_trainee_games.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_trainee_games.sql
+# the round trips above recreate coaching_packages (and its trigger is gone): apply again first
+run supabase/migrations/20261203130000_studio_coach_updates.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_updates.sql
+run supabase/rollback/20261203130000_studio_coach_updates.down.sql
+run supabase/migrations/20261203130000_studio_coach_updates.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_updates.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

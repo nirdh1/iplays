@@ -17,6 +17,7 @@ import { SessionRides } from './Rides';
 import { lateText, SlotPicker, usePolicies } from './Booking';
 import { PlayerDashboard } from './Dashboard';
 import { PlayerProfile } from './Profile';
+import { GamesCard } from './Games';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -252,6 +253,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                   </div>
                   <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
                   <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue} · {next.business_name}</span>
+                  {next.note && <span className="st-note"><b>מהמאמן:</b> {next.note}</span>}
                 </div>
                 <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
                   href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>
@@ -276,6 +278,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                   <span style={{ display: 'grid', flex: 1, minWidth: 140 }}>
                     <b style={{ fontSize: 16 }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
                     <span className="st-mut">{s.title} · {s.business_name}</span>
+                    {s.note && <span className="st-note"><b>מהמאמן:</b> {s.note}</span>}
                   </span>
                   <span className={left <= 0 ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{left <= 0 ? 'מלא' : `נשארו ${left}`}</span>
                   <BookButton s={s} onChanged={onChanged} waitPlace={waits.get(s.session_id + s.player_id)} />
@@ -394,6 +397,7 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
   const counts = { team: team.length, solo: sessions.filter((s) => s.is_booked).length };
   return (
     <div style={{ display: 'grid', gap: 12, maxWidth: 820 }}>
+      <GamesCard onChanged={onChanged} />
       <div className="st-seg" role="tablist" aria-label="סוג אימון">
         {([['all', 'הכל'], ['team', `קבוצה · ${counts.team}`], ['solo', `אישי · ${counts.solo}`]] as [Filter, string][]).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
@@ -425,6 +429,7 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
               <BookButton s={picked} onChanged={onChanged} label="ביטול" className="st-btn line" />
             </div>
             <span className="st-mut">{picked.venue} · {picked.business_name}</span>
+            {picked.note && <span className="st-note"><b>מהמאמן:</b> {picked.note}</span>}
             <b style={{ fontSize: 15 }}>טרמפים</b>
             <SessionRides sessionId={picked.session_id} kids={kidsOf(picked.session_id)} />
           </section>
@@ -442,6 +447,7 @@ function FamilyCalendar({ sessions, team, onChanged }: { sessions: OpenSession[]
                 <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} /> אישי · {x.s.business_name}</span>
                 <b>{x.s.title}{fixed.has(x.s.session_id + x.s.player_id) && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</b>
                 <span className="st-mut">{x.s.player_name.split(' ')[0]} · {x.s.venue}</span>
+                {x.s.note && <span className="st-note"><b>מהמאמן:</b> {x.s.note}</span>}
               </span>
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 {rideTag(x.s.session_id)}
