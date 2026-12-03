@@ -28,6 +28,7 @@ select step, file, ok from (values
   (24, 'iplays-studio-event-kinds.sql',                    exists (select 1 from pg_constraint where conname = 'studio_player_events_kind_check' and pg_get_constraintdef(oid) like '%private%')),
   (25, 'iplays-israel-timezone.sql (new, run it now)',          exists (select 1 from pg_db_role_setting r, unnest(r.setconfig) s
                                                   where r.setdatabase = (select oid from pg_database where datname = current_database())
-                                                    and s = 'TimeZone=Asia/Jerusalem'))
+                                                    and s = 'TimeZone=Asia/Jerusalem')),
+  (26, 'iplays-studio-admin-users.sql',             exists (select 1 from pg_proc where proname = 'studio_admin_user'))
 ) t(step, file, ok)
 order by ok, step;

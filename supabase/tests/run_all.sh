@@ -131,4 +131,8 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_israel_
 run supabase/rollback/20261203200000_israel_timezone.down.sql
 run supabase/migrations/20261203200000_israel_timezone.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_israel_timezone.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_users.sql
+run supabase/rollback/20261203210000_studio_admin_users.down.sql
+run supabase/migrations/20261203210000_studio_admin_users.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_users.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

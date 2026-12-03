@@ -148,6 +148,8 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
   const showCoach = current !== 'coach' && !!roles?.business;
   const showFamily = current !== 'family' && !!roles?.family;
   const offerCoach = current === 'family' && roles && !roles.coach;
+  // a coach with no player profile yet (for example signed up as a coach by mistake): open one
+  const offerFamily = current === 'coach' && roles && !roles.family;
   const clubs = (roles?.clubs ?? []).filter((c) => !(current === 'club' && c.id === clubId));
   const go = (hash: string, w?: Workspace) => {
     if (w) rememberWorkspace(w);
@@ -165,6 +167,7 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
         <button type="button" onClick={() => go('me')}>הפרטים שלי</button>
         <button type="button" onClick={() => go('feedback')}>צור קשר · דיווח על תקלה</button>
         <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? 'יציאה מההדגמה' : 'יציאה'}</button>
+        {offerFamily && <button type="button" onClick={() => go('studio/family', 'family')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם שחקן או הורה · פתיחת פרופיל שחקן</button>}
         {offerCoach && <button type="button" onClick={() => go('studio/coach', 'coach')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם מאמן · פתיחת עסק</button>}
         <button type="button" onClick={onClose} style={{ color: '#4a5170' }}>סגירה</button>
       </div>
