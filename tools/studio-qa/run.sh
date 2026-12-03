@@ -19,6 +19,7 @@ cd tools/studio-qa
 reseed; node crawl.cjs
 reseed; node flows.cjs
 reseed; node flows2.cjs
+reseed; QA_SHOTS=$ROOT/docs/studio-screens/auth node flows-auth.cjs
 reseed; node flows-pay.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/games node flows-games.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/updates node flows-updates.cjs
@@ -28,5 +29,4 @@ reseed; QA_SHOTS=$ROOT/docs/studio-screens/calendar node flows-calendar.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/staff node flows-staff.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/public node flows-public.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/admin node flows-admin.cjs
-reseed; QA_SHOTS=$ROOT/docs/studio-screens/auth node flows-auth.cjs
 reseed; node overflow.cjs
