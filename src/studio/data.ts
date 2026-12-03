@@ -579,10 +579,16 @@ export const familyPlanSummaries = () =>
   must<{ session_id: string; title: string; goal: string }[]>(db().rpc('studio_family_plan_summaries')).catch(() => []);
 
 /* ------------------------------------------------------------ calendar board */
-export type EventKind = 'training' | 'game' | 'fitness' | 'other';
+/** 'training' and 'fitness' are older kinds: shown as אימון אישי and אחר, never offered. */
+export type EventKind = 'team' | 'private' | 'game' | 'other' | 'training' | 'fitness';
 export const EVENT_KINDS: { id: EventKind; label: string }[] = [
-  { id: 'training', label: 'אימון' }, { id: 'game', label: 'משחק' }, { id: 'fitness', label: 'כושר' }, { id: 'other', label: 'אחר' },
+  { id: 'team', label: 'אימון קבוצה' }, { id: 'private', label: 'אימון אישי' }, { id: 'game', label: 'משחק' }, { id: 'other', label: 'אחר' },
 ];
+/** The colour and icon family of a calendar item, the same across the app. */
+export type Tone = 'team' | 'solo' | 'game' | 'other';
+export const toneOf = (k: EventKind): Tone => (k === 'team' ? 'team' : k === 'private' || k === 'training' ? 'solo' : k === 'game' ? 'game' : 'other');
+export const offeredKind = (k: EventKind): EventKind => (k === 'training' ? 'private' : k === 'fitness' ? 'other' : k);
+export const kindLabel = (k: EventKind) => EVENT_KINDS.find((x) => x.id === offeredKind(k))?.label ?? '';
 /** The player's own calendar items (extra training, gym, a game with friends). Family only. */
 export type PlayerEvent = {
   id: string; player_id: string; first_name: string; kind: EventKind; title: string;

@@ -401,7 +401,9 @@
 .st-tg-ev { position: absolute; z-index: 1; display: flex; flex-direction: column; gap: 1px; overflow: hidden; text-align: start; padding: 3px 6px;
   border: 1px solid var(--st-line-2); border-inline-start: 3px solid var(--st-vio); border-radius: 8px; background: #241a4d; color: var(--st-ink); cursor: pointer; font: inherit; }
 .st-tg-ev.team { border-inline-start-color: var(--st-sky); background: #0f2e45; }
-.st-tg-ev.own { border-inline-start-color: var(--st-gold); background: #3a2f12; }
+.st-tg-ev.own, .st-tg-ev.game { border-inline-start-color: var(--st-gold); background: #3a2f12; }
+.st-tg-ev.other { border-inline-start-color: var(--st-mut); background: #1c2238; }
+.st-tg-ev.mine { border-style: dashed; border-inline-start-style: solid; }
 .st-tg-ev.off { opacity: .55; text-decoration: line-through; }
 .st-tg-ev .st-num { font-size: 12px; font-weight: 700; color: var(--st-on-dark); }
 .st-tg-ev b { font-size: 13px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -411,7 +413,12 @@
   .st-tg-ev { padding: 2px 4px; }
   .st-tg-ev b { font-size: 12px; }
 }
-.st-kind.own { background: var(--st-gold-soft); color: var(--st-gold); }
+.st-kind.own, .st-kind.game { background: var(--st-gold-soft); color: var(--st-gold); }
+.st-kind.other { background: rgba(142, 151, 189, .16); color: #c5cbe6; }
+.st-kind.mine { background: transparent; color: var(--st-on-dark); border: 1px dashed var(--st-line-2); }
+.st-ev.game { border-inline-start-color: var(--st-gold); }
+.st-ev.other { border-inline-start-color: var(--st-mut); }
+.st-ev.mine { border-style: dashed; border-inline-start-style: solid; }
 .st-tg-sheet { background: var(--st-card-solid); color: var(--st-ink); border: 1px solid var(--st-line); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0;
   padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); display: grid; gap: 10px; max-height: 88dvh; overflow: auto; align-content: start; }
 @media (min-width: 1024px) { .st-menu .st-tg-sheet { border-radius: 22px; } }

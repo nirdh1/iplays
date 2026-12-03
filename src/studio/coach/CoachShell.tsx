@@ -447,7 +447,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
                 sub: [`${wb(s.id)}/${s.capacity}`, s.venue, coachName(s.coach_user_id)].filter(Boolean).join(' · '),
               })),
               ...week.games.map((g) => ({
-                id: 'g' + g.id + g.player_id, at: g.starts_at, title: `משחק · ${g.first_name}`, kind: 'team' as const, cancelled: g.canceled,
+                id: 'g' + g.id + g.player_id, at: g.starts_at, title: `משחק · ${g.first_name}`, kind: 'game' as const, cancelled: g.canceled,
                 sub: `מול ${g.opponent} · ${g.team_name}${g.time_known ? '' : ' · שעה לא ידועה'}`,
               })),
               ...week.club.map((c) => ({
