@@ -1,5 +1,13 @@
 # iplays — Brand Style Guide
 
+> **Current brand (2026-12): "Pro Night".** The studio (coaches and families) and the shared screens
+> (sign-in, sign-up, splash, my details, contact) use the Pro Night palette and the logo in
+> `src/components/Logo.tsx`: a violet-to-cyan square with an italic "i" and the word **iPlays**.
+> Tokens: `src/studio/studio.css` (`--st-*`); background `#070b18`, violet `#8a5cff`, cyan `#3ec5ff`,
+> gold `#ffc53d` (personal bests only), red `#ff5a6a`; Rubik for text, Barlow Condensed for figures.
+> Shared V1 screens get the palette from `src/theme/pro-night.css` (`.st-skin`).
+> The rest of this file describes the original V1 look, still used by the team and club screens.
+
 **iplays** · המשחק שלהם. העולם שלך.
 
 A premium, Hebrew‑first (RTL) youth sports platform for parents. The brand should feel

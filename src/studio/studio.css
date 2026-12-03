@@ -365,11 +365,12 @@
 .st-pick-q { min-height: 44px; border-radius: 12px; border: 1px solid var(--st-line-2); background: rgba(255, 255, 255, .05); color: var(--st-ink); padding: 0 12px; font: inherit; font-size: 16px; }
 .st .st-pick, .st-menu .sheet button.st-pick { display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid var(--st-line); background: rgba(255, 255, 255, .03); border-radius: 12px; padding: 8px 10px; cursor: pointer; color: inherit; font: inherit; }
 .st .st-pick:hover { background: rgba(255, 255, 255, .07); }
-.os.os-embed { min-height: 0; background: transparent; border-radius: 14px;
+.os.os-embed { min-height: 0; background: transparent; border-radius: 14px; font-family: Rubik, Heebo, system-ui, sans-serif;
   --os-bg: transparent; --os-surface-lowest: rgba(0, 0, 0, .25); --os-surface-low: rgba(255, 255, 255, .03); --os-surface: rgba(255, 255, 255, .05);
   --os-surface-high: rgba(255, 255, 255, .08); --os-surface-highest: rgba(255, 255, 255, .12); --os-text: var(--st-ink); --os-text-2: var(--st-mut);
   --os-primary: #a98bff; --os-primary-dim: #8a5cff; --os-on-primary: #10072a; --os-secondary: #7bd0ff; --os-outline-2: var(--st-line-2); }
 .os.os-thumb { border-radius: 8px; overflow: hidden; }
+.os.os-embed :is(button, input, select, textarea), .os.os-embed svg text { font-family: inherit; }
 .os.os-thumb svg { display: block; width: 100%; height: auto; }
 .st-seg a { flex: 1; display: grid; place-items: center; border-radius: 10px; min-height: 42px; font-size: 14px; font-weight: 600; color: var(--st-on-dark); text-decoration: none; }
 .st-seg a.on { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 700; }

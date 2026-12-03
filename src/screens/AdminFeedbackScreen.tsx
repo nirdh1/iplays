@@ -55,7 +55,7 @@ function FeedbackCard({ f, onSaved }: { f: AdminFeedback; onSaved: () => void })
           {f.contact_email && (
             <>
               {' · '}
-              <a href={`mailto:${f.contact_email}?subject=${encodeURIComponent(`iplays · ${kindLabel[f.kind]}`)}`} dir="ltr">
+              <a href={`mailto:${f.contact_email}?subject=${encodeURIComponent(`iPlays · ${kindLabel[f.kind]}`)}`} dir="ltr">
                 {f.contact_email}
               </a>
             </>

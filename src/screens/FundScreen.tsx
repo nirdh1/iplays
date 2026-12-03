@@ -203,7 +203,7 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
 
           <p className="ip-footnote">
             {data.treasurers.length ? `מנהלים את הקופה: ${data.treasurers.map(nameOf).join(', ')}. ` : ''}
-            הסכומים וההוצאות גלויים לכל ההורים בקבוצה. כל הורה רואה רק את התשלומים של הילדים שלו. הכסף לא עובר דרך iplays.
+            הסכומים וההוצאות גלויים לכל ההורים בקבוצה. כל הורה רואה רק את התשלומים של הילדים שלו. הכסף לא עובר דרך iPlays.
           </p>
         </>
       )}

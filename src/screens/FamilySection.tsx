@@ -97,7 +97,7 @@ function InviteLinkBox({ code, text, phone = '' }: { code: string; text: string;
           </a>
         )}
         {canShare && (
-          <Button variant="ghost" onClick={() => void navigator.share({ title: 'iplays', text: message }).catch(() => undefined)}>
+          <Button variant="ghost" onClick={() => void navigator.share({ title: 'iPlays', text: message }).catch(() => undefined)}>
             שיתוף…
           </Button>
         )}
@@ -163,7 +163,7 @@ function InviteSheet({
           <p>
             ההזמנה מוכנה. שלחו את הקישור ל{kinship.trim() || (relation === 'parent' ? 'הורה השני' : 'בן המשפחה')}.
           </p>
-          <InviteLinkBox code={code} phone={phone} text={`הוזמנת להצטרף ב-iplays${names.length ? ` ל${names.join(' ול')}` : ''}:`} />
+          <InviteLinkBox code={code} phone={phone} text={`הוזמנת להצטרף ב-iPlays${names.length ? ` ל${names.join(' ול')}` : ''}:`} />
           <Button variant="secondary" onClick={onClose}>
             סיום
           </Button>
@@ -419,7 +419,7 @@ export function FamilyMembersSection() {
             </p>
             <InviteLinkBox
               code={sending.code}
-              text={`הוזמנת להצטרף ב-iplays ל${sending.player_ids.map(kidName).filter(Boolean).join(' ול')}:`}
+              text={`הוזמנת להצטרף ב-iPlays ל${sending.player_ids.map(kidName).filter(Boolean).join(' ול')}:`}
             />
           </div>
         )}

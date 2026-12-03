@@ -695,7 +695,7 @@ function NutritionTab({ playerId, name, nutrition, onChanged }: { playerId: stri
       </ul>
       {allergies.length > 0 && <p className="ip-footnote">בכל המלצה, התאימו לרגישויות של {name}: {allergies.join(', ')}.</p>}
       <p className="ip-footnote">
-        אלה המלצות כלליות לילדים פעילים, לא תפריט ולא דיאטה. iplays לא בונה דיאטות הרזיה, הגבלות קלוריות או תוכניות רפואיות לילדים. לאלרגיה, למצב רפואי או לשאלות על משקל וגדילה פנו לרופא/ת הילדים או לדיאטנית קלינית.
+        אלה המלצות כלליות לילדים פעילים, לא תפריט ולא דיאטה. iPlays לא בונה דיאטות הרזיה, הגבלות קלוריות או תוכניות רפואיות לילדים. לאלרגיה, למצב רפואי או לשאלות על משקל וגדילה פנו לרופא/ת הילדים או לדיאטנית קלינית.
       </p>
       <NutritionSheet open={open} playerId={playerId} name={name} initial={v} onClose={() => setOpen(false)} onSaved={onChanged} />
     </>

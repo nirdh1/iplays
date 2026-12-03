@@ -284,8 +284,8 @@ function AppGate() {
     if (osRoute) return <OsOffNotice />;
     if (needsOnboarding || onboarding) {
       return (
-        <div className="ip-app">
-          <OnboardingScreen skipTeamStep={openRoute || STUDIO_OPEN} onDone={() => setOnboarding(false)} />
+        <div className={STUDIO_OPEN ? 'ip-app st-skin' : 'ip-app'}>
+          <OnboardingScreen skipTeamStep={openRoute || STUDIO_OPEN} studio={STUDIO_OPEN} onDone={() => setOnboarding(false)} />
         </div>
       );
     }

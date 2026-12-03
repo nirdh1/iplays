@@ -15,14 +15,20 @@ import { joinError, markOnboarded, PARENT_DECLARATION, setShirtNumber } from '..
 
 type Step = 'name' | 'choose' | 'join' | 'create' | 'created' | 'child' | 'done';
 
-/** skipTeamStep: the user opened a shared team page or the search, so only the name is asked. */
-export function OnboardingScreen({ onDone, skipTeamStep = false }: { onDone: () => void; skipTeamStep?: boolean }) {
+/**
+ * skipTeamStep: the user opened a shared team page or the search, so only the name is asked.
+ * studio: the account goes on to the studio, which asks "coach or family" itself. The name step
+ * then asks only the name; the older account-type choice (parent / player / club) stays one tap
+ * away for clubs.
+ */
+export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false }: { onDone: () => void; skipTeamStep?: boolean; studio?: boolean }) {
   const { session, profile, teams, refresh, signOut } = useAuth();
   const userId = session!.user.id;
   const pending = readPendingInvite();
   const [step, setStep] = useState<Step>(!profile?.full_name ? 'name' : teams.length ? 'child' : pending ? 'join' : 'choose');
   const [name, setName] = useState(profile?.full_name ?? '');
   const [kinds, setKinds] = useState<AccountType[]>(profile?.account_types?.length ? profile.account_types : ['parent']);
+  const [showKinds, setShowKinds] = useState(!studio);
   const toggleKind = (k: AccountType) =>
     setKinds((cur) => (cur.includes(k) ? (cur.length > 1 ? cur.filter((x) => x !== k) : cur) : [...cur, k]));
   const [code, setCode] = useState(pending ?? '');
@@ -76,7 +82,7 @@ export function OnboardingScreen({ onDone, skipTeamStep = false }: { onDone: () 
     run(async () => {
       await updateMyName(userId, name);
       // before the account-types migration the column is missing; the choice then simply isn't saved
-      await updateMyAccountTypes(userId, kinds).catch(() => undefined);
+      if (showKinds) await updateMyAccountTypes(userId, kinds).catch(() => undefined);
       if (!kinds.includes('parent') && kinds.includes('player') && !pending) {
         // a player: find yourself in a roster and say "this is me"
         markOnboarded();
@@ -168,15 +174,20 @@ export function OnboardingScreen({ onDone, skipTeamStep = false }: { onDone: () 
       {step === 'name' && (
         <form className="ip-form" onSubmit={submitName}>
           <h1>נעים להכיר!</h1>
-          <p className="ip-muted">איך לקרוא לך? השם יופיע להורים ולמאמנים בקבוצה.</p>
+          <p className="ip-muted">{studio ? 'איך לקרוא לך? השם יופיע למאמן ולמשפחות.' : 'איך לקרוא לך? השם יופיע להורים ולמאמנים בקבוצה.'}</p>
           <Field label="שם מלא">
             <input id="ob-name" className="ip-input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="לדוגמה: רונית לוי" required />
           </Field>
-          <AccountTypePicker value={kinds} onToggle={toggleKind} />
+          {showKinds && <AccountTypePicker value={kinds} onToggle={toggleKind} />}
           <Err error={error} />
           <Button type="submit" variant="primary" block disabled={busy || name.trim().length < 2}>
             המשך
           </Button>
+          {!showKinds && (
+            <button type="button" className="ip-link ip-center-self" onClick={() => setShowKinds(true)}>
+              נרשמים בשם מועדון?
+            </button>
+          )}
         </form>
       )}
 
@@ -379,11 +390,11 @@ export function OnboardingScreen({ onDone, skipTeamStep = false }: { onDone: () 
       )}
 
       {busy && <p className="ip-footnote ip-center">רגע…</p>}
-      <Card className="ip-onboard-note" padded>
+      {!studio && <Card className="ip-onboard-note" padded>
         <p className="ip-footnote">
-          iplays שומרת רק את מה שצריך כדי לנהל את הקבוצה. בחיפוש מופיעים רק שם, שנתון, קבוצה ומועדון. כל השאר גלוי לאנשי הקבוצה בלבד.
+          iPlays שומרת רק את מה שצריך כדי לנהל את הקבוצה. בחיפוש מופיעים רק שם, שנתון, קבוצה ומועדון. כל השאר גלוי לאנשי הקבוצה בלבד.
         </p>
-      </Card>
+      </Card>}
     </div>
   );
 }
