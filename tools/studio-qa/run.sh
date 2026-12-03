@@ -27,4 +27,5 @@ reseed; QA_SHOTS=$ROOT/docs/studio-screens/plans node flows-plans.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/calendar node flows-calendar.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/staff node flows-staff.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/public node flows-public.cjs
+reseed; QA_SHOTS=$ROOT/docs/studio-screens/admin node flows-admin.cjs
 reseed; node overflow.cjs

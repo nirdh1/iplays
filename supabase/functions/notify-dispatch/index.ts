@@ -7,15 +7,24 @@
 //
 // Secrets (Supabase → Edge Functions → Secrets), never in the app:
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:...)
+//   DISPATCH_SECRET (random, the same value the pg_cron job sends as Bearer; optional)
 //   SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 // The service role key stays inside this function; the web app never uses it.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import webpush from 'npm:web-push@3.6.7';
 
-const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+// secrets pasted from a clipboard often carry a trailing newline or spaces: ignore them
+const env = (name: string) => (Deno.env.get(name) ?? '').trim();
+const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
   auth: { persistSession: false },
 });
-webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT')!, Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!);
+// a bad or missing VAPID secret answers 500 with the reason, instead of crashing the worker
+let vapidError = '';
+try {
+  webpush.setVapidDetails(env('VAPID_SUBJECT'), env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
+} catch (e) {
+  vapidError = `VAPID secrets: ${(e as Error).message}`;
+}
 
 interface Job {
   id: string;
@@ -30,9 +39,14 @@ interface Job {
 Deno.serve(async (req) => {
   // only the scheduler (or an admin with the service key) may run it
   const auth = req.headers.get('Authorization') ?? '';
-  if (auth !== `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`) {
+  // DISPATCH_SECRET: a random string kept both here (function secret) and in the database vault
+  // for the scheduler. Simpler than the service role key, whose format differs between projects.
+  const token = auth.trim().replace(/^Bearer\s+/i, '');
+  const allowed = [env('DISPATCH_SECRET'), env('SUPABASE_SERVICE_ROLE_KEY')].filter(Boolean);
+  if (!token || !allowed.includes(token)) {
     return new Response('forbidden', { status: 403 });
   }
+  if (vapidError) return Response.json({ error: vapidError }, { status: 500 });
 
   const { data: jobs, error } = await db.rpc('claim_notifications', { p_limit: 100 });
   if (error) return Response.json({ error: error.message }, { status: 500 });

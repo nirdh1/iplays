@@ -7,7 +7,7 @@
  */
 import { supabase } from './supabase';
 
-const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
+const VAPID = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined)?.trim() || undefined;
 
 export type PushState = 'unsupported' | 'not-configured' | 'denied' | 'off' | 'on';
 

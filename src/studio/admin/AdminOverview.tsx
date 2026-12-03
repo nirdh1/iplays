@@ -4,6 +4,7 @@ import { money } from '../data';
 import { supabase } from '../../lib/supabase';
 import { isPlatformAdmin } from '../../lib/ifaApi';
 import { WorkspaceMenu } from '../StudioApp';
+import { UserCard, UserSearch } from './AdminUsers';
 
 /**
  * Platform admin overview for the studio (#studio/admin). Data: studio_admin_overview()
@@ -45,8 +46,9 @@ export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
-  const active = tab === 'coach' ? 'coaches' : nav.some((n) => n.id === tab) ? tab : 'overview';
+  const active = tab === 'coach' ? 'coaches' : tab === 'user' ? 'users' : nav.some((n) => n.id === tab) ? tab : 'overview';
   const coachId = tab === 'coach' && param ? param : null;
+  const userId = tab === 'user' && param ? param : null;
 
   useEffect(() => {
     void isPlatformAdmin().then(setAllowed).catch(() => setAllowed(false));
@@ -66,6 +68,14 @@ export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
     };
   }, [allowed, days]);
 
+  if (userId && allowed) {
+    return (
+      <Shell title="משתמש" subtitle="ניהול iPlays" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active="users" base="studio/admin" dark>
+        <UserCard id={userId} />
+        {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
+      </Shell>
+    );
+  }
   if (coachId && allowed) {
     return (
       <Shell title="כרטיס עסק" subtitle="ניהול iPlays · צפייה בלבד" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active="coaches" base="studio/admin" dark>
@@ -227,24 +237,7 @@ export function Users({ d }: { d: AdminOverviewData }) {
         <Kpi label="בלי תפקיד עדיין" value={n(d.users.no_role)} sub="נרשמו ולא המשיכו" />
         <Kpi label="פעילים בחודש" value={n(d.users.active_30d)} />
       </div>
-      <section className="st-card">
-        <h2 style={{ margin: '0 0 4px' }}>50 הנרשמים האחרונים</h2>
-        {d.recent_users.map((u) => (
-          <div key={u.id} className="st-row">
-            <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
-              <b>{u.name || 'ללא שם'}</b>
-              <span className="st-mut" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{u.email ?? ''}</span>
-              <span className="st-k">נרשם {dateText(u.created_at)} · נראה {u.last_seen ? agoText(u.last_seen) : 'אף פעם'}</span>
-            </span>
-            <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-              {u.is_coach && <span className="st-tag">מאמן</span>}
-              {u.kids > 0 && <span className="st-tag sky">הורה · {u.kids}</span>}
-              {u.is_player && <span className="st-tag gold">שחקן</span>}
-              {!u.is_coach && !u.kids && !u.is_player && <span className="st-tag muted">ללא תפקיד</span>}
-            </span>
-          </div>
-        ))}
-      </section>
+      <UserSearch />
     </>
   );
 }
