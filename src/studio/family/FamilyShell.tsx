@@ -428,7 +428,7 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} aria-label="מקרא צבעים">
         <span className="st-kind team"><Icon name="shield" size={13} /> אימון קבוצה</span>
         <span className="st-kind solo"><Icon name="whistle" size={13} /> אימון אישי</span>
-        <span className="st-kind game"><Icon name="ball" size={13} /> משחק</span>
+        <span className="st-kind game"><Icon name="trophy" size={13} /> משחק</span>
         <span className="st-kind other"><Icon name="star" size={13} /> אחר</span>
         <span className="st-kind mine">מסגרת מקווקוות: הוספתם בעצמכם</span>
       </div>
@@ -474,7 +474,7 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
             <button key={'o' + x.o.id} type="button" className={`st-card st-ev ${toneOf(x.o.kind)} mine`} style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'start', color: 'inherit', font: 'inherit', cursor: 'pointer' }} onClick={() => setPick('o' + x.o.id)}>
               <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(x.o.starts_at)}</b>
               <span style={{ flex: 1, display: 'grid', gap: 3 }}>
-                <span className={`st-kind ${toneOf(x.o.kind)}`} style={{ justifySelf: 'start' }}><Icon name={({ team: 'shield', solo: 'whistle', game: 'ball', other: 'star' } as const)[toneOf(x.o.kind)]} size={13} /> {kindLabel(x.o.kind)} · שלי</span>
+                <span className={`st-kind ${toneOf(x.o.kind)}`} style={{ justifySelf: 'start' }}><Icon name={({ team: 'shield', solo: 'whistle', game: 'trophy', other: 'star' } as const)[toneOf(x.o.kind)]} size={13} /> {kindLabel(x.o.kind)} · שלי</span>
                 <b>{x.o.title}</b>
                 <span className="st-mut">{[x.o.first_name, x.o.venue].filter(Boolean).join(' · ')}</span>
               </span>
@@ -533,7 +533,7 @@ function TeamRow({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
     <div className={`st-card st-ev ${e.kind === 'match' ? 'game' : 'team'}${e.canceled ? ' off' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
       <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(e.starts_at)}</b>
       <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
-        <span className={`st-kind ${e.kind === 'match' ? 'game' : 'team'}`} style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'ball' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'} · {e.team_name}</span>
+        <span className={`st-kind ${e.kind === 'match' ? 'game' : 'team'}`} style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'trophy' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'} · {e.team_name}</span>
         <b>{e.title}</b>
         <span className="st-mut">{[e.first_name, e.venue, e.drivers ? `${e.drivers} טרמפים` : e.needs ? `${e.needs} מחפשים טרמפ` : ''].filter(Boolean).join(' · ')}</span>
       </span>
@@ -576,7 +576,7 @@ function TeamHero({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
         <div style={{ display: 'grid', gap: 6 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <span className="st-kind team" style={{ background: 'rgba(0,0,0,.3)', color: '#9fe3ff' }}><Icon name={e.kind === 'match' ? 'ball' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'}</span>
+            <span className="st-kind team" style={{ background: 'rgba(0,0,0,.3)', color: '#9fe3ff' }}><Icon name={e.kind === 'match' ? 'trophy' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'}</span>
             <span className="st-tag sky">{whenLabel(e.starts_at)}</span>
           </div>
           <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(e.starts_at)}</span> · {e.title}</b>
