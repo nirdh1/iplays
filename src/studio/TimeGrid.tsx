@@ -4,12 +4,12 @@ import { addDays, fmtTime, sameDay, startOfWeek } from './data';
 
 export type GridItem = {
   id: string; at: string; end?: string; title: string; sub?: string;
-  /** colour and icon: team (sky, shield), solo (violet, whistle), game (gold, ball), other (grey, star), own (gold, a club's session) */
+  /** colour and icon: team (sky, shield), solo (violet, whistle), game (gold, trophy), other (grey, star), own (gold, a club's session) */
   kind: 'solo' | 'team' | 'game' | 'other' | 'own'; fixed?: boolean; cancelled?: boolean; badge?: string;
   /** the family added it themselves: dashed frame */
   mine?: boolean;
 };
-const kindIcon = { solo: 'whistle', team: 'shield', game: 'ball', other: 'star', own: 'whistle' } as const;
+const kindIcon = { solo: 'whistle', team: 'shield', game: 'trophy', other: 'star', own: 'whistle' } as const;
 
 const HOUR = 48; // px per hour
 const SLOT = 30; // minutes per tap target
