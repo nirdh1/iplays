@@ -27,7 +27,8 @@ const smsEnabled = import.meta.env.VITE_ENABLE_SMS === 'true';
 
 type Method = 'phone' | 'email';
 
-export function AuthScreen() {
+/** invite: sign-in started from a coach's invite ("המשך לאישור ההזמנה"); the app returns to it afterwards. */
+export function AuthScreen({ invite: coachInvite }: { invite?: { coach: string; onBack: () => void } } = {}) {
   const { linkError } = useAuth();
   const [method, setMethod] = useState<Method>(smsEnabled && !rememberedEmail() ? 'phone' : 'email');
   const [known, setKnown] = useState<string | null>(rememberedEmail);
@@ -99,7 +100,11 @@ export function AuthScreen() {
       <div className="ip-auth-hero">
         <Logo height={44} tone="white" />
         <p className="ip-auth-tagline">המשחק שלהם. העולם שלך.</p>
-        {invite && (
+        {coachInvite ? (
+          <p className="ip-auth-invite">
+            <Icon name="whistle" size={18} /> כניסה כדי לאשר את ההזמנה של {coachInvite.coach}. אחרי הכניסה תחזרו להזמנה.
+          </p>
+        ) : invite && (
           <p className="ip-auth-invite">
             <Icon name="team" size={18} /> הוזמנתם להצטרף לקבוצה. התחברו כדי להמשיך.
           </p>
@@ -263,13 +268,19 @@ export function AuthScreen() {
         )}
       </div>
 
-      <div className="ip-auth-demo-row">
-        <span>רק רוצים להציץ? הדגמה עם נתונים בדויים:</span>
-        <div>
-          <button type="button" onClick={() => startStudioDemo('coach')}>איך זה נראה למאמן</button>
-          <button type="button" onClick={() => startStudioDemo('player')}>איך זה נראה לשחקן</button>
+      {coachInvite ? (
+        <div className="ip-auth-demo-row">
+          <button type="button" onClick={coachInvite.onBack}>חזרה להזמנה</button>
         </div>
-      </div>
+      ) : (
+        <div className="ip-auth-demo-row">
+          <span>רק רוצים להציץ? הדגמה עם נתונים בדויים:</span>
+          <div>
+            <button type="button" onClick={() => startStudioDemo('coach')}>איך זה נראה למאמן</button>
+            <button type="button" onClick={() => startStudioDemo('player')}>איך זה נראה לשחקן</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

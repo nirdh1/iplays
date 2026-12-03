@@ -423,3 +423,43 @@
   padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); display: grid; gap: 10px; max-height: 88dvh; overflow: auto; align-content: start; }
 @media (min-width: 1024px) { .st-menu .st-tg-sheet { border-radius: 22px; } }
 .st-tg-sheet form.st-form { background: transparent !important; padding: 0 !important; margin: 0 !important; }
+
+/* ------------------------------------------------------------ invite link before sign-in (InviteLanding) */
+.st-invite { gap: 16px; }
+.st-invite-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.st-invite-brand span { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--st-vio), var(--st-sky)); display: grid; place-items: center;
+  font-weight: 900; font-style: italic; font-size: 19px; color: #fff; }
+.st-invite-brand b { font-size: 19px; }
+.st-invite-grid { display: grid; gap: 14px; align-items: start; }
+.st-invite-card { display: grid; gap: 14px; padding: 20px; }
+.st-invite-card h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
+.st-invite-card .who { display: flex; align-items: center; gap: 14px; }
+.st-invite-card .who small { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.st-av.lg { width: 58px; height: 58px; border-radius: 18px; font-size: 20px; cursor: default; }
+.st-invite-card .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-invite-card .lead { margin: 0; font-size: 15px; color: var(--st-on-dark); }
+.st-invite-card .cta { display: grid; gap: 8px; }
+.st-invite-card .cta small { font-size: 13px; text-align: center; }
+.st-invite-card p { margin: 0; }
+.st-invite-card a.st-btn { color: var(--st-ink); text-decoration: none; }
+.st-invite-gets ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.st-invite-gets li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.st-invite-gets li svg { color: var(--st-sky); flex: none; margin-top: 1px; }
+@media (min-width: 900px) {
+  .st-flow.st-invite { max-width: 980px; }
+  /* the action sits inside the invite card, next to the details it confirms */
+  .st-invite-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+  .st-invite-card .cta { justify-items: start; }
+  .st-invite-card .cta .st-btn.big { width: auto; min-width: 280px; }
+  .st-invite-card .cta small { text-align: start; }
+}
+/* signed-in join: on wide screens the action follows the card it confirms, not the bottom of the page */
+@media (min-width: 760px) {
+  .st-join .fill { display: none; }
+  .st-join .st-btn.big { max-width: 420px; align-self: flex-start; }
+  .st-join .st-btn.plain { align-self: flex-start; }
+}
+.st.st-joinpage { flex-direction: column; }
+.st-join-head { padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px 0; max-width: 520px; margin: 0 auto; width: 100%; }
+@media (min-width: 760px) { .st-join-head { max-width: 640px; padding-inline: 24px; } }
+@media (min-width: 1024px) { .st-join-head { padding-top: 32px; } }
