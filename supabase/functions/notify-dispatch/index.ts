@@ -7,6 +7,7 @@
 //
 // Secrets (Supabase → Edge Functions → Secrets), never in the app:
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:...)
+//   DISPATCH_SECRET (random, the same value the pg_cron job sends as Bearer; optional)
 //   SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 // The service role key stays inside this function; the web app never uses it.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
@@ -38,7 +39,11 @@ interface Job {
 Deno.serve(async (req) => {
   // only the scheduler (or an admin with the service key) may run it
   const auth = req.headers.get('Authorization') ?? '';
-  if (auth.trim() !== `Bearer ${env('SUPABASE_SERVICE_ROLE_KEY')}`) {
+  // DISPATCH_SECRET: a random string kept both here (function secret) and in the database vault
+  // for the scheduler. Simpler than the service role key, whose format differs between projects.
+  const token = auth.trim().replace(/^Bearer\s+/i, '');
+  const allowed = [env('DISPATCH_SECRET'), env('SUPABASE_SERVICE_ROLE_KEY')].filter(Boolean);
+  if (!token || !allowed.includes(token)) {
     return new Response('forbidden', { status: 403 });
   }
   if (vapidError) return Response.json({ error: vapidError }, { status: 500 });
