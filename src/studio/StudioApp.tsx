@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { lastWorkspace, readStudioHash, rememberWorkspace, type Workspace } from './access';
 import { CoachShell } from './coach/CoachShell';
@@ -10,6 +10,9 @@ import { initialsOf } from './ui';
 import { endStudioDemo, studioDemo } from '../lib/supabase';
 import { myBusinesses, myChildren, myClubs, type Club } from './data';
 import { ClubShell, StaffJoin } from './coach/ClubShell';
+import { MyDetailsScreen } from '../screens/MyDetailsScreen';
+import { FeedbackScreen } from '../screens/FeedbackScreen';
+import { Logo } from '../components/Logo';
 import './studio.css';
 
 /**
@@ -55,6 +58,9 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
     // #studio/club/<id>/<tab>/<param>: a club where the coach is on the staff; #studio/staff/<token>: join one
     : route.ws === 'club' ? <ClubShell clubId={route.tab} tab={route.param} param={route.sub} />
     : route.ws === 'staff' ? <StaffJoin token={route.tab} />
+    // own details and contact: the shared screens, in the studio's look and without the team app's frame
+    : route.ws === 'me' ? <SharedPage><MyDetailsScreen studio onBack={leaveSharedPage} /></SharedPage>
+    : route.ws === 'feedback' ? <SharedPage><FeedbackScreen onBack={leaveSharedPage} /></SharedPage>
     : <Welcome />;
   if (!studioDemo) return page;
   return (
@@ -63,6 +69,20 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
       {page}
     </>
   );
+}
+
+/** A screen shared with the team app (own details, contact), shown in the studio palette. */
+function SharedPage({ children }: { children: ReactNode }) {
+  return (
+    <div className="st-skin" dir="rtl">
+      <div className="ip-app" style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 16px 32px', background: 'transparent' }}>{children}</div>
+    </div>
+  );
+}
+/** Back to the studio screen the menu was opened from (or the workspace, when opened from a link). */
+function leaveSharedPage() {
+  if (window.history.length > 1) window.history.back();
+  else window.location.hash = 'studio';
 }
 
 /** Shown on every studio screen while the demo runs: invented data, nothing saved. */
@@ -93,8 +113,7 @@ function Welcome() {
           <path d="M0 0 L390 0 L390 120 L0 260z" fill="#6d3bff" opacity="0.18" />
         </svg>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, padding: 'calc(env(safe-area-inset-top, 0px) + 22px) 24px 0', maxWidth: 520, margin: '0 auto', width: '100%' }}>
-          <span style={{ width: 38, height: 38, borderRadius: 10, background: 'linear-gradient(135deg, #8a5cff, #3ec5ff)', display: 'grid', placeItems: 'center', fontWeight: 900, fontStyle: 'italic', fontSize: 22 }}>i</span>
-          <b style={{ fontSize: 21 }}>iPlays</b>
+          <Logo height={38} tone="white" />
         </div>
         <div className="cards" aria-hidden="true">
           <div className="st-pcard" style={{ position: 'absolute', width: 190, height: 270, top: 46, left: 30, transform: 'rotate(-8deg)', background: 'linear-gradient(160deg, #0f2a44, #0a1430)', borderColor: 'rgba(62,197,255,.35)', flexDirection: 'column', gap: 4, opacity: 0.9 }}>
@@ -164,8 +183,8 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
         {clubs.map((c) => <button key={c.id} type="button" onClick={() => go(`studio/club/${c.id}/calendar`, 'coach')}>מעבר למועדון: {c.name}</button>)}
         {showFamily && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
         {admin && current !== 'admin' && <button type="button" onClick={() => go('studio/admin')}>ניהול iPlays · מבט על</button>}
-        <button type="button" onClick={() => go('me')}>הפרטים שלי</button>
-        <button type="button" onClick={() => go('feedback')}>צור קשר · דיווח על תקלה</button>
+        <button type="button" onClick={() => go('studio/me')}>הפרטים שלי</button>
+        <button type="button" onClick={() => go('studio/feedback')}>צור קשר · דיווח על תקלה</button>
         <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? 'יציאה מההדגמה' : 'יציאה'}</button>
         {offerFamily && <button type="button" onClick={() => go('studio/family', 'family')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם שחקן או הורה · פתיחת פרופיל שחקן</button>}
         {offerCoach && <button type="button" onClick={() => go('studio/coach', 'coach')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם מאמן · פתיחת עסק</button>}

@@ -1,3 +1,4 @@
+import { Logo } from '../../components/Logo';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
@@ -6,13 +7,7 @@ import '../studio.css';
 
 /** The iPlays mark, the same one the studio welcome screen uses. */
 function Brand({ small }: { small?: boolean }) {
-  const s = small ? 26 : 34;
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-      <span aria-hidden="true" style={{ width: s, height: s, borderRadius: s / 4, background: 'linear-gradient(135deg, #8a5cff, #3ec5ff)', display: 'grid', placeItems: 'center', fontWeight: 900, fontStyle: 'italic', fontSize: s * 0.6, color: '#fff' }}>i</span>
-      <b style={{ fontSize: small ? 15 : 19 }}>iPlays</b>
-    </span>
-  );
+  return <Logo height={small ? 26 : 34} tone="white" />;
 }
 
 /**

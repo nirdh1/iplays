@@ -26,7 +26,7 @@ export function HomeScreen({ child, onNavigate, onSwitchChild, onOpenMatch }: { 
       <CommunityCard child={child} onOpen={() => onNavigate('team')} />
       <CareerSnapshot child={child} onOpen={() => onNavigate('career')} />
       <p className="ip-tagline">
-        <span dir="ltr">iplays</span> · המשחק שלהם. העולם שלך.
+        <span dir="ltr">iPlays</span> · המשחק שלהם. העולם שלך.
       </p>
     </div>
   );
