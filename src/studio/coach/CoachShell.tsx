@@ -25,7 +25,7 @@ const nav: NavItem[] = [
   { id: 'today', label: 'היום', icon: 'whistle' },
   { id: 'calendar', label: 'יומן', icon: 'calendar' },
   { id: 'players', label: 'שחקנים', icon: 'team' },
-  { id: 'plans', label: 'אימונים', icon: 'ball' },
+  { id: 'plans', label: 'אימונים', icon: 'sports' },
   { id: 'money', label: 'כסף', icon: 'wallet' },
 ];
 

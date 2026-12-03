@@ -5,7 +5,7 @@ import { EVENT_KINDS, friendly, offeredKind, removeEvent, saveEvent, toneOf, typ
 import { dateInput, timeInput } from '../TimeGrid';
 
 const MINUTES = [30, 45, 60, 75, 90, 120, 150, 180];
-const kindIcons = { team: 'shield', solo: 'whistle', game: 'trophy', other: 'star' } as const;
+const kindIcons = { team: 'shield', solo: 'whistle', game: 'sports', other: 'star' } as const;
 
 /**
  * Add or edit one of the player's own calendar items (an extra training, gym, a game with
