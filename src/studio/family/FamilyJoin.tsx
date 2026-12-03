@@ -3,8 +3,9 @@ import { Icon } from '../../components/Icon';
 import { clearPendingCoachInvite } from '../../lib/coachInvite';
 import { rememberWorkspace } from '../access';
 import { Flow, Loading, ErrorLine, Empty } from '../ui';
-import { acceptInvite, addChild, book, claimTrainee, familySessions, fmtDay, fmtTime, friendly, inviteName, inviteTrainee, myChildren, type Child, type InviteTrainee, type OpenSession } from '../data';
+import { acceptInvite, addChild, book, claimTrainee, familySessions, fmtDay, fmtTime, friendly, inviteTrainee, myChildren, type Child, type InviteTrainee, type OpenSession } from '../data';
 import { initials } from '../StudioApp';
+import { invitePreview, inviteSportLabel, type InvitePreview } from '../invite';
 
 /** A parent opens the coach's link: pick the child, join, book a first session. Three taps. */
 export function FamilyJoin({ token }: { token: string }) {
@@ -20,11 +21,14 @@ export function FamilyJoin({ token }: { token: string }) {
   // A personal link: the coach already added this child; the family takes over that record.
   const [claim, setClaim] = useState<InviteTrainee | null>(null);
   const [claimName, setClaimName] = useState('');
+  const [preview, setPreview] = useState<InvitePreview | null>(null);
 
   useEffect(() => {
     inviteTrainee(token).then((c) => setClaim(c ?? null)).catch(() => setClaim(null));
-    inviteName(token)
-      .then((n) => {
+    invitePreview(token)
+      .then((v) => {
+        setPreview(v);
+        const n = v?.state === 'ok' ? v.coach : null;
         setBiz(n);
         if (!n) clearPendingCoachInvite();
       })
@@ -98,25 +102,28 @@ export function FamilyJoin({ token }: { token: string }) {
   if (biz === null)
     return (
       <Flow label="הזמנה">
-        <h1>ההזמנה לא זמינה</h1>
-        <p className="st-mut" style={{ fontSize: 16 }}>ייתכן שפג תוקפה. בקשו מהמאמן קישור חדש.</p>
+        <h1>{preview ? `ההזמנה של ${preview.coach} כבר לא פעילה` : 'ההזמנה לא זמינה'}</h1>
+        <p className="st-mut" style={{ fontSize: 16 }}>{preview?.state === 'expired' ? 'פג התוקף של הקישור. בקשו מהמאמן קישור חדש.'
+          : preview?.state === 'used' ? 'הקישור כבר נוצל. אם כבר הצטרפתם, תמצאו את המאמן בדף הבית. אחרת בקשו מהמאמן קישור חדש.'
+          : preview?.state === 'revoked' ? 'המאמן ביטל את הקישור. בקשו ממנו קישור חדש.'
+          : 'ייתכן שפג תוקפה. בקשו מהמאמן קישור חדש.'}</p>
         <span className="fill" />
         <button type="button" className="st-btn big" onClick={home}>לדף הבית</button>
       </Flow>
     );
 
   return (
-    <div className="st" dir="rtl">
-      <div style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 18px) 18px 0', maxWidth: 520, margin: '0 auto', width: '100%' }}>
+    <div className="st st-joinpage" dir="rtl">
+      <div className="st-join-head">
         <div className="st-hero vio" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span className="st-jersey lg" style={{ borderRadius: 18, background: 'linear-gradient(135deg, var(--st-vio), var(--st-sky))', border: 0, width: 58, height: 58, fontFamily: 'Rubik', fontSize: 20, fontWeight: 800 }}>{initials(biz)}</span>
           <div style={{ display: 'grid', gap: 2 }}>
-            <small>הוזמנתם לאימון אישי</small>
+            <small>הוזמנתם לאימון אישי{preview?.sport && inviteSportLabel(preview.sport) ? ` · ${inviteSportLabel(preview.sport)}` : ''}</small>
             <b style={{ fontSize: 20 }}>{biz}</b>
           </div>
         </div>
       </div>
-      <div className="st-flow" style={{ minHeight: 0, paddingTop: 18 }}>
+      <div className="st-flow st-join" style={{ minHeight: 0, paddingTop: 18 }}>
         {!joined && claim ? (
           <>
             <span className="st-k">שלב 1 מתוך 2 · אישור</span>

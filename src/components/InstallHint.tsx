@@ -95,7 +95,7 @@ export function InstallHint() {
     };
   }, []);
 
-  if (!open || isStandalone() || isSnoozed() || /^#(studio|os)/.test(window.location.hash)) return null;
+  if (!open || isStandalone() || isSnoozed() || /^#(studio|os|private-coach\/join\/|c\/)/.test(window.location.hash)) return null; // not over an invite or a coach's page
 
   const p = platform();
   // Where the arrow points: iPhone Safari's toolbar is at the bottom; iPad's share
