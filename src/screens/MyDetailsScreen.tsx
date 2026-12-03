@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { Button, Card, SectionHeader } from '../components/ui';
 import { useAuth } from '../auth/AuthContext';
 import { MyCardEditor } from './ContactsSection';
+import { PasswordCard } from '../components/PasswordSetup';
 import '../theme/contacts.css';
 
 export function MyDetailsScreen({ onBack }: { onBack: () => void }) {
@@ -27,6 +28,9 @@ export function MyDetailsScreen({ onBack }: { onBack: () => void }) {
             <MyCardEditor />
           </Card>
         </section>
+      ) : null}
+      {auth.session ? (
+        <PasswordCard />
       ) : (
         <Card>
           <p className="ip-muted">כדי לעדכן פרטים אישיים צריך להיכנס לחשבון.</p>
