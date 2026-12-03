@@ -79,17 +79,17 @@ async function tomorrow(p) {
     await go(f, 'studio/family/calendar');
     await tomorrow(f);
     await f.getByRole('button', { name: /בשעה 17:00$/ }).click();
-    await sheet(f).getByRole('button', { name: 'כושר' }).click();
+    await sheet(f).getByRole('button', { name: 'אימון קבוצה' }).click();
     await sheet(f).getByLabel('שם').fill('ריצה בפארק');
     await shot(f, 'family-add-from-board');
     await sheet(f).getByRole('button', { name: 'הוספה ליומן' }).click(); await f.waitForTimeout(1500);
     const r = await q(`select kind, to_char(starts_at at time zone 'Asia/Jerusalem', 'HH24:MI') t, player_id from studio_player_events where title = 'ריצה בפארק' and deleted_at is null`);
-    expect(r.length === 1 && r[0].kind === 'fitness' && r[0].t === '17:00', 'not saved: ' + JSON.stringify(r));
-    expect((await f.locator('.st-tg-ev.own').innerText()).includes('ריצה בפארק'), 'not on the board');
+    expect(r.length === 1 && r[0].kind === 'team' && r[0].t === '17:00', 'not saved: ' + JSON.stringify(r));
+    expect((await f.locator('.st-tg-ev.mine.team').innerText()).includes('ריצה בפארק'), 'not on the board');
     await shot(f, 'family-board-day');
   });
   await step('family: tap the item, edit it', async () => {
-    await f.locator('.st-tg-ev.own', { hasText: 'ריצה בפארק' }).click();
+    await f.locator('.st-tg-ev.mine', { hasText: 'ריצה בפארק' }).click();
     await sheet(f).getByLabel('שם').fill('ריצה ארוכה');
     await sheet(f).getByRole('button', { name: 'שמירה' }).click(); await f.waitForTimeout(1200);
     expect((await q(`select count(*)::int n from studio_player_events where title = 'ריצה ארוכה' and deleted_at is null`))[0].n === 1, 'not edited');
@@ -103,11 +103,11 @@ async function tomorrow(p) {
     expect(!(await c.content()).includes('ריצה ארוכה'), 'the coach sees it');
   });
   await step('family: delete the item', async () => {
-    await f.locator('.st-tg-ev.own', { hasText: 'ריצה ארוכה' }).click();
+    await f.locator('.st-tg-ev.mine', { hasText: 'ריצה ארוכה' }).click();
     await sheet(f).getByRole('button', { name: /מחיקה מהיומן/ }).click();
     await sheet(f).getByRole('button', { name: 'למחוק?' }).click(); await f.waitForTimeout(1200);
     expect((await q(`select count(*)::int n from studio_player_events where player_id = $1 and deleted_at is null`, [P1]))[0].n === 0, 'not removed');
-    expect(await f.locator('.st-tg-ev.own').count() === 0, 'still on the board');
+    expect(await f.locator('.st-tg-ev.mine').count() === 0, 'still on the board');
   });
   await step('family: the list view shows own items too', async () => {
     await q(`insert into studio_player_events (player_id, kind, title, starts_at, ends_at, created_by)

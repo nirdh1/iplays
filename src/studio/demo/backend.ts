@@ -179,7 +179,7 @@ export function demoBackend(mode: DemoMode) {
     { id: 'bd3', date: D(-7, 9).slice(0, 10), height_cm: 152, weight_kg: 41.5, arm_cm: 22, chest_cm: 70.5, thigh_cm: 42, note: 'בבוקר', mine: true },
   ];
   // the player's own calendar items (family only)
-  var ownEvents = [{ id: 'oe1', player_id: 'p1', first_name: me.first_name, kind: 'fitness', title: 'חדר כושר', starts_at: D(2, 18), ends_at: new Date(new Date(D(2, 18)).getTime() + 45 * 6e4).toISOString(), venue: 'מתנ"ס', note: '' }];
+  var ownEvents = [{ id: 'oe1', player_id: 'p1', first_name: me.first_name, kind: 'other', title: 'חדר כושר', starts_at: D(2, 18), ends_at: new Date(new Date(D(2, 18)).getTime() + 45 * 6e4).toISOString(), venue: 'מתנ"ס', note: '' }];
   // payment reports: one waiting for the coach
   var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
   function rpc(name, body) {

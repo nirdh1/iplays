@@ -122,4 +122,9 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261203180000_studio_public_page_health.down.sql
 run supabase/migrations/20261203180000_studio_public_page_health.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_public_page_health.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_event_kinds.sql
+run supabase/rollback/20261203190000_studio_event_kinds.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_calendar_events.sql
+run supabase/migrations/20261203190000_studio_event_kinds.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_event_kinds.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"
