@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
 import { StaffCard } from './Staff';
+import { PublicPageCard } from './PublicPage';
 import {
   addAvailability, availability, deleteAvailability, friendly, money, sports, updateBusiness,
   type Availability, type Business, type Sport,
@@ -133,6 +134,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
         </section>
       </div>
       <div>
+        <PublicPageCard business={business} />
         <StaffCard business={business} />
         <FreeHours business={business} />
         <section className="st-card" style={{ display: 'grid', gap: 8 }}>

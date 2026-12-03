@@ -108,7 +108,30 @@ function writeSample(on: boolean) {
  * Gate: with a backend configured, users sign in and finish onboarding first
  * (unless they chose to browse the demo). Without one, the demo app opens directly.
  */
+const CoachPage = lazy(() => import('./studio/public/CoachPage').then((m) => ({ default: m.CoachPage })));
+const publicSlug = () => window.location.hash.match(/^#c\/([A-Za-z0-9-]{3,40})$/)?.[1]?.toLowerCase() ?? '';
+
+/**
+ * A coach's public page (#c/<slug>) opens for anyone, signed in or not, outside the app's own
+ * screens. Every other address goes to the app.
+ */
 export function App() {
+  const [slug, setSlug] = useState(publicSlug);
+  useEffect(() => {
+    const on = () => setSlug(publicSlug());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  if (slug)
+    return (
+      <Suspense fallback={<div className="ip-splash" aria-busy="true"><Logo height={48} /></div>}>
+        <CoachPage slug={slug} />
+      </Suspense>
+    );
+  return <AppGate />;
+}
+
+function AppGate() {
   const auth = useAuth();
   const [onboarding, setOnboarding] = useState(false);
   const [hashRoute, setHashRoute] = useState(readHash().route);

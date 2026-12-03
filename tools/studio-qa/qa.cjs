@@ -8,11 +8,12 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const USERS = { coach: 'a0000000-0000-4000-8000-0000000000c1', parent1: 'a0000000-0000-4000-8000-0000000000a1', parent2: 'a0000000-0000-4000-8000-0000000000a2', newbie: 'a0000000-0000-4000-8000-0000000000e1', coach2: 'a0000000-0000-4000-8000-0000000000e2' };
 const log = [];
 async function page(browser, who, width) {
-  const uid = USERS[who];
+  // who = null: a visitor with no account (no session at all)
+  const uid = who ? USERS[who] : null;
   const jwt = b64({ alg: 'HS256' }) + '.' + b64({ sub: uid, role: 'authenticated', exp: 4102444800 }) + '.sig';
-  const session = { access_token: jwt, refresh_token: 'x', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: { id: uid, aud: 'authenticated', role: 'authenticated', email: who + '@qa.invalid', app_metadata: {}, user_metadata: {} } };
+  const session = uid ? { access_token: jwt, refresh_token: 'x', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: { id: uid, aud: 'authenticated', role: 'authenticated', email: who + '@qa.invalid', app_metadata: {}, user_metadata: {} } } : null;
   const ctx = await browser.newContext({ viewport: { width: width || 390, height: 844 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
-  await ctx.addInitScript((s) => { try { localStorage.setItem('sb-stg-auth-token', JSON.stringify(s)); localStorage.setItem('iplays.a2hs.dismissed', '1'); } catch {} }, session);
+  await ctx.addInitScript((s) => { try { if (s) localStorage.setItem('sb-stg-auth-token', JSON.stringify(s)); localStorage.setItem('iplays.a2hs.dismissed', '1'); } catch {} }, session);
   await ctx.route('http://stg.local/**', async (route) => {
     const req = route.request();
     const res = await handle({ method: req.method(), url: req.url(), headers: req.headers(), body: req.postData() });
