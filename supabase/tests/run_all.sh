@@ -127,4 +127,8 @@ run supabase/rollback/20261203190000_studio_event_kinds.down.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_calendar_events.sql
 run supabase/migrations/20261203190000_studio_event_kinds.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_event_kinds.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_israel_timezone.sql
+run supabase/rollback/20261203200000_israel_timezone.down.sql
+run supabase/migrations/20261203200000_israel_timezone.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_israel_timezone.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"
