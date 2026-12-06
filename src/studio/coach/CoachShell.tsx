@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, sessionToRun, myClubs, staffSessions, staffList, assignCoach, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, myPlan, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -15,7 +15,7 @@ import { CoachMoney } from './Money';
 import { Squad } from './Squad';
 import { TimeGrid, Sheet, dateInput, timeInput } from '../TimeGrid';
 import { SessionAlbums } from './Albums';
-import { CoachSettings } from './Settings';
+import { CoachLocked, CoachSettings } from './Settings';
 import { Flow } from '../ui';
 import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
@@ -42,6 +42,15 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     myClubs().then(setClubs);
   }, [userId]);
   const business = biz?.[0];
+  // the coach plan: a business whose coupon does not cover the price is locked (parents and players never are).
+  // If the plan cannot be read (for example before its SQL runs), the business stays open.
+  const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
+  useEffect(() => {
+    if (!business) return;
+    let live = true;
+    myPlan(business.id).then((p) => live && setPlan(p)).catch(() => live && setPlan(null));
+    return () => { live = false; };
+  }, [business?.id]);
 
   if (error) return <Flow><ErrorLine text={error} /></Flow>;
   if (!biz || !clubs) return <Flow><Loading /></Flow>;
@@ -51,6 +60,13 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     return <Flow><Loading /></Flow>;
   }
   if (!business) return <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} />;
+  if (plan === undefined) return <Flow><Loading /></Flow>;
+  if (plan && plan.net_price > 0) return (
+    <>
+      <CoachLocked business={business} plan={plan} onPlan={setPlan} onMenu={() => setMenu(true)} />
+      {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
+    </>
+  );
   if (tab === 'share') return <CoachShare business={business} />;
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;

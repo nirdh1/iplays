@@ -182,7 +182,7 @@ export function demoBackend(mode: DemoMode) {
   var ownEvents = [{ id: 'oe1', player_id: 'p1', first_name: me.first_name, kind: 'other', title: 'חדר כושר', starts_at: D(2, 18), ends_at: new Date(new Date(D(2, 18)).getTime() + 45 * 6e4).toISOString(), venue: 'מתנ"ס', note: '' }];
   // payment reports: one waiting for the coach
   var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
-  var demoCoupon = null;
+  var demoCoupon = 'vipco'; // the demo coach is open
   function rpc(name, body) {
     switch (name) {
       case 'studio_family_session_notes': return sessions.filter(function (x) { return x.note; }).map(function (x) { return { session_id: x.id, note: x.note }; });
