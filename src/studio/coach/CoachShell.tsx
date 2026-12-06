@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, myPlan, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, myPlan, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -728,23 +728,47 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
 function SessionCoach({ businessId, session, onChanged }: { businessId: string; session: Session; onChanged: () => void }) {
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [value, setValue] = useState(session.coach_user_id ?? '');
+  const [all, setAll] = useState(!!session.series_id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [done, setDone] = useState('');
   useEffect(() => { staffList(businessId).then((r) => setStaff(r?.staff ?? [])).catch(() => setStaff([])); }, [businessId]);
   if (!staff.length || session.coach_user_id === undefined) return null;
   return (
-    <div className="st-form">
+    <div className="st-form" style={{ display: 'grid', gap: 6 }}>
       <label>מי מאמן
         <select value={value} disabled={busy} onChange={async (e) => {
           const next = e.target.value;
           setBusy(true);
           setError('');
-          try { await assignCoach(session.id, next || null); setValue(next); onChanged(); } catch (x) { setError(friendly(x)); } finally { setBusy(false); }
+          setDone('');
+          try {
+            if (session.series_id && all) {
+              try {
+                const n = await assignCoachSeries(session.id, next || null);
+                setDone(`עודכנו ${n} מפגשים, וגם מפגשים שיתווספו לסדרה`);
+              } catch (x) {
+                // before the series SQL runs: this session only
+                if (!/studio_assign_coach_series|PGRST202|Could not find the function/.test(String((x as { message?: string })?.message ?? x))) throw x;
+                await assignCoach(session.id, next || null);
+                setDone('עודכן רק המפגש הזה');
+              }
+            } else await assignCoach(session.id, next || null);
+            setValue(next);
+            onChanged();
+          } catch (x) { setError(friendly(x)); } finally { setBusy(false); }
         }}>
           <option value="">אני</option>
           {staff.map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
         </select>
       </label>
+      {session.series_id && (
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 400 }}>
+          <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} style={{ width: 'auto', minHeight: 0 }} />
+          לכל המפגשים הבאים באימון הקבוע
+        </label>
+      )}
+      {done && <span className="st-mut" role="status">{done}</span>}
       <ErrorLine text={error} />
     </div>
   );

@@ -30,6 +30,7 @@ select step, file, ok from (values
                                                   where r.setdatabase = (select oid from pg_database where datname = current_database())
                                                     and s = 'TimeZone=Asia/Jerusalem')),
   (26, 'iplays-studio-admin-users.sql',             exists (select 1 from pg_proc where proname = 'studio_admin_user')),
-  (27, 'iplays-studio-plan-coupons.sql',            to_regclass('public.studio_coupons') is not null)
+  (27, 'iplays-studio-plan-coupons.sql',            to_regclass('public.studio_coupons') is not null),
+  (28, 'iplays-studio-series-coach.sql',            exists (select 1 from pg_proc where proname = 'studio_assign_coach_series'))
 ) t(step, file, ok)
 order by ok, step;

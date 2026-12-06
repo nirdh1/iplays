@@ -627,6 +627,8 @@ export const staffInvite = (business: string) => must<string>(db().rpc('studio_s
 export const staffRevokeInvite = (token: string) => must<null>(db().rpc('studio_staff_revoke_invite', { p_token: token }));
 export const staffRemove = (business: string, user: string) => must<number>(db().rpc('studio_staff_remove', { p_business: business, p_user: user }));
 export const assignCoach = (session: string, user: string | null) => must<null>(db().rpc('studio_assign_coach', { p_session: session, p_user: user }));
+/** This fixed session and every later one in its series (and ones the series adds later). Returns how many sessions changed. */
+export const assignCoachSeries = (session: string, user: string | null) => must<number>(db().rpc('studio_assign_coach_series', { p_session: session, p_user: user }));
 export const staffInviteName = (token: string) => must<string | null>(db().rpc('studio_staff_invite_name', { p_token: token }));
 export const staffAccept = (token: string) => must<string>(db().rpc('studio_staff_accept', { p_token: token }));
 export const staffLink = (token: string) => `${window.location.origin}${window.location.pathname}#studio/staff/${token}`;
