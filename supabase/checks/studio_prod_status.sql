@@ -31,6 +31,8 @@ select step, file, ok from (values
                                                     and s = 'TimeZone=Asia/Jerusalem')),
   (26, 'iplays-studio-admin-users.sql',             exists (select 1 from pg_proc where proname = 'studio_admin_user')),
   (27, 'iplays-studio-plan-coupons.sql',            to_regclass('public.studio_coupons') is not null),
-  (28, 'iplays-studio-series-coach.sql',            exists (select 1 from pg_proc where proname = 'studio_assign_coach_series'))
+  (28, 'iplays-studio-series-coach.sql',            exists (select 1 from pg_proc where proname = 'studio_assign_coach_series')),
+  -- 29 is the security fix (iplays-security-close-anon-rpcs.sql), added by its own change
+  (30, 'iplays-studio-coach-bookings.sql',          exists (select 1 from pg_proc where proname = 'studio_coach_book'))
 ) t(step, file, ok)
 order by ok, step;

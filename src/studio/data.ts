@@ -628,6 +628,9 @@ export const staffRevokeInvite = (token: string) => must<null>(db().rpc('studio_
 export const staffRemove = (business: string, user: string) => must<number>(db().rpc('studio_staff_remove', { p_business: business, p_user: user }));
 export const assignCoach = (session: string, user: string | null) => must<null>(db().rpc('studio_assign_coach', { p_session: session, p_user: user }));
 /** This fixed session and every later one in its series (and ones the series adds later). Returns how many sessions changed. */
+/** The owner books (true) or cancels (false) a trainee for a future session. */
+export const coachBook = (session: string, player: string, on: boolean) =>
+  must<string>(db().rpc('studio_coach_book', { p_session: session, p_player: player, p_book: on }));
 export const assignCoachSeries = (session: string, user: string | null) => must<number>(db().rpc('studio_assign_coach_series', { p_session: session, p_user: user }));
 export const staffInviteName = (token: string) => must<string | null>(db().rpc('studio_staff_invite_name', { p_token: token }));
 export const staffAccept = (token: string) => must<string>(db().rpc('studio_staff_accept', { p_token: token }));

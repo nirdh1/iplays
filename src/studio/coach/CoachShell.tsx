@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, myPlan, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, myPlan, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -569,6 +569,8 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
       <SessionCoach businessId={businessId} session={session} onChanged={onChanged} />
       <SessionPlan businessId={businessId} s={session} />
       {!rows ? <Loading /> : <span className="st-mut">{rows.length ? rows.map((r) => r.player_name.split(' ')[0]).join(', ') : 'אין נרשמים עדיין'}</span>}
+      {rows && !started && <SessionBook businessId={businessId} session={session} booked={rows}
+        onChanged={() => { attendance(session.id).then(setRows).catch(() => undefined); sessionExtras(session.id).then(setExtras).catch(() => undefined); onChanged(); }} />}
       {extras && extras.waitlist.length > 0 && (
         <span className="st-mut">רשימת המתנה: {extras.waitlist.map((w, i) => `${i + 1}. ${w.first_name}`).join(' · ')}</span>
       )}
@@ -722,6 +724,87 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
       </form>
   );
   return bare ? form : <section className="st-card"><h2>אימון חדש</h2>{form}</section>;
+}
+
+/** The coach books a trainee by hand (e.g. a parent asked on the phone), or takes one off. The family is told. */
+function SessionBook({ businessId, session, booked, onChanged }: {
+  businessId: string; session: Session; booked: { player_id: string; player_name: string }[]; onChanged: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [players, setPlayers] = useState<Trainee[] | null>(null);
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [drop, setDrop] = useState<{ id: string; name: string } | null>(null);
+  useEffect(() => { if (open && !players) roster(businessId).then(setPlayers).catch(() => setPlayers([])); }, [open, players, businessId]);
+  const run = async (player: string, on: boolean, name: string) => {
+    setBusy(true);
+    setError('');
+    setDone('');
+    try {
+      await coachBook(session.id, player, on);
+      setDrop(null);
+      setDone(on ? `${name} נרשם/ה. נשלחה הודעה למשפחה` : `הרישום של ${name} בוטל. נשלחה הודעה למשפחה`);
+      setPick('');
+      onChanged();
+    } catch (x) {
+      const m = String((x as { message?: string })?.message ?? x);
+      setError(/studio_coach_book|PGRST202|Could not find the function/.test(m) ? 'צריך להריץ קודם את עדכון השרת (iplays-studio-coach-bookings.sql)' : friendly(x));
+    } finally { setBusy(false); }
+  };
+  if (!open) {
+    return (
+      <button type="button" className="st-btn line" style={{ justifySelf: 'start' }} onClick={() => setOpen(true)}>
+        <Icon name="plus" size={16} /> רישום שחקן לאימון
+      </button>
+    );
+  }
+  const ids = new Set(booked.map((b) => b.player_id));
+  const free = (players ?? []).filter((p) => !ids.has(p.player_id));
+  const full = booked.length >= session.capacity;
+  return (
+    <div className="st-form" style={{ display: 'grid', gap: 8 }}>
+      <b style={{ fontSize: 14 }}>רישום שחקן לאימון</b>
+      {!players ? <Loading /> : full ? <span className="st-mut">האימון מלא ({booked.length}/{session.capacity}). אפשר להוריד מישהו או להגדיל את מספר המקומות בעריכה.</span> : free.length === 0 ? (
+        <span className="st-mut">כל השחקנים שלך כבר רשומים.</span>
+      ) : (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+          <label className="grow" style={{ minWidth: 160 }}>שחקן
+            <select value={pick} disabled={busy} onChange={(e) => setPick(e.target.value)}>
+              <option value="">בחירה…</option>
+              {free.map((p) => <option key={p.player_id} value={p.player_id}>{p.first_name} {p.last_name}</option>)}
+            </select>
+          </label>
+          <button type="button" className="st-btn" disabled={busy || !pick} onClick={() => {
+            const p = free.find((x) => x.player_id === pick);
+            if (p) void run(p.player_id, true, p.first_name);
+          }}>{busy ? 'רושם…' : 'רישום'}</button>
+        </div>
+      )}
+      {booked.length > 0 && (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {booked.map((b) => {
+            const first = b.player_name.split(' ')[0];
+            return (
+              <button key={b.player_id} type="button" className="st-toggle on" disabled={busy} aria-label={`הסרת ${first} מהאימון`}
+                onClick={() => setDrop({ id: b.player_id, name: first })}>{first} ✕</button>
+            );
+          })}
+        </div>
+      )}
+      {drop && (
+        <div className="st-row" style={{ alignItems: 'center', gap: 8 }}>
+          <span className="grow">להוריד את {drop.name} מהאימון?</span>
+          <button type="button" className="st-btn" disabled={busy} onClick={() => void run(drop.id, false, drop.name)}>הורדה</button>
+          <button type="button" className="st-btn plain" disabled={busy} onClick={() => setDrop(null)}>לא</button>
+        </div>
+      )}
+      {done && <span className="st-mut" role="status">{done}</span>}
+      <ErrorLine text={error} />
+      <button type="button" className="st-btn plain" style={{ justifySelf: 'start' }} onClick={() => { setOpen(false); setDone(''); setError(''); }}>סגירה</button>
+    </div>
+  );
 }
 
 /** Which coach runs the session: the owner, or a coach on the club's staff (shown once there is staff). */
