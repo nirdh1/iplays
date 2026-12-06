@@ -189,6 +189,17 @@ export const playerSummary = async (player: string) =>
 export type Band = { title: string; unit: string; band: 'top10' | 'top25' | 'top50' | 'progress'; cohort: number };
 export const cohortBands = (player: string) => must<Band[]>(db().rpc('studio_cohort_bands', { p_player: player }));
 export const teamPrivateCount = (player: string) => must<number | null>(db().rpc('studio_team_private_count', { p_player: player }));
+/** The player's trainings per week next to players of the same birth year (studio_peer_rhythm).
+ *  source 'data' = real medians from 30+ players; 'default' = the 3 + 1 recommendation. */
+export type PeerRhythm = {
+  birth_year: number | null; cohort: number | null; source: 'data' | 'default';
+  typical_team: number; typical_extra: number; extra_share: number | null;
+  mine_team: number; mine_extra: number; week_team: number; week_extra: number; week_done: number;
+  band: 'top10' | 'top25' | 'top50' | null;
+};
+/** null before the SQL runs, so the home screen just leaves the card out. */
+export const peerRhythm = (player: string) =>
+  must<PeerRhythm | null>(db().rpc('studio_peer_rhythm', { p_player: player })).catch(() => null);
 export const inviteName = (token: string) => must<string | null>(db().rpc('coaching_invite_name', { p_token: token }));
 export const acceptInvite = (token: string, player: string) => must<null>(db().rpc('accept_coaching_invite', { p_token: token, p_player: player }));
 export const addChild = (first: string, last: string, birthYear: number | null) =>
