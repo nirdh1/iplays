@@ -135,4 +135,8 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261203210000_studio_admin_users.down.sql
 run supabase/migrations/20261203210000_studio_admin_users.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_users.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
+run supabase/rollback/20261206120000_studio_plan_coupons.down.sql
+run supabase/migrations/20261206120000_studio_plan_coupons.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"
