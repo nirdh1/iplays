@@ -170,20 +170,26 @@ export function demoBackend(mode: DemoMode) {
   var planLinks = [{ session_id: 's1', plan_id: 'pl1', assigned_at: D(-1, 9), snapshot: demoPlan }];
   // body metrics the player fills in; shared with the demo coach
   var shareBody = true;
+  var pubPage = { slug: 'dani-football', published: true, area: 'תל אביב', show_phone: true, show_price: true, trial_on: true, trial_price: null };
+  var trials = [{ id: 'tr1', parent_name: 'רונית אבן', phone: '052-7654321', child_name: 'איתי', birth_year: 2015, preferred_at: D(3, 17), note: 'משחק בקבוצה, רוצה לשפר מהירות', status: 'new', created_at: new Date(Date.now() - 3 * 36e5).toISOString() }];
+  var health = { p1: { id: 'hd1', answers: { heart: false, chest_pain: false, dizzy: false, lungs: false, family_heart: false, supervision: false, chronic: false, injury: false }, any_yes: false, details: '', signer_name: 'מיכל לוי', signed_at: D(-40, 10), valid_until: D(325, 10).slice(0, 10) } };
   var bodyRows = [
     { id: 'bd1', date: D(-120, 9).slice(0, 10), height_cm: 148, weight_kg: 39, arm_cm: 21, chest_cm: 68, thigh_cm: 40, note: '', mine: true },
     { id: 'bd2', date: D(-60, 9).slice(0, 10), height_cm: 150.5, weight_kg: 40.2, arm_cm: 21.5, chest_cm: 69, thigh_cm: 41, note: '', mine: true },
     { id: 'bd3', date: D(-7, 9).slice(0, 10), height_cm: 152, weight_kg: 41.5, arm_cm: 22, chest_cm: 70.5, thigh_cm: 42, note: 'בבוקר', mine: true },
   ];
   // the player's own calendar items (family only)
-  var ownEvents = [{ id: 'oe1', player_id: 'p1', first_name: me.first_name, kind: 'fitness', title: 'חדר כושר', starts_at: D(2, 18), ends_at: new Date(new Date(D(2, 18)).getTime() + 45 * 6e4).toISOString(), venue: 'מתנ"ס', note: '' }];
+  var ownEvents = [{ id: 'oe1', player_id: 'p1', first_name: me.first_name, kind: 'other', title: 'חדר כושר', starts_at: D(2, 18), ends_at: new Date(new Date(D(2, 18)).getTime() + 45 * 6e4).toISOString(), venue: 'מתנ"ס', note: '' }];
   // payment reports: one waiting for the coach
   var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
+  var demoCoupon = 'vipco'; // the demo coach is open
   function rpc(name, body) {
     switch (name) {
       case 'studio_family_session_notes': return sessions.filter(function (x) { return x.note; }).map(function (x) { return { session_id: x.id, note: x.note }; });
       case 'studio_set_session_note': sessions.forEach(function (x) { if (x.id === body.p_session) x.note = body.p_note; }); return bookings.filter(function (b) { return b.session_id === body.p_session && b.status === 'booked'; }).length;
       case 'studio_family_game_setup': return { teams: [{ team_id: 't1', team_name: me.team, first_names: [me.first_name], games_ahead: teamEvents.filter(function (e) { return e.kind === 'match'; }).length }], coaches: [{ business_id: 'b1', business_name: biz.name, player_id: 'p1', first_name: me.first_name, share_games: shareGames }] };
+      case 'studio_my_plan': case 'studio_remove_coupon': if (name === 'studio_remove_coupon') demoCoupon = null; return { monthly_price: 79, currency: 'ILS', coupon: demoCoupon, percent_off: demoCoupon ? 100 : 0, coupon_at: null, net_price: demoCoupon ? 0 : 79 };
+      case 'studio_apply_coupon': if (String(body.p_code).trim().toLowerCase() !== 'vipco') throw { message: 'coupon not valid' }; demoCoupon = 'vipco'; return { monthly_price: 79, currency: 'ILS', coupon: 'vipco', percent_off: 100, coupon_at: null, net_price: 0 };
       case 'studio_plans': return [{ id: demoPlan.id, title: demoPlan.title, goal: demoPlan.goal, status: 'ready', updated_at: demoPlan.updated_at, blocks: demoPlan.blocks.length, total_min: demoPlan.total_min, assigned: planLinks.length }];
       case 'studio_plan': return body.p_plan === demoPlan.id ? demoPlan : null;
       case 'studio_save_plan': return demoPlan.id;
@@ -279,6 +285,15 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_session_extras': return body.p_session === 's1' ? { waitlist: [{ player_id: 'p20', first_name: players[19].first_name, last_name: '' }], late: [{ player_id: 'p9', first_name: players[8].first_name, last_name: '', cancelled_at: new Date().toISOString() }] } : { waitlist: [], late: [] };
       case 'studio_waive_late_cancel': return null;
       case 'studio_trainee_invite': return '22222222-3333-4444-8555-666666666666';
+      case 'studio_public_page': return pubPage;
+      case 'studio_save_public_page': pubPage = { slug: body.p_slug, published: body.p_published, area: body.p_area, show_phone: body.p_show_phone, show_price: body.p_show_price, trial_on: body.p_trial_on, trial_price: body.p_trial_price }; return body.p_slug;
+      case 'studio_public_coach': return pubPage.published && body.p_slug === pubPage.slug ? { slug: pubPage.slug, name: biz.name, sport: biz.sport, bio: biz.bio, area: pubPage.area, phone: pubPage.show_phone ? biz.phone : null, price: pubPage.show_price ? biz.default_price : null, minutes: biz.default_minutes, trial_on: pubPage.trial_on, trial_price: pubPage.trial_price, slots: freeSlots().slice(0, 12).map(function (x) { return { starts_at: x.starts_at, ends_at: x.ends_at }; }) } : null;
+      case 'studio_trial_request': var tid = 'tr' + Date.now(); trials.unshift({ id: tid, parent_name: body.p_parent, phone: body.p_phone, child_name: body.p_child, birth_year: body.p_birth_year, preferred_at: body.p_preferred, note: body.p_note || '', status: 'new', created_at: new Date().toISOString() }); return tid;
+      case 'studio_trial_requests': return trials;
+      case 'studio_set_trial_status': trials.forEach(function (t) { if (t.id === body.p_request) t.status = body.p_status; }); return null;
+      case 'studio_health': return health[body.p_player] || null;
+      case 'studio_sign_health': var anyYes = Object.keys(body.p_answers).some(function (k) { return body.p_answers[k]; }); health[body.p_player] = { id: 'hd' + Date.now(), answers: body.p_answers, any_yes: anyYes, details: body.p_details || '', signer_name: body.p_signer_name, signed_at: new Date().toISOString(), valid_until: D(365, 10).slice(0, 10) }; return health[body.p_player].id;
+      case 'studio_health_status': return players.map(function (p) { var h = health[p.player_id]; return { player_id: p.player_id, signed_at: h ? h.signed_at : null, valid_until: h ? h.valid_until : null, any_yes: h ? h.any_yes : null, answers: h && h.any_yes ? h.answers : null, details: h && h.any_yes ? h.details : null }; });
       default: return null;
     }
   }

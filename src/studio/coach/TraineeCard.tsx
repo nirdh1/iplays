@@ -10,6 +10,7 @@ import { FamilyLinkCard, TraineeDetailsCard } from './TraineeDetails';
 import { AccountCard } from './Account';
 import { Empty, ErrorLine, Jersey, Loading } from '../ui';
 import { CoachBodyCard } from '../family/Body';
+import { CoachHealthCard } from '../family/Health';
 
 type Tab = 'overview' | 'dev' | 'tasks';
 const attLabel: Record<string, string> = { pending: 'לא סומן', present: 'הגיע', late: 'איחר', absent: 'לא הגיע' };
@@ -63,6 +64,7 @@ export function TraineeCard({ business, playerId }: { business: Business; player
             <div className="st-kpi"><small>יעדים</small><b>{dev?.filter((d) => d.kind === 'goal').length ?? '—'}</b></div>
           </div>
           <AccountCard business={business} playerId={playerId} firstName={t.first_name} />
+          <CoachHealthCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <TraineeDetailsCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <FamilyLinkCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <section className="st-card">

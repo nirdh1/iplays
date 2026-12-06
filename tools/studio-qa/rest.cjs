@@ -147,6 +147,12 @@ async function table(c, method, name, params, body, prefer) {
     const keys = Object.keys(body);
     vals.push(JSON.stringify(body));
     const w = where(params, vals, 'x');
+    if (!ret) {
+      // return=minimal (PostgREST's default): like PostgREST, no RETURNING, so no SELECT grant is needed
+      const set = keys.length === 1 ? `${ident(keys[0])} = (select j.${ident(keys[0])}` : `(${keys.map(ident).join(',')}) = (select ${keys.map((k) => 'j.' + ident(k)).join(',')}`;
+      await c.query(`update public.${t} x set ${set} from json_populate_record(null::public.${t}, $1::json) j)${w}`, vals);
+      return { data: null };
+    }
     const r = await c.query(`with r as (update public.${t} x set (${keys.map(ident).join(',')}) = (select ${keys.map((k) => 'j.' + ident(k)).join(',')} from json_populate_record(null::public.${t}, $1::json) j)${keys.length === 1 ? '' : ''}${w} returning x.*)
       select coalesce(json_agg(row_to_json(q)), '[]') v from (select ${await retSel()} from r) q`.replace(`set (${keys.map(ident).join(',')}) = (select`, keys.length === 1 ? `set ${ident(keys[0])} = (select` : `set (${keys.map(ident).join(',')}) = (select`), vals);
     return { data: ret ? r.rows[0].v : null };

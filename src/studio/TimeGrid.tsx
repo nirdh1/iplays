@@ -4,8 +4,12 @@ import { addDays, fmtTime, sameDay, startOfWeek } from './data';
 
 export type GridItem = {
   id: string; at: string; end?: string; title: string; sub?: string;
-  kind: 'solo' | 'team' | 'own'; fixed?: boolean; cancelled?: boolean; badge?: string;
+  /** colour and icon: team (sky, shield), solo (violet, whistle), game (gold, multi-sport ball), other (grey, star), own (gold, a club's session) */
+  kind: 'solo' | 'team' | 'game' | 'other' | 'own'; fixed?: boolean; cancelled?: boolean; badge?: string;
+  /** the family added it themselves: dashed frame */
+  mine?: boolean;
 };
+const kindIcon = { solo: 'whistle', team: 'shield', game: 'sports', other: 'star', own: 'whistle' } as const;
 
 const HOUR = 48; // px per hour
 const SLOT = 30; // minutes per tap target
@@ -147,10 +151,10 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
                   const len = Math.max(26, ((sameDay(s, e) ? mins(e) - mins(s) : to - mins(s)) / 60) * HOUR - 2);
                   const l = lane.get(x.id) ?? { lane: 0, of: 1 };
                   return (
-                    <button key={x.id} data-id={x.id} type="button" className={`st-tg-ev ${x.kind}${x.cancelled ? ' off' : ''}`}
+                    <button key={x.id} data-id={x.id} type="button" className={`st-tg-ev ${x.kind}${x.mine ? ' mine' : ''}${x.cancelled ? ' off' : ''}`}
                       style={{ top, height: len, insetInlineStart: `calc(${(l.lane / l.of) * 100}% + 2px)`, width: `calc(${100 / l.of}% - 4px)` }}
                       onClick={() => onPick(x.id)} aria-label={`${fmtTime(x.at)} ${x.title}${x.cancelled ? ' (בוטל)' : ''}`}>
-                      <span className="st-num">{fmtTime(x.at)}</span>
+                      <span className="st-num" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name={kindIcon[x.kind]} size={11} />{fmtTime(x.at)}</span>
                       <b>{x.title}</b>
                       {len > 60 && x.sub && <small>{x.sub}</small>}
                       {(x.fixed || x.cancelled || x.badge) && len > 44 && (

@@ -137,7 +137,7 @@ export function ClubSignup({ onCreated }: { onCreated: (clubId: string) => void 
       <Card>
         <form className="ip-stack ip-stack--tight" onSubmit={search}>
           <h2 className="ip-club-h2">הצטרפות כמועדון או כאקדמיה</h2>
-          <p className="ip-muted">מקלידים עיר, מסמנים את המועדונים ואת הקבוצות, ושולחים בקשה. ההרשאות נפתחות רק אחרי אישור של מנהל המועדון או של צוות iplays.</p>
+          <p className="ip-muted">מקלידים עיר, מסמנים את המועדונים ואת הקבוצות, ושולחים בקשה. ההרשאות נפתחות רק אחרי אישור של מנהל המועדון או של צוות iPlays.</p>
           <div className="ip-club-search">
             <Field label="עיר">
               <input className="ip-input" value={city} maxLength={60} onChange={(e) => setCity(e.target.value)} placeholder="למשל: לוד" />
@@ -254,7 +254,7 @@ export function ClubSignup({ onCreated }: { onCreated: (clubId: string) => void 
               <textarea className="ip-input" rows={3} value={message} maxLength={1000} onChange={(e) => setMessage(e.target.value)} />
             </Field>
             <p className="ip-muted ip-club-hint">
-              כדי שאף אחד לא ישתלט על מועדון קיים, הבקשה עוברת לאישור מנהל המועדון. במועדון שאין לו עדיין מנהל, צוות iplays מאמת את הבקשה (בדרך כלל בטלפון).
+              כדי שאף אחד לא ישתלט על מועדון קיים, הבקשה עוברת לאישור מנהל המועדון. במועדון שאין לו עדיין מנהל, צוות iPlays מאמת את הבקשה (בדרך כלל בטלפון).
             </p>
             {missingTeams && <p className="ip-muted">בחרו לפחות קבוצה אחת בכל מועדון שסימנתם.</p>}
             <Button variant="primary" disabled={busy || missingTeams} onClick={submit}>

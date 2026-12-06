@@ -7,6 +7,7 @@ import {
 } from '../data';
 import { InviteCard } from './CoachShell';
 import { AddTrainee } from './AddTrainee';
+import { ImportTrainees } from './ImportTrainees';
 
 const lines = [
   { id: 'gk', label: 'שוערים', color: 'var(--st-gold)' },
@@ -30,6 +31,7 @@ export function Squad({ business }: { business: Business }) {
   const [away, setAway] = useState(false);
   const [sort, setSort] = useState<Sort>('name');
   const [error, setError] = useState('');
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     let live = true;
     (async () => {
@@ -57,7 +59,7 @@ export function Squad({ business }: { business: Business }) {
     return () => {
       live = false;
     };
-  }, [business.id]);
+  }, [business.id, tick]);
 
   const view = useMemo(() => {
     if (!d) return null;
@@ -182,6 +184,7 @@ export function Squad({ business }: { business: Business }) {
             {filtered && <span className="st-mut">מציג {shown.length} מתוך {total}</span>}
           </div>
           <AddTrainee business={business} />
+          <ImportTrainees business={business} existing={d.list} onDone={() => setTick((t) => t + 1)} />
           {total > 0 && (
             <div className="st-form" style={{ display: 'grid', gap: 8, margin: '10px 0 6px' }}>
               <input type="search" aria-label="חיפוש שחקן" placeholder="חיפוש לפי שם, מספר, עמדה או קבוצה" value={q} onChange={(e) => setQ(e.target.value)} />

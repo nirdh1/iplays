@@ -38,6 +38,10 @@ Supabase → project → **Edge Functions → Secrets** → add:
 | `VAPID_PUBLIC_KEY` | PUBLIC from step 1 |
 | `VAPID_PRIVATE_KEY` | PRIVATE from step 1 |
 | `VAPID_SUBJECT` | `mailto:` followed by your email |
+| `DISPATCH_SECRET` | a random string: `openssl rand -hex 32` (also goes into the Vault in step 5) |
+
+Copy keys with `security find-generic-password -s <name> -w | tr -d '\n' | pbcopy`: without
+`tr -d '\n'` a trailing newline is pasted and web-push rejects the key ("must be a URL safe Base 64").
 
 ## Step 3. Deploy the sending function (3 minutes)
 
@@ -58,13 +62,17 @@ Vercel → project iplays → Settings → Environment Variables → add
 
 ## Step 5. Run the sender every minute (SQL Editor, 3 minutes)
 
-First: Supabase → **Database → Extensions** → turn on `pg_cron` and `pg_net`.
+First: Supabase → **Database → Extensions** → turn on `pg_cron` and `pg_net` (without pg_net the
+job fails with `schema "net" does not exist`).
 
-Then the SQL Editor. The first command keeps the service key in Supabase's Vault (copy it from
-Settings → API → `service_role`). It stays inside Supabase:
+Then the SQL Editor. The first command keeps the scheduler's password in Supabase's Vault: the same value as
+`DISPATCH_SECRET` from step 2 (the service_role key also works, but its format differs between
+projects). Replace PASTE_HERE only, keep the quotes, then delete the saved snippet:
 
 ```sql
-select vault.create_secret('<paste the service_role key here>', 'service_role_key');
+select vault.create_secret('PASTE_HERE', 'service_role_key');
+-- check: len 64 for a hex secret
+select length(decrypted_secret) from vault.decrypted_secrets where name = 'service_role_key';
 ```
 
 ```sql

@@ -1,0 +1,145 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Icon } from '../../components/Icon';
+import { ErrorLine } from '../ui';
+import {
+  fmtDay, fmtTime, friendly, publicLink, publicPage, savePublicPage, setTrialStatus, suggestSlug, trialRequests, waLink,
+  type Business, type PublicPage, type TrialRequest, type TrialStatus,
+} from '../data';
+
+/** Settings card: the coach's public page, its address, what it shows, and the trial offer. */
+export function PublicPageCard({ business }: { business: Business }) {
+  const [page, setPage] = useState<PublicPage | null | undefined>(undefined);
+  const [f, setF] = useState<PublicPage & { price: string }>({
+    slug: '', published: false, area: '', show_phone: false, show_price: true, trial_on: true, trial_price: null, price: '',
+  });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    publicPage(business.id).then((p) => {
+      setPage(p);
+      setF(p ? { ...p, price: p.trial_price != null ? String(p.trial_price) : '' } : { slug: suggestSlug(business.name), published: false, area: '', show_phone: false, show_price: true, trial_on: true, trial_price: null, price: '' });
+    });
+  }, [business.id, business.name]);
+  if (page === undefined) return null;
+  const link = page?.slug ? publicLink(page.slug) : '';
+  const check = (k: 'published' | 'show_phone' | 'show_price' | 'trial_on', label: string) => (
+    <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
+      <input type="checkbox" checked={f[k]} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, [k]: e.target.checked })); }} style={{ width: 20, height: 20 }} />
+      {label}
+    </label>
+  );
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label="הדף הציבורי שלי">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <Icon name="external" size={20} />
+        <h2 style={{ margin: 0, flex: 1 }}>הדף הציבורי שלי</h2>
+        {page?.published ? <span className="st-tag sky">פתוח</span> : <span className="st-tag muted">סגור</span>}
+      </div>
+      <span className="st-mut">דף שאפשר לשתף בוואטסאפ, באינסטגרם או בכרטיס ביקור. משפחות חדשות רואות מי אתה, מחיר ושעות פנויות, ושולחות בקשה לאימון ניסיון בלי להירשם.</span>
+      <form className="st-form" onSubmit={async (e) => {
+        e.preventDefault();
+        setError('');
+        const slug = f.slug.trim().toLowerCase();
+        const price = f.price.trim() === '' ? null : Number(f.price.replace(',', '.'));
+        if (!/^[a-z0-9][a-z0-9-]{2,39}$/.test(slug)) return setError('כתובת הדף: 3 עד 40 אותיות באנגלית, מספרים או מקף');
+        if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError('מחיר לא תקין');
+        setBusy(true);
+        try {
+          const next: PublicPage = { slug, published: f.published, area: f.area.trim(), show_phone: f.show_phone, show_price: f.show_price, trial_on: f.trial_on, trial_price: price };
+          await savePublicPage(business.id, next);
+          setPage(next);
+          setMsg('נשמר');
+        } catch (x) {
+          setError(friendly(x));
+        } finally {
+          setBusy(false);
+        }
+      }}>
+        <label>כתובת הדף
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }} dir="ltr">
+            <span className="st-mut" style={{ whiteSpace: 'nowrap' }}>#c/</span>
+            <input dir="ltr" maxLength={40} value={f.slug} aria-label="כתובת הדף" onChange={(e) => { setMsg(''); setF((o) => ({ ...o, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })); }} />
+          </span>
+        </label>
+        <label>אזור (לא חובה)<input maxLength={120} placeholder="רמת גן וגבעתיים" value={f.area} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, area: e.target.value })); }} /></label>
+        {check('show_price', 'להציג את המחיר לאימון')}
+        {check('show_phone', 'להציג כפתור וואטסאפ עם הטלפון שלי')}
+        {check('trial_on', 'לקבל בקשות לאימון ניסיון')}
+        {f.trial_on && <label>מחיר אימון ניסיון (₪, ריק או 0 = חינם)<input inputMode="decimal" value={f.price} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, price: e.target.value })); }} /></label>}
+        {check('published', 'הדף פתוח לכל מי שיש לו את הקישור')}
+        <ErrorLine text={error} />
+        <div className="st-actions">
+          <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
+          {msg && <span className="st-tag sky"><Icon name="check" size={14} /> {msg}</span>}
+        </div>
+      </form>
+      {link && (
+        <div style={{ display: 'grid', gap: 8 }}>
+          <code dir="ltr" style={{ fontSize: 13, overflowWrap: 'anywhere', background: 'rgba(255,255,255,.05)', borderRadius: 10, padding: '8px 10px' }}>{link}</code>
+          <div className="st-actions">
+            <a className="st-btn line" href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={16} /> צפייה בדף</a>
+            <button type="button" className="st-btn line" onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); } catch { /* the link is shown above */ } }}>{copied ? 'הועתק' : 'העתקת קישור'}</button>
+            <a className="st-btn line" href={`https://wa.me/?text=${encodeURIComponent(`${business.name}: אימונים אישיים. פרטים ובקשה לאימון ניסיון: ${link}`)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} /> שיתוף</a>
+          </div>
+          {!page?.published && <small className="st-mut">הדף עדיין סגור. מי שיפתח את הקישור יראה "הדף לא זמין".</small>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const statusLabel: Record<TrialStatus, string> = { new: 'חדשה', contacted: 'דיברנו', joined: 'הצטרף', closed: 'סגורה' };
+
+/** Dashboard card: trial requests from the public page. Hidden when there are none. */
+export function TrialInbox({ business }: { business: Business }) {
+  const [rows, setRows] = useState<TrialRequest[] | null>(null);
+  const [all, setAll] = useState(false);
+  const [hasPage, setHasPage] = useState(true);
+  const load = useCallback(() => { trialRequests(business.id).then(setRows); }, [business.id]);
+  useEffect(load, [load]);
+  useEffect(() => { publicPage(business.id).then((p) => setHasPage(!!p)); }, [business.id]);
+  if (!rows) return null;
+  if (rows.length === 0)
+    return hasPage ? null : (
+      <a className="st-todo" href="#studio/coach/settings">
+        <span className="ic"><Icon name="external" size={22} /></span>
+        <span className="grow"><b>דף ציבורי למשפחות חדשות</b><span className="sub">קישור לשיתוף עם מחיר, שעות פנויות ובקשה לאימון ניסיון</span></span>
+        <Icon name="chevron" size={18} />
+      </a>
+    );
+  const open = rows.filter((r) => r.status === 'new' || r.status === 'contacted');
+  const shown = all ? rows : open;
+  const fresh = rows.filter((r) => r.status === 'new').length;
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label="בקשות לאימון ניסיון">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h2 style={{ margin: 0, flex: 1 }}>בקשות לאימון ניסיון</h2>
+        {fresh > 0 && <span className="st-tag gold">{fresh} חדשות</span>}
+      </div>
+      {shown.length === 0 && <span className="st-mut">אין בקשות פתוחות.</span>}
+      {shown.map((r) => (
+        <div key={r.id} className="st-row" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <span className="grow" style={{ display: 'grid', gap: 2 }}>
+            <b>{r.child_name}{r.birth_year ? ` · ${r.birth_year}` : ''}</b>
+            <span className="st-mut">{r.parent_name} · <bdi dir="ltr">{r.phone}</bdi></span>
+            {r.preferred_at && <span className="st-mut">מבקשים: {fmtDay(r.preferred_at)} {fmtTime(r.preferred_at)}</span>}
+            {r.note && <span>{r.note}</span>}
+            <small className="st-mut">נשלחה {fmtDay(r.created_at)} · {statusLabel[r.status]}</small>
+          </span>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <a className="st-btn line" style={{ minHeight: 36 }} href={waLink(r.phone, `שלום ${r.parent_name}, כאן ${business.name}. קיבלתי את הבקשה לאימון ניסיון ל${r.child_name}.`)} target="_blank" rel="noopener noreferrer"
+              onClick={() => { if (r.status === 'new') setTrialStatus(r.id, 'contacted').then(load, () => undefined); }}><Icon name="whatsapp" size={16} /> וואטסאפ</a>
+            {r.status !== 'joined' && <button type="button" className="st-btn line" style={{ minHeight: 36 }} onClick={() => setTrialStatus(r.id, 'joined').then(load, () => undefined)}>הצטרף</button>}
+            {r.status !== 'closed' && <button type="button" className="st-btn plain" style={{ minHeight: 36 }} onClick={() => setTrialStatus(r.id, 'closed').then(load, () => undefined)}>סגירה</button>}
+          </span>
+        </div>
+      ))}
+      {rows.length > open.length && (
+        <button type="button" className="st-btn plain" style={{ justifySelf: 'start' }} onClick={() => setAll((a) => !a)}>{all ? 'רק פתוחות' : 'הצגת כל הבקשות מ-30 הימים האחרונים'}</button>
+      )}
+      <small className="st-mut">אחרי שיחה, מוסיפים את המתאמן בלשונית שחקנים ושולחים להורה קישור הצטרפות.</small>
+    </section>
+  );
+}

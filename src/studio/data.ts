@@ -297,6 +297,8 @@ export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864000
 export function friendly(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? '');
   if (m.includes('session full')) return 'האימון מלא';
+  if (m.includes('coupon not valid')) return 'קוד הקופון לא תקין';
+  if (m.includes('coupon used up')) return 'הקופון כבר נוצל עד הסוף';
   if (m.includes('session unavailable')) return 'האימון כבר לא פתוח להרשמה';
   if (m.includes('not linked')) return 'הילד לא משויך למאמן הזה';
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
@@ -328,6 +330,14 @@ export function friendly(e: unknown): string {
   if (m.includes('too many invites')) return 'נוצרו היום הרבה קישורים. נסו שוב מחר';
   if (m.includes('session in use')) return 'כבר נרשמו לאימון הזה, אז אפשר רק לבטל אותו. הנרשמים יקבלו הודעה';
   if (m.includes('bad time')) return 'השעה או המשך לא תקינים';
+  if (m.includes('slug taken')) return 'הכתובת הזו כבר תפוסה. נסו אחרת';
+  if (m.includes('bad slug')) return 'כתובת הדף: 3 עד 40 אותיות באנגלית, מספרים או מקף';
+  if (m.includes('page off')) return 'המאמן לא מקבל כרגע בקשות דרך הדף';
+  if (m.includes('bad phone')) return 'מספר הטלפון לא תקין. למשל 050-1234567';
+  if (m.includes('not adult')) return 'צריך לאשר שאתם ההורה או מעל גיל 18';
+  if (m.includes('too many requests')) return 'כבר נשלחו היום בקשות מהמספר הזה. המאמן יחזור אליכם';
+  if (m.includes('missing name')) return 'חסר שם';
+  if (m.includes('bad answers')) return 'צריך לענות כן או לא על כל השאלות';
   if (m.includes('check constraint') || m.includes('some_value')) return 'אחד הערכים לא הגיוני. בדקו את המספרים';
   return 'משהו השתבש. נסו שוב.';
 }
@@ -582,10 +592,16 @@ export const familyPlanSummaries = () =>
   must<{ session_id: string; title: string; goal: string }[]>(db().rpc('studio_family_plan_summaries')).catch(() => []);
 
 /* ------------------------------------------------------------ calendar board */
-export type EventKind = 'training' | 'game' | 'fitness' | 'other';
+/** 'training' and 'fitness' are older kinds: shown as אימון אישי and אחר, never offered. */
+export type EventKind = 'team' | 'private' | 'game' | 'other' | 'training' | 'fitness';
 export const EVENT_KINDS: { id: EventKind; label: string }[] = [
-  { id: 'training', label: 'אימון' }, { id: 'game', label: 'משחק' }, { id: 'fitness', label: 'כושר' }, { id: 'other', label: 'אחר' },
+  { id: 'team', label: 'אימון קבוצה' }, { id: 'private', label: 'אימון אישי' }, { id: 'game', label: 'משחק' }, { id: 'other', label: 'אחר' },
 ];
+/** The colour and icon family of a calendar item, the same across the app. */
+export type Tone = 'team' | 'solo' | 'game' | 'other';
+export const toneOf = (k: EventKind): Tone => (k === 'team' ? 'team' : k === 'private' || k === 'training' ? 'solo' : k === 'game' ? 'game' : 'other');
+export const offeredKind = (k: EventKind): EventKind => (k === 'training' ? 'private' : k === 'fitness' ? 'other' : k);
+export const kindLabel = (k: EventKind) => EVENT_KINDS.find((x) => x.id === offeredKind(k))?.label ?? '';
 /** The player's own calendar items (extra training, gym, a game with friends). Family only. */
 export type PlayerEvent = {
   id: string; player_id: string; first_name: string; kind: EventKind; title: string;
@@ -625,3 +641,103 @@ export const assignCoach = (session: string, user: string | null) => must<null>(
 export const staffInviteName = (token: string) => must<string | null>(db().rpc('studio_staff_invite_name', { p_token: token }));
 export const staffAccept = (token: string) => must<string>(db().rpc('studio_staff_accept', { p_token: token }));
 export const staffLink = (token: string) => `${window.location.origin}${window.location.pathname}#studio/staff/${token}`;
+
+/* ------------------------------------------------------------ public page */
+/** The coach's public page settings (owner only). */
+export type PublicPage = {
+  slug: string; published: boolean; area: string; show_phone: boolean; show_price: boolean;
+  trial_on: boolean; trial_price: number | null;
+};
+/** null before the first save, or before the SQL runs. */
+export const publicPage = (business: string) =>
+  must<PublicPage | null>(db().rpc('studio_public_page', { p_business: business })).catch(() => null);
+export const savePublicPage = (business: string, p: PublicPage) =>
+  must<string>(db().rpc('studio_save_public_page', {
+    p_business: business, p_slug: p.slug, p_published: p.published, p_area: p.area, p_show_phone: p.show_phone,
+    p_show_price: p.show_price, p_trial_on: p.trial_on, p_trial_price: p.trial_price,
+  }));
+export const publicLink = (slug: string) => `${window.location.origin}${window.location.pathname}#c/${slug}`;
+/** What anyone with the link sees. */
+export type PublicCoach = {
+  slug: string; name: string; sport: Sport; bio: string; area: string; phone: string | null; price: number | null;
+  minutes: number; trial_on: boolean; trial_price: number | null; slots: { starts_at: string; ends_at: string }[];
+};
+export const publicCoach = (slug: string) => must<PublicCoach | null>(db().rpc('studio_public_coach', { p_slug: slug }));
+export const sendTrialRequest = (r: { slug: string; parent: string; phone: string; child: string; birthYear: number | null; preferred: string | null; note: string; adult: boolean }) =>
+  must<string>(db().rpc('studio_trial_request', {
+    p_slug: r.slug, p_parent: r.parent, p_phone: r.phone, p_child: r.child, p_birth_year: r.birthYear,
+    p_preferred: r.preferred, p_note: r.note, p_adult: r.adult,
+  }));
+export type TrialStatus = 'new' | 'contacted' | 'joined' | 'closed';
+export type TrialRequest = {
+  id: string; parent_name: string; phone: string; child_name: string; birth_year: number | null;
+  preferred_at: string | null; note: string; status: TrialStatus; created_at: string;
+};
+/** [] before the SQL runs. */
+export const trialRequests = (business: string) =>
+  must<TrialRequest[] | null>(db().rpc('studio_trial_requests', { p_business: business })).then((r) => r ?? []).catch(() => [] as TrialRequest[]);
+export const setTrialStatus = (id: string, status: TrialStatus) => must<null>(db().rpc('studio_set_trial_status', { p_request: id, p_status: status }));
+/** A suggested page address from the business name: Latin letters and digits, or a short random one. */
+export function suggestSlug(name: string): string {
+  const latin = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+  return latin.length >= 3 ? latin : `coach-${Math.random().toString(36).slice(2, 7)}`;
+}
+/** WhatsApp link for an Israeli phone number. */
+export function waLink(phone: string, text = ''): string {
+  const d = phone.replace(/\D/g, '');
+  const intl = d.startsWith('972') ? d : d.startsWith('0') ? '972' + d.slice(1) : d;
+  return `https://wa.me/${intl}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+}
+
+/* ------------------------------------------------------------ health declaration */
+export const HEALTH_QUESTIONS: { id: string; text: string }[] = [
+  { id: 'heart', text: 'האם רופא אמר אי פעם שיש מחלת לב או לחץ דם גבוה?' },
+  { id: 'chest_pain', text: 'האם יש כאבים בחזה במנוחה או במאמץ?' },
+  { id: 'dizzy', text: 'האם היו סחרחורות, איבוד שיווי משקל או התעלפות בשנה האחרונה?' },
+  { id: 'lungs', text: 'האם יש אסתמה, מחלת ריאות או קוצר נשימה במאמץ?' },
+  { id: 'family_heart', text: 'האם במשפחה הקרובה היה מוות פתאומי או מחלת לב תורשתית לפני גיל 50?' },
+  { id: 'supervision', text: 'האם רופא אמר לעשות פעילות גופנית רק בהשגחה רפואית?' },
+  { id: 'chronic', text: 'האם יש מחלה כרונית או תרופה שנלקחת באופן קבוע?' },
+  { id: 'injury', text: 'האם יש פציעה או מגבלה שמונעת חלק מהתרגילים?' },
+];
+export type HealthDeclaration = {
+  id: string; answers: Record<string, boolean>; any_yes: boolean; details: string;
+  signer_name: string; signed_at: string; valid_until: string;
+};
+/** null when nothing was signed, or before the SQL runs (then undefined-safe: also null). */
+export const healthFor = (player: string) =>
+  must<HealthDeclaration | null>(db().rpc('studio_health', { p_player: player }));
+export const signHealth = (player: string, answers: Record<string, boolean>, details: string, signer: string) =>
+  must<string>(db().rpc('studio_sign_health', { p_player: player, p_answers: answers, p_details: details, p_signer_name: signer }));
+export type HealthStatus = {
+  player_id: string; signed_at: string | null; valid_until: string | null; any_yes: boolean | null;
+  answers: Record<string, boolean> | null; details: string | null;
+};
+/** [] before the SQL runs. */
+export const healthStatus = (business: string) =>
+  must<HealthStatus[] | null>(db().rpc('studio_health_status', { p_business: business })).then((r) => r ?? []).catch(() => [] as HealthStatus[]);
+/** 'none' | 'expired' | 'yes' (signed, something to read) | 'ok' */
+export function healthState(h: { signed_at: string | null; valid_until: string | null; any_yes: boolean | null } | null): 'none' | 'expired' | 'yes' | 'ok' {
+  if (!h || !h.signed_at || !h.valid_until) return 'none';
+  if (new Date(h.valid_until + 'T23:59:59') < new Date()) return 'expired';
+  return h.any_yes ? 'yes' : 'ok';
+}
+
+/* ------------------------------------------------------------ the coach's iPlays plan (price + coupon, nothing charged yet) */
+export type MyPlan = { monthly_price: number; currency: string; coupon: string | null; percent_off: number; coupon_at: string | null; net_price: number };
+const numPlan = (p: MyPlan): MyPlan => ({ ...p, monthly_price: Number(p.monthly_price), net_price: Number(p.net_price), percent_off: Number(p.percent_off) });
+export async function myPlan(businessId: string): Promise<MyPlan> {
+  const { data, error } = await db().rpc('studio_my_plan', { p_business: businessId });
+  if (error) throw error;
+  return numPlan(data as MyPlan);
+}
+export async function applyCoupon(businessId: string, code: string): Promise<MyPlan> {
+  const { data, error } = await db().rpc('studio_apply_coupon', { p_business: businessId, p_code: code });
+  if (error) throw error;
+  return numPlan(data as MyPlan);
+}
+export async function removeCoupon(businessId: string): Promise<MyPlan> {
+  const { data, error } = await db().rpc('studio_remove_coupon', { p_business: businessId });
+  if (error) throw error;
+  return numPlan(data as MyPlan);
+}

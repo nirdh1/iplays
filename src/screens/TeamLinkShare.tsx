@@ -23,7 +23,7 @@ function ShareButtons({ link, text, label }: { link: string; text: string; label
           <span>שליחה בוואטסאפ</span>
         </a>
         {typeof navigator !== 'undefined' && !!navigator.share && (
-          <Button variant="ghost" onClick={() => void navigator.share({ title: 'iplays', text }).catch(() => undefined)}>
+          <Button variant="ghost" onClick={() => void navigator.share({ title: 'iPlays', text }).catch(() => undefined)}>
             שיתוף…
           </Button>
         )}
@@ -34,7 +34,7 @@ function ShareButtons({ link, text, label }: { link: string; text: string; label
 
 export function TeamLinkShare({ teamId, teamName }: { teamId: string; teamName: string }) {
   const link = teamLink(teamId);
-  const text = `הקבוצה ${teamName} ב-iplays. נכנסים, מוצאים את הילד ומצטרפים: ${link}`;
+  const text = `הקבוצה ${teamName} ב-iPlays. נכנסים, מוצאים את הילד ומצטרפים: ${link}`;
   return (
     <div className="ip-invite">
       <p className="ip-muted">
@@ -47,7 +47,7 @@ export function TeamLinkShare({ teamId, teamName }: { teamId: string; teamName: 
 
 export function AppLinkShare() {
   const link = appLink();
-  const text = `בואו ל-iplays, האפליקציה לקבוצות ספורט של ילדים: ${link}`;
+  const text = `בואו ל-iPlays, האפליקציה לקבוצות ספורט של ילדים: ${link}`;
   return (
     <div className="ip-invite">
       <p className="ip-muted">

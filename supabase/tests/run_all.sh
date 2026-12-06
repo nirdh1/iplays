@@ -118,6 +118,31 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261203170000_studio_club_staff.down.sql
 run supabase/migrations/20261203170000_studio_club_staff.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_club_staff.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_public_page_health.sql
+run supabase/rollback/20261203180000_studio_public_page_health.down.sql
+run supabase/migrations/20261203180000_studio_public_page_health.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_public_page_health.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_event_kinds.sql
+run supabase/rollback/20261203190000_studio_event_kinds.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_calendar_events.sql
+run supabase/migrations/20261203190000_studio_event_kinds.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_event_kinds.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_israel_timezone.sql
+run supabase/rollback/20261203200000_israel_timezone.down.sql
+run supabase/migrations/20261203200000_israel_timezone.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_israel_timezone.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_users.sql
+run supabase/rollback/20261203210000_studio_admin_users.down.sql
+run supabase/migrations/20261203210000_studio_admin_users.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_users.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
+run supabase/rollback/20261206120000_studio_plan_coupons.down.sql
+run supabase/migrations/20261206120000_studio_plan_coupons.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_anon_rpcs.sql
+run supabase/rollback/20261206190000_security_close_anon_rpcs.down.sql
+run supabase/migrations/20261206190000_security_close_anon_rpcs.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_anon_rpcs.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_peer_rhythm.sql
 run supabase/rollback/20261203185500_studio_peer_rhythm.down.sql
 run supabase/migrations/20261203185500_studio_peer_rhythm.sql

@@ -65,7 +65,7 @@ export function FeedbackScreen({ onBack }: { onBack: () => void }) {
     }
   }
 
-  const mailto = supportEmail ? `mailto:${supportEmail}?subject=${encodeURIComponent(`iplays · ${kindLabel[kind]}`)}` : '';
+  const mailto = supportEmail ? `mailto:${supportEmail}?subject=${encodeURIComponent(`iPlays · ${kindLabel[kind]}`)}` : '';
 
   return (
     <div className="ip-stack">
@@ -100,7 +100,7 @@ export function FeedbackScreen({ onBack }: { onBack: () => void }) {
             {sent ? (
               <div className="ip-form">
                 <p className="ip-success" role="status">
-                  תודה! הפנייה נשלחה לצוות iplays. התשובה תגיע להתראות (הפעמון למעלה).
+                  תודה! הפנייה נשלחה לצוות iPlays. התשובה תגיע להתראות (הפעמון למעלה).
                 </p>
                 <Button variant="secondary" size="sm" onClick={() => setSent(false)}>
                   פנייה נוספת
@@ -150,7 +150,7 @@ export function FeedbackScreen({ onBack }: { onBack: () => void }) {
                   <p className="ip-feedback-text">{f.message}</p>
                   {f.admin_reply && (
                     <div className="ip-feedback-reply">
-                      <strong>תשובת צוות iplays</strong>
+                      <strong>תשובת צוות iPlays</strong>
                       <p className="ip-feedback-text">{f.admin_reply}</p>
                     </div>
                   )}

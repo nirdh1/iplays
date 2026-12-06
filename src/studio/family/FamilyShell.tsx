@@ -5,7 +5,7 @@ import { Shell, Loading, ErrorLine, Empty, Flow, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   book, devFor, myWaitlist, setWaitlist, familyFixed, familyRides, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
-  setTaskDone, addDays, familyEvents, EVENT_KINDS, type PlayerEvent, setTeamAttendance, tasksFor,
+  setTaskDone, addDays, familyEvents, kindLabel, toneOf, type PlayerEvent, setTeamAttendance, tasksFor,
   type Child, type DevEntry, type HomeTask, type OpenSession, type TeamItem,
 } from '../data';
 import { QuickChild } from './FamilyJoin';
@@ -17,6 +17,7 @@ import { EventForm } from './Events';
 import { SessionRides } from './Rides';
 import { lateText, SlotPicker, usePolicies } from './Booking';
 import { PlayerDashboard } from './Dashboard';
+import { HealthNudge } from './Health';
 import { PeerRhythmCard } from './PeerRhythm';
 import { PlayerProfile } from './Profile';
 import { GamesCard } from './Games';
@@ -233,6 +234,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
     <div className="st-cols">
       <div>
         <PlayerDashboard child={child} dev={dev} tasks={tasks} />
+        <HealthNudge child={child} />
         <PeerRhythmCard child={child} canBook={open.length > 0} />
         <div className="st-next2">
           {[
@@ -425,10 +427,12 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
           <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
         ))}
       </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <span className="st-kind team"><Icon name="shield" size={13} /> קבוצה: אימונים ומשחקים של הקבוצה</span>
-        <span className="st-kind solo"><Icon name="whistle" size={13} /> אישי: אימונים אצל המאמן האישי</span>
-        <span className="st-kind own"><Icon name="star" size={13} /> שלי: מה שהוספתם בעצמכם</span>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} aria-label="מקרא צבעים">
+        <span className="st-kind team"><Icon name="shield" size={13} /> אימון קבוצה</span>
+        <span className="st-kind solo"><Icon name="whistle" size={13} /> אימון אישי</span>
+        <span className="st-kind game"><Icon name="sports" size={13} /> משחק</span>
+        <span className="st-kind other"><Icon name="star" size={13} /> אחר</span>
+        <span className="st-kind mine">מסגרת מקווקוות: הוספתם בעצמכם</span>
       </div>
       <button type="button" className="st-btn line" style={{ justifySelf: 'start' }} onClick={() => setSlot(nextHour())}><Icon name="plus" size={18} /> הוספה ליומן</button>
       <div className="st-seg" role="tablist" aria-label="תצוגה">
@@ -446,9 +450,9 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
           }}
           items={items.map((x) => x.type === 'team'
             ? { id: 't' + x.e.kind + x.e.id + x.e.player_id, at: x.at, end: new Date(new Date(x.at).getTime() + (x.e.minutes || 60) * 60000).toISOString(),
-                title: x.e.title, kind: 'team' as const, cancelled: x.e.canceled, sub: `${x.e.first_name} · ${x.e.team_name}`, badge: x.e.absent ? 'לא מגיע' : undefined }
+                title: x.e.title, kind: x.e.kind === 'match' ? 'game' as const : 'team' as const, cancelled: x.e.canceled, sub: `${x.e.first_name} · ${x.e.team_name}`, badge: x.e.absent ? 'לא מגיע' : undefined }
             : x.type === 'own'
-            ? { id: 'o' + x.o.id, at: x.at, end: x.o.ends_at, title: x.o.title, kind: 'own' as const, sub: [x.o.first_name, x.o.venue].filter(Boolean).join(' · ') }
+            ? { id: 'o' + x.o.id, at: x.at, end: x.o.ends_at, title: x.o.title, kind: toneOf(x.o.kind), mine: true, sub: [x.o.first_name, x.o.venue].filter(Boolean).join(' · ') }
             : { id: 's' + x.s.session_id + x.s.player_id, at: x.at, end: x.s.ends_at, title: x.s.title, kind: 'solo' as const,
                 fixed: fixed.has(x.s.session_id + x.s.player_id), sub: `${x.s.player_name.split(' ')[0]} · ${x.s.business_name}`,
                 badge: rides.get(x.s.session_id)?.my_status === 'taken' ? 'יש טרמפ' : rides.get(x.s.session_id)?.my_status === 'waiting' ? 'מחכה לטרמפ' : undefined })} />
@@ -469,10 +473,10 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
         <section key={k} className="st-sec" style={{ display: 'grid', gap: 8 }}>
           <h2 style={{ margin: 0 }}>{sameDay(new Date(list[0].at), new Date()) ? 'היום' : fmtDay(list[0].at)}</h2>
           {list.map((x) => x.type === 'team' ? <TeamRow key={'t' + x.e.kind + x.e.id + x.e.player_id} e={x.e} onChanged={onChanged} /> : x.type === 'own' ? (
-            <button key={'o' + x.o.id} type="button" className="st-card st-ev own" style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'start', color: 'inherit', font: 'inherit', cursor: 'pointer' }} onClick={() => setPick('o' + x.o.id)}>
+            <button key={'o' + x.o.id} type="button" className={`st-card st-ev ${toneOf(x.o.kind)} mine`} style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'start', color: 'inherit', font: 'inherit', cursor: 'pointer' }} onClick={() => setPick('o' + x.o.id)}>
               <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(x.o.starts_at)}</b>
               <span style={{ flex: 1, display: 'grid', gap: 3 }}>
-                <span className="st-kind own" style={{ justifySelf: 'start' }}><Icon name="star" size={13} /> שלי · {EVENT_KINDS.find((k) => k.id === x.o.kind)?.label}</span>
+                <span className={`st-kind ${toneOf(x.o.kind)}`} style={{ justifySelf: 'start' }}><Icon name={({ team: 'shield', solo: 'whistle', game: 'sports', other: 'star' } as const)[toneOf(x.o.kind)]} size={13} /> {kindLabel(x.o.kind)} · שלי</span>
                 <b>{x.o.title}</b>
                 <span className="st-mut">{[x.o.first_name, x.o.venue].filter(Boolean).join(' · ')}</span>
               </span>
@@ -528,10 +532,10 @@ function nextHour() {
 
 function TeamRow({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
   return (
-    <div className={e.canceled ? 'st-card st-ev team off' : 'st-card st-ev team'} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+    <div className={`st-card st-ev ${e.kind === 'match' ? 'game' : 'team'}${e.canceled ? ' off' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
       <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(e.starts_at)}</b>
       <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
-        <span className="st-kind team" style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'ball' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'קבוצה'} · {e.team_name}</span>
+        <span className={`st-kind ${e.kind === 'match' ? 'game' : 'team'}`} style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'sports' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'} · {e.team_name}</span>
         <b>{e.title}</b>
         <span className="st-mut">{[e.first_name, e.venue, e.drivers ? `${e.drivers} טרמפים` : e.needs ? `${e.needs} מחפשים טרמפ` : ''].filter(Boolean).join(' · ')}</span>
       </span>
@@ -574,7 +578,7 @@ function TeamHero({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
         <div style={{ display: 'grid', gap: 6 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <span className="st-kind team" style={{ background: 'rgba(0,0,0,.3)', color: '#9fe3ff' }}><Icon name={e.kind === 'match' ? 'ball' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'}</span>
+            <span className="st-kind team" style={{ background: 'rgba(0,0,0,.3)', color: '#9fe3ff' }}><Icon name={e.kind === 'match' ? 'sports' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'}</span>
             <span className="st-tag sky">{whenLabel(e.starts_at)}</span>
           </div>
           <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(e.starts_at)}</span> · {e.title}</b>

@@ -133,7 +133,7 @@ export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
       {allowed === null ? (
         <p className="ip-muted">טוען…</p>
       ) : !allowed ? (
-        <EmptyState icon="shield" title="למנהל המערכת בלבד" text="המסך הזה פתוח רק למנהלי iplays." />
+        <EmptyState icon="shield" title="למנהל המערכת בלבד" text="המסך הזה פתוח רק למנהלי iPlays." />
       ) : (
         <>
           <Card className="ip-find-sent">

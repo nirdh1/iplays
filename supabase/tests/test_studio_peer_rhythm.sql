@@ -57,6 +57,8 @@ insert into coaching_bookings (session_id, business_id, player_id, attendance)
 insert into studio_player_events (player_id, kind, title, starts_at, ends_at, deleted_at) values
   (pg_temp.pid(1), 'fitness', 'חדר כושר', now() - interval '5 days', now() - interval '5 days' + interval '1 hour', null),
   (pg_temp.pid(1), 'game', 'משחק שכונה', now() - interval '6 days', now() - interval '6 days' + interval '1 hour', null),
+  (pg_temp.pid(99), 'team', 'אימון קבוצה', now() - interval '4 days', now() - interval '4 days' + interval '1 hour', null),
+  (pg_temp.pid(99), 'private', 'אימון פרטי', now() - interval '3 days', now() - interval '3 days' + interval '1 hour', null),
   (pg_temp.pid(1), 'training', 'נמחק', now() - interval '7 days', now() - interval '7 days' + interval '1 hour', now());
 
 set local role authenticated;
@@ -85,7 +87,7 @@ begin
   perform pg_temp.check(r ->> 'source' = 'default', 'default source: ' || r::text);
   perform pg_temp.check(r -> 'cohort' = 'null'::jsonb and r -> 'extra_share' = 'null'::jsonb and r -> 'band' = 'null'::jsonb, 'nothing about others: ' || r::text);
   perform pg_temp.check((r ->> 'typical_team')::int = 3 and (r ->> 'typical_extra')::int = 1, '3 + 1 recommendation: ' || r::text);
-  perform pg_temp.check((r ->> 'mine_team')::numeric = 0 and (r ->> 'week_team')::int = 0, 'no trainings of his own: ' || r::text);
+  perform pg_temp.check((r ->> 'mine_team')::numeric = 0.3 and (r ->> 'mine_extra')::numeric = 0.3, 'own team + private items count (1/4 each): ' || r::text);
 end $$;
 
 -- another family's child, a stranger and the coach are refused

@@ -9,8 +9,9 @@
 --   * the player's own trainings per week over the last 4 weeks, and this week (Sunday to
 --     Saturday, Israel time; planned items count, so the week can be planned ahead):
 --       team  = the trainings of the player's teams (not canceled),
+--              + the family's own calendar items of kind 'team',
 --       extra = private sessions booked with a coach (not marked absent) + the player's own
---               "training" / "fitness" items in the family calendar.
+--               'private' / 'training' / 'fitness' items in the family calendar.
 --   * what players of the same birth year usually do: the median team and extra trainings per
 --     week, and the share who add at least one extra training. Counted only over players whose
 --     team holds its trainings in iPlays or who trained privately in the last 4 weeks (a team that
@@ -48,6 +49,13 @@ begin
     where a.ended_on is null and not s.canceled
       and s.starts_at >= least(v_from, v_week) and s.starts_at < v_week + interval '7 days'
       and (p.id = p_player or (v_year is not null and p.birth_year = v_year))
+    union
+    select e.player_id, e.id, e.starts_at          -- a team training the family put in its own calendar
+    from public.studio_player_events e
+    join public.players p on p.id = e.player_id
+    where e.deleted_at is null and e.kind = 'team'
+      and e.starts_at >= least(v_from, v_week) and e.starts_at < v_week + interval '7 days'
+      and (p.id = p_player or (v_year is not null and p.birth_year = v_year))
   ), extra as (
     select k.player_id, s.starts_at
     from public.coaching_bookings k
@@ -60,7 +68,7 @@ begin
     select e.player_id, e.starts_at
     from public.studio_player_events e
     join public.players p on p.id = e.player_id
-    where e.deleted_at is null and e.kind in ('training', 'fitness')
+    where e.deleted_at is null and e.kind in ('private', 'training', 'fitness')
       and e.starts_at >= least(v_from, v_week) and e.starts_at < v_week + interval '7 days'
       and (p.id = p_player or (v_year is not null and p.birth_year = v_year))
   ), per as (           -- trainings per week over the 4 finished-or-current weeks
