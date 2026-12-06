@@ -69,14 +69,21 @@ const BIZ = 'b0000000-0000-4000-8000-000000000001';
     await go(v, 'c/no-such-coach');
     expect((await v.locator('body').innerText()).includes('הדף לא זמין'), 'no message');
   });
-  await step('coach: the request is on the dashboard and can be marked joined', async () => {
+  await step('coach: the request is on the dashboard and can be approved: the child is added and the parent gets a personal link', async () => {
     await go(c, 'studio/coach/dash');
     const card = c.getByRole('region', { name: 'בקשות לאימון ניסיון' });
     const text = await card.innerText();
     expect(text.includes('איתי') && text.includes('רונית אבן') && text.includes('1 חדשות'), 'request not shown: ' + text.slice(0, 200));
     await shot(c, 'coach-trial-inbox');
-    await card.getByRole('button', { name: 'הצטרף' }).click(); await c.waitForTimeout(1000);
+    await card.getByRole('button', { name: 'אישור והוספה כמתאמן' }).click(); await c.waitForTimeout(1500);
     expect((await q(`select status from coaching_trial_requests`))[0].status === 'joined', 'status not set');
+    const t = await q(`select p.first_name, p.birth_year, d.contact_name, d.contact_phone from coaching_player_links l join players p on p.id = l.player_id
+      join coaching_trainee_details d on d.business_id = l.business_id and d.player_id = l.player_id where p.first_name = 'איתי' and p.birth_year = 2015`);
+    expect(t.length === 1 && t[0].contact_name === 'רונית אבן', 'trainee not added: ' + JSON.stringify(t));
+    expect((await q(`select count(*)::int n from coaching_invites where player_id is not null and max_uses = 1 and expires_at > now()`))[0].n >= 1, 'no personal link');
+    const wa = await card.getByRole('link', { name: /שליחת קישור הצטרפות להורה/ }).getAttribute('href');
+    expect(wa.includes('private-coach%2Fjoin%2F') || wa.includes('private-coach/join/'), 'no join link in whatsapp: ' + wa);
+    await shot(c, 'coach-trial-approved');
     const n = await q(`select count(*)::int n from notification_outbox where title = 'בקשה לאימון ניסיון'`);
     expect(n[0].n === 1, 'coach not notified');
   });
