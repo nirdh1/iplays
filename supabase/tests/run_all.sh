@@ -149,4 +149,12 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261206150000_studio_coach_bookings.down.sql
 run supabase/migrations/20261206150000_studio_coach_bookings.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_bookings.sql
+# the studio_series rollback cycle above restores the older studio_create_series: apply again first
+run supabase/migrations/20261206160000_studio_series_open_signup.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series_open_signup.sql
+run supabase/rollback/20261206160000_studio_series_open_signup.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series.sql
+run supabase/migrations/20261206160000_studio_series_open_signup.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series_open_signup.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

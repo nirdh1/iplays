@@ -701,7 +701,7 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
         {f.weeks > 1 && players.length > 0 && (
           <div style={{ display: 'grid', gap: 6 }}>
             <b style={{ fontSize: 14 }}>מתאמנים קבועים (לא חובה)</b>
-            <span className="st-mut">הם נרשמים לכל המפגשים מראש ומקבלים הודעה. אפשר לבטל מפגש בודד כרגיל.</span>
+            <span className="st-mut">אפשר לדלג. מי שתבחרו נרשם מראש לכל המפגשים. כל השאר מקבלים הודעה שהאימון פתוח ונרשמים בעצמם לכל מפגש.</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 180, overflow: 'auto' }}>
               {players.map((p) => (
                 <button key={p.player_id} type="button" className={fixed.includes(p.player_id) ? 'st-toggle on' : 'st-toggle'} aria-pressed={fixed.includes(p.player_id)} onClick={() => toggle(p.player_id)}>
