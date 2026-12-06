@@ -4,7 +4,7 @@ import { ErrorLine } from '../ui';
 import { StaffCard } from './Staff';
 import { PublicPageCard } from './PublicPage';
 import {
-  addAvailability, availability, deleteAvailability, friendly, money, sports, updateBusiness,
+  addAvailability, applyCoupon, availability, myPlan, removeCoupon, type MyPlan, deleteAvailability, friendly, money, sports, updateBusiness,
   type Availability, type Business, type Sport,
 } from '../data';
 
@@ -134,6 +134,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
         </section>
       </div>
       <div>
+        <PlanCard business={business} />
         <PublicPageCard business={business} />
         <StaffCard business={business} />
         <FreeHours business={business} />
@@ -146,6 +147,46 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
         </section>
       </div>
     </div>
+  );
+}
+
+/** The coach's iPlays plan: monthly price and a coupon. Nothing is charged in the pilot. */
+function PlanCard({ business }: { business: Business }) {
+  const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { myPlan(business.id).then(setPlan).catch(() => setPlan(null)); }, [business.id]);
+  if (plan === undefined) return null;
+  if (plan === null) return null; // before the plan SQL runs: no card
+  const run = async (fn: () => Promise<MyPlan>) => {
+    setError(''); setBusy(true);
+    try { setPlan(await fn()); setCode(''); } catch (e) { setError(friendly(e)); } finally { setBusy(false); }
+  };
+  return (
+    <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <h2 style={{ margin: 0, flex: 1 }}>המנוי שלי ב-iPlays</h2>
+        {plan.percent_off > 0 && <s className="st-mut"><bdi dir="ltr">{money(plan.monthly_price)}</bdi></s>}
+        <b className="st-num" style={{ fontSize: 24 }}><bdi dir="ltr">{money(plan.net_price)}</bdi></b>
+        <span className="st-mut">לחודש</span>
+      </div>
+      {plan.coupon ? (
+        <div className="st-row">
+          <span className="grow"><span className="st-tag gold">קופון {plan.coupon.toUpperCase()} · {plan.percent_off}% הנחה</span></span>
+          <button type="button" className="st-btn plain" style={{ minHeight: 36 }} disabled={busy} onClick={() => void run(() => removeCoupon(business.id))}>הסרה</button>
+        </div>
+      ) : (
+        <form className="st-form" style={{ display: 'flex', gap: 8, alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); if (code.trim()) void run(() => applyCoupon(business.id, code)); }}>
+          <label style={{ flex: 1 }}>קוד קופון
+            <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="למשל VIPCO" />
+          </label>
+          <button className="st-btn" disabled={busy || !code.trim()}>{busy ? 'בודק…' : 'הפעלה'}</button>
+        </form>
+      )}
+      <ErrorLine text={error} />
+      <span className="st-mut">בתקופת הפיילוט אין חיוב. המחיר מוצג כדי שתדעו מה יהיה אחריה.</span>
+    </section>
   );
 }
 
