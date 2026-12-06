@@ -88,6 +88,7 @@ export function clubError(e: unknown): string | null {
   if (msg.includes('invalid or expired invite')) return 'קישור ההזמנה לא תקין, כבר נוצל או שפג תוקפו. בקשו קישור חדש ממנהל המועדון.';
   if (msg.includes('only the club owner')) return 'רק בעלי המועדון יכולים להזמין מנהלי מועדון.';
   if (msg.includes('team already has staff')) return 'לקבוצה הזו כבר יש מאמן או מועדון.';
+  if (msg.includes('club not verified yet')) return 'המועדון עדיין לא אומת על ידי iPlays. אחרי האימות אפשר לצרף קבוצות קיימות.';
   if (msg.includes('not on the club staff')) return 'אפשר לתת הרשאות רק לאנשי צוות של המועדון.';
   if (msg.includes('club already exists in this city')) return 'מועדון בשם הזה כבר קיים בעיר. חפשו אותו ברשימה ושלחו בקשה לנהל אותו.';
   if (msg.includes('pick at least one team')) return 'בחרו לפחות קבוצה אחת בכל מועדון שסימנתם.';
