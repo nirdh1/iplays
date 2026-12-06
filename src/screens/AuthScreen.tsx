@@ -39,7 +39,7 @@ export function AuthScreen() {
   const standalone = isStandaloneApp();
   // Email: the main path is the link in the email. Code entry is a fallback,
   // shown up front only in the home-screen app (where the link opens Safari).
-  const [showCode, setShowCode] = useState(standalone);
+  const [showCode, setShowCode] = useState(true);
   // Password sign-in (for parents who set one in their account). Remembered per device.
   const [usePassword, setUsePassword] = useState(prefersPassword);
   const [password, setPassword] = useState('');
@@ -77,7 +77,7 @@ export function AuthScreen() {
     if (method === 'email') rememberEmail(t);
     setTarget(t);
     setCode('');
-    setShowCode(method === 'phone' || standalone);
+    setShowCode(true);
   }
 
   async function verify(e: FormEvent) {
@@ -210,13 +210,13 @@ export function AuthScreen() {
           </form>
         ) : (
           <form onSubmit={verify} className="ip-form" noValidate>
-            <h1>{method === 'email' && !standalone ? 'המשיכו מהמייל' : 'הקלידו את הקוד מהמייל'}</h1>
+            <h1>הקלידו את הקוד מהמייל</h1>
             {method === 'email' ? (
               <p className="ip-muted">
                 שלחנו מייל ל-<bdi dir="ltr">{target}</bdi>.{' '}
                 {standalone
                   ? 'אל תלחצו על הכפתור במייל: הוא פותח את הדפדפן ולא את האפליקציה. העתיקו מהמייל את הקוד והדביקו אותו כאן.'
-                  : 'פתחו אותו ולחצו על "כניסה ל-iPlays". תיכנסו מיד, ומעכשיו המכשיר יזכור אתכם. אפשר לסגור את המסך הזה.'}
+                  : 'הקלידו כאן את הקוד מהמייל, או לחצו במייל על "כניסה ל-iPlays".'}
               </p>
             ) : (
               <p className="ip-muted">

@@ -67,7 +67,8 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
     const otp = calls.find((c) => c.path === 'otp');
     expect(otp && otp.body.email === 'new@qa.invalid' && otp.body.create_user === true, 'otp body ' + JSON.stringify(otp && otp.body));
     await shot(p, 'signup-link-sent');
-    const codeBtn = p.getByRole('button', { name: /קוד/ }).first(); await codeBtn.click(); await p.waitForTimeout(300);
+    // the code field is shown right after sending (a code and a link are both in the email)
+    expect(await p.locator('#auth-code').isVisible(), 'no code field after sending');
     const codeIn = p.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first();
     await codeIn.fill('000000'); await p.getByRole('button', { name: /^(כניסה|אישור|המשך)/ }).first().click(); await p.waitForTimeout(600);
     expect((await p.getByRole('alert').innerText()).includes('הקוד שגוי'), 'no wrong-code message');
@@ -95,7 +96,7 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
     });
     await go(p, '');
     await p.getByLabel('כתובת אימייל').fill('new2@qa.invalid'); await p.getByRole('button', { name: 'שליחת לינק כניסה' }).click(); await p.waitForTimeout(600);
-    await p.getByRole('button', { name: /קוד/ }).first().click();
+    // the code field is already open after sending
     await p.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first().fill('654321');
     await p.getByRole('button', { name: /^(כניסה|אישור|המשך)/ }).first().click(); await p.waitForTimeout(2500);
     expect(await p.getByText('הורה לשחקן').count() === 0, 'old account-type choice shown');
