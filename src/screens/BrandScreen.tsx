@@ -23,7 +23,7 @@ export function BrandScreen({ onClose }: { onClose: () => void }) {
       <div className="ip-screen-title">
         <div>
           <h1>מדריך מותג</h1>
-          <p>iplays · המשחק שלהם. העולם שלך.</p>
+          <p>iPlays · המשחק שלהם. העולם שלך.</p>
         </div>
         <Button variant="ghost" size="sm" icon="home" onClick={onClose}>
           לאפליקציה
@@ -39,7 +39,7 @@ export function BrandScreen({ onClose }: { onClose: () => void }) {
           <div className="ip-brand-logo-dark">
             <Logo height={56} tone="white" />
           </div>
-          <p className="ip-footnote">תמיד באותיות קטנות. הנקודה של ה-i היא סמל התנועה: כדור ליים עם שובל מהירות כחול, לא מזוהה עם ענף ספורט אחד.</p>
+          <p className="ip-footnote">ריבוע בשיפוע סגול-תכלת עם i נטויה, ולצידו iPlays (P גדולה). לא מזוהה עם ענף ספורט אחד.</p>
         </Card>
       </section>
 

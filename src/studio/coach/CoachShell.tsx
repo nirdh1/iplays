@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, sessionToRun, myClubs, staffSessions, staffList, assignCoach, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, myPlan, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -15,7 +15,7 @@ import { CoachMoney } from './Money';
 import { Squad } from './Squad';
 import { TimeGrid, Sheet, dateInput, timeInput } from '../TimeGrid';
 import { SessionAlbums } from './Albums';
-import { CoachSettings } from './Settings';
+import { CoachLocked, CoachSettings } from './Settings';
 import { Flow } from '../ui';
 import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
@@ -42,6 +42,15 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     myClubs().then(setClubs);
   }, [userId]);
   const business = biz?.[0];
+  // the coach plan: a business whose coupon does not cover the price is locked (parents and players never are).
+  // If the plan cannot be read (for example before its SQL runs), the business stays open.
+  const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
+  useEffect(() => {
+    if (!business) return;
+    let live = true;
+    myPlan(business.id).then((p) => live && setPlan(p)).catch(() => live && setPlan(null));
+    return () => { live = false; };
+  }, [business?.id]);
 
   if (error) return <Flow><ErrorLine text={error} /></Flow>;
   if (!biz || !clubs) return <Flow><Loading /></Flow>;
@@ -51,6 +60,13 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     return <Flow><Loading /></Flow>;
   }
   if (!business) return <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} />;
+  if (plan === undefined) return <Flow><Loading /></Flow>;
+  if (plan && plan.net_price > 0) return (
+    <>
+      <CoachLocked business={business} plan={plan} onPlan={setPlan} onMenu={() => setMenu(true)} />
+      {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
+    </>
+  );
   if (tab === 'share') return <CoachShare business={business} />;
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
@@ -553,6 +569,8 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
       <SessionCoach businessId={businessId} session={session} onChanged={onChanged} />
       <SessionPlan businessId={businessId} s={session} />
       {!rows ? <Loading /> : <span className="st-mut">{rows.length ? rows.map((r) => r.player_name.split(' ')[0]).join(', ') : 'אין נרשמים עדיין'}</span>}
+      {rows && !started && <SessionBook businessId={businessId} session={session} booked={rows}
+        onChanged={() => { attendance(session.id).then(setRows).catch(() => undefined); sessionExtras(session.id).then(setExtras).catch(() => undefined); onChanged(); }} />}
       {extras && extras.waitlist.length > 0 && (
         <span className="st-mut">רשימת המתנה: {extras.waitlist.map((w, i) => `${i + 1}. ${w.first_name}`).join(' · ')}</span>
       )}
@@ -683,7 +701,7 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
         {f.weeks > 1 && players.length > 0 && (
           <div style={{ display: 'grid', gap: 6 }}>
             <b style={{ fontSize: 14 }}>מתאמנים קבועים (לא חובה)</b>
-            <span className="st-mut">הם נרשמים לכל המפגשים מראש ומקבלים הודעה. אפשר לבטל מפגש בודד כרגיל.</span>
+            <span className="st-mut">אפשר לדלג. מי שתבחרו נרשם מראש לכל המפגשים. כל השאר מקבלים הודעה שהאימון פתוח ונרשמים בעצמם לכל מפגש.</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 180, overflow: 'auto' }}>
               {players.map((p) => (
                 <button key={p.player_id} type="button" className={fixed.includes(p.player_id) ? 'st-toggle on' : 'st-toggle'} aria-pressed={fixed.includes(p.player_id)} onClick={() => toggle(p.player_id)}>
@@ -708,27 +726,132 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
   return bare ? form : <section className="st-card"><h2>אימון חדש</h2>{form}</section>;
 }
 
+/** The coach books a trainee by hand (e.g. a parent asked on the phone), or takes one off. The family is told. */
+function SessionBook({ businessId, session, booked, onChanged }: {
+  businessId: string; session: Session; booked: { player_id: string; player_name: string }[]; onChanged: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [players, setPlayers] = useState<Trainee[] | null>(null);
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [drop, setDrop] = useState<{ id: string; name: string } | null>(null);
+  useEffect(() => { if (open && !players) roster(businessId).then(setPlayers).catch(() => setPlayers([])); }, [open, players, businessId]);
+  const run = async (player: string, on: boolean, name: string) => {
+    setBusy(true);
+    setError('');
+    setDone('');
+    try {
+      await coachBook(session.id, player, on);
+      setDrop(null);
+      setDone(on ? `${name} נרשם/ה. נשלחה הודעה למשפחה` : `הרישום של ${name} בוטל. נשלחה הודעה למשפחה`);
+      setPick('');
+      onChanged();
+    } catch (x) {
+      const m = String((x as { message?: string })?.message ?? x);
+      setError(/studio_coach_book|PGRST202|Could not find the function/.test(m) ? 'צריך להריץ קודם את עדכון השרת (iplays-studio-coach-bookings.sql)' : friendly(x));
+    } finally { setBusy(false); }
+  };
+  if (!open) {
+    return (
+      <button type="button" className="st-btn line" style={{ justifySelf: 'start' }} onClick={() => setOpen(true)}>
+        <Icon name="plus" size={16} /> רישום שחקן לאימון
+      </button>
+    );
+  }
+  const ids = new Set(booked.map((b) => b.player_id));
+  const free = (players ?? []).filter((p) => !ids.has(p.player_id));
+  const full = booked.length >= session.capacity;
+  return (
+    <div className="st-form" style={{ display: 'grid', gap: 8 }}>
+      <b style={{ fontSize: 14 }}>רישום שחקן לאימון</b>
+      {!players ? <Loading /> : full ? <span className="st-mut">האימון מלא ({booked.length}/{session.capacity}). אפשר להוריד מישהו או להגדיל את מספר המקומות בעריכה.</span> : free.length === 0 ? (
+        <span className="st-mut">כל השחקנים שלך כבר רשומים.</span>
+      ) : (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+          <label className="grow" style={{ minWidth: 160 }}>שחקן
+            <select value={pick} disabled={busy} onChange={(e) => setPick(e.target.value)}>
+              <option value="">בחירה…</option>
+              {free.map((p) => <option key={p.player_id} value={p.player_id}>{p.first_name} {p.last_name}</option>)}
+            </select>
+          </label>
+          <button type="button" className="st-btn" disabled={busy || !pick} onClick={() => {
+            const p = free.find((x) => x.player_id === pick);
+            if (p) void run(p.player_id, true, p.first_name);
+          }}>{busy ? 'רושם…' : 'רישום'}</button>
+        </div>
+      )}
+      {booked.length > 0 && (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {booked.map((b) => {
+            const first = b.player_name.split(' ')[0];
+            return (
+              <button key={b.player_id} type="button" className="st-toggle on" disabled={busy} aria-label={`הסרת ${first} מהאימון`}
+                onClick={() => setDrop({ id: b.player_id, name: first })}>{first} ✕</button>
+            );
+          })}
+        </div>
+      )}
+      {drop && (
+        <div className="st-row" style={{ alignItems: 'center', gap: 8 }}>
+          <span className="grow">להוריד את {drop.name} מהאימון?</span>
+          <button type="button" className="st-btn" disabled={busy} onClick={() => void run(drop.id, false, drop.name)}>הורדה</button>
+          <button type="button" className="st-btn plain" disabled={busy} onClick={() => setDrop(null)}>לא</button>
+        </div>
+      )}
+      {done && <span className="st-mut" role="status">{done}</span>}
+      <ErrorLine text={error} />
+      <button type="button" className="st-btn plain" style={{ justifySelf: 'start' }} onClick={() => { setOpen(false); setDone(''); setError(''); }}>סגירה</button>
+    </div>
+  );
+}
+
 /** Which coach runs the session: the owner, or a coach on the club's staff (shown once there is staff). */
 function SessionCoach({ businessId, session, onChanged }: { businessId: string; session: Session; onChanged: () => void }) {
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [value, setValue] = useState(session.coach_user_id ?? '');
+  const [all, setAll] = useState(!!session.series_id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [done, setDone] = useState('');
   useEffect(() => { staffList(businessId).then((r) => setStaff(r?.staff ?? [])).catch(() => setStaff([])); }, [businessId]);
   if (!staff.length || session.coach_user_id === undefined) return null;
   return (
-    <div className="st-form">
+    <div className="st-form" style={{ display: 'grid', gap: 6 }}>
       <label>מי מאמן
         <select value={value} disabled={busy} onChange={async (e) => {
           const next = e.target.value;
           setBusy(true);
           setError('');
-          try { await assignCoach(session.id, next || null); setValue(next); onChanged(); } catch (x) { setError(friendly(x)); } finally { setBusy(false); }
+          setDone('');
+          try {
+            if (session.series_id && all) {
+              try {
+                const n = await assignCoachSeries(session.id, next || null);
+                setDone(`עודכנו ${n} מפגשים, וגם מפגשים שיתווספו לסדרה`);
+              } catch (x) {
+                // before the series SQL runs: this session only
+                if (!/studio_assign_coach_series|PGRST202|Could not find the function/.test(String((x as { message?: string })?.message ?? x))) throw x;
+                await assignCoach(session.id, next || null);
+                setDone('עודכן רק המפגש הזה');
+              }
+            } else await assignCoach(session.id, next || null);
+            setValue(next);
+            onChanged();
+          } catch (x) { setError(friendly(x)); } finally { setBusy(false); }
         }}>
           <option value="">אני</option>
           {staff.map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
         </select>
       </label>
+      {session.series_id && (
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 400 }}>
+          <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} style={{ width: 'auto', minHeight: 0 }} />
+          לכל המפגשים הבאים באימון הקבוע
+        </label>
+      )}
+      {done && <span className="st-mut" role="status">{done}</span>}
       <ErrorLine text={error} />
     </div>
   );

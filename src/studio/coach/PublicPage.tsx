@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
 import {
-  fmtDay, fmtTime, friendly, publicLink, publicPage, savePublicPage, setTrialStatus, suggestSlug, trialRequests, waLink,
+  addTrainee, fmtDay, fmtTime, friendly, publicLink, publicPage, savePublicPage, saveTraineeDetails, setTrialStatus, suggestSlug, traineeLink, trialRequests, waLink,
   type Business, type PublicPage, type TrialRequest, type TrialStatus,
 } from '../data';
 
@@ -98,6 +98,28 @@ export function TrialInbox({ business }: { business: Business }) {
   const [all, setAll] = useState(false);
   const [hasPage, setHasPage] = useState(true);
   const load = useCallback(() => { trialRequests(business.id).then(setRows); }, [business.id]);
+  const [busy, setBusy] = useState('');
+  const [joined, setJoined] = useState<Record<string, string>>({});
+  const [err, setErr] = useState('');
+  /** Someone who is not the coach's trainee yet: add the child, keep the parent's name and phone, make a personal link. */
+  const approve = async (r: TrialRequest) => {
+    setBusy(r.id);
+    setErr('');
+    try {
+      const parts = r.child_name.trim().split(/\s+/);
+      const year = r.birth_year && r.birth_year >= 2000 && r.birth_year <= 2030 ? r.birth_year : null;
+      const id = await addTrainee(business.id, parts[0].slice(0, 40), parts.slice(1).join(' ').slice(0, 40), year);
+      await saveTraineeDetails(business.id, id, { contact_name: r.parent_name.slice(0, 80), contact_phone: r.phone.slice(0, 30), price: null, notes: r.note.slice(0, 1000) });
+      const token = await traineeLink(business.id, id, 'parent');
+      await setTrialStatus(r.id, 'joined');
+      setJoined((j) => ({ ...j, [r.id]: `${window.location.origin}${window.location.pathname}#private-coach/join/${token}` }));
+      load();
+    } catch (e) {
+      setErr(friendly(e));
+    } finally {
+      setBusy('');
+    }
+  };
   useEffect(load, [load]);
   useEffect(() => { publicPage(business.id).then((p) => setHasPage(!!p)); }, [business.id]);
   if (!rows) return null;
@@ -109,7 +131,7 @@ export function TrialInbox({ business }: { business: Business }) {
         <Icon name="chevron" size={18} />
       </a>
     );
-  const open = rows.filter((r) => r.status === 'new' || r.status === 'contacted');
+  const open = rows.filter((r) => r.status === 'new' || r.status === 'contacted' || joined[r.id]);
   const shown = all ? rows : open;
   const fresh = rows.filter((r) => r.status === 'new').length;
   return (
@@ -127,11 +149,19 @@ export function TrialInbox({ business }: { business: Business }) {
             {r.preferred_at && <span className="st-mut">מבקשים: {fmtDay(r.preferred_at)} {fmtTime(r.preferred_at)}</span>}
             {r.note && <span>{r.note}</span>}
             <small className="st-mut">נשלחה {fmtDay(r.created_at)} · {statusLabel[r.status]}</small>
+            {joined[r.id] && (
+              <span style={{ display: 'grid', gap: 6, marginTop: 6 }}>
+                <span className="st-tag" style={{ justifySelf: 'start' }}>{r.child_name} נוסף לשחקנים שלך</span>
+                <a className="st-btn" style={{ minHeight: 36, justifySelf: 'start' }} href={waLink(r.phone, `שלום ${r.parent_name}, כאן ${business.name}. ${r.child_name} נוסף/ה לאימונים שלי ב-iPlays. זה הקישור האישי להצטרפות (לשימוש אחד, 14 יום): ${joined[r.id]}`)} target="_blank" rel="noopener noreferrer">
+                  <Icon name="whatsapp" size={16} /> שליחת קישור הצטרפות להורה
+                </a>
+              </span>
+            )}
           </span>
           <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             <a className="st-btn line" style={{ minHeight: 36 }} href={waLink(r.phone, `שלום ${r.parent_name}, כאן ${business.name}. קיבלתי את הבקשה לאימון ניסיון ל${r.child_name}.`)} target="_blank" rel="noopener noreferrer"
               onClick={() => { if (r.status === 'new') setTrialStatus(r.id, 'contacted').then(load, () => undefined); }}><Icon name="whatsapp" size={16} /> וואטסאפ</a>
-            {r.status !== 'joined' && <button type="button" className="st-btn line" style={{ minHeight: 36 }} onClick={() => setTrialStatus(r.id, 'joined').then(load, () => undefined)}>הצטרף</button>}
+            {r.status !== 'joined' && <button type="button" className="st-btn" style={{ minHeight: 36 }} disabled={busy === r.id} onClick={() => void approve(r)}>{busy === r.id ? 'מוסיף…' : 'אישור והוספה כמתאמן'}</button>}
             {r.status !== 'closed' && <button type="button" className="st-btn plain" style={{ minHeight: 36 }} onClick={() => setTrialStatus(r.id, 'closed').then(load, () => undefined)}>סגירה</button>}
           </span>
         </div>
@@ -139,7 +169,8 @@ export function TrialInbox({ business }: { business: Business }) {
       {rows.length > open.length && (
         <button type="button" className="st-btn plain" style={{ justifySelf: 'start' }} onClick={() => setAll((a) => !a)}>{all ? 'רק פתוחות' : 'הצגת כל הבקשות מ-30 הימים האחרונים'}</button>
       )}
-      <small className="st-mut">אחרי שיחה, מוסיפים את המתאמן בלשונית שחקנים ושולחים להורה קישור הצטרפות.</small>
+      <ErrorLine text={err} />
+      <small className="st-mut">מי שעוד לא מתאמן אצלך נכנס רק אחרי שתאשר: "אישור והוספה" מוסיף את הילד לשחקנים ונותן קישור אישי להורה.</small>
     </section>
   );
 }

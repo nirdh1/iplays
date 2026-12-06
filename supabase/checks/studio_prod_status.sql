@@ -26,9 +26,14 @@ select step, file, ok from (values
   (22, 'iplays-studio-club-staff.sql',                     to_regclass('public.coaching_staff') is not null),
   (23, 'iplays-studio-public-page-health.sql',           to_regclass('public.coaching_public_pages') is not null),
   (24, 'iplays-studio-event-kinds.sql',                    exists (select 1 from pg_constraint where conname = 'studio_player_events_kind_check' and pg_get_constraintdef(oid) like '%private%')),
-  (25, 'iplays-israel-timezone.sql (new, run it now)',          exists (select 1 from pg_db_role_setting r, unnest(r.setconfig) s
+  (25, 'iplays-israel-timezone.sql',          exists (select 1 from pg_db_role_setting r, unnest(r.setconfig) s
                                                   where r.setdatabase = (select oid from pg_database where datname = current_database())
                                                     and s = 'TimeZone=Asia/Jerusalem')),
-  (26, 'iplays-studio-admin-users.sql',             exists (select 1 from pg_proc where proname = 'studio_admin_user'))
+  (26, 'iplays-studio-admin-users.sql',             exists (select 1 from pg_proc where proname = 'studio_admin_user')),
+  (27, 'iplays-studio-plan-coupons.sql',            to_regclass('public.studio_coupons') is not null),
+  (28, 'iplays-studio-series-coach.sql',            exists (select 1 from pg_proc where proname = 'studio_assign_coach_series')),
+  (29, 'iplays-security-close-anon-rpcs.sql',       not has_function_privilege('anon', 'public.match_write_field(uuid,text,jsonb)', 'execute')),
+  (30, 'iplays-studio-coach-bookings.sql',          exists (select 1 from pg_proc where proname = 'studio_coach_book')),
+  (31, 'iplays-studio-series-open-signup.sql',      exists (select 1 from pg_proc where proname = 'studio_create_series' and prosrc like '%נפתח לרישום%'))
 ) t(step, file, ok)
 order by ok, step;

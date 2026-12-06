@@ -46,6 +46,8 @@ export function LibraryScreen({ param, sub }: { param?: string; sub?: string }) 
 export const catLabel = (cats: Category[], code: string) => cats.find((c) => c.code === code)?.label ?? code;
 
 export function ReviewBadge({ ex }: { ex: Pick<Exercise, 'review_status'> }) {
+  // the club's professional review is a Club OS process; a private coach in the studio has none
+  if (useLibraryBase() !== 'os/library') return null;
   if (ex.review_status === 'pending_review') return <span className="os-chip os-chip--warn">טיוטה, ממתין לאישור מקצועי</span>;
   if (ex.review_status === 'approved') return <span className="os-chip os-chip--done">אושר מקצועית</span>;
   return null;
@@ -291,7 +293,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
             </button>
           )}
         </div>
-        {ex.scope === 'iplays' && <p className="os-muted os-small">את ספריית iPlays לא עורכים ישירות. מעתיקים לספרייה שלך או של המועדון ועורכים את העותק.</p>}
+        {ex.scope === 'iplays' && <p className="os-muted os-small">את ספריית iPlays לא עורכים ישירות. מעתיקים לספרייה שלך{base === 'os/library' ? ' או של המועדון' : ''} ועורכים את העותק.</p>}
         {note && <ErrorNote message={note} />}
       </section>
     </div>

@@ -133,7 +133,7 @@ export function InstallHint() {
         <div className="ip-a2hs-head">
           <img src="./apple-touch-icon.png" alt="" width={48} height={48} className="ip-a2hs-icon" />
           <div>
-            <strong id="ip-a2hs-title">שמרו את iplays במסך הבית</strong>
+            <strong id="ip-a2hs-title">שמרו את iPlays במסך הבית</strong>
             <span>נפתח בלחיצה אחת, כמו אפליקציה, ונשארים מחוברים.</span>
           </div>
         </div>

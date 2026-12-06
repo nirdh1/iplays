@@ -135,6 +135,32 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261203210000_studio_admin_users.down.sql
 run supabase/migrations/20261203210000_studio_admin_users.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_users.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
+run supabase/rollback/20261206120000_studio_plan_coupons.down.sql
+run supabase/migrations/20261206120000_studio_plan_coupons.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
+# earlier rollback cycles recreate coaching_series without its new column: apply again first (idempotent)
+run supabase/migrations/20261206140000_studio_series_coach.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series_coach.sql
+run supabase/rollback/20261206140000_studio_series_coach.down.sql
+run supabase/migrations/20261206140000_studio_series_coach.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series_coach.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_bookings.sql
+run supabase/rollback/20261206150000_studio_coach_bookings.down.sql
+run supabase/migrations/20261206150000_studio_coach_bookings.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_bookings.sql
+# the studio_series rollback cycle above restores the older studio_create_series: apply again first
+run supabase/migrations/20261206160000_studio_series_open_signup.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series_open_signup.sql
+run supabase/rollback/20261206160000_studio_series_open_signup.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series.sql
+run supabase/migrations/20261206160000_studio_series_open_signup.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series_open_signup.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_anon_rpcs.sql
+run supabase/rollback/20261206190000_security_close_anon_rpcs.down.sql
+run supabase/migrations/20261206190000_security_close_anon_rpcs.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_anon_rpcs.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_invite_preview.sql
 run supabase/rollback/20261203220000_studio_invite_preview.down.sql
 run supabase/migrations/20261203220000_studio_invite_preview.sql

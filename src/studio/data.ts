@@ -286,6 +286,8 @@ export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864000
 export function friendly(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? '');
   if (m.includes('session full')) return 'האימון מלא';
+  if (m.includes('coupon not valid')) return 'קוד הקופון לא תקין';
+  if (m.includes('coupon used up')) return 'הקופון כבר נוצל עד הסוף';
   if (m.includes('session unavailable')) return 'האימון כבר לא פתוח להרשמה';
   if (m.includes('not linked')) return 'הילד לא משויך למאמן הזה';
   if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
@@ -625,6 +627,11 @@ export const staffInvite = (business: string) => must<string>(db().rpc('studio_s
 export const staffRevokeInvite = (token: string) => must<null>(db().rpc('studio_staff_revoke_invite', { p_token: token }));
 export const staffRemove = (business: string, user: string) => must<number>(db().rpc('studio_staff_remove', { p_business: business, p_user: user }));
 export const assignCoach = (session: string, user: string | null) => must<null>(db().rpc('studio_assign_coach', { p_session: session, p_user: user }));
+/** This fixed session and every later one in its series (and ones the series adds later). Returns how many sessions changed. */
+/** The owner books (true) or cancels (false) a trainee for a future session. */
+export const coachBook = (session: string, player: string, on: boolean) =>
+  must<string>(db().rpc('studio_coach_book', { p_session: session, p_player: player, p_book: on }));
+export const assignCoachSeries = (session: string, user: string | null) => must<number>(db().rpc('studio_assign_coach_series', { p_session: session, p_user: user }));
 export const staffInviteName = (token: string) => must<string | null>(db().rpc('studio_staff_invite_name', { p_token: token }));
 export const staffAccept = (token: string) => must<string>(db().rpc('studio_staff_accept', { p_token: token }));
 export const staffLink = (token: string) => `${window.location.origin}${window.location.pathname}#studio/staff/${token}`;
@@ -708,4 +715,23 @@ export function healthState(h: { signed_at: string | null; valid_until: string |
   if (!h || !h.signed_at || !h.valid_until) return 'none';
   if (new Date(h.valid_until + 'T23:59:59') < new Date()) return 'expired';
   return h.any_yes ? 'yes' : 'ok';
+}
+
+/* ------------------------------------------------------------ the coach's iPlays plan (price + coupon, nothing charged yet) */
+export type MyPlan = { monthly_price: number; currency: string; coupon: string | null; percent_off: number; coupon_at: string | null; net_price: number };
+const numPlan = (p: MyPlan): MyPlan => ({ ...p, monthly_price: Number(p.monthly_price), net_price: Number(p.net_price), percent_off: Number(p.percent_off) });
+export async function myPlan(businessId: string): Promise<MyPlan> {
+  const { data, error } = await db().rpc('studio_my_plan', { p_business: businessId });
+  if (error) throw error;
+  return numPlan(data as MyPlan);
+}
+export async function applyCoupon(businessId: string, code: string): Promise<MyPlan> {
+  const { data, error } = await db().rpc('studio_apply_coupon', { p_business: businessId, p_code: code });
+  if (error) throw error;
+  return numPlan(data as MyPlan);
+}
+export async function removeCoupon(businessId: string): Promise<MyPlan> {
+  const { data, error } = await db().rpc('studio_remove_coupon', { p_business: businessId });
+  if (error) throw error;
+  return numPlan(data as MyPlan);
 }

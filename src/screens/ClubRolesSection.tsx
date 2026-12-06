@@ -369,7 +369,7 @@ function AssignSheet({
               size="sm"
               onClick={() =>
                 navigator.share
-                  ? navigator.share({ text: `הזמנה לתפקיד ${role.name} ב${club.name} ב-iplays: ${link}` }).catch(() => undefined)
+                  ? navigator.share({ text: `הזמנה לתפקיד ${role.name} ב${club.name} ב-iPlays: ${link}` }).catch(() => undefined)
                   : navigator.clipboard.writeText(link).then(() => setDone('הקישור הועתק.'))
               }
             >
