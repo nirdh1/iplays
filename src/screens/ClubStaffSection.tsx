@@ -147,7 +147,7 @@ function InviteCard({ club, data }: { club: Club; data: ClubData }) {
 
   const share = async () => {
     if (!link) return;
-    const text = `הזמנה לצוות ${club.name} ב-iplays: ${link}`;
+    const text = `הזמנה לצוות ${club.name} ב-iPlays: ${link}`;
     try {
       if (navigator.share) await navigator.share({ text });
       else {

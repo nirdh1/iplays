@@ -55,7 +55,7 @@ export const PROVIDERS: CloudProvider[] = [
     hosts: ['drive.google.com'],
     createUrl: 'https://drive.google.com/drive/my-drive',
     steps: [
-      'ב־Google Drive יוצרים תיקייה חדשה (לדוגמה: iplays › שם הקבוצה › שם האירוע).',
+      'ב־Google Drive יוצרים תיקייה חדשה (לדוגמה: iPlays › שם הקבוצה › שם האירוע).',
       'מעלים לתיקייה את התמונות והסרטונים.',
       'לוחצים על התיקייה ← "שיתוף" ← בגישה כללית בוחרים "כל מי שקיבל את הקישור", בהרשאת "צופה".',
       'צופים יכולים גם להוריד, אלא אם כיביתם זאת בהגדרות השיתוף.',

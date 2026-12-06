@@ -1,0 +1,83 @@
+/*
+ * Pro Night skin for the screens the studio shares with the older team app: sign-in and sign-up,
+ * the first name step, "my details", contact, the loading splash and the add-to-home-screen hint.
+ * It re-points the older --ip-* tokens at the studio palette (src/studio/studio.css), so those
+ * screens look like the rest of iPlays without changing their code. Club and team screens that
+ * are not wrapped keep their own look.
+ * Wrap a screen in .st-skin to use it; .ip-auth, .ip-splash and .ip-a2hs are always skinned.
+ */
+.st-skin, .ip-auth, .ip-splash, .ip-a2hs {
+  --ip-navy: #8a5cff;
+  --ip-navy-700: #5b2ef0;
+  --ip-navy-500: #a98bff;
+  --ip-lime: #a98bff;
+  --ip-lime-600: #3ec5ff;
+  --ip-lime-100: rgba(138, 92, 255, .18);
+  --ip-blue: #3ec5ff;
+  --ip-blue-700: #c3aeff;
+  --ip-blue-100: rgba(138, 92, 255, .18);
+  --ip-bg: #070b18;
+  --ip-white: #0f1530;
+  --ip-text: #eef1ff;
+  --ip-text-2: #aeb6ce;
+  --ip-text-3: #8e97bd;
+  --ip-border: rgba(255, 255, 255, .12);
+  --ip-surface: #0f1530;
+  --ip-surface-2: rgba(255, 255, 255, .05);
+  --ip-live: #ff5a6a;
+  --ip-live-100: rgba(255, 90, 106, .14);
+  --ip-warning: #ffc53d;
+  --ip-success: #3ec5ff;
+  --ip-font: Rubik, Heebo, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --ip-shadow-1: none;
+  --ip-shadow-2: 0 20px 44px rgba(0, 0, 0, .45);
+  color: var(--ip-text);
+  font-family: var(--ip-font);
+  color-scheme: dark;
+}
+/* the page behind these screens (and behind the studio when the page scrolls past its end) */
+body:has(.st), body:has(.st-skin), body:has(.ip-auth), body:has(.ip-splash) { background: #070b18; color: #eef1ff; font-family: Rubik, Heebo, system-ui, sans-serif; }
+.st-skin { min-height: 100dvh; background: #070b18; }
+
+/* text that used the old navy as ink stays light; violet is for actions only */
+.st-skin :is(h1, h2, h3, h4, strong, label, .ip-field > span), .ip-auth :is(h1, h2, h3, strong, label, .ip-field > span),
+.ip-a2hs :is(strong, b, li) { color: var(--ip-text); }
+
+/* surfaces */
+.st-skin :is(.ip-card, .ip-auth-card, .ip-choice-card), .ip-auth-card, .ip-a2hs-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .025)), #0b1128;
+  border: 1px solid rgba(255, 255, 255, .09); border-radius: 20px; box-shadow: none; color: var(--ip-text);
+}
+.ip-auth-hero { background: radial-gradient(110% 90% at 100% 0%, rgba(80, 50, 210, .55) 0%, rgba(7, 11, 24, 0) 70%), #070b18; }
+.ip-auth-invite { background: rgba(138, 92, 255, .18); color: #e6deff; }
+.ip-splash { background: #070b18; }
+
+/* inputs */
+.st-skin :is(.ip-input, input:not([type=checkbox]):not([type=radio]), select, textarea), :is(.ip-auth, .ip-a2hs) .ip-input {
+  background: rgba(255, 255, 255, .05); color: var(--ip-text); border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px;
+}
+.st-skin :is(.ip-input, input, select, textarea):focus, :is(.ip-auth, .ip-a2hs) .ip-input:focus {
+  outline: none; border-color: #8a5cff; box-shadow: 0 0 0 3px rgba(138, 92, 255, .25);
+}
+.st-skin ::placeholder, :is(.ip-auth, .ip-a2hs) ::placeholder { color: #6f789f; }
+
+/* buttons: the same primary as .st-btn */
+.st-skin .ip-btn--primary, :is(.ip-auth, .ip-a2hs) .ip-btn--primary {
+  background: linear-gradient(90deg, #8a5cff, #5b2ef0); color: #fff; border: 0; border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(123, 77, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.st-skin .ip-btn--primary:disabled, :is(.ip-auth, .ip-a2hs) .ip-btn--primary:disabled { opacity: .45; box-shadow: none; }
+.st-skin :is(.ip-btn--ghost, .ip-btn--secondary, .ip-btn--light), .ip-auth :is(.ip-btn--ghost, .ip-btn--secondary) {
+  background: rgba(255, 255, 255, .05); color: var(--ip-text); border: 1px solid rgba(255, 255, 255, .16);
+}
+.st-skin .ip-link, .ip-auth .ip-link, .ip-auth-demo-row button, .ip-a2hs-later { color: #c3aeff; }
+.ip-auth-demo-row button { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .16); }
+.ip-a2hs-install { background: linear-gradient(90deg, #8a5cff, #5b2ef0); color: #fff; }
+.ip-a2hs-arrow { color: #a98bff; }
+.ip-a2hs-close { color: var(--ip-text-2); }
+.st-skin .ip-error, :is(.ip-auth, .ip-a2hs) .ip-error { color: #ff5a6a; }
+.st-skin .ip-muted, .st-skin .ip-footnote, .ip-auth .ip-muted { color: var(--ip-text-2); }
+.st-skin .ip-segmented { background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09); }
+.st-skin .ip-segmented button { color: var(--ip-text-2); }
+.st-skin .ip-segmented button.is-active { background: var(--ip-navy); color: #fff; box-shadow: none; }
+.st-skin :is(input[type=checkbox], input[type=radio]) { accent-color: #8a5cff; }

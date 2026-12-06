@@ -583,7 +583,7 @@ function DeclareSheet({ player, onClose, onConfirm }: { player: Player | null; o
 /** Invite code + link with copy and native share. */
 export function InviteShare({ code, teamName }: { code: string; teamName: string }) {
   const link = inviteLink(code);
-  const text = `הצטרפו לקבוצה ${teamName} ב-iplays: ${link}`;
+  const text = `הצטרפו לקבוצה ${teamName} ב-iPlays: ${link}`;
 
 
   return (
@@ -599,7 +599,7 @@ export function InviteShare({ code, teamName }: { code: string; teamName: string
           <span>שליחה בוואטסאפ</span>
         </a>
         {typeof navigator !== 'undefined' && !!navigator.share && (
-          <Button variant="ghost" onClick={() => void navigator.share({ title: 'iplays', text: text }).catch(() => undefined)}>
+          <Button variant="ghost" onClick={() => void navigator.share({ title: 'iPlays', text: text }).catch(() => undefined)}>
             שיתוף…
           </Button>
         )}

@@ -194,7 +194,8 @@ function parentLabels(contacts: ContactPerson[]): Map<ContactPerson, string> {
 /* ================================================================ my card */
 
 /** The signed-in parent's own details + the four sharing switches (saved at once). */
-export function MyCardEditor({ onSaved, onDone }: { onSaved?: () => void; onDone?: () => void }) {
+/** teamSharing: false hides the team contact-list switches (the studio has no team contact list). */
+export function MyCardEditor({ onSaved, onDone, teamSharing = true }: { onSaved?: () => void; onDone?: () => void; teamSharing?: boolean }) {
   const { refresh } = useAuth();
   const [card, setCard] = useState<MyCard | null | undefined>(undefined);
   const [form, setForm] = useState<MyCard | null>(null);
@@ -303,7 +304,7 @@ export function MyCardEditor({ onSaved, onDone }: { onSaved?: () => void; onDone
         </div>
       </form>
 
-      <div className="ip-ct-share">
+      {teamSharing && <div className="ip-ct-share">
         <strong>מה הורים אחרים בקבוצה רואים?</strong>
         <p className="ip-muted">כל פרט מוסתר עד שמפעילים אותו. השינוי נשמר מיד. צוות הקבוצה ומנהלי המועדון רואים תמיד את כל הפרטים.</p>
         {SHARE_LABELS.map((s) => (
@@ -314,7 +315,7 @@ export function MyCardEditor({ onSaved, onDone }: { onSaved?: () => void; onDone
             </span>
           </label>
         ))}
-      </div>
+      </div>}
       <Err error={error} />
     </div>
   );

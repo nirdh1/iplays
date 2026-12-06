@@ -162,7 +162,7 @@ export function PayScreen({ onBack }: { onBack: () => void }) {
               </Card>
             </section>
           )}
-          <p className="ip-footnote">התשלום עצמו נעשה ישירות למועדון (העברה, ביט, מזומן וכו׳). iplays לא שומרת פרטי אשראי.</p>
+          <p className="ip-footnote">התשלום עצמו נעשה ישירות למועדון (העברה, ביט, מזומן וכו׳). iPlays לא שומרת פרטי אשראי.</p>
         </>
       )}
 
