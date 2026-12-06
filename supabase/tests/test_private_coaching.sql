@@ -127,7 +127,9 @@ select pg_temp.as_user('c0000000-0000-4000-8000-0000000000c2');
 select pg_temp.expect_error($$select update_coaching_session('c0000000-0000-4000-8000-0000000000e1','x',now()+interval '1 day',now()+interval '1 day 1 hour','v',5)$$, 'not authorized');
 select pg_temp.expect_error($$select cancel_coaching_session('c0000000-0000-4000-8000-0000000000e2','')$$, 'not authorized');
 reset role;
-select pg_temp.check((select count(*) from notification_outbox where kind = 'coaching_session_changed' and title not like 'אימון חדש%') = 2, 'booked families notified of change');
+select pg_temp.check((select count(*) from notification_outbox where kind = 'coaching_session_changed' and title not like 'אימון חדש%'
+  -- families only: coach notices of family bookings (studio_booking_to_coach, also left by the race test) are not counted
+  and user_id in ('c0000000-0000-4000-8000-0000000000a1', 'c0000000-0000-4000-8000-0000000000a2', 'c0000000-0000-4000-8000-0000000000a3')) = 2, 'booked families notified of change');
 set local role authenticated;
 
 -- development: family and staff visibility, author recorded
