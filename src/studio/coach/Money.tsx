@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Empty } from '../ui';
-import { BalanceTag } from './Account';
 import {
   accounts, addDays, addLedger, ago, decidePayment, payMethodLabel, payMethods, payReports, deleteLedger, friendly, updateLedger, isoDay, ledgerBetween, ledgerCategories, money, roster,
   type Account, type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type PayMethod, type PayReport, type Trainee,
@@ -175,13 +174,13 @@ function Owes({ accs, name }: { accs: Account[] | null; name: (id: string | null
   return (
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <h2 style={{ margin: 0, flex: 1 }}>מי חייב</h2>
-        {owe.length > 0 && <b className="st-num" style={{ color: '#ff8f9a' }}><bdi dir="ltr">{money(total)}</bdi></b>}
+        <h2 style={{ margin: 0, flex: 1 }}>שחקנים בחובה</h2>
+        {owe.length > 0 && <span className="st-mut">סה״כ טרם שולם <b className="st-num" style={{ color: '#ff8f9a', fontSize: 18 }}><bdi dir="ltr">{money(total)}</bdi></b></span>}
       </div>
-      {owe.length === 0 ? <span className="st-mut">אף אחד לא חייב כרגע.</span> : owe.map((a) => (
+      {owe.length === 0 ? <span className="st-mut">אין שחקנים בחובה כרגע.</span> : owe.map((a) => (
         <a key={a.player_id} className="st-row" href={`#studio/coach/players/${a.player_id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
           <span className="grow"><b>{name(a.player_id) || 'מתאמן'}</b>{a.uncovered > 0 && <><br /><span className="st-mut">{a.uncovered === 1 ? "אימון אחד" : `${a.uncovered} אימונים`} מחוץ לכרטיסייה</span></>}</span>
-          <BalanceTag balance={a.balance} />
+          <span className="st-tag red">טרם שולם <bdi dir="ltr">{money(a.balance)}</bdi></span>
         </a>
       ))}
       {low.length > 0 && (

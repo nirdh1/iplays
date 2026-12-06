@@ -1,4 +1,15 @@
 import type { ReactNode } from 'react';
+
+/** In-app page changes since the app opened: the back arrow steps back through them, else goes home. */
+let steps = 0;
+if (typeof window !== 'undefined') window.addEventListener('hashchange', () => { steps += 1; });
+function goBack(home: string) {
+  if (steps > 0 && window.history.length > 1) {
+    steps -= 2; // the back step itself fires one more hashchange
+    if (steps < 0) steps = 0;
+    window.history.back();
+  } else window.location.hash = home;
+}
 import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
 
@@ -23,6 +34,11 @@ export function Shell({
       </nav>
       <div className="st-body">
         <header className="st-top">
+          {(steps > 0 || active !== nav[0]?.id) && (
+            <button type="button" className="st-bell st-back" onClick={() => goBack(`#${base}`)} aria-label="חזרה">
+              <Icon name="back" size={22} />
+            </button>
+          )}
           <h1>
             {subtitle && <small>{subtitle}</small>}
             {title}
