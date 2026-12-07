@@ -139,6 +139,14 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261206120000_studio_plan_coupons.down.sql
 run supabase/migrations/20261206120000_studio_plan_coupons.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
+# the plan-coupons rollback cycle drops the trial columns: apply the trial migration again first (idempotent)
+run supabase/migrations/20261207100000_studio_coach_trial.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_trial.sql
+run supabase/rollback/20261207100000_studio_coach_trial.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
+run supabase/migrations/20261207100000_studio_coach_trial.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_coach_trial.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_plan_coupons.sql
 # earlier rollback cycles recreate coaching_series without its new column: apply again first (idempotent)
 run supabase/migrations/20261206140000_studio_series_coach.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_series_coach.sql

@@ -6,7 +6,7 @@ import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, myPlan, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, myPlan, planLocked, applyCoupon, checkCoupon, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -42,7 +42,8 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     myClubs().then(setClubs);
   }, [userId]);
   const business = biz?.[0];
-  // the coach plan: a business whose coupon does not cover the price is locked (parents and players never are).
+  // the coach plan: every business has a free trial (a month, two with a trial coupon); when it ends the coach
+  // app is closed until iPlays opens it (parents and players are never locked, nothing is charged).
   // If the plan cannot be read (for example before its SQL runs), the business stays open.
   const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
   useEffect(() => {
@@ -61,9 +62,9 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   }
   if (!business) return <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} />;
   if (plan === undefined) return <Flow><Loading /></Flow>;
-  if (plan && plan.net_price > 0) return (
+  if (planLocked(plan)) return (
     <>
-      <CoachLocked business={business} plan={plan} onPlan={setPlan} onMenu={() => setMenu(true)} />
+      <CoachLocked business={business} plan={plan!} onPlan={setPlan} onMenu={() => setMenu(true)} />
       {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
     </>
   );
@@ -88,6 +89,13 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   else if (active === 'money') body = <CoachMoney business={business} openNew={param === 'new'} />;
   else if (active === 'today') body = <CoachToday business={business} />;
   else body = <CoachDashboard business={business} />;
+  // the last week of the trial: a quiet line on the home screen, linking to the plan card in settings
+  const trialNote = active === 'dash' && plan?.status === 'trial' && plan.days_left != null && plan.days_left <= 7
+    ? <a className="st-card" href="#studio/coach/settings" style={{ display: 'block', color: 'inherit', textDecoration: 'none', marginBottom: 12 }}>
+        <b>{plan.days_left <= 1 ? 'תקופת ההתנסות מסתיימת היום' : `נשארו ${plan.days_left} ימים לתקופת ההתנסות`}</b>
+        <span className="st-mut"> · פרטים בהגדרות</span>
+      </a>
+    : null;
 
   return (
     <Shell
@@ -99,6 +107,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
       active={active}
       base="studio/coach"
     >
+      {trialNote}
       {body}
       {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
     </Shell>
@@ -124,6 +133,28 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
   const [f, setF] = useState({ title: 'אימון קבוצה קטנה', day: 1, time: '17:00', venue: '', capacity: 8, minutes: 60, weeks: 8 });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // optional coupon: a trial coupon (VIPCO) gives two months instead of one
+  const [coupon, setCoupon] = useState('');
+  const [couponDays, setCouponDays] = useState<number | null>(null);
+  const [couponError, setCouponError] = useState('');
+  const next = async () => {
+    setCouponError('');
+    setCouponDays(null);
+    if (coupon.trim()) {
+      setBusy(true);
+      try {
+        const c = await checkCoupon(coupon);
+        setCouponDays(c.trial_days ?? null);
+      } catch (e) {
+        const m = (e as { message?: string })?.message ?? '';
+        // before the trial SQL runs the check does not exist: the code is still tried after the business is saved
+        if (/coupon/.test(m)) { setCouponError(friendly(e)); setBusy(false); return; }
+      }
+      setBusy(false);
+    }
+    setStep(2);
+  };
+  const trialText = couponDays && couponDays >= 60 ? 'חודשיים' : couponDays ? `${couponDays} ימים` : 'חודש';
 
   const finish = async (withSession: boolean) => {
     if (busy) return;
@@ -135,6 +166,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
     setError('');
     try {
       const b = await createBusiness(name, sport);
+      if (coupon.trim()) await applyCoupon(b.id, coupon).catch(() => undefined);
       if (withSession) {
         const start = nextWeekday(f.day, f.time);
         for (let w = 0; w < f.weeks; w++) {
@@ -166,9 +198,12 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
             ))}
           </div>
           <label>שם העסק<input maxLength={120} placeholder="למשל: דני כהן · אימוני כדורגל" value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label>קוד קופון (לא חובה)<input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponError(''); }} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="אם קיבלתם קוד" /></label>
         </div>
+        <p className="st-mut" style={{ margin: 0 }}>חודש התנסות חינם, בלי כרטיס אשראי. עם קוד קופון: חודשיים.</p>
+        <ErrorLine text={couponError} />
         <span className="fill" />
-        <button type="button" className="st-btn big" disabled={!name.trim()} onClick={() => setStep(2)}>המשך</button>
+        <button type="button" className="st-btn big" disabled={!name.trim() || busy} onClick={() => void next()}>{busy ? 'בודק…' : 'המשך'}</button>
       </Flow>
     );
 
@@ -194,7 +229,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
           <select value={f.weeks} onChange={set('weeks')}>{[4, 8, 12].map((n) => <option key={n} value={n}>{n} שבועות</option>)}</select>
         </label>
       </div>
-      <p className="st-mut" style={{ margin: 0 }}>בתקופת ההשקה הכול חינם. אין חיוב דרך iPlays.</p>
+      <p className="st-mut" style={{ margin: 0 }}>{trialText} התנסות חינם{couponDays ? ' עם הקופון' : ''}. בלי כרטיס אשראי ובלי חיוב אוטומטי.</p>
       <ErrorLine text={error} />
       <span className="fill" />
       <button type="button" className="st-btn big" disabled={busy} onClick={() => void finish(true)}>{busy ? 'יוצר…' : 'צור קישור הרשמה'}</button>

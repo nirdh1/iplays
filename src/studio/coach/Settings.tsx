@@ -4,7 +4,7 @@ import { ErrorLine } from '../ui';
 import { StaffCard } from './Staff';
 import { PublicPageCard } from './PublicPage';
 import {
-  addAvailability, applyCoupon, availability, myPlan, type MyPlan, deleteAvailability, friendly, money, sports, updateBusiness,
+  addAvailability, applyCoupon, availability, myPlan, planLocked, type MyPlan, deleteAvailability, friendly, money, sports, updateBusiness,
   type Availability, type Business, type Sport,
 } from '../data';
 
@@ -150,7 +150,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
   );
 }
 
-/** The coach's iPlays plan: monthly price and the coupon in use. Nothing is charged in the pilot. */
+/** The coach's iPlays plan: the free trial (or a full coupon), the monthly price after it, and a place for a coupon. Nothing is charged. */
 function PlanCard({ business }: { business: Business }) {
   const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
   useEffect(() => { myPlan(business.id).then(setPlan).catch(() => setPlan(null)); }, [business.id]);
@@ -158,9 +158,40 @@ function PlanCard({ business }: { business: Business }) {
   return (
     <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
       <PlanPrice plan={plan} title="המנוי שלי ב-iPlays" />
-      {plan.coupon && <span><span className="st-tag gold">קופון {plan.coupon.toUpperCase()} · {plan.percent_off}% הנחה</span></span>}
-      <span className="st-mut">בתקופת הפיילוט אין חיוב. המחיר מוצג כדי שתדעו מה יהיה אחריה.</span>
+      {plan.status === 'trial' && plan.trial_ends_at && (
+        <span><span className="st-tag gold">התנסות חינם עד {endDay(plan.trial_ends_at)} · עוד {plan.days_left} ימים</span></span>
+      )}
+      {plan.coupon && <span><span className="st-tag gold">קופון {plan.coupon.toUpperCase()}{plan.percent_off > 0 ? ` · ${plan.percent_off}% הנחה` : plan.trial_days ? ` · ${plan.trial_days} ימי התנסות` : ''}</span></span>}
+      {!plan.coupon && plan.status && <CouponForm business={business} onPlan={setPlan} />}
+      <span className="st-mut">בלי כרטיס אשראי ובלי חיוב אוטומטי.</span>
     </section>
+  );
+}
+
+const endDay = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' });
+
+function CouponForm({ business, onPlan, autoFocus, needsFree }: { business: Business; onPlan: (p: MyPlan) => void; autoFocus?: boolean; needsFree?: boolean }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const apply = async () => {
+    setError(''); setBusy(true);
+    try {
+      const p = await applyCoupon(business.id, code);
+      if (needsFree && planLocked(p)) setError(p.status ? 'הקוד הזה כבר לא פותח את המערכת. פנו אלינו.' : 'הקופון הזה לא פותח את המערכת. צריך קוד מלא מ-iPlays.');
+      onPlan(p);
+    } catch (e) { setError(friendly(e)); } finally { setBusy(false); }
+  };
+  return (
+    <>
+      <form className="st-form" style={{ display: 'flex', gap: 8, alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); if (code.trim() && !busy) void apply(); }}>
+        <label style={{ flex: 1 }}>קוד קופון
+          <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="הקוד שקיבלתם" autoFocus={autoFocus} />
+        </label>
+        <button className="st-btn" disabled={busy || !code.trim()}>{busy ? 'בודק…' : needsFree ? 'כניסה' : 'הפעלה'}</button>
+      </form>
+      <ErrorLine text={error} />
+    </>
   );
 }
 
@@ -176,38 +207,24 @@ function PlanPrice({ plan, title }: { plan: MyPlan; title: string }) {
 }
 
 /**
- * A coach's business without a coupon that covers the plan is closed: this screen asks for the code.
- * Parents and players are never locked. Until payment exists, only a full (100%) coupon opens the business.
+ * The coach app is closed when the free trial has ended (or, before the trial SQL runs, without a full coupon).
+ * Parents and players are never locked, the coach's data is kept, and nothing is charged.
  */
 export function CoachLocked({ business, plan, onPlan, onMenu }: { business: Business; plan: MyPlan; onPlan: (p: MyPlan) => void; onMenu: () => void }) {
-  const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const apply = async () => {
-    setError(''); setBusy(true);
-    try {
-      const p = await applyCoupon(business.id, code);
-      if (p.net_price > 0) setError('הקופון הזה לא פותח את המערכת. צריך קוד מלא מ-iPlays.');
-      onPlan(p);
-    } catch (e) { setError(friendly(e)); } finally { setBusy(false); }
-  };
+  const ended = plan.status === 'expired';
   return (
     <div className="st" dir="rtl">
       <div className="st-flow" style={{ gap: 14, paddingTop: 'calc(env(safe-area-inset-top, 0px) + 24px)' }}>
-        <h1 style={{ margin: 0 }}>כדי להתחיל, מזינים קוד קופון</h1>
-        <p className="st-mut" style={{ margin: 0 }}>סביבת המאמן ב-iPlays פתוחה למאמנים עם קוד הצטרפות. אין לכם קוד? פנו אלינו ונשלח לכם.</p>
+        <h1 style={{ margin: 0 }}>{ended ? 'תקופת ההתנסות הסתיימה' : 'כדי להתחיל, מזינים קוד קופון'}</h1>
+        <p className="st-mut" style={{ margin: 0 }}>{ended
+          ? 'כל הנתונים שלך שמורים, וההורים ממשיכים לראות את האימונים. כדי להמשיך לנהל, פנו אלינו או הזינו קוד שקיבלתם.'
+          : 'סביבת המאמן ב-iPlays פתוחה למאמנים עם קוד הצטרפות. אין לכם קוד? פנו אלינו ונשלח לכם.'}</p>
         <section className="st-card" aria-label="פתיחת סביבת המאמן" style={{ display: 'grid', gap: 12 }}>
           <PlanPrice plan={plan} title={business.name} />
-          <form className="st-form" style={{ display: 'flex', gap: 8, alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); if (code.trim() && !busy) void apply(); }}>
-            <label style={{ flex: 1 }}>קוד קופון
-              <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="הקוד שקיבלתם" autoFocus />
-            </label>
-            <button className="st-btn" disabled={busy || !code.trim()}>{busy ? 'בודק…' : 'כניסה'}</button>
-          </form>
-          <ErrorLine text={error} />
-          <span className="st-mut">בתקופת הפיילוט אין חיוב.</span>
+          <CouponForm business={business} onPlan={onPlan} autoFocus needsFree />
+          <span className="st-mut">אין חיוב אוטומטי. שום דבר לא יחויב בלי הסכמה שלך.</span>
         </section>
-        <a className="st-btn plain" href="#studio/feedback">אין לי קוד · צור קשר</a>
+        <a className="st-btn plain" href="#studio/feedback">{ended ? 'צור קשר' : 'אין לי קוד · צור קשר'}</a>
         <button type="button" className="st-btn plain" onClick={onMenu}>תפריט · יציאה או מעבר לסביבת ההורה</button>
       </div>
     </div>

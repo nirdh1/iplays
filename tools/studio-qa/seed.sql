@@ -11,7 +11,7 @@ insert into profiles (id, full_name, phone) values
  ('a0000000-0000-4000-8000-0000000000e1','חדש בדיקה',null)
 on conflict (id) do update set full_name = excluded.full_name, phone = excluded.phone;
 insert into coaching_businesses (id, owner_id, name, sport) values ('b0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-0000000000c1','דני כהן · אימוני כדורגל','football');
--- the QA coach is open (a coach without a covering coupon is locked; flows-plan.cjs tests that)
+-- the QA coach is open (in the free trial, two months with VIPCO; flows-plan.cjs tests the trial and the lock)
 update coaching_businesses set coupon_code = 'vipco', coupon_at = now() where id = 'b0000000-0000-4000-8000-000000000001';
 set role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-4000-8000-0000000000c1',false);
