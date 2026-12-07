@@ -36,6 +36,6 @@ select step, file, ok from (values
   (30, 'iplays-studio-coach-bookings.sql',          exists (select 1 from pg_proc where proname = 'studio_coach_book')),
   (31, 'iplays-studio-series-open-signup.sql',      exists (select 1 from pg_proc where proname = 'studio_create_series' and prosrc like '%נפתח לרישום%')),
   (33, 'iplays-security-club-powers.sql',           pg_get_functiondef('public.adopt_team(uuid,uuid,uuid)'::regprocedure) like '%club not verified yet%'),
-  (34, 'iplays-studio-price-list.sql',              to_regclass('public.coaching_price_cards') is not null)
+  (36, 'iplays-studio-price-list.sql',              to_regclass('public.coaching_price_cards') is not null)
 ) t(step, file, ok)
 order by ok, step;
