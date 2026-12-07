@@ -1,3 +1,4 @@
+import { venueText } from '../venue';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine, Fill } from '../ui';
@@ -48,7 +49,7 @@ export function CoachDashboard({ business }: { business: Business }) {
         {next && (
           <a className="st-todo" href={`#studio/coach/live/${next.id}`} style={{ borderColor: 'rgba(138,92,255,.45)' }}>
             <span className="ic"><Icon name="bolt" size={22} /></span>
-            <span className="grow"><b>האימון הבא · <span className="st-num" style={{ fontSize: 18 }}>{fmtTime(next.starts_at)}</span> {next.title}</b><span className="sub">{sameDay(new Date(next.starts_at), new Date()) ? 'היום' : fmtDay(next.starts_at)} · {next.venue}</span></span>
+            <span className="grow"><b>האימון הבא · <span className="st-num" style={{ fontSize: 18 }}>{fmtTime(next.starts_at)}</span> {next.title}</b><span className="sub">{sameDay(new Date(next.starts_at), new Date()) ? 'היום' : fmtDay(next.starts_at)} · {venueText(next.venue)}</span></span>
             <Icon name="chevron" size={18} />
           </a>
         )}

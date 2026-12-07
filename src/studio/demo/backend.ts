@@ -56,7 +56,7 @@ export function demoBackend(mode: DemoMode) {
   }
   var hr = new Date().getHours();
   var today = S('s1', 0, Math.min(hr + 2, 21), 'קבוצת חלוצים', 14);
-  var up = [today, S('s2', 2, 17, 'טכניקה וכדרור', 14), S('s3', 3, 16, 'אימון אישי · מאיה', 1, 'פארק הירקון'), S('s4', 5, 10, 'סדנת בעיטות', 16), S('s5', 7, 17, 'קבוצת חלוצים', 14)];
+  var up = [today, S('s2', 2, 17, 'טכניקה וכדרור', 14), S('s3', 3, 16, 'אימון אישי · מאיה', 1, 'פארק הירקון https://waze.com/ul?q=%D7%A4%D7%90%D7%A8%D7%A7%20%D7%94%D7%99%D7%A8%D7%A7%D7%95%D7%9F&navigate=yes'), S('s4', 5, 10, 'סדנת בעיטות', 16), S('s5', 7, 17, 'קבוצת חלוצים', 14)];
   [12, 9, 1, 13, 4].forEach(function (n, k) {
     var sh = players.slice().sort(function () { return rnd() - 0.5; });
     if (k === 2) sh = [players[26]];

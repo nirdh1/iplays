@@ -182,6 +182,7 @@ export function TrainingSheet({
         </Field>
         <Field label="מקום">
           <input className="ip-input" value={f.location} maxLength={80} onChange={(e) => setF({ ...f, location: e.target.value })} placeholder="למשל: מגרש סינטטי 2" />
+          <small className="ip-muted">אפשר להדביק אחרי השם קישור Waze, וכפתור הניווט יפתח אותו.</small>
         </Field>
         <Field label="הערה">
           <input className="ip-input" value={f.note} maxLength={300} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="לא חובה, למשל: להביא כפפות" />
@@ -295,6 +296,7 @@ export function TrainingEditSheet({
         </Field>
         <Field label="מקום">
           <input className="ip-input" value={f.location} maxLength={80} onChange={(e) => setF({ ...f, location: e.target.value })} placeholder="למשל: מגרש סינטטי 2" />
+          <small className="ip-muted">אפשר להדביק אחרי השם קישור Waze, וכפתור הניווט יפתח אותו.</small>
         </Field>
         <Field label="הערה">
           <input className="ip-input" value={f.note} maxLength={300} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="לא חובה" />

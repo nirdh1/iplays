@@ -1,3 +1,4 @@
+import { venueText } from '../lib/venueLink';
 /**
  * Executive Decision Cockpit, phase A (user approval 2026-11-11).
  * Area A: today's pitches (planned only; live status comes with phase C).
@@ -65,7 +66,7 @@ export function TodayPitches({ club }: { club: string }) {
                 <span className="os-today__time">{hhmm(s.starts_at)}</span>
                 <span className="os-today__team">
                   <strong>{s.team_name}</strong>
-                  <small>{s.location || 'מגרש לא צוין'}</small>
+                  <small>{venueText(s.location) || 'מגרש לא צוין'}</small>
                 </span>
                 <span className="os-today__state">
                   <span className="os-chip os-chip--off">{when}</span>

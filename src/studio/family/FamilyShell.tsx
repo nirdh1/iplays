@@ -21,6 +21,7 @@ import { HealthNudge } from './Health';
 import { PeerRhythmCard } from './PeerRhythm';
 import { PlayerProfile } from './Profile';
 import { GamesCard } from './Games';
+import { venueText, WazeButton } from '../venue';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -257,12 +258,11 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                     <span className="st-tag sky">{whenLabel(next.starts_at)}</span>
                   </div>
                   <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
-                  <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue} · {next.business_name}</span>
+                  <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{venueText(next.venue)} · {next.business_name}</span>
                   {next.note && <span className="st-note"><b>מהמאמן:</b> {next.note}</span>}
 {next.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {next.topic}</span>}
                 </div>
-                <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>
+                <WazeButton compact venue={next.venue} />
               </div>
               <Attend s={next} onChanged={onChanged} />
             </section>
@@ -452,13 +452,14 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
             ? { id: 't' + x.e.kind + x.e.id + x.e.player_id, at: x.at, end: new Date(new Date(x.at).getTime() + (x.e.minutes || 60) * 60000).toISOString(),
                 title: x.e.title, kind: x.e.kind === 'match' ? 'game' as const : 'team' as const, cancelled: x.e.canceled, sub: `${x.e.first_name} · ${x.e.team_name}`, badge: x.e.absent ? 'לא מגיע' : undefined }
             : x.type === 'own'
-            ? { id: 'o' + x.o.id, at: x.at, end: x.o.ends_at, title: x.o.title, kind: toneOf(x.o.kind), mine: true, sub: [x.o.first_name, x.o.venue].filter(Boolean).join(' · ') }
+            ? { id: 'o' + x.o.id, at: x.at, end: x.o.ends_at, title: x.o.title, kind: toneOf(x.o.kind), mine: true, sub: [x.o.first_name, venueText(x.o.venue)].filter(Boolean).join(' · ') }
             : { id: 's' + x.s.session_id + x.s.player_id, at: x.at, end: x.s.ends_at, title: x.s.title, kind: 'solo' as const,
                 fixed: fixed.has(x.s.session_id + x.s.player_id), sub: `${x.s.player_name.split(' ')[0]} · ${x.s.business_name}`,
                 badge: rides.get(x.s.session_id)?.my_status === 'taken' ? 'יש טרמפ' : rides.get(x.s.session_id)?.my_status === 'waiting' ? 'מחכה לטרמפ' : undefined })} />
         {picked && (
           <Sheet title={`${fmtDay(picked.starts_at)} · ${fmtTime(picked.starts_at)} · ${picked.title}`} onClose={() => setRidesOpen(null)}>
-            <span className="st-mut">{picked.venue} · {picked.business_name}</span>
+            <span className="st-mut">{venueText(picked.venue)} · {picked.business_name}</span>
+            <WazeButton venue={picked.venue} />
             {picked.note && <span className="st-note"><b>מהמאמן:</b> {picked.note}</span>}
             {picked.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {picked.topic}</span>}
             <b style={{ fontSize: 15 }}>טרמפים</b>
@@ -478,7 +479,7 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
               <span style={{ flex: 1, display: 'grid', gap: 3 }}>
                 <span className={`st-kind ${toneOf(x.o.kind)}`} style={{ justifySelf: 'start' }}><Icon name={({ team: 'shield', solo: 'whistle', game: 'sports', other: 'star' } as const)[toneOf(x.o.kind)]} size={13} /> {kindLabel(x.o.kind)} · שלי</span>
                 <b>{x.o.title}</b>
-                <span className="st-mut">{[x.o.first_name, x.o.venue].filter(Boolean).join(' · ')}</span>
+                <span className="st-mut">{[x.o.first_name, venueText(x.o.venue)].filter(Boolean).join(' · ')}</span>
               </span>
               <Icon name="edit" size={18} />
             </button>
@@ -488,12 +489,13 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
               <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
                 <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} /> אישי · {x.s.business_name}</span>
                 <b>{x.s.title}{fixed.has(x.s.session_id + x.s.player_id) && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</b>
-                <span className="st-mut">{x.s.player_name.split(' ')[0]} · {x.s.venue}</span>
+                <span className="st-mut">{x.s.player_name.split(' ')[0]} · {venueText(x.s.venue)}</span>
                 {x.s.note && <span className="st-note"><b>מהמאמן:</b> {x.s.note}</span>}
 {x.s.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {x.s.topic}</span>}
               </span>
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 {rideTag(x.s.session_id)}
+                <WazeButton compact venue={x.s.venue} />
                 <button type="button" className="st-btn line" aria-expanded={ridesOpen === x.s.session_id} onClick={() => setRidesOpen(ridesOpen === x.s.session_id ? null : x.s.session_id)}><Icon name="car" size={16} /> טרמפ</button>
                 <BookButton s={x.s} onChanged={onChanged} label="ביטול" className="st-btn line" />
               </span>
@@ -514,7 +516,8 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
       )}
       {pickedTeam && (
         <Sheet title={`${fmtDay(pickedTeam.starts_at)} · ${fmtTime(pickedTeam.starts_at)} · ${pickedTeam.title}`} onClose={() => setPick(null)}>
-          <span className="st-mut">{[pickedTeam.first_name, pickedTeam.team_name, pickedTeam.venue].filter(Boolean).join(' · ')}</span>
+          <span className="st-mut">{[pickedTeam.first_name, pickedTeam.team_name, venueText(pickedTeam.venue)].filter(Boolean).join(' · ')}</span>
+          <WazeButton venue={pickedTeam.venue} />
           {pickedTeam.canceled ? <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span> : <TeamAttend e={pickedTeam} onChanged={onChanged} />}
           <small className="st-mut">אימונים ומשחקים של הקבוצה משנים באפליקציית הקבוצה.</small>
         </Sheet>
@@ -537,7 +540,7 @@ function TeamRow({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
       <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
         <span className={`st-kind ${e.kind === 'match' ? 'game' : 'team'}`} style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'sports' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'} · {e.team_name}</span>
         <b>{e.title}</b>
-        <span className="st-mut">{[e.first_name, e.venue, e.drivers ? `${e.drivers} טרמפים` : e.needs ? `${e.needs} מחפשים טרמפ` : ''].filter(Boolean).join(' · ')}</span>
+        <span className="st-mut">{[e.first_name, venueText(e.venue), e.drivers ? `${e.drivers} טרמפים` : e.needs ? `${e.needs} מחפשים טרמפ` : ''].filter(Boolean).join(' · ')}</span>
       </span>
       {e.canceled ? <span className="st-tag red">בוטל</span> : <TeamAttend e={e} onChanged={onChanged} compact />}
     </div>
@@ -582,10 +585,9 @@ function TeamHero({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
             <span className="st-tag sky">{whenLabel(e.starts_at)}</span>
           </div>
           <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(e.starts_at)}</span> · {e.title}</b>
-          <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="shield" size={15} />{e.team_name}{e.venue ? ` · ${e.venue}` : ''}</span>
+          <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="shield" size={15} />{e.team_name}{e.venue ? ` · ${venueText(e.venue)}` : ''}</span>
         </div>
-        {e.venue && <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט למגרש"
-          href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.venue)}`} target="_blank" rel="noreferrer"><Icon name="navigate" size={20} /></a>}
+        <WazeButton compact venue={e.venue} />
       </div>
       <TeamAttend e={e} onChanged={onChanged} />
       <a href="#studio/family/profile" style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#9fe3ff', fontWeight: 700, fontSize: 14 }}>

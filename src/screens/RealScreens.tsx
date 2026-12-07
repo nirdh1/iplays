@@ -1,3 +1,4 @@
+import { venueText } from '../lib/venueLink';
 /**
  * Main tabs for a signed-in user who is NOT viewing the sample data.
  * They show only the user's own data: their teams and the children linked to
@@ -449,7 +450,7 @@ function EventCard({ label, e, onRides }: { label: string; e: TeamEvent; onRides
         <span>
           {dayFmt.format(new Date(e.at))} · {e.time}
         </span>
-        {e.place && <span className="ip-muted">{e.place}</span>}
+        {e.place && <span className="ip-muted">{venueText(e.place)}</span>}
         <span className="ip-muted">{e.team.name}</span>
       </button>
       {e.navigateTo && (
