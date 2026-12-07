@@ -24,6 +24,7 @@ import {
   myClubAccess,
   pendingClubAccessRequests,
   programKindLabel,
+  CLUB_APPROVAL_NOTE,
   requestVerification,
   setTeamProgram,
   transferKindLabel,
@@ -209,6 +210,25 @@ function ClubPanel({ club, initialTab, onChanged }: { club: Club; initialTab?: '
       </Card>
 
       <Err error={error} />
+
+      {club.status === 'pending_verification' && (
+        <Card>
+          <div role="status" className="ip-stack ip-stack--tight">
+            <Tag tone="warning">המועדון ממתין לאישור מנהל המערכת</Tag>
+            <p className="ip-muted">{CLUB_APPROVAL_NOTE}</p>
+          </div>
+        </Card>
+      )}
+      {club.status === 'verified' && manage && (
+        <a className="ip-card ip-card--padded ip-coach-entry" href="#os/home">
+          <span className="ip-icon-tile ip-icon-tile--lime"><Icon name="grid" size={20} /></span>
+          <span className="ip-list-row-text">
+            <span className="ip-list-row-title">כניסה ל-Club OS</span>
+            <span className="ip-list-row-sub">ניהול המועדון: קבוצות, צוות, הרשאות, תוכניות אימון ולוח בקרה</span>
+          </span>
+          <Icon name="chevron" size={18} className="ip-muted" />
+        </a>
+      )}
 
       {pendingCount > 0 && (
         <button type="button" className="ip-card ip-card--padded ip-coach-entry" onClick={() => (window.location.hash = 'clubrequests')}>

@@ -177,4 +177,8 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_securit
 run supabase/rollback/20261206210000_security_club_powers.down.sql
 run supabase/migrations/20261206210000_security_club_powers.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_club_powers.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_approval_os.sql
+run supabase/rollback/20261207120000_club_approval_os.down.sql
+run supabase/migrations/20261207120000_club_approval_os.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_approval_os.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

@@ -441,6 +441,7 @@ function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick:
           </span>
         </label>
       ))}
+      {value === 'club' && <p className="ip-notice" role="note">רישום מועדון שרשום בהתאחדות (מעל 10 קבוצות) או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.</p>}
     </fieldset>
   );
 }

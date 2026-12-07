@@ -129,6 +129,9 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
     await p.getByRole('button', { name: /^(כניסה|אישור|המשך)/ }).first().click(); await p.waitForTimeout(2500);
     await p.getByLabel(/שם/).first().fill('מנהל מועדון');
     await p.getByRole('radio', { name: /מועדון רשום בהתאחדות/ }).check();
+    // the approval notice shows the moment the club option is picked
+    expect((await p.getByRole('note').innerText()).includes('כפוף לאישור מנהל המערכת'), 'no approval notice');
+    await shot(p, 'signup-club-notice');
     await p.getByRole('button', { name: 'המשך' }).click(); await p.waitForTimeout(2500);
     expect(p.url().includes('#club'), 'not in club: ' + p.url());
     const t = await p.locator('body').innerText();
@@ -142,6 +145,22 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
     // opened by hand, the coach setup says where clubs sign up
     await p.goto('about:blank'); await p.goto('http://localhost:4201/#studio/coach'); await p.waitForTimeout(2000);
     expect((await p.locator('body').innerText()).includes('נרשמת כמועדון או אקדמיה'), 'no club notice on the coach setup');
+    // open a club by hand: it waits for the Super Admin; after approval the owner gets the Club OS entry
+    await p.goto('about:blank'); await p.goto('http://localhost:4201/#club'); await p.waitForTimeout(2000);
+    await p.getByRole('button', { name: /פתיחה ידנית/ }).click(); await p.waitForTimeout(300);
+    expect((await p.locator('body').innerText()).includes('כפוף לאישור מנהל המערכת'), 'no notice on manual open');
+    await p.getByLabel('שם').last().fill('אקדמיית בדיקה'); await p.getByLabel('עיר').last().fill('חולון');
+    await p.getByRole('button', { name: 'פתיחה' }).click(); await p.waitForTimeout(2500);
+    let t2 = await p.locator('body').innerText();
+    expect(t2.includes('המועדון ממתין לאישור מנהל המערכת') && !t2.includes('כניסה ל-Club OS'), 'pending state: ' + t2.slice(0, 300));
+    await shot(p, 'club-pending');
+    const c = await q(`select id, status from clubs where name = 'אקדמיית בדיקה'`);
+    expect(c.length === 1 && c[0].status === 'pending_verification', 'club row: ' + JSON.stringify(c));
+    await q(`update clubs set status = 'verified' where id = $1`, [c[0].id]);
+    await p.reload(); await p.waitForTimeout(2500);
+    t2 = await p.locator('body').innerText();
+    expect(t2.includes('כניסה ל-Club OS') && !t2.includes('ממתין לאישור'), 'after approval: ' + t2.slice(0, 300));
+    await shot(p, 'club-approved');
     await p.context().close();
   });
 

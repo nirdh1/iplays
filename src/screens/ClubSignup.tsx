@@ -12,6 +12,7 @@ import {
   cancelClubAccess,
   clubError,
   clubStatusLabel,
+  CLUB_APPROVAL_NOTE,
   createClubManual,
   myClubAccessRequests,
   programKindLabel,
@@ -329,7 +330,8 @@ function ManualClubCard({ onCreated, defaultCity }: { onCreated: (id: string) =>
     <Card>
       <form className="ip-stack ip-stack--tight" onSubmit={submit}>
         <h2 className="ip-club-h2">פתיחה ידנית</h2>
-        <p className="ip-muted">למועדונים ולאקדמיות פרטיות שלא מופיעים במאגר ההתאחדות. נפתח כטיוטה ואת/ה הבעלים. אפשר לבקש אימות אחר כך.</p>
+        <p className="ip-muted">למועדונים ולאקדמיות פרטיות שלא מופיעים במאגר ההתאחדות. את/ה הבעלים.</p>
+        <p className="ip-notice" role="note">{CLUB_APPROVAL_NOTE}</p>
         <div className="ip-club-grid">
           <Field label="סוג">
             <select className="ip-input" value={kind} onChange={(e) => setKind(e.target.value as ClubKind)}>
