@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
 import {
-  ago, familyAccount, familyPayOptions, friendly, money, reportPayment, withdrawPayment,
-  type FamilyAccount, type PayOptions, type ReportMethod,
+  ago, cardLabel, familyAccount, familyPayOptions, familyPrices, friendly, money, perSession, reportPayment, withdrawPayment,
+  type FamilyAccount, type FamilyPrices, type PayOptions, type ReportMethod,
 } from '../data';
 
 const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL');
@@ -17,13 +17,16 @@ const methodName: Record<ReportMethod, string> = { bit: 'ביט', paybox: 'PayBo
 export function FamilyCards({ playerId }: { playerId: string }) {
   const [list, setList] = useState<FamilyAccount[]>([]);
   const [pay, setPay] = useState<PayOptions[]>([]);
+  const [prices, setPrices] = useState<FamilyPrices[]>([]);
   const load = useCallback(() => {
+    familyPrices(playerId).then(setPrices);
     familyAccount(playerId).then(setList).catch(() => setList([]));
     familyPayOptions(playerId).then(setPay).catch(() => setPay([]));
   }, [playerId]);
   useEffect(load, [load]);
 
-  const names = [...new Set([...list.map((a) => a.business_name), ...pay.map((p) => p.business_name)])];
+  const priced = prices.filter((x) => x.single != null || x.cards.length > 0);
+  const names = [...new Set([...list.map((a) => a.business_name), ...pay.map((p) => p.business_name), ...priced.map((x) => x.business_name)])];
   if (!names.length) return null;
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
@@ -31,6 +34,7 @@ export function FamilyCards({ playerId }: { playerId: string }) {
       {names.map((name) => {
         const a = list.find((x) => x.business_name === name);
         const p = pay.find((x) => x.business_name === name);
+        const pr = priced.find((x) => x.business_name === name);
         return (
           <div key={name} style={{ display: 'grid', gap: 8 }}>
             <div className="st-row" style={{ alignItems: 'center' }}>
@@ -48,12 +52,27 @@ export function FamilyCards({ playerId }: { playerId: string }) {
                 : a.balance <= -0.5 ? <span className="st-tag sky">זכות <bdi dir="ltr">{money(-a.balance)}</bdi></span>
                 : <span className="st-tag sky">הכל שולם</span>)}
             </div>
+            {pr && <PriceLines prices={pr} />}
             {p && <PayCoach playerId={playerId} opts={p} due={a && a.balance >= 0.5 ? a.balance : null} onChange={load} />}
           </div>
         );
       })}
       <small className="st-mut">לפי מה שהמאמן רשם. התשלום עצמו נעשה ישירות מול המאמן, ו-iPlays לא רואה ולא גובה כסף.</small>
     </section>
+  );
+}
+
+/** The coach's price list: one session and the punch cards he offers. */
+function PriceLines({ prices }: { prices: FamilyPrices }) {
+  return (
+    <div style={{ display: 'grid', gap: 4 }} aria-label={`המחירון של ${prices.business_name}`}>
+      <span className="st-mut" style={{ fontWeight: 700 }}>מחירון</span>
+      {prices.single != null && <span className="st-mut">אימון בודד · <bdi dir="ltr">{money(prices.single)}</bdi></span>}
+      {prices.cards.map((c) => (
+        <span key={c.id} className="st-mut">כרטיסייה: {cardLabel(c)} · {perSession(c)} לאימון</span>
+      ))}
+      {prices.cards.length > 0 && <small className="st-mut">רוצים כרטיסייה? כתבו למאמן, והוא יפתח אותה עבורכם.</small>}
+    </div>
   );
 }
 
