@@ -134,6 +134,14 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
     const t = await p.locator('body').innerText();
     expect(t.includes('ניהול מועדון'), 'no club screen: ' + t.slice(0, 200));
     await shot(p, 'signup-club');
+    // a club account never lands in the coach business setup: not from the bare address, not from #studio
+    for (const h of ['', 'studio']) {
+      await p.goto('about:blank'); await p.goto('http://localhost:4201/' + (h ? '#' + h : '')); await p.waitForTimeout(2500);
+      expect(p.url().includes('#club'), `"${h}" opened ${p.url()}`);
+    }
+    // opened by hand, the coach setup says where clubs sign up
+    await p.goto('about:blank'); await p.goto('http://localhost:4201/#studio/coach'); await p.waitForTimeout(2000);
+    expect((await p.locator('body').innerText()).includes('נרשמת כמועדון או אקדמיה'), 'no club notice on the coach setup');
     await p.context().close();
   });
 

@@ -4,7 +4,7 @@ import { ErrorLine } from '../ui';
 import { StaffCard } from './Staff';
 import { PublicPageCard } from './PublicPage';
 import {
-  addAvailability, applyCoupon, availability, myPlan, planLocked, type MyPlan, deleteAvailability, friendly, money, sports, updateBusiness,
+  addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, sports, updateBusiness,
   type Availability, type Business, type Sport,
 } from '../data';
 
@@ -155,6 +155,16 @@ function PlanCard({ business }: { business: Business }) {
   const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
   useEffect(() => { myPlan(business.id).then(setPlan).catch(() => setPlan(null)); }, [business.id]);
   if (!plan) return null; // loading, or before the plan SQL runs: no card
+  if (LAUNCH_FREE) return (
+    <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <h2 style={{ margin: 0, flex: 1 }}>המנוי שלי ב-iPlays</h2>
+        <s className="st-mut"><bdi dir="ltr">{money(plan.monthly_price)}</bdi></s>
+        <b className="st-num" style={{ fontSize: 24 }}>חינם</b>
+      </div>
+      <span className="st-mut">הכול פתוח, בלי הגבלה ובלי כרטיס אשראי.</span>
+    </section>
+  );
   return (
     <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
       <PlanPrice plan={plan} title="המנוי שלי ב-iPlays" />

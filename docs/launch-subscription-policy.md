@@ -1,5 +1,11 @@
 # Approved launch policy
 
+**Updated 2026-12-07 11:42 IL (user decision, in force): everyone (coaches, parents, players) uses iPlays free, with no limit, until the owner decides otherwise.** No lock, no trial countdown, no coupon needed, no card. Coach settings show 79 ₪ struck through and "free". Switch: `LAUNCH_FREE` in `src/studio/data.ts`; the trial below stays on the server, dormant, for when the owner turns it on.
+
+---
+
+Dormant trial rules (not in force while `LAUNCH_FREE` is true):
+
 **Updated 2026-12-07 (user decision), replaces the earlier "free for everyone, no end date" rule for coaches.**
 
 - **Coaches:** every new coach gets a free trial of one month. A coach who enters the coupon code (VIPCO, the same code as before) gets two months instead. The coupon can be entered at sign-up (business setup) or later in settings / on the lock screen; the trial always counts from the day the business was opened.

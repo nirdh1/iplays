@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from '../ui';
-import { WorkspaceMenu, initials } from '../StudioApp';
+import { WorkspaceMenu, initials, isClubOnly } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
   friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, myPlan, planLocked, applyCoupon, checkCoupon, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  setSessionNote, traineeGames, myPlan, planLocked, applyCoupon, checkCoupon, LAUNCH_FREE, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -91,7 +91,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   else if (active === 'today') body = <CoachToday business={business} />;
   else body = <CoachDashboard business={business} />;
   // the last week of the trial: a quiet line on the home screen, linking to the plan card in settings
-  const trialNote = active === 'dash' && plan?.status === 'trial' && plan.days_left != null && plan.days_left <= 7
+  const trialNote = !LAUNCH_FREE && active === 'dash' && plan?.status === 'trial' && plan.days_left != null && plan.days_left <= 7
     ? <a className="st-card" href="#studio/coach/settings" style={{ display: 'block', color: 'inherit', textDecoration: 'none', marginBottom: 12 }}>
         <b>{plan.days_left <= 1 ? 'תקופת ההתנסות מסתיימת היום' : `נשארו ${plan.days_left} ימים לתקופת ההתנסות`}</b>
         <span className="st-mut"> · פרטים בהגדרות</span>
@@ -191,6 +191,13 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
     return (
       <Flow back="#studio" label="שלב 1 מתוך 2">
         <div className="st-steps"><i style={{ width: '50%' }} /></div>
+        {isClubOnly(profile?.account_types) && (
+          <div className="st-card" role="note" style={{ display: 'grid', gap: 8 }}>
+            <b>נרשמת כמועדון או אקדמיה</b>
+            <span className="st-mut">כאן פותחים עסק של מאמן. מועדון רשום בהתאחדות או אקדמיה נרשמים בהרשמת המועדונים.</span>
+            <a className="st-btn" href="#club">להרשמת המועדון</a>
+          </div>
+        )}
         <h1>בוא נקים את העסק שלך</h1>
         <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>שני שלבים קצרים, ויש לך קישור הרשמה לשלוח להורים.</p>
         <div className="st-form">
@@ -201,9 +208,9 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
             ))}
           </div>
           <label>שם העסק<input maxLength={120} placeholder="למשל: דני כהן · אימוני כדורגל" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label>קוד קופון (לא חובה)<input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponError(''); }} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="אם קיבלתם קוד" /></label>
+          {!LAUNCH_FREE && <label>קוד קופון (לא חובה)<input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponError(''); }} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="אם קיבלתם קוד" /></label>}
         </div>
-        <p className="st-mut" style={{ margin: 0 }}>חודש התנסות חינם, בלי כרטיס אשראי. עם קוד קופון: חודשיים.</p>
+        <p className="st-mut" style={{ margin: 0 }}>{LAUNCH_FREE ? 'חינם, בלי הגבלה ובלי כרטיס אשראי.' : 'חודש התנסות חינם, בלי כרטיס אשראי. עם קוד קופון: חודשיים.'}</p>
         <ErrorLine text={couponError} />
         <span className="fill" />
         <button type="button" className="st-btn big" disabled={!name.trim() || busy} onClick={() => void next()}>{busy ? 'בודק…' : 'המשך'}</button>
@@ -233,7 +240,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
           <select value={f.weeks} onChange={set('weeks')}>{[4, 8, 12].map((n) => <option key={n} value={n}>{n} שבועות</option>)}</select>
         </label>
       </div>
-      <p className="st-mut" style={{ margin: 0 }}>{trialText} התנסות חינם{couponDays ? ' עם הקופון' : ''}. בלי כרטיס אשראי ובלי חיוב אוטומטי.</p>
+      <p className="st-mut" style={{ margin: 0 }}>{LAUNCH_FREE ? 'חינם, בלי הגבלה ובלי כרטיס אשראי.' : `${trialText} התנסות חינם${couponDays ? ' עם הקופון' : ''}. בלי כרטיס אשראי ובלי חיוב אוטומטי.`}</p>
       <ErrorLine text={error} />
       <span className="fill" />
       <button type="button" className="st-btn big" disabled={busy} onClick={() => void finish(true)}>{busy ? 'יוצר…' : 'צור קישור הרשמה'}</button>
