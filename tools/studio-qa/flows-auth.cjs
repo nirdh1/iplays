@@ -11,6 +11,7 @@ const step = async (name, fn) => { try { await fn(); console.log('PASS', name); 
 const expect = (c, m) => { if (!c) throw new Error(m); };
 const NEW = 'a0000000-0000-4000-8000-0000000000f1';
 const NEW2 = 'a0000000-0000-4000-8000-0000000000f2';
+const NEW3 = 'a0000000-0000-4000-8000-0000000000f3';
 function session(uid, email) {
   const jwt = b64({ alg: 'HS256' }) + '.' + b64({ sub: uid, role: 'authenticated', exp: 4102444800 }) + '.sig';
   return { access_token: jwt, refresh_token: 'r-' + uid, expires_in: 3600, expires_at: 4102444800, token_type: 'bearer',
@@ -31,7 +32,7 @@ async function visitor(b, width, auth) {
 const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://localhost:4201/' + (h ? '#' + h : '')); await p.waitForTimeout(1900);
   const later = p.locator('.ip-a2hs-later'); if (await later.count()) await later.first().click(); };
 (async () => {
-  await q(`insert into auth.users (id, email) values ($1, 'new@qa.invalid'), ($2, 'new2@qa.invalid') on conflict do nothing`, [NEW, NEW2]);
+  await q(`insert into auth.users (id, email) values ($1, 'new@qa.invalid'), ($2, 'new2@qa.invalid'), ($3, 'new3@qa.invalid') on conflict do nothing`, [NEW, NEW2, NEW3]);
   const b = await chromium.launch();
 
   await step('login screen: new brand, Rubik, dark, no old logo', async () => {
@@ -76,12 +77,19 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
     const t = await p.locator('body').innerText();
     expect(/שם/.test(t), 'no name step: ' + t.slice(0, 120));
     await shot(p, 'signup-name-step');
+    // the button is never silently disabled: it says what is missing
+    const cont = p.getByRole('button', { name: 'המשך' });
+    expect(!(await cont.isDisabled()), 'continue disabled');
+    await cont.click(); await p.waitForTimeout(400);
+    expect((await p.getByRole('alert').innerText()).includes('כתבו שם מלא'), 'no name message');
     const name = p.getByLabel(/שם/).first(); await name.fill('מאמן חדש');
-    await p.getByRole('button', { name: /המשך|שמירה|סיום/ }).first().click(); await p.waitForTimeout(2500);
-    const after = await p.locator('body').innerText();
-    await shot(p, 'signup-after-name'); expect(after.includes('אני מאמן'), 'welcome not shown: ' + after.slice(0, 160));
-    await shot(p, 'signup-welcome');
-    await p.getByRole('button', { name: 'אני מאמן, בוא נתחיל' }).click(); await p.waitForTimeout(1500);
+    await cont.click(); await p.waitForTimeout(400);
+    expect((await p.getByRole('alert').innerText()).includes('בחרו איך'), 'no role message');
+    const t0 = await p.locator('body').innerText();
+    expect(t0.includes('מאמן/ת או עסק אימונים') && t0.includes('הורה או שחקן/ית') && t0.includes('מועדון רשום בהתאחדות או אקדמיה פרטית'), 'roles: ' + t0.slice(0, 300));
+    await shot(p, 'signup-roles');
+    await p.getByRole('radio', { name: /מאמן\/ת או עסק אימונים/ }).check();
+    await cont.click(); await p.waitForTimeout(2500);
     expect(p.url().includes('#studio/coach'), 'not in coach: ' + p.url());
     expect((await p.locator('body').innerText()).includes('בוא נקים את העסק שלך'), 'no business setup');
     await shot(p, 'signup-coach-setup');
@@ -100,11 +108,32 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
     await p.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first().fill('654321');
     await p.getByRole('button', { name: /^(כניסה|אישור|המשך)/ }).first().click(); await p.waitForTimeout(2500);
     expect(await p.getByText('הורה לשחקן').count() === 0, 'old account-type choice shown');
-    await p.getByLabel(/שם/).first().fill('הורה חדש'); await p.getByRole('button', { name: 'המשך' }).click(); await p.waitForTimeout(2500);
-    await p.getByRole('button', { name: 'אני הורה או שחקן' }).click(); await p.waitForTimeout(1500);
+    await p.getByLabel(/שם/).first().fill('הורה חדש');
+    await p.getByRole('radio', { name: /הורה או שחקן/ }).check();
+    await p.getByRole('button', { name: 'המשך' }).click(); await p.waitForTimeout(2500);
     expect(p.url().includes('#studio/family'), 'not in family: ' + p.url());
     expect((await p.locator('body').innerText()).includes('נתחיל בפרופיל של השחקן'), 'no player setup');
     await shot(p, 'signup-family-setup');
+    await p.context().close();
+  });
+
+  await step('sign-up as a club: the club sign-up opens (join an existing club or open one)', async () => {
+    const { p } = await visitor(b, 390, (path) => {
+      if (path === 'otp') return [200, {}];
+      if (path === 'verify') return [200, session(NEW3, 'new3@qa.invalid')];
+      if (path === 'user') return [200, session(NEW3, 'new3@qa.invalid').user];
+    });
+    await go(p, '');
+    await p.getByLabel('כתובת אימייל').fill('new3@qa.invalid'); await p.getByRole('button', { name: 'שליחת לינק כניסה' }).click(); await p.waitForTimeout(600);
+    await p.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first().fill('654321');
+    await p.getByRole('button', { name: /^(כניסה|אישור|המשך)/ }).first().click(); await p.waitForTimeout(2500);
+    await p.getByLabel(/שם/).first().fill('מנהל מועדון');
+    await p.getByRole('radio', { name: /מועדון רשום בהתאחדות/ }).check();
+    await p.getByRole('button', { name: 'המשך' }).click(); await p.waitForTimeout(2500);
+    expect(p.url().includes('#club'), 'not in club: ' + p.url());
+    const t = await p.locator('body').innerText();
+    expect(t.includes('ניהול מועדון'), 'no club screen: ' + t.slice(0, 200));
+    await shot(p, 'signup-club');
     await p.context().close();
   });
 

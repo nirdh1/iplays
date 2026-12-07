@@ -9,7 +9,8 @@ import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
 import { Button, Card } from '../components/ui';
 import { addMyChild, claimPlayer, createTeam, friendlyError, getRoster, joinTeam, sportLabel, updateMyAccountTypes, updateMyName, type AccountType, type Player, type Sport } from '../lib/api';
-import { clearPendingInvite, readPendingInvite, useAuth } from '../auth/AuthContext';
+import { clearPendingInvite, readFamilyInvite, readPendingInvite, useAuth } from '../auth/AuthContext';
+import { pendingCoachInvite } from '../lib/coachInvite';
 import { InviteShare } from './MyTeamScreen';
 import { joinError, markOnboarded, PARENT_DECLARATION, setShirtNumber } from '../lib/joinApi';
 
@@ -17,10 +18,10 @@ type Step = 'name' | 'choose' | 'join' | 'create' | 'created' | 'child' | 'done'
 
 /**
  * skipTeamStep: the user opened a shared team page or the search, so only the name is asked.
- * studio: the account goes on to the studio, which asks "coach or family" itself. The name step
- * then asks only the name; the older account-type choice (parent / player / club) stays one tap
- * away for clubs.
+ * studio: the name step also asks one role, and the account goes straight there:
+ * private coach -> the coach studio, parent or player -> the family app, club -> club sign-up / management.
  */
+type StudioRole = 'coach' | 'family' | 'club';
 export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false }: { onDone: () => void; skipTeamStep?: boolean; studio?: boolean }) {
   const { session, profile, teams, refresh, signOut } = useAuth();
   const userId = session!.user.id;
@@ -28,7 +29,12 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
   const [step, setStep] = useState<Step>(!profile?.full_name ? 'name' : teams.length ? 'child' : pending ? 'join' : 'choose');
   const [name, setName] = useState(profile?.full_name ?? '');
   const [kinds, setKinds] = useState<AccountType[]>(profile?.account_types?.length ? profile.account_types : ['parent']);
-  const [showKinds, setShowKinds] = useState(!studio);
+  const showKinds = !studio;
+  const [role, setRole] = useState<StudioRole | null>(null);
+  // came from an invite or a shared link (coach, club staff, family, team page): the link decides where to go, no role question
+  const [invited] = useState(() => !!pending || !!pendingCoachInvite() || !!readFamilyInvite()
+    || /^#(private-coach|studio\/staff|studio\/club|fam\/|join\/|t\/|find|club)/.test(window.location.hash));
+  const askRole = studio && !invited;
   const toggleKind = (k: AccountType) =>
     setKinds((cur) => (cur.includes(k) ? (cur.length > 1 ? cur.filter((x) => x !== k) : cur) : [...cur, k]));
   const [code, setCode] = useState(pending ?? '');
@@ -79,8 +85,27 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
 
   const submitName = (e: FormEvent) => {
     e.preventDefault();
+    // say what is missing instead of a button that silently does nothing
+    if (name.trim().length < 2) {
+      setError('כתבו שם מלא (לפחות 2 אותיות)');
+      document.getElementById('ob-name')?.focus();
+      return;
+    }
+    if (askRole && !role) {
+      setError('בחרו איך אתם משתמשים ב-iPlays');
+      return;
+    }
     run(async () => {
       await updateMyName(userId, name);
+      if (askRole && role) {
+        if (role !== 'coach') await updateMyAccountTypes(userId, role === 'club' ? ['club'] : ['parent']).catch(() => undefined);
+        try { localStorage.setItem('iplays.studio.workspace', role === 'club' ? 'coach' : role); } catch { /* storage blocked */ }
+        markOnboarded();
+        await refresh();
+        window.location.hash = role === 'coach' ? 'studio/coach' : role === 'family' ? 'studio/family' : 'club';
+        onDone();
+        return;
+      }
       // before the account-types migration the column is missing; the choice then simply isn't saved
       if (showKinds) await updateMyAccountTypes(userId, kinds).catch(() => undefined);
       if (!kinds.includes('parent') && kinds.includes('player') && !pending) {
@@ -176,18 +201,14 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
           <h1>נעים להכיר!</h1>
           <p className="ip-muted">{studio ? 'איך לקרוא לך? השם יופיע למאמן ולמשפחות.' : 'איך לקרוא לך? השם יופיע להורים ולמאמנים בקבוצה.'}</p>
           <Field label="שם מלא">
-            <input id="ob-name" className="ip-input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="לדוגמה: רונית לוי" required />
+            <input id="ob-name" className="ip-input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="לדוגמה: רונית לוי" />
           </Field>
           {showKinds && <AccountTypePicker value={kinds} onToggle={toggleKind} />}
+          {askRole && <StudioRolePicker value={role} onPick={(r) => { setRole(r); setError(null); }} />}
           <Err error={error} />
-          <Button type="submit" variant="primary" block disabled={busy || name.trim().length < 2}>
+          <Button type="submit" variant="primary" block disabled={busy}>
             המשך
           </Button>
-          {!showKinds && (
-            <button type="button" className="ip-link ip-center-self" onClick={() => setShowKinds(true)}>
-              נרשמים בשם מועדון?
-            </button>
-          )}
         </form>
       )}
 
@@ -396,6 +417,30 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
         </p>
       </Card>}
     </div>
+  );
+}
+
+/** The studio's one role choice: a private coach, a family (parent or player), or a club. */
+function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick: (r: StudioRole) => void }) {
+  const opts: { id: StudioRole; title: string; sub: string }[] = [
+    { id: 'coach', title: 'מאמן/ת או עסק אימונים', sub: 'האימונים והקבוצות שלך, גם אם יש לך 5 קבוצות ויותר: הרשמה, נוכחות, תשלומים והתקדמות' },
+    { id: 'family', title: 'הורה או שחקן/ית', sub: 'הלוח, ההרשמה לאימונים, ההודעות מהמאמן וכרטיס השחקן. הורה מנהל את הילדים, ושחקן רואה את הכרטיס שלו' },
+    { id: 'club', title: 'מועדון רשום בהתאחדות או אקדמיה פרטית', sub: 'ארגון עם כמה קבוצות, צוות מאמנים ובעלי תפקידים (גם בית ספר לכדורגל). נפתח אחרי אישור של iPlays. מאמן שמנהל כמה קבוצות בעצמו בוחר "מאמן"' },
+  ];
+  return (
+    <fieldset className="ip-kind-picker" role="radiogroup" aria-label="איך אתם משתמשים ב-iPlays">
+      <legend>אני כאן בתור</legend>
+      {opts.map((o) => (
+        <label key={o.id} className={`ip-declare ${value === o.id ? '' : 'is-off'}`}>
+          <input type="radio" name="ob-role" checked={value === o.id} onChange={() => onPick(o.id)} />
+          <span>
+            <strong>{o.title}</strong>
+            <br />
+            <span className="ip-muted">{o.sub}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 
