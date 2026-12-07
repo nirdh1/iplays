@@ -182,14 +182,21 @@ export function demoBackend(mode: DemoMode) {
   var ownEvents = [{ id: 'oe1', player_id: 'p1', first_name: me.first_name, kind: 'other', title: 'חדר כושר', starts_at: D(2, 18), ends_at: new Date(new Date(D(2, 18)).getTime() + 45 * 6e4).toISOString(), venue: 'מתנ"ס', note: '' }];
   // payment reports: one waiting for the coach
   var payRep = [{ id: 'pr1', player_id: 'p1', business_id: 'b1', amount: 140, method: 'bit', note: 'אימון אישי', status: 'pending', reported_at: new Date(Date.now() - 50 * 6e4).toISOString(), decided_at: null }];
-  var demoCoupon = 'vipco'; // the demo coach is open
+  var demoCoupon = 'vipco'; // the demo coach is open: a two-month trial with 45 days left
+  function demoPlanOf() {
+    var days = demoCoupon ? 60 : 30, left = demoCoupon ? 45 : 0;
+    return { monthly_price: 79, currency: 'ILS', coupon: demoCoupon, percent_off: 0, coupon_at: null, net_price: 79,
+      status: left > 0 ? 'trial' : 'expired', trial_days: days, days_left: left,
+      trial_started_at: new Date(Date.now() - (days - left) * 864e5).toISOString(), trial_ends_at: new Date(Date.now() + left * 864e5).toISOString() };
+  }
   function rpc(name, body) {
     switch (name) {
       case 'studio_family_session_notes': return sessions.filter(function (x) { return x.note; }).map(function (x) { return { session_id: x.id, note: x.note }; });
       case 'studio_set_session_note': sessions.forEach(function (x) { if (x.id === body.p_session) x.note = body.p_note; }); return bookings.filter(function (b) { return b.session_id === body.p_session && b.status === 'booked'; }).length;
       case 'studio_family_game_setup': return { teams: [{ team_id: 't1', team_name: me.team, first_names: [me.first_name], games_ahead: teamEvents.filter(function (e) { return e.kind === 'match'; }).length }], coaches: [{ business_id: 'b1', business_name: biz.name, player_id: 'p1', first_name: me.first_name, share_games: shareGames }] };
-      case 'studio_my_plan': case 'studio_remove_coupon': if (name === 'studio_remove_coupon') demoCoupon = null; return { monthly_price: 79, currency: 'ILS', coupon: demoCoupon, percent_off: demoCoupon ? 100 : 0, coupon_at: null, net_price: demoCoupon ? 0 : 79 };
-      case 'studio_apply_coupon': if (String(body.p_code).trim().toLowerCase() !== 'vipco') throw { message: 'coupon not valid' }; demoCoupon = 'vipco'; return { monthly_price: 79, currency: 'ILS', coupon: 'vipco', percent_off: 100, coupon_at: null, net_price: 0 };
+      case 'studio_my_plan': case 'studio_remove_coupon': if (name === 'studio_remove_coupon') demoCoupon = null; return demoPlanOf();
+      case 'studio_apply_coupon': if (String(body.p_code).trim().toLowerCase() !== 'vipco') throw { message: 'coupon not valid' }; demoCoupon = 'vipco'; return demoPlanOf();
+      case 'studio_check_coupon': if (String(body.p_code).trim().toLowerCase() !== 'vipco') throw { message: 'coupon not valid' }; return { percent_off: 0, trial_days: 60 };
       case 'studio_plans': return [{ id: demoPlan.id, title: demoPlan.title, goal: demoPlan.goal, status: 'ready', updated_at: demoPlan.updated_at, blocks: demoPlan.blocks.length, total_min: demoPlan.total_min, assigned: planLinks.length }];
       case 'studio_plan': return body.p_plan === demoPlan.id ? demoPlan : null;
       case 'studio_save_plan': return demoPlan.id;

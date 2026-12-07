@@ -20,6 +20,8 @@ insert into auth.users (id, email) values
   ('fd000000-0000-4000-8000-0000000000c1', 'pc-other@test.invalid');
 insert into coaching_businesses (id, owner_id, name) values ('fd000000-0000-4000-8000-0000000000b1', 'fd000000-0000-4000-8000-0000000000c0', 'עסק');
 insert into studio_coupons (code, percent_off, active) values ('off', 50, false);
+-- a full discount coupon of its own (VIPCO became a trial coupon in 20261207100000_studio_coach_trial)
+insert into studio_coupons (code, percent_off) values ('full', 100) on conflict (code) do update set percent_off = 100;
 
 set local role authenticated;
 select pg_temp.as_user('fd000000-0000-4000-8000-0000000000c0');
@@ -27,12 +29,12 @@ select pg_temp.check((studio_my_plan('fd000000-0000-4000-8000-0000000000b1') ->>
 select pg_temp.check((studio_my_plan('fd000000-0000-4000-8000-0000000000b1') ->> 'net_price')::numeric = 79, 'no coupon: pays 79');
 select pg_temp.expect_error($$select studio_apply_coupon('fd000000-0000-4000-8000-0000000000b1', 'nope')$$, 'coupon not valid');
 select pg_temp.expect_error($$select studio_apply_coupon('fd000000-0000-4000-8000-0000000000b1', 'off')$$, 'coupon not valid');
-select pg_temp.check((studio_apply_coupon('fd000000-0000-4000-8000-0000000000b1', '  VIPCO ') ->> 'net_price')::numeric = 0, 'vipco: pays 0');
-select pg_temp.check(studio_my_plan('fd000000-0000-4000-8000-0000000000b1') ->> 'coupon' = 'vipco', 'coupon kept');
+select pg_temp.check((studio_apply_coupon('fd000000-0000-4000-8000-0000000000b1', '  FULL ') ->> 'net_price')::numeric = 0, 'full coupon: pays 0');
+select pg_temp.check(studio_my_plan('fd000000-0000-4000-8000-0000000000b1') ->> 'coupon' = 'full', 'coupon kept');
 select pg_temp.expect_error($$select * from studio_coupons$$, 'permission denied');
 select pg_temp.as_user('fd000000-0000-4000-8000-0000000000c1');
 select pg_temp.expect_error($$select studio_my_plan('fd000000-0000-4000-8000-0000000000b1')$$, 'not authorized');
-select pg_temp.expect_error($$select studio_apply_coupon('fd000000-0000-4000-8000-0000000000b1', 'vipco')$$, 'not authorized');
+select pg_temp.expect_error($$select studio_apply_coupon('fd000000-0000-4000-8000-0000000000b1', 'full')$$, 'not authorized');
 select pg_temp.as_user('fd000000-0000-4000-8000-0000000000c0');
 select pg_temp.check((studio_remove_coupon('fd000000-0000-4000-8000-0000000000b1') ->> 'net_price')::numeric = 79, 'removed: pays 79');
 reset role;

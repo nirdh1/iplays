@@ -728,9 +728,23 @@ export function healthState(h: { signed_at: string | null; valid_until: string |
   return h.any_yes ? 'yes' : 'ok';
 }
 
-/* ------------------------------------------------------------ the coach's iPlays plan (price + coupon, nothing charged yet) */
-export type MyPlan = { monthly_price: number; currency: string; coupon: string | null; percent_off: number; coupon_at: string | null; net_price: number };
-const numPlan = (p: MyPlan): MyPlan => ({ ...p, monthly_price: Number(p.monthly_price), net_price: Number(p.net_price), percent_off: Number(p.percent_off) });
+/* ------------------------------------------------------------ the coach's iPlays plan (price, coupon, free trial; nothing is charged) */
+export type PlanStatus = 'trial' | 'free' | 'expired';
+export type MyPlan = {
+  monthly_price: number; currency: string; coupon: string | null; percent_off: number; coupon_at: string | null; net_price: number;
+  // from the trial SQL (iplays-studio-coach-trial.sql); absent before it runs
+  status?: PlanStatus; trial_days?: number; trial_ends_at?: string; days_left?: number;
+};
+const numPlan = (p: MyPlan): MyPlan => ({ ...p, monthly_price: Number(p.monthly_price), net_price: Number(p.net_price), percent_off: Number(p.percent_off),
+  ...(p.days_left != null ? { days_left: Number(p.days_left), trial_days: Number(p.trial_days) } : {}) });
+/** Is the coach app closed? After the trial ends (or, before the trial SQL runs, without a full coupon). */
+export const planLocked = (p: MyPlan | null | undefined): boolean => !!p && (p.status ? p.status === 'expired' : p.net_price > 0);
+/** A coupon code's benefit, before the business exists (sign-up form). Throws when the code is not valid. */
+export async function checkCoupon(code: string): Promise<{ percent_off: number; trial_days: number | null }> {
+  const { data, error } = await db().rpc('studio_check_coupon', { p_code: code });
+  if (error) throw error;
+  return data as { percent_off: number; trial_days: number | null };
+}
 export async function myPlan(businessId: string): Promise<MyPlan> {
   const { data, error } = await db().rpc('studio_my_plan', { p_business: businessId });
   if (error) throw error;
