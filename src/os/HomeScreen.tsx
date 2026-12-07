@@ -1,3 +1,4 @@
+import { venueText } from '../lib/venueLink';
 import { useEffect, useState } from 'react';
 import { friendlyError, type MyTeam } from '../lib/api';
 import { addDays, reasonLabel, supabaseCoach, todayYmd, type Absence, type TrainingSession } from '../lib/coachApi';
@@ -68,7 +69,7 @@ export function HomeScreen({ team }: { team: MyTeam }) {
               {dayLabel(data.next.starts_at)} · {timeLabel(data.next.starts_at)}
             </p>
             <p className="os-muted">
-              {data.next.title} · {data.next.duration_min} דק׳{data.next.location ? ` · ${data.next.location}` : ''}
+              {data.next.title} · {data.next.duration_min} דק׳{data.next.location ? ` · ${venueText(data.next.location)}` : ''}
             </p>
             <a className="os-btn" href={`#os/calendar/${data.next.id}`}>
               פתיחה ונוכחות

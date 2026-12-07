@@ -1,3 +1,4 @@
+import { venueText } from '../lib/venueLink';
 import { useEffect, useRef, useState } from 'react';
 import { friendlyError, type MyTeam } from '../lib/api';
 import { addDays, sessionDate, todayYmd, type TrainingSession } from '../lib/coachApi';
@@ -64,7 +65,7 @@ function DayBody({ s }: { s: TrainingSession }) {
           </a>
         </div>
         <p className="os-muted">
-          {s.duration_min} דק׳{s.location ? ` · ${s.location}` : ''}
+          {s.duration_min} דק׳{s.location ? ` · ${venueText(s.location)}` : ''}
           {a ? ` · מערך: ${a.snapshot.title} (${a.snapshot.total_min} דק׳)` : ''}
         </p>
         {a?.snapshot.goal && <p>נושא: {a.snapshot.goal}</p>}

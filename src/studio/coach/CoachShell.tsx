@@ -19,6 +19,7 @@ import { CoachLocked, CoachSettings } from './Settings';
 import { Flow } from '../ui';
 import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
+import { joinVenue, linkError, splitVenue, VenueFields, venueText, WazeButton } from '../venue';
 
 const nav: NavItem[] = [
   { id: 'dash', label: 'לוח', icon: 'grid' },
@@ -130,7 +131,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
   const [step, setStep] = useState(1);
   const [sport, setSport] = useState<Sport>('football');
   const [name, setName] = useState(profile?.full_name ? `${profile.full_name} · אימונים אישיים` : '');
-  const [f, setF] = useState({ title: 'אימון קבוצה קטנה', day: 1, time: '17:00', venue: '', capacity: 8, minutes: 60, weeks: 8 });
+  const [f, setF] = useState({ title: 'אימון קבוצה קטנה', day: 1, time: '17:00', venue: '', venueLink: '', capacity: 8, minutes: 60, weeks: 8 });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // optional coupon: a trial coupon (VIPCO) gives two months instead of one
@@ -158,10 +159,12 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
 
   const finish = async (withSession: boolean) => {
     if (busy) return;
-    if (withSession && (!f.title.trim() || !f.venue.trim())) {
+    if (withSession && (!f.title.trim() || !joinVenue(f.venue, f.venueLink))) {
       setError('צריך שם לאימון ומקום');
       return;
     }
+    const badLink = withSession ? linkError(f.venueLink, f.venue) : '';
+    if (badLink) return setError(badLink);
     setBusy(true);
     setError('');
     try {
@@ -172,7 +175,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
         for (let w = 0; w < f.weeks; w++) {
           const s = addDays(start, 7 * w);
           await createSession({
-            business_id: b.id, group_id: null, title: f.title.trim(), venue: f.venue.trim(), capacity: f.capacity,
+            business_id: b.id, group_id: null, title: f.title.trim(), venue: joinVenue(f.venue, f.venueLink), capacity: f.capacity,
             starts_at: s.toISOString(), ends_at: new Date(s.getTime() + f.minutes * 60000).toISOString(),
           });
         }
@@ -220,7 +223,8 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
           <select value={f.day} onChange={set('day')}>{weekdays.map((d, i) => <option key={d} value={i}>כל יום {d}</option>)}</select>
         </label>
         <label className="r"><span>שעה</span><input type="time" value={f.time} onChange={set('time')} /></label>
-        <label className="r"><span>מקום</span><input maxLength={250} placeholder="מגרש, אולם, פארק" value={f.venue} onChange={set('venue')} /></label>
+        <VenueFields row text={f.venue} link={f.venueLink} placeholder="מגרש, אולם, פארק"
+          onText={(v) => setF((o) => ({ ...o, venue: v }))} onLink={(v) => setF((o) => ({ ...o, venueLink: v }))} />
         <label className="r"><span>מקומות</span><input type="number" inputMode="numeric" min={1} max={200} value={f.capacity} onChange={set('capacity')} /></label>
         <label className="r"><span>משך</span>
           <select value={f.minutes} onChange={set('minutes')}>{[45, 60, 75, 90].map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select>
@@ -366,7 +370,7 @@ function CoachToday({ business }: { business: Business }) {
               <div style={{ display: 'grid', gap: 4, flex: 1 }}>
                 <span className="st-tag gold" style={{ justifySelf: 'start' }}>{untilLabel(next)}</span>
                 <b style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
-                <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{next.venue}{mins ? ` · ${mins} דק׳` : ''}</span>
+                <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{venueText(next.venue)}{mins ? ` · ${mins} דק׳` : ''}</span>
               </div>
             </div>
             {seats > 0 && (
@@ -495,7 +499,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
             items={[
               ...week.sessions.map((s) => ({
                 id: s.id, at: s.starts_at, end: s.ends_at, title: s.title, kind: 'solo' as const, fixed: !!s.series_id, cancelled: s.status === 'cancelled',
-                sub: [`${wb(s.id)}/${s.capacity}`, s.venue, coachName(s.coach_user_id)].filter(Boolean).join(' · '),
+                sub: [`${wb(s.id)}/${s.capacity}`, venueText(s.venue), coachName(s.coach_user_id)].filter(Boolean).join(' · '),
               })),
               ...week.games.map((g) => ({
                 id: 'g' + g.id + g.player_id, at: g.starts_at, title: `משחק · ${g.first_name}`, kind: 'game' as const, cancelled: g.canceled,
@@ -503,7 +507,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
               })),
               ...week.club.map((c) => ({
                 id: 'c' + c.id, at: c.starts_at, end: c.ends_at, title: `${c.business_name} · ${c.title}`, kind: 'own' as const,
-                cancelled: c.status === 'cancelled', sub: c.venue,
+                cancelled: c.status === 'cancelled', sub: venueText(c.venue),
               })),
             ]} />
         )}
@@ -515,7 +519,8 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
         {clubSession && (
           <Sheet title={`${fmtDay(clubSession.starts_at)} · ${fmtTime(clubSession.starts_at)} · ${clubSession.title}`} onClose={() => setOpen(null)}>
             <span className="st-kind own" style={{ justifySelf: 'start' }}><Icon name="shield" size={13} /> במועדון: {clubSession.business_name}</span>
-            <span className="st-mut">{clubSession.venue} · {clubSession.booked}/{clubSession.capacity} נרשמו</span>
+            <span className="st-mut">{venueText(clubSession.venue)} · {clubSession.booked}/{clubSession.capacity} נרשמו</span>
+            <WazeButton venue={clubSession.venue} />
             {clubSession.status === 'cancelled' && <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>}
             <a className="st-btn" style={{ justifySelf: 'start' }} href={`#studio/club/${clubSession.business_id}/calendar`}>פתיחה במועדון</a>
           </Sheet>
@@ -523,7 +528,8 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
         {game && (
           <Sheet title={`משחק של ${game.first_name} ${game.last_name}`} onClose={() => setOpen(null)}>
             <b>{fmtDay(game.starts_at)} · {game.time_known ? fmtTime(game.starts_at) : 'שעה טרם נקבעה'}</b>
-            <span className="st-mut">{game.team_name} {game.home ? 'בבית' : 'בחוץ'} מול {game.opponent}{game.venue ? ` · ${game.venue}` : ''}</span>
+            <span className="st-mut">{game.team_name} {game.home ? 'בבית' : 'בחוץ'} מול {game.opponent}{game.venue ? ` · ${venueText(game.venue)}` : ''}</span>
+            <WazeButton venue={game.venue} />
             <small className="st-mut">המשפחה שיתפה את לוח המשחקים. כדאי לא לקבוע אימון קשה יום לפני משחק.</small>
           </Sheet>
         )}
@@ -565,7 +571,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
                     <b className="st-num" style={{ fontSize: 20 }}>{fmtTime(s.starts_at)}</b>
                     <span className="grow" style={{ display: 'grid' }}>
                       <span style={{ fontWeight: 600 }}>{s.title}{s.series_id && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</span>
-                      <span className="st-mut">{s.venue}</span>
+                      <span className="st-mut">{venueText(s.venue)}</span>
                     </span>
                     {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span> : <span className={n >= s.capacity ? 'st-tag gold' : 'st-tag'}>{n}/{s.capacity}</span>}
                   </button>
@@ -599,6 +605,10 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
   return (
     <div style={{ background: 'var(--st-bg)', borderRadius: 16, padding: 12, margin: '4px 0 10px', display: 'grid', gap: 10 }}>
       <ErrorLine text={error} />
+      <span className="st-row" style={{ alignItems: 'center', padding: 0 }}>
+        <span className="st-mut grow" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{venueText(session.venue)}</span>
+        <WazeButton venue={session.venue} />
+      </span>
       {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString('he-IL')}</span>}
       {session.note !== undefined && session.status === 'scheduled' && <SessionNote session={session} onSaved={onChanged} />}
       <SessionCoach businessId={businessId} session={session} onChanged={onChanged} />
@@ -664,7 +674,7 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
   bare?: boolean;
 }) {
   const [f, setF] = useState({
-    title: '', group: '', date: dateInput(at ?? addDays(new Date(), 1)), time: at ? timeInput(at) : '17:00', minutes: business.default_minutes ?? 60, venue: business.default_venue ?? '', capacity: 8, weeks: 1,
+    title: '', group: '', date: dateInput(at ?? addDays(new Date(), 1)), time: at ? timeInput(at) : '17:00', minutes: business.default_minutes ?? 60, venue: splitVenue(business.default_venue).text, venueLink: splitVenue(business.default_venue).link, capacity: 8, weeks: 1,
     price: business.default_price != null ? String(business.default_price) : '', note: '',
   });
   const [busy, setBusy] = useState(false);
@@ -682,10 +692,16 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
         e.preventDefault();
         setError('');
         const start = new Date(`${f.date}T${f.time}`);
-        if (!f.title.trim() || !f.venue.trim() || !Number.isFinite(start.getTime()) || f.capacity < 1 || f.capacity > 200) {
+        if (!f.title.trim() || !joinVenue(f.venue, f.venueLink) || !Number.isFinite(start.getTime()) || f.capacity < 1 || f.capacity > 200) {
           setError('יש למלא שם, מקום, תאריך ושעה');
           return;
         }
+        const badLink = linkError(f.venueLink, f.venue);
+        if (badLink) {
+          setError(badLink);
+          return;
+        }
+        const venue = joinVenue(f.venue, f.venueLink);
         const price = parsePrice(f.price);
         if (price === undefined) {
           setError('מחיר לא תקין');
@@ -699,12 +715,12 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
         try {
           if (f.weeks > 1) {
             await createSeries({
-              business: business.id, title: f.title.trim(), first: start.toISOString(), minutes: f.minutes, venue: f.venue.trim(),
+              business: business.id, title: f.title.trim(), first: start.toISOString(), minutes: f.minutes, venue,
               capacity: f.capacity, price, weeks: f.weeks, group: f.group || null, players: fixed,
             });
           } else {
             await createSession({
-              business_id: business.id, group_id: f.group || null, title: f.title.trim(), venue: f.venue.trim(), capacity: f.capacity, price,
+              business_id: business.id, group_id: f.group || null, title: f.title.trim(), venue, capacity: f.capacity, price,
               starts_at: start.toISOString(), ends_at: new Date(start.getTime() + f.minutes * 60000).toISOString(),
               ...(f.note.trim() ? { note: f.note.trim().slice(0, 300) } : {}),
             });
@@ -721,7 +737,8 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
           <label>תאריך<input type="date" value={f.date} onChange={set('date')} /></label>
           <label>שעה<input type="time" value={f.time} onChange={set('time')} /></label>
         </div>
-        <label>מקום<input maxLength={250} placeholder="מגרש הדר יוסף" value={f.venue} onChange={set('venue')} /></label>
+        <VenueFields text={f.venue} link={f.venueLink} placeholder="מגרש הדר יוסף"
+          onText={(v) => setF((o) => ({ ...o, venue: v }))} onLink={(v) => setF((o) => ({ ...o, venueLink: v }))} />
         <div className="st-grid2">
           <label>מקומות<input type="number" inputMode="numeric" min={1} max={200} value={f.capacity} onChange={set('capacity')} /></label>
           <label>משך<select value={f.minutes} onChange={set('minutes')}>{minuteChoices(f.minutes).map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
@@ -1000,7 +1017,7 @@ function EditSession({ session, booked, onClose, onSaved }: { session: Session; 
   const start = new Date(session.starts_at);
   const pad = (n: number) => String(n).padStart(2, '0');
   const [f, setF] = useState({
-    title: session.title, venue: session.venue, capacity: session.capacity,
+    title: session.title, venue: splitVenue(session.venue).text, venueLink: splitVenue(session.venue).link, capacity: session.capacity,
     date: `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`,
     time: `${pad(start.getHours())}:${pad(start.getMinutes())}`,
     minutes: Math.round((new Date(session.ends_at).getTime() - start.getTime()) / 60000),
@@ -1016,13 +1033,15 @@ function EditSession({ session, booked, onClose, onSaved }: { session: Session; 
       setError('');
       const s = new Date(`${f.date}T${f.time}`);
       const price = parsePrice(f.price);
-      if (!f.title.trim() || !f.venue.trim() || !Number.isFinite(s.getTime())) return setError('יש למלא שם, מקום, תאריך ושעה');
+      if (!f.title.trim() || !joinVenue(f.venue, f.venueLink) || !Number.isFinite(s.getTime())) return setError('יש למלא שם, מקום, תאריך ושעה');
+      const badLink = linkError(f.venueLink, f.venue);
+      if (badLink) return setError(badLink);
       if (f.capacity < Math.max(1, booked) || f.capacity > 200) return setError(`מספר המקומות צריך להיות לפחות ${Math.max(1, booked)} (כמספר הנרשמים)`);
       if (price === undefined) return setError('מחיר לא תקין');
       setBusy(true);
       try {
         await updateSession(session.id, {
-          title: f.title.trim(), venue: f.venue.trim(), capacity: f.capacity, price,
+          title: f.title.trim(), venue: joinVenue(f.venue, f.venueLink), capacity: f.capacity, price,
           starts_at: s.toISOString(), ends_at: new Date(s.getTime() + f.minutes * 60000).toISOString(),
         });
         onSaved();
@@ -1037,7 +1056,8 @@ function EditSession({ session, booked, onClose, onSaved }: { session: Session; 
         <label>תאריך<input type="date" value={f.date} onChange={set('date')} /></label>
         <label>שעה<input type="time" value={f.time} onChange={set('time')} /></label>
       </div>
-      <label>מקום<input maxLength={250} value={f.venue} onChange={set('venue')} /></label>
+      <VenueFields text={f.venue} link={f.venueLink}
+        onText={(v) => setF((o) => ({ ...o, venue: v }))} onLink={(v) => setF((o) => ({ ...o, venueLink: v }))} />
       <div className="st-grid2">
         <label>מקומות<input type="number" inputMode="numeric" min={Math.max(1, booked)} max={200} value={f.capacity} onChange={set('capacity')} /></label>
         <label>משך<select value={f.minutes} onChange={set('minutes')}>{minuteChoices(f.minutes).map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>

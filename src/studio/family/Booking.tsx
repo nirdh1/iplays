@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
 import { bookSlot, familyPolicies, familySlots, fmtTime, friendly, money, type OpenSession, type Policy, type Slot } from '../data';
+import { venueText } from '../venue';
 
 let policiesP: Promise<Policy[]> | null = null;
 /** Each coach's cancellation policy, loaded once per page. */
@@ -69,7 +70,7 @@ export function SlotPicker({ playerId, firstName, onBooked }: { playerId: string
       {pick && (
         <div style={{ display: 'grid', gap: 8, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
           <b>{new Date(pick.starts_at).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' })} · <bdi dir="ltr">{fmtTime(pick.starts_at)}–{fmtTime(pick.ends_at)}</bdi></b>
-          <span className="st-mut">{[coaches.size > 1 ? pick.business_name : '', pick.venue, pick.price != null ? money(Number(pick.price)) : ''].filter(Boolean).join(' · ') || 'המקום יתואם עם המאמן'}</span>
+          <span className="st-mut">{[coaches.size > 1 ? pick.business_name : '', venueText(pick.venue), pick.price != null ? money(Number(pick.price)) : ''].filter(Boolean).join(' · ') || 'המקום יתואם עם המאמן'}</span>
           <button type="button" className="st-btn" disabled={busy} onClick={async () => {
             setBusy(true);
             setError('');

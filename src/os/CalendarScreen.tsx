@@ -1,3 +1,4 @@
+import { venueText } from '../lib/venueLink';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { friendlyError, type MyTeam } from '../lib/api';
 import { addDays, localIso, sessionDate, supabaseCoach, todayYmd, type TrainingSession } from '../lib/coachApi';
@@ -67,7 +68,7 @@ export function CalendarScreen({ team, sessionId }: { team: MyTeam; sessionId?: 
                 <a href={`#os/calendar/${s.id}`}>
                   <span>
                     <strong>{timeLabel(s.starts_at)}</strong> {s.title} · {s.duration_min} דק׳
-                    {s.location ? <span className="os-muted"> · {s.location}</span> : null}
+                    {s.location ? <span className="os-muted"> · {venueText(s.location)}</span> : null}
                   </span>
                   <SessionChip s={s} />
                 </a>
@@ -179,7 +180,7 @@ function SessionPage({ team, session: s, onChanged }: { team: MyTeam; session: T
           <SessionChip s={s} />
         </div>
         <p className="os-muted">
-          {s.duration_min} דק׳{s.location ? ` · ${s.location}` : ''}
+          {s.duration_min} דק׳{s.location ? ` · ${venueText(s.location)}` : ''}
           {s.note ? ` · ${s.note}` : ''}
         </p>
         <div className="os-row">

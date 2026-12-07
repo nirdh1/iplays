@@ -12,6 +12,7 @@ import {
   type EventRides, type RideDirection,
 } from '../../lib/rideApi';
 import { providerLabel } from '../../lib/galleryApi';
+import { venueText } from '../venue';
 
 /** The player's profile: strong foot, position, number, team, rides with teammates, training photos. */
 export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: () => void }) {
@@ -294,7 +295,7 @@ function RidePanel({ e, child, onChanged }: { e: TeamEvent; child: Child; onChan
   return (
     <div style={{ background: 'var(--st-bg)', borderRadius: 14, padding: 12, margin: '6px 0', display: 'grid', gap: 10 }}>
       <ErrorLine text={error} />
-      {e.venue && <span className="st-mut"><Icon name="pin" size={14} /> {e.venue}</span>}
+      {e.venue && <span className="st-mut"><Icon name="pin" size={14} /> {venueText(e.venue)}</span>}
       {data.rides.length === 0 && <span className="st-mut">עוד אף אחד לא הציע טרמפ.</span>}
       {data.rides.map((r) => {
         const free = r.seats - r.passengers.length;

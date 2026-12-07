@@ -1,3 +1,4 @@
+import { venueText } from '../lib/venueLink';
 /**
  * Coach board: announcements from the coach, the training schedule, and
  * absence / lateness reports from parents (one training, or dates marked in
@@ -269,7 +270,7 @@ function CoachBoard({ backend, teamName, club, coachName, staff, myPlayers, onBa
               {fmtDay(sessionDate(next))} · {fmtTime(next.starts_at)}
             </strong>
             <span className="ip-on-navy-muted">
-              {next.location}
+              {venueText(next.location)}
               {staff && ` · ${countLabel(nextReports.filter((a) => playersOf(next)?.has(a.player_id) ?? true))}`}
             </span>
           </div>
@@ -629,7 +630,7 @@ function TrainingList({
             <MetaRow icon="clock">
               {fmtDay(sessionDate(s))} · {fmtTime(s.starts_at)}–{endTime(s)}
             </MetaRow>
-            {s.location && <MetaRow icon="pin">{s.location}</MetaRow>}
+            {s.location && <MetaRow icon="pin">{venueText(s.location)}</MetaRow>}
             {s.note && <p className="ip-coach-note">{s.note}</p>}
 
             {staff ? (

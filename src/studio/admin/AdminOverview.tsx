@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { isPlatformAdmin } from '../../lib/ifaApi';
 import { WorkspaceMenu } from '../StudioApp';
 import { UserCard, UserSearch } from './AdminUsers';
+import { venueText } from '../venue';
 
 /**
  * Platform admin overview for the studio (#studio/admin). Data: studio_admin_overview()
@@ -347,7 +348,7 @@ export function CoachCard({ id }: { id: string }) {
           <span className="st-k" style={{ color: '#e6deff' }}>נרשם {dateText(c.created_at)} · נראה לאחרונה {c.last_seen ? agoText(c.last_seen) : 'אף פעם'}</span>
           {c.bio && <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{c.bio}</p>}
           <span className="st-k" style={{ color: '#e6deff' }}>
-            {[c.default_price != null ? `מחיר לאימון ${money(c.default_price)}` : '', c.default_minutes ? `${c.default_minutes} דק׳` : '', c.default_venue].filter(Boolean).join(' · ')}
+            {[c.default_price != null ? `מחיר לאימון ${money(c.default_price)}` : '', c.default_minutes ? `${c.default_minutes} דק׳` : '', venueText(c.default_venue)].filter(Boolean).join(' · ')}
           </span>
         </section>
         <div className="st-kpis">
@@ -376,7 +377,7 @@ export function CoachCard({ id }: { id: string }) {
             <div key={s.id} className="st-row">
               <span className="grow" style={{ display: 'grid', gap: 2 }}>
                 <b>{s.title}</b>
-                <span className="st-k">{new Date(s.starts_at).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · {s.venue}</span>
+                <span className="st-k">{new Date(s.starts_at).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · {venueText(s.venue)}</span>
               </span>
               {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span>
                 : <span className={new Date(s.starts_at).getTime() > now ? 'st-tag sky' : 'st-tag muted'}><bdi dir="ltr">{s.booked}/{s.capacity}</bdi></span>}

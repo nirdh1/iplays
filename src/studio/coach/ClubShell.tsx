@@ -12,6 +12,7 @@ import { CoachBase } from './base';
 import { LiveCheckin, TrainingReport } from './Live';
 import { RunLoader, SessionNote } from './CoachShell';
 import { SessionPlan } from './Plans';
+import { venueText, WazeButton } from '../venue';
 
 const nav: NavItem[] = [{ id: 'calendar', label: 'האימונים שלי', icon: 'calendar' }];
 
@@ -70,7 +71,7 @@ function ClubCalendar({ club }: { club: Club }) {
     <div style={{ display: 'grid', gap: 12 }}>
       <span className="st-mut">כאן מופיעים רק האימונים שבעל המועדון שיבץ אותך אליהם.</span>
       <TimeGrid start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={setOpen} emptyText="אין לך אימונים במועדון בשבוע הזה"
-        items={rows.map((s) => ({ id: s.id, at: s.starts_at, end: s.ends_at, title: s.title, kind: 'solo' as const, cancelled: s.status === 'cancelled', fixed: !!s.series_id, sub: `${s.booked}/${s.capacity} · ${s.venue}` }))} />
+        items={rows.map((s) => ({ id: s.id, at: s.starts_at, end: s.ends_at, title: s.title, kind: 'solo' as const, cancelled: s.status === 'cancelled', fixed: !!s.series_id, sub: `${s.booked}/${s.capacity} · ${venueText(s.venue)}` }))} />
       {picked && (
         <Sheet title={`${fmtDay(picked.starts_at)} · ${fmtTime(picked.starts_at)} · ${picked.title}`} onClose={() => setOpen(null)}>
           <ClubSessionPanel club={club} s={picked} onChanged={reload} />
@@ -87,7 +88,8 @@ function ClubSessionPanel({ club, s, onChanged }: { club: Club; s: StaffSession;
   if (s.status === 'cancelled') return <span className="st-tag red" style={{ justifySelf: 'start' }}>האימון בוטל</span>;
   return (
     <div style={{ display: 'grid', gap: 10 }}>
-      <span className="st-mut"><Icon name="pin" size={14} /> {s.venue}</span>
+      <span className="st-mut"><Icon name="pin" size={14} /> {venueText(s.venue)}</span>
+      <WazeButton venue={s.venue} />
       {!rows ? <Loading /> : rows.length ? <span>{rows.map((r) => r.player_name.split(' ')[0]).join(', ')}</span> : <Empty>אין נרשמים עדיין</Empty>}
       <SessionNote session={s} onSaved={onChanged} />
       <SessionPlan businessId={club.id} s={s} />
