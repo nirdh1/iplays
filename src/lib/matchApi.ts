@@ -1,3 +1,4 @@
+import { splitVenue } from './venueLink';
 /**
  * Matches, lineups and attendance (M4).
  * Server side: supabase/migrations/20261101500000_matches_lineups_attendance.sql
@@ -86,6 +87,8 @@ export interface VenueLocation {
 
 /** Waze link: exact point if known, else the address, else the venue name as a search. */
 export function wazeUrl(name: string, loc?: VenueLocation | null): string {
+  const pasted = splitVenue(name).link;
+  if (pasted) return pasted;
   if (loc?.lat != null && loc.lng != null) return `https://waze.com/ul?ll=${loc.lat},${loc.lng}&navigate=yes`;
   return `https://waze.com/ul?q=${encodeURIComponent(loc?.address || name)}&navigate=yes`;
 }

@@ -5,6 +5,7 @@ import { rememberWorkspace } from '../access';
 import { Flow, Loading, ErrorLine, Empty } from '../ui';
 import { acceptInvite, addChild, book, claimTrainee, familySessions, fmtDay, fmtTime, friendly, inviteName, inviteTrainee, myChildren, type Child, type InviteTrainee, type OpenSession } from '../data';
 import { initials } from '../StudioApp';
+import { venueText } from '../venue';
 
 /** A parent opens the coach's link: pick the child, join, book a first session. Three taps. */
 export function FamilyJoin({ token }: { token: string }) {
@@ -176,7 +177,7 @@ export function FamilyJoin({ token }: { token: string }) {
                   <span style={{ display: 'grid', flex: 1 }}>
                     <span className="st-k">{fmtDay(s.starts_at)}</span>
                     <b className="st-num" style={{ fontSize: 28 }}>{fmtTime(s.starts_at)}</b>
-                    <span className="st-mut">{s.title} · {s.venue}</span>
+                    <span className="st-mut">{s.title} · {venueText(s.venue)}</span>
                   </span>
                   <span className={full ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag sky'}>{full ? 'מלא' : `נשארו ${left}`}</span>
                 </button>
