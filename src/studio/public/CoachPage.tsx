@@ -2,7 +2,7 @@ import { Logo } from '../../components/Logo';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
-import { cardLabel, fmtDay, fmtTime, friendly, money, publicCoach, sendTrialRequest, sports, waLink, type PublicCoach } from '../data';
+import { cardLabel, fmtDay, fmtTime, friendly, money, publicCoach, sendTrialRequest, sportLabels, waLink, type PublicCoach } from '../data';
 import '../studio.css';
 
 /** The iPlays mark, the same one the studio welcome screen uses. */
@@ -52,7 +52,7 @@ export function CoachPage({ slug }: { slug: string }) {
 }
 
 function Content({ c }: { c: PublicCoach }) {
-  const sport = sports.find(([id]) => id === c.sport)?.[1] ?? '';
+  const sport = sportLabels.find(([id]) => id === c.sport)?.[1] ?? '';
   const initials = c.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
   return (
     <>

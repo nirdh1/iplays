@@ -1,3 +1,5 @@
+import { SportCards } from '../../components/SportCards';
+import { isCoachSport } from '../../lib/coachSports';
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
@@ -5,8 +7,8 @@ import { StaffCard } from './Staff';
 import { PublicPageCard } from './PublicPage';
 import { PriceListCard } from './PriceList';
 import {
-  addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, sports, updateBusiness,
-  type Availability, type Business, type Sport,
+  addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, updateBusiness,
+  type Availability, type Business,
 } from '../data';
 
 const minutes = [30, 45, 60, 75, 90, 120];
@@ -67,10 +69,12 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
             }
           }}>
             <label>שם העסק (כך ההורים רואים אותך)<input maxLength={120} value={f.name} onChange={set('name')} /></label>
+            <div style={{ display: 'grid', gap: 6 }}>
+              <b style={{ fontSize: 14 }}>ענף</b>
+              <SportCards value={isCoachSport(f.sport) ? f.sport : null} onChange={(v) => setF((o) => ({ ...o, sport: v }))} />
+              <span className="st-mut">ספריית התרגילים, המערכים והמדדים מותאמים לענף. שינוי הענף לא מוחק מידע.</span>
+            </div>
             <div className="st-grid2">
-              <label>ענף<select value={f.sport} onChange={(e) => setF((o) => ({ ...o, sport: e.target.value as Sport }))}>
-                {sports.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select></label>
               <label>טלפון<input dir="ltr" type="tel" inputMode="tel" maxLength={30} placeholder="050-0000000" value={f.phone} onChange={set('phone')} /></label>
             </div>
             <label>כמה מילים עליך (לא חובה)<textarea rows={3} maxLength={600} placeholder="מאמן כדורגל מוסמך, 10 שנות ניסיון עם ילדים" value={f.bio} onChange={set('bio')} /></label>

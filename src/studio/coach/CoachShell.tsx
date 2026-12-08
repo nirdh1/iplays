@@ -5,8 +5,8 @@ import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from
 import { WorkspaceMenu, initials, isClubOnly } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
-  friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, myPlan, planLocked, applyCoupon, checkCoupon, LAUNCH_FREE, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, startOfWeek, updateSession, updateBusiness,
+  setSessionNote, traineeGames, myPlan, planLocked, applyCoupon, checkCoupon, LAUNCH_FREE, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
 import { LiveCheckin, TrainingReport, wasReported } from './Live';
@@ -17,6 +17,9 @@ import { TimeGrid, Sheet, dateInput, timeInput } from '../TimeGrid';
 import { SessionAlbums } from './Albums';
 import { CoachLocked, CoachSettings } from './Settings';
 import { Flow } from '../ui';
+import { SportCards } from '../../components/SportCards';
+import { isCoachSport, sportLabelOf, type CoachSport } from '../../lib/coachSports';
+import { signupSport } from '../../auth/signup';
 import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
 import { joinVenue, linkError, splitVenue, VenueFields, venueText, WazeButton } from '../venue';
@@ -69,6 +72,8 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
       {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
     </>
   );
+  // a business from before the two-sport change (tennis, swimming, ...): pick football or basketball; nothing is deleted
+  if (!isCoachSport(business.sport)) return <SportPrompt business={business} onSaved={(b) => setBiz([b, ...biz.slice(1)])} />;
   if (tab === 'share') return <CoachShare business={business} />;
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
@@ -127,9 +132,10 @@ function nextWeekday(day: number, time: string) {
 }
 
 function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
-  const { profile } = useAuth();
+  const { profile, session } = useAuth();
   const [step, setStep] = useState(1);
-  const [sport, setSport] = useState<Sport>('football');
+  // the sport picked at sign-up, if any; otherwise the coach picks one here (required)
+  const [sport, setSport] = useState<CoachSport | null>(() => signupSport(session));
   const [name, setName] = useState(profile?.full_name ? `${profile.full_name} · אימונים אישיים` : '');
   const [f, setF] = useState({ title: 'אימון קבוצה קטנה', day: 1, time: '17:00', venue: '', venueLink: '', capacity: 8, minutes: 60, weeks: 8 });
   const [busy, setBusy] = useState(false);
@@ -168,7 +174,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
     setBusy(true);
     setError('');
     try {
-      const b = await createBusiness(name, sport);
+      const b = await createBusiness(name, sport ?? 'football');
       if (coupon.trim()) await applyCoupon(b.id, coupon).catch(() => undefined);
       if (withSession) {
         const start = nextWeekday(f.day, f.time);
@@ -202,18 +208,14 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
         <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>שני שלבים קצרים, ויש לך קישור הרשמה לשלוח להורים.</p>
         <div className="st-form">
           <span style={{ fontWeight: 700 }}>איזה ענף?</span>
-          <div className="st-chips" style={{ flexWrap: 'wrap' }}>
-            {sports.map(([k, l]) => (
-              <button key={k} type="button" className={sport === k ? 'st-chip on' : 'st-chip'} aria-pressed={sport === k} onClick={() => setSport(k)}>{l}</button>
-            ))}
-          </div>
+          <SportCards value={sport} onChange={setSport} />
           <label>שם העסק<input maxLength={120} placeholder="למשל: דני כהן · אימוני כדורגל" value={name} onChange={(e) => setName(e.target.value)} /></label>
           {!LAUNCH_FREE && <label>קוד קופון (לא חובה)<input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponError(''); }} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="אם קיבלתם קוד" /></label>}
         </div>
         <p className="st-mut" style={{ margin: 0 }}>{LAUNCH_FREE ? 'חינם, בלי הגבלה ובלי כרטיס אשראי.' : 'חודש התנסות חינם, בלי כרטיס אשראי. עם קוד קופון: חודשיים.'}</p>
         <ErrorLine text={couponError} />
         <span className="fill" />
-        <button type="button" className="st-btn big" disabled={!name.trim() || busy} onClick={() => void next()}>{busy ? 'בודק…' : 'המשך'}</button>
+        <button type="button" className="st-btn big" disabled={!name.trim() || !sport || busy} onClick={() => void next()}>{busy ? 'בודק…' : 'המשך'}</button>
       </Flow>
     );
 
@@ -249,6 +251,29 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
   );
 }
 
+function SportPrompt({ business, onSaved }: { business: Business; onSaved: (b: Business) => void }) {
+  const [sport, setSport] = useState<CoachSport | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <Flow label="עדכון קצר">
+      <h1>באיזה ענף אתה מאמן?</h1>
+      <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>
+        iPlays מתמקדת עכשיו בכדורגל ובכדורסל: ספריית התרגילים, המערכים והמדדים מותאמים לענף שתבחר. כל המידע של העסק נשאר כמו שהוא.
+      </p>
+      <SportCards value={sport} onChange={setSport} />
+      <ErrorLine text={error} />
+      <span className="fill" />
+      <button type="button" className="st-btn big" disabled={!sport || busy} onClick={async () => {
+        if (!sport) return;
+        setBusy(true);
+        setError('');
+        try { onSaved(await updateBusiness(business.id, { sport })); } catch (x) { setError(friendly(x)); setBusy(false); }
+      }}>{busy ? 'שומר…' : 'שמירה והמשך'}</button>
+    </Flow>
+  );
+}
+
 function CoachShare({ business }: { business: Business }) {
   const [link, setLink] = useState('');
   const [next, setNext] = useState<Session | null>(null);
@@ -270,7 +295,7 @@ function CoachShare({ business }: { business: Business }) {
       <div className="st-card" style={{ display: 'grid', gap: 12, border: '1px solid var(--st-line)' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <span className="st-jersey lg" style={{ borderRadius: 14 }}>{initials(business.name)}</span>
-          <div style={{ display: 'grid' }}><b style={{ fontSize: 17 }}>{business.name}</b><span className="st-mut">{sports.find(([k]) => k === business.sport)?.[1]}</span></div>
+          <div style={{ display: 'grid' }}><b style={{ fontSize: 17 }}>{business.name}</b><span className="st-mut">{sportLabelOf(business.sport)}</span></div>
         </div>
         {next && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--st-bg)', borderRadius: 14, padding: '12px 14px', gap: 10 }}>

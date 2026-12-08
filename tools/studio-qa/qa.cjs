@@ -11,7 +11,7 @@ async function page(browser, who, width) {
   // who = null: a visitor with no account (no session at all)
   const uid = who ? USERS[who] : null;
   const jwt = b64({ alg: 'HS256' }) + '.' + b64({ sub: uid, role: 'authenticated', exp: 4102444800 }) + '.sig';
-  const session = uid ? { access_token: jwt, refresh_token: 'x', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: { id: uid, aud: 'authenticated', role: 'authenticated', email: who + '@qa.invalid', app_metadata: {}, user_metadata: {} } } : null;
+  const session = uid ? { access_token: jwt, refresh_token: 'x', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: { id: uid, aud: 'authenticated', role: 'authenticated', email: who + '@qa.invalid', app_metadata: {}, user_metadata: { has_password: true } } } : null;
   const ctx = await browser.newContext({ viewport: { width: width || 390, height: 844 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((s) => { try { if (s) localStorage.setItem('sb-stg-auth-token', JSON.stringify(s)); localStorage.setItem('iplays.a2hs.dismissed', '1'); if (s) localStorage.setItem('iplays.installHintClosed', 'installed'); } catch {} }, session);
   await ctx.route('http://stg.local/**', async (route) => {

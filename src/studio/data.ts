@@ -14,9 +14,12 @@ async function must<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Prom
 
 /* ------------------------------------------------------------ coach */
 export type Sport = 'football' | 'basketball' | 'tennis' | 'swimming' | 'athletics' | 'other';
-export const sports: [Sport, string][] = [
+/** Labels for every value the database may hold (older businesses can still have tennis, swimming, ...). */
+export const sportLabels: [Sport, string][] = [
   ['football', 'כדורגל'], ['basketball', 'כדורסל'], ['tennis', 'טניס'], ['swimming', 'שחייה'], ['athletics', 'אתלטיקה'], ['other', 'אחר'],
 ];
+/** The sports a coach can choose: football and basketball only. */
+export const sports: [Sport, string][] = sportLabels.filter(([k]) => k === 'football' || k === 'basketball');
 export type Business = {
   id: string; name: string; sport: Sport;
   phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
