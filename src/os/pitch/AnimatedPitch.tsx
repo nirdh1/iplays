@@ -8,7 +8,7 @@ import { Pitch } from './Pitch';
  * drawn and the players and ball move along them. Without arrows it is just
  * the static pitch. Honors "reduce motion": steps jump instead of gliding.
  */
-export function AnimatedPitch({ preset, areaW, areaL, diagram, className }: { preset: PitchPreset; areaW?: number | null; areaL?: number | null; diagram: Diagram; className?: string }) {
+export function AnimatedPitch({ preset, areaW, areaL, diagram, className, sport }: { preset: PitchPreset; areaW?: number | null; areaL?: number | null; diagram: Diagram; className?: string; sport?: 'football' | 'basketball' }) {
   const { l, w } = areaOf(preset, areaW, areaL);
   const reach = Math.max(1.5, Math.max(l, w) / 40) * 2.5;
   const plan = useMemo(() => planAnimation(diagram, reach), [diagram, reach]);
@@ -49,7 +49,7 @@ export function AnimatedPitch({ preset, areaW, areaL, diagram, className }: { pr
     setPlaying(false);
   }, [diagram]);
 
-  if (plan.steps.length === 0) return <Pitch preset={preset} areaW={areaW} areaL={areaL} diagram={diagram} className={className} />;
+  if (plan.steps.length === 0) return <Pitch sport={sport} preset={preset} areaW={areaW} areaL={areaL} diagram={diagram} className={className} />;
 
   const frame = t === null ? null : frameAt(diagram, plan, reduce && playing ? stepEnd(t) : t);
   const step = frame?.step ?? -1;
@@ -76,7 +76,7 @@ export function AnimatedPitch({ preset, areaW, areaL, diagram, className }: { pr
 
   return (
     <div className="os-anim">
-      <Pitch
+      <Pitch sport={sport}
         preset={preset}
         areaW={areaW}
         areaL={areaL}

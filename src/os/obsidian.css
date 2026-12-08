@@ -214,6 +214,8 @@
 .os-it--player.os-it--b circle { fill: #7bd0ff; }
 .os-it--player.os-it--b text, .os-it--player.os-it--a text { fill: #0a0e16; }
 .os-it--gk circle { fill: #ffb95f; }
+.os-it--player.os-it--n circle { fill: #e9e4ff; }
+.os-it--player.os-it--n text { fill: #0a0e16; }
 .os-it--ball { fill: #ffffff; }
 .os-it--cone { fill: #ff9f1c; }
 .os-it--mannequin { fill: #c9c9c9; }

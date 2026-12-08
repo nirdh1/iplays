@@ -21,11 +21,13 @@ export interface PitchProps {
   overlay?: ReactNode;
   /** extra class per arrow, by index (used by the animation to dim arrows not played yet) */
   lineClass?: (index: number) => string;
+  /** basketball drills on a custom area get the court floor too */
+  sport?: 'football' | 'basketball';
 }
 
 const PAD = 2; // metres of grass around the lines
 
-export function Pitch({ preset, areaW, areaL, diagram, selectedId, className, onPointerDownPitch, onPointerDownItem, onPointerMove, onPointerUp, overlay, lineClass }: PitchProps) {
+export function Pitch({ preset, areaW, areaL, diagram, selectedId, className, onPointerDownPitch, onPointerDownItem, onPointerMove, onPointerUp, overlay, lineClass, sport }: PitchProps) {
   const { l, w } = areaOf(preset, areaW, areaL);
   const svg = useRef<SVGSVGElement>(null);
   const editable = !!(onPointerDownPitch || onPointerDownItem);
@@ -69,7 +71,7 @@ export function Pitch({ preset, areaW, areaL, diagram, selectedId, className, on
           <path d="M0,0 L10,5 L0,10 z" fill="context-stroke" />
         </marker>
       </defs>
-      <rect x={-PAD} y={-PAD} width={l + PAD * 2} height={w + PAD * 2} className={isCourt(preset) ? 'os-pitch__grass os-pitch__wood' : 'os-pitch__grass'} />
+      <rect x={-PAD} y={-PAD} width={l + PAD * 2} height={w + PAD * 2} className={isCourt(preset) || sport === 'basketball' ? 'os-pitch__grass os-pitch__wood' : 'os-pitch__grass'} />
       {isCourt(preset) ? <CourtMarkings preset={preset} l={l} w={w} /> : <Markings preset={preset} l={l} w={w} />}
       {diagram.lines.map((ln, i) => (
         <Line key={ln.id} line={ln} unit={unit} extra={lineClass?.(i)} selected={ln.id === selectedId} onDown={onPointerDownItem ? (e) => onPointerDownItem(ln.id, ...toMetres(e)) : undefined} />

@@ -10,8 +10,7 @@ import { blockMinutes, fromJson, newBlock, planMinutes, validate, type BlockKind
 import { clock, stationFor, stationPhase } from '../../os/plans/timer';
 import { Pitch } from '../../os/pitch/Pitch';
 import { AnimatedPitch } from '../../os/pitch/AnimatedPitch';
-import { LibraryScreen } from '../../os/LibraryScreen';
-import { LibraryBase } from '../../os/libraryBase';
+import { CoachLibrary } from './Library';
 import { useTopics, TopicChips } from '../../os/TopicChips';
 import { byTopics } from '../../os/topics';
 import '../../os/obsidian.css';
@@ -33,11 +32,7 @@ export function CoachTraining({ business, view, param, sub }: { business: Busine
     return (
       <>
         {!param && tabs}
-        <div className="os os-embed">
-          <LibraryBase.Provider value="studio/coach/library">
-            <LibraryScreen key={`${param}/${sub}`} param={param || undefined} sub={sub || undefined} />
-          </LibraryBase.Provider>
-        </div>
+        <CoachLibrary key={`${param}/${sub}`} business={business} param={param} sub={sub} />
       </>
     );
   if (param) return <PlanEditor key={param} business={business} id={param === 'new' ? null : param} />;
