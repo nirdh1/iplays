@@ -203,4 +203,9 @@ run supabase/migrations/20261208150000_club_request_notify.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_request_notify.sql
 run supabase/rollback/20261208150000_club_request_notify.down.sql
 run supabase/migrations/20261208150000_club_request_notify.sql
+# store apps: native push tokens + account deletion
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_app_store_readiness.sql
+run supabase/rollback/20261208200000_app_store_readiness.down.sql
+run supabase/migrations/20261208200000_app_store_readiness.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_app_store_readiness.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

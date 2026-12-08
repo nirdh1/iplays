@@ -10,6 +10,9 @@ import { AuthProvider } from './auth/AuthContext';
 import { InstallHint } from './components/InstallHint';
 import { PasswordNudge } from './components/PasswordSetup';
 import { studioDemo } from './lib/supabase';
+import { isNativeApp } from './lib/native';
+
+if (isNativeApp()) void import('./lib/nativeInit').then((m) => m.initNativeApp());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

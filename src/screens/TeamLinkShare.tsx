@@ -8,9 +8,10 @@
 import { Icon } from '../components/Icon';
 import { Button } from '../components/ui';
 import { teamLink } from '../lib/joinApi';
+import { siteBase } from '../lib/native';
 
 export function appLink() {
-  return `${window.location.origin}${window.location.pathname}`;
+  return siteBase();
 }
 
 function ShareButtons({ link, text, label }: { link: string; text: string; label: string }) {

@@ -10,6 +10,7 @@ import {
   addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, updateBusiness,
   type Availability, type Business,
 } from '../data';
+import { isNativeApp } from '../../lib/native';
 
 const minutes = [30, 45, 60, 75, 90, 120];
 
@@ -160,7 +161,8 @@ function PlanCard({ business }: { business: Business }) {
     <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
         <h2 style={{ margin: 0, flex: 1 }}>המנוי שלי ב-iPlays</h2>
-        <s className="st-mut"><bdi dir="ltr">{money(plan.monthly_price)}</bdi></s>
+        {/* store app: no price for iPlays itself (App Store / Play billing rules, docs/app-stores/GUIDE.md §IAP) */}
+        {!isNativeApp() && <s className="st-mut"><bdi dir="ltr">{money(plan.monthly_price)}</bdi></s>}
         <b className="st-num" style={{ fontSize: 24 }}>חינם</b>
       </div>
       <span className="st-mut">הכול פתוח, בלי הגבלה ובלי כרטיס אשראי.</span>

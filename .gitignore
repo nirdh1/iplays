@@ -7,3 +7,9 @@ dist
 # IFA local agent: secrets and saved pages stay on the computer
 tools/ifa/agent.env
 tools/ifa/saved/
+
+# store-app signing keys and local native config
+*.keystore
+*.jks
+*.p8
+GoogleService-Info.plist

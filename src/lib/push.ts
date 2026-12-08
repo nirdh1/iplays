@@ -6,6 +6,8 @@
  * iPhone: works only after "add to home screen" (iOS 16.4+).
  */
 import { supabase } from './supabase';
+import { isNativeApp } from './native';
+import { disableNativePush, enableNativePush, nativePushState } from './nativePush';
 
 const VAPID = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined)?.trim() || undefined;
 
@@ -24,6 +26,7 @@ async function registration() {
 }
 
 export async function pushState(): Promise<PushState> {
+  if (isNativeApp()) return nativePushState();
   if (!pushSupported()) return 'unsupported';
   if (!VAPID) return 'not-configured';
   if (Notification.permission === 'denied') return 'denied';
@@ -33,6 +36,7 @@ export async function pushState(): Promise<PushState> {
 }
 
 export async function enablePush(): Promise<PushState> {
+  if (isNativeApp()) return enableNativePush();
   if (!pushSupported()) return 'unsupported';
   if (!VAPID || !supabase) return 'not-configured';
   const permission = await Notification.requestPermission();
@@ -50,6 +54,7 @@ export async function enablePush(): Promise<PushState> {
 }
 
 export async function disablePush(): Promise<PushState> {
+  if (isNativeApp()) return disableNativePush();
   if (!pushSupported()) return 'unsupported';
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();

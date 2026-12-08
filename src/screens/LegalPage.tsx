@@ -5,9 +5,9 @@
  */
 import { Logo } from '../components/Logo';
 
-export type LegalKind = 'terms' | 'privacy';
+export type LegalKind = 'terms' | 'privacy' | 'delete-account';
 export const legalHash = (): LegalKind | null =>
-  window.location.hash === '#terms' ? 'terms' : window.location.hash === '#privacy' ? 'privacy' : null;
+  window.location.hash === '#terms' ? 'terms' : window.location.hash === '#privacy' ? 'privacy' : window.location.hash === '#delete-account' ? 'delete-account' : null;
 
 const UPDATED = '8 בדצמבר 2026';
 
@@ -43,7 +43,7 @@ const terms: [string, string[]][] = [
     'iPlays אינה אחראית לפציעות או לנזקים שנגרמים באימונים, שמתקיימים באחריות המאמן וההורים.',
   ]],
   ['סיום שימוש', [
-    'אפשר להפסיק להשתמש בשירות בכל עת ולבקש למחוק את החשבון דרך "יצירת קשר" באפליקציה.',
+    'אפשר להפסיק להשתמש בשירות בכל עת ולמחוק את החשבון מתוך האפליקציה (הפרטים שלי ← מחיקת חשבון), או בכתובת iplays.io/#delete-account.',
     'אנחנו רשאים לחסום חשבון שמפר את התנאים.',
   ]],
   ['שינויים', ['נעדכן את התנאים מעת לעת, ונודיע באפליקציה על שינוי מהותי.']],
@@ -75,14 +75,32 @@ const privacy: [string, string[]][] = [
     'המידע נשמר אצל ספקי תשתית (Supabase לבסיס הנתונים וההזדהות, Vercel לאירוח, שירות דיוור לשליחת מיילים), בהתאם למדיניות האבטחה שלהם.',
   ]],
   ['הזכויות שלכם', [
-    'אפשר לעיין במידע שלכם, לתקן אותו, ולבקש למחוק אותו, דרך האפליקציה או דרך "יצירת קשר".',
+    'אפשר לעיין במידע שלכם ולתקן אותו באפליקציה.', 'אפשר למחוק את החשבון מתוך האפליקציה (הפרטים שלי ← מחיקת חשבון) או לפי ההסבר ב-iplays.io/#delete-account. החשבון והמידע האישי נמחקים תוך 30 יום.',
   ]],
   ['שינויים', ['נעדכן את המדיניות מעת לעת, ונודיע באפליקציה על שינוי מהותי.']],
 ];
 
+// Public page for Google Play's "account deletion URL": how to delete without the app.
+const deletion: [string, string[]][] = [
+  ['מחיקה מתוך האפליקציה', [
+    'נכנסים ל-iPlays, פותחים את התפריט (התמונה או האות שלכם למעלה) ← "הפרטים שלי" ← "מחיקת חשבון", ומאשרים.',
+  ]],
+  ['מחיקה בלי האפליקציה', [
+    'שולחים מייל ל-info@iplays.io מכתובת המייל של החשבון, עם הנושא "מחיקת חשבון". נאשר במייל חוזר.',
+  ]],
+  ['מה נמחק', [
+    'פרטי הכניסה, פרטי הקשר, ההגדרות, מכשירי ההתראות, והמידע האישי שקשור לחשבון.',
+    'המחיקה מתבצעת תוך 30 יום מהבקשה. עד אז אפשר להיכנס ולבטל.',
+  ]],
+  ['מה יכול להישאר', [
+    'רישומי תשלומים ונוכחות שהמאמן צריך לשמור (למשל לצורכי מס) נשארים אצל המאמן בלי פרטי הכניסה שלכם.',
+    'גיבויים של המערכת נמחקים אוטומטית תוך עד 30 יום נוספים.',
+  ]],
+];
+
 export function LegalPage({ kind }: { kind: LegalKind }) {
-  const sections = kind === 'terms' ? terms : privacy;
-  const title = kind === 'terms' ? 'תנאי שימוש' : 'מדיניות פרטיות';
+  const sections = kind === 'terms' ? terms : kind === 'privacy' ? privacy : deletion;
+  const title = kind === 'terms' ? 'תנאי שימוש' : kind === 'privacy' ? 'מדיניות פרטיות' : 'מחיקת חשבון iPlays';
   const back = () => (window.history.length > 1 ? window.history.back() : (window.location.hash = ''));
   return (
     <div className="ip-auth ip-legal" dir="rtl">

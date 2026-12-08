@@ -25,6 +25,7 @@ import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
 import { sessionPlanLinks, type SessionPlanLink } from '../data';
 import { joinVenue, linkError, splitVenue, VenueFields, venueText, WazeButton } from '../venue';
+import { siteBase } from '../../lib/native';
 
 /** The coach's menu: six areas, settings and sign-out apart at the bottom. Older addresses still open
  * (today -> calendar day view, players -> trainees, plans/library -> training center, money -> payments). */
@@ -293,7 +294,7 @@ function CoachShare({ business }: { business: Business }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     createInvite(business.id)
-      .then((t) => setLink(`${window.location.origin}${window.location.pathname}#private-coach/join/${t}`))
+      .then((t) => setLink(`${siteBase()}#private-coach/join/${t}`))
       .catch(() => setError('יצירת הקישור נכשלה'));
     sessionsBetween(business.id, new Date(), addDays(new Date(), 30)).then((s) => setNext(s.find((x) => x.status === 'scheduled') ?? null)).catch(() => undefined);
   }, [business.id]);
