@@ -93,6 +93,23 @@ export const roster = (business: string) => must<Trainee[]>(db().rpc('studio_ros
 export const groups = (business: string) =>
   must<Group[]>(db().from('coaching_groups').select('id,name').eq('business_id', business).order('name'));
 
+export type GroupMember = { group_id: string; player_id: string; left_at: string | null };
+export const groupMembers = (business: string) =>
+  must<GroupMember[]>(db().from('coaching_group_members').select('group_id,player_id,left_at').eq('business_id', business));
+export const createGroup = (business: string, name: string) =>
+  must<Group>(db().from('coaching_groups').insert({ business_id: business, name: name.trim() }).select('id,name').single());
+export const renameGroup = (id: string, name: string) =>
+  must<Group[]>(db().from('coaching_groups').update({ name: name.trim() }).eq('id', id).select('id,name'));
+/** Adds or (softly) removes a trainee from a training group. Removal keeps the row with left_at, so history stays. */
+export async function setGroupMember(business: string, group: string, player: string, on: boolean, existing: boolean) {
+  if (on && !existing) {
+    await must(db().from('coaching_group_members').insert({ group_id: group, business_id: business, player_id: player }));
+    return;
+  }
+  await must(db().from('coaching_group_members').update({ left_at: on ? null : new Date().toISOString() })
+    .eq('group_id', group).eq('player_id', player).select('group_id'));
+}
+
 export const createSession = (b: { business_id: string; group_id: string | null; title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price?: number | null; note?: string }) =>
   must<Session>(db().from('coaching_sessions').insert(b).select('id,title,starts_at,ends_at,venue,capacity,status,group_id').single());
 export const cancelSession = (id: string, reason: string) => must<number>(db().rpc('cancel_coaching_session', { p_session: id, p_reason: reason }));
@@ -426,6 +443,14 @@ export const addCard = (business: string, player: string, c: { sessions: number;
   must<string>(db().rpc('studio_add_package', {
     p_business: business, p_player: player, p_sessions: c.sessions, p_price: c.price, p_started: c.started, p_expires: c.expires, p_note: c.note,
   }));
+export type BusinessCard = Omit<Card, 'manual'> & { player_id: string };
+/** All punch cards in the business; [] before the cards-overview SQL runs. */
+export const businessCards = async (business: string): Promise<BusinessCard[] | null> => {
+  try {
+    const r = await must<BusinessCard[]>(db().rpc('studio_business_cards', { p_business: business }));
+    return (r ?? []).map((c) => ({ ...c, price: Number(c.price), used: Number(c.used) }));
+  } catch { return null; }
+};
 export const punchCard = (card: string, add: boolean) => must<null>(db().rpc('studio_package_adjust', { p_package: card, p_add: add }));
 export const closeCard = (card: string) => must<null>(db().rpc('studio_close_package', { p_package: card }));
 export type FamilyAccount = { business_name: string; balance: number; sessions_left: number; cards_open: number; next_expiry: string | null; card_total: number | null };

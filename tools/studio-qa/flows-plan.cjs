@@ -51,7 +51,7 @@ const setTrial = (daysAgo, coupon) => q(`update coaching_businesses set trial_st
       const t1 = await n.locator('body').innerText();
       expect(t1.includes('בוא נקים את העסק שלך') && t1.includes('חינם, בלי הגבלה ובלי כרטיס אשראי'), 'setup: ' + t1.slice(0, 300));
       expect(await n.getByLabel('קוד קופון (לא חובה)').count() === 0, 'coupon field shown');
-      await n.getByRole('button', { name: 'המשך' }).click(); await n.waitForTimeout(600);
+      await n.getByRole('radio', { name: /כדורגל/ }).first().click(); await n.getByRole('button', { name: 'המשך' }).click(); await n.waitForTimeout(600);
       await n.getByRole('button', { name: 'דלג, אצור אימונים אחר כך' }).click(); await n.waitForTimeout(2000);
       await n.goto('http://localhost:4201/#studio/coach'); await n.waitForTimeout(1800);
       expect(await n.getByRole('region', { name: 'פתיחת סביבת המאמן' }).count() === 0, 'new coach locked');

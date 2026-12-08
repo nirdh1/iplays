@@ -20,13 +20,15 @@ import { isClubBase, useCoachBase } from './base';
 const kindLabel: Record<BlockKind, string> = { exercise: 'תרגיל', stations: 'תחנות', break: 'הפסקה' };
 
 /** The coach's training tab: plans | exercises (the shared library, with the coach's own). */
-export function CoachTraining({ business, view, param, sub }: { business: Business; view: 'plans' | 'library'; param: string; sub: string }) {
+export function CoachTraining({ business, view, param, sub }: { business: Business; view: 'plans' | 'library' | 'hub'; param: string; sub: string }) {
   const tabs = (
-    <div className="st-seg" role="tablist" aria-label="אימונים">
+    <div className="st-seg" role="tablist" aria-label="מרכז האימונים">
+      <a role="tab" aria-selected={view === 'hub'} className={view === 'hub' ? 'on' : ''} href="#studio/coach/training">מרכז</a>
+      <a role="tab" aria-selected={view === 'library'} className={view === 'library' ? 'on' : ''} href="#studio/coach/library">ספריית תרגילים</a>
       <a role="tab" aria-selected={view === 'plans'} className={view === 'plans' ? 'on' : ''} href="#studio/coach/plans">מערכי אימון</a>
-      <a role="tab" aria-selected={view === 'library'} className={view === 'library' ? 'on' : ''} href="#studio/coach/library">תרגילים</a>
     </div>
   );
+  if (view === 'hub') return <>{tabs}<TrainingHub /></>;
   if (view === 'library')
     return (
       <>
@@ -40,6 +42,26 @@ export function CoachTraining({ business, view, param, sub }: { business: Busine
     );
   if (param) return <PlanEditor key={param} business={business} id={param === 'new' ? null : param} />;
   return <>{tabs}<PlanList business={business} /></>;
+}
+
+/* ------------------------------------------------------------ hub */
+function TrainingHub() {
+  const items: { href: string; icon: Parameters<typeof Icon>[0]['name']; title: string; text: string }[] = [
+    { href: '#studio/coach/library', icon: 'whistle', title: 'ספריית תרגילים', text: 'תרגילי iPlays בענף שלך, עם שרטוט, דגשים, טעויות נפוצות והתאמות.' },
+    { href: '#studio/coach/plans', icon: 'clipboard', title: 'מערכי אימון', text: 'בונים אימון משלבים ותרגילים, מצמידים ליומן ומריצים עם שעון.' },
+    { href: '#studio/coach/plans/new', icon: 'plus', title: 'מערך חדש', text: 'מתחילים מערך ריק או משכפלים מערך קיים.' },
+  ];
+  return (
+    <div className="st-hub">
+      {items.map((x) => (
+        <a key={x.href} className="st-card st-hub-item" href={x.href}>
+          <span className="st-hub-ic"><Icon name={x.icon} size={22} /></span>
+          <b>{x.title}</b>
+          <span className="st-mut">{x.text}</span>
+        </a>
+      ))}
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------ list */

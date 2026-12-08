@@ -25,7 +25,7 @@ const notes = async (u, like) => (await q(`select count(*)::int n from notificat
     await go(c, 'studio/coach/calendar');
     await c.getByRole('button', { name: 'אימון חדש' }).click();
     await c.getByLabel('שם האימון').fill('סדנת בעיטות');
-    await c.getByLabel('מקום').fill('מגרש הדר יוסף');
+    await c.getByLabel('מקום', { exact: true }).fill('מגרש הדר יוסף');
     await c.getByLabel(/הערה למשתתפים/).fill('להגיע עם נעלי ספורט');
     await shot(c, 'coach-new-session-note');
     await c.getByRole('button', { name: 'יצירה', exact: true }).click(); await c.waitForTimeout(1500);

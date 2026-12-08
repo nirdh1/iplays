@@ -31,7 +31,7 @@ async function tomorrow(p) {
     expect(await sheet(c).count() === 1, 'no sheet');
     expect(await sheet(c).getByLabel('שעה').inputValue() === '18:00', 'time not prefilled');
     await sheet(c).getByLabel('שם האימון').fill('לוח QA');
-    await sheet(c).getByLabel('מקום').fill('מגרש הלוח');
+    await sheet(c).getByLabel('מקום', { exact: true }).fill('מגרש הלוח');
     await shot(c, 'coach-new-from-board');
     await sheet(c).getByRole('button', { name: 'יצירה' }).click(); await c.waitForTimeout(1500);
     const r = await q(`select to_char(starts_at at time zone 'Asia/Jerusalem', 'HH24:MI') t, (starts_at at time zone 'Asia/Jerusalem')::date = (now() at time zone 'Asia/Jerusalem')::date + 1 d from coaching_sessions where title = 'לוח QA'`);

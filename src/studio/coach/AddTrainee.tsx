@@ -4,8 +4,8 @@ import { ErrorLine } from '../ui';
 import { addTrainee, friendly, type Business } from '../data';
 
 /** The coach types a child in by name. The family can join later with a personal link from the child's card. */
-export function AddTrainee({ business }: { business: Business }) {
-  const [open, setOpen] = useState(false);
+export function AddTrainee({ business, startOpen = false }: { business: Business; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const [f, setF] = useState({ first: '', last: '', year: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -26,7 +26,7 @@ export function AddTrainee({ business }: { business: Business }) {
       setError('');
       try {
         const id = await addTrainee(business.id, f.first.trim(), f.last.trim(), y);
-        window.location.hash = `studio/coach/players/${id}`;
+        window.location.hash = `studio/coach/trainees/${id}`;
       } catch (x) {
         setError(friendly(x));
         setBusy(false);

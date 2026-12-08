@@ -1,5 +1,5 @@
 import { useRef, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import { areaOf, describe, type Diagram, type DiagramElement, type DiagramLine, type PitchPreset } from './model';
+import { areaOf, describe, isCourt, type Diagram, type DiagramElement, type DiagramLine, type PitchPreset } from './model';
 
 /**
  * Shared pitch: draws the area for a preset and a diagram on top. Used read
@@ -69,8 +69,8 @@ export function Pitch({ preset, areaW, areaL, diagram, selectedId, className, on
           <path d="M0,0 L10,5 L0,10 z" fill="context-stroke" />
         </marker>
       </defs>
-      <rect x={-PAD} y={-PAD} width={l + PAD * 2} height={w + PAD * 2} className="os-pitch__grass" />
-      <Markings preset={preset} l={l} w={w} />
+      <rect x={-PAD} y={-PAD} width={l + PAD * 2} height={w + PAD * 2} className={isCourt(preset) ? 'os-pitch__grass os-pitch__wood' : 'os-pitch__grass'} />
+      {isCourt(preset) ? <CourtMarkings preset={preset} l={l} w={w} /> : <Markings preset={preset} l={l} w={w} />}
       {diagram.lines.map((ln, i) => (
         <Line key={ln.id} line={ln} unit={unit} extra={lineClass?.(i)} selected={ln.id === selectedId} onDown={onPointerDownItem ? (e) => onPointerDownItem(ln.id, ...toMetres(e)) : undefined} />
       ))}
@@ -112,6 +112,45 @@ function Markings({ preset, l, w }: { preset: PitchPreset; l: number; w: number 
         </>
       )}
       {preset === 'third' && goalBoxes(l, -1)}
+    </g>
+  );
+}
+
+/** FIBA court lines. Half court: the basket is on the right (x = l), like the football half pitch. */
+function CourtMarkings({ preset, l, w }: { preset: PitchPreset; l: number; w: number }) {
+  const end = (atX: number, dir: 1 | -1) => {
+    const hoopX = atX + dir * 1.575;
+    const keyL = 5.8, keyW = 4.9, r3 = 6.75, corner = 0.9;
+    // where the 3-point arc meets the straight corner lines
+    const dy = w / 2 - corner;
+    const dx = Math.sqrt(Math.max(0, r3 * r3 - dy * dy));
+    const sweep = dir === 1 ? 1 : 0;
+    return (
+      <>
+        <rect x={dir === 1 ? atX : atX - keyL} y={(w - keyW) / 2} width={keyL} height={keyW} />
+        <circle cx={atX + dir * keyL} cy={w / 2} r={1.8} />
+        <path d={`M${atX},${corner} L${hoopX + dir * dx},${corner} A${r3},${r3} 0 0 ${sweep} ${hoopX + dir * dx},${w - corner} L${atX},${w - corner}`} />
+        <path d={`M${hoopX + dir * 1.25},${w / 2 - 1.25} A1.25,1.25 0 0 ${sweep} ${hoopX + dir * 1.25},${w / 2 + 1.25}`} />
+      </>
+    );
+  };
+  return (
+    <g className="os-pitch__lines">
+      <rect x={0} y={0} width={l} height={w} />
+      {preset === 'court' && (
+        <>
+          <line x1={l / 2} y1={0} x2={l / 2} y2={w} />
+          <circle cx={l / 2} cy={w / 2} r={1.8} />
+          {end(0, 1)}
+          {end(l, -1)}
+        </>
+      )}
+      {preset === 'halfcourt' && (
+        <>
+          <path d={`M0,${w / 2 - 1.8} A1.8,1.8 0 0 1 0,${w / 2 + 1.8}`} />
+          {end(l, -1)}
+        </>
+      )}
     </g>
   );
 }
@@ -170,6 +209,17 @@ function Item({ el, unit, selected, onDown }: { el: DiagramElement; unit: number
       return <circle {...common} cx={el.x} cy={el.y} r={r * 0.45} />;
     case 'cone':
       return <path {...common} d={`M${el.x},${el.y - r * 0.6} L${el.x + r * 0.5},${el.y + r * 0.45} L${el.x - r * 0.5},${el.y + r * 0.45} Z`} />;
+    case 'hoop': {
+      // backboard + ring; rot 0 = basket on the right end, 180 = on the left
+      const left = (el.rot ?? 0) % 360 === 180;
+      const bx = el.x + (left ? -0.375 : 0.375);
+      return (
+        <g {...common}>
+          <line x1={bx} y1={el.y - 0.9} x2={bx} y2={el.y + 0.9} className="os-it__board" />
+          <circle cx={el.x} cy={el.y} r={0.23} />
+        </g>
+      );
+    }
     case 'mannequin':
       return <rect {...common} x={el.x - r * 0.25} y={el.y - r * 0.9} width={r * 0.5} height={r * 1.8} rx={r * 0.2} />;
     case 'goal':

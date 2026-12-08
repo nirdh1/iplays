@@ -106,7 +106,7 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
   const nc = await page(b, 'newbie');
   await step('new user sets up a coach business', async () => {
     await go(nc, 'studio/coach');
-    await nc.getByRole('button', { name: 'המשך' }).click(); await nc.waitForTimeout(500);
+    await nc.getByRole('radio', { name: /כדורגל/ }).first().click(); await nc.getByRole('button', { name: 'המשך' }).click(); await nc.waitForTimeout(500);
     const skip = nc.getByRole('button', { name: /בלי|דלג|אחר כך|מאוחר/ }); 
     if (await skip.count()) await skip.first().click(); else { await nc.getByLabel(/מקום/).first().fill('מגרש'); await nc.getByRole('button', { name: /סיום|יצירה|יאללה/ }).last().click(); }
     await nc.waitForTimeout(1500);

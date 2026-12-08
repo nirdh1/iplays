@@ -103,6 +103,12 @@ export function CoachMessages({ business, playerId }: { business: Business; play
         </section>
       </div>
       <div>
+        <section className="st-card" style={{ display: 'grid', gap: 6 }}>
+          <h2 style={{ margin: 0 }}>מחכים לתשובה שלך</h2>
+          <a className="st-row" href="#studio/coach/trainees/requests" style={{ color: 'inherit', textDecoration: 'none' }}><span className="grow">בקשות הצטרפות ואימוני ניסיון</span><Icon name="chevron" size={16} /></a>
+          <a className="st-row" href="#studio/coach/payments/debts" style={{ color: 'inherit', textDecoration: 'none' }}><span className="grow">דיווחי תשלום מהורים</span><Icon name="chevron" size={16} /></a>
+          <small className="st-mut">הודעות נמסרות באפליקציה (פעמון והתראות). וואטסאפ נפתח אצלך לשליחה ידנית, ולכן לא מסומן כנשלח.</small>
+        </section>
         <section className="st-card">
           <h2>נשלחו</h2>
           {!sent ? <Loading /> : sent.length === 0 ? <Empty>עוד לא נשלחו הודעות.</Empty> : sent.map((m) => (
@@ -110,6 +116,7 @@ export function CoachMessages({ business, playerId }: { business: Business; play
               <span className="grow" style={{ display: 'grid', gap: 4 }}>
                 <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   <span className={m.kind === 'reminder' ? 'st-tag gold' : 'st-tag'}>{m.kind === 'reminder' ? 'תזכורת' : audienceLabel[m.audience]}</span>
+                  <span className="st-tag muted" title="נמסר בפעמון ובהתראות האפליקציה. וואטסאפ נשלח ידנית ולא נרשם כאן.">באפליקציה</span>
                   <span className="st-mut" style={{ fontSize: 13 }}>{m.target_label || 'כל המתאמנים'} · {m.players} {m.players === 1 ? 'מתאמן' : 'מתאמנים'} · {ago(m.created_at)}</span>
                 </span>
                 <span style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{m.body}</span>
