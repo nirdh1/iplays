@@ -508,3 +508,17 @@
 .st-link { background: none; border: 0; padding: 0; color: var(--st-sky); cursor: pointer; font: inherit; text-decoration: underline; }
 .st-check { display: flex; align-items: center; gap: 8px; }
 .st-check input { width: 18px; height: 18px; min-height: 0; }
+
+/* home practice + builder */
+.st-plainrow { display: flex; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.st-safety { border-inline-start: 3px solid var(--st-gold, #f5b83d); padding-inline-start: 10px; }
+.st-timeline { display: flex; height: 26px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.st-timeline > span { display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #0b1020; min-width: 4px; white-space: nowrap; overflow: hidden; }
+.st-ph-warmup { background: #ffd27a; } .st-ph-technical { background: #8ad8ff; } .st-ph-skill { background: #a99bff; }
+.st-ph-tactical { background: #ff9fc2; } .st-ph-game { background: #7fe3c6; } .st-ph-cooldown { background: #c9cfe6; } .st-ph-none { background: #5a6283; color: #fff !important; }
+.st-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; }
+.st-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; vertical-align: middle; }
+.st-block.dragging { opacity: .5; }
+.st-block.dropover { outline: 2px dashed var(--st-vio, #8b7bff); outline-offset: 2px; }
+.st-drag { cursor: grab; touch-action: none; padding: 0 6px; color: var(--st-mut, #9aa3c7); background: none; border: 0; font-size: 18px; }
+.st-done-block { opacity: .6; }

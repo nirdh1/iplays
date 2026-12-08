@@ -139,17 +139,74 @@ export const devFor = (player: string, business?: string) => {
 export const addDev = (e: { business_id: string; player_id: string; kind: DevKind; title: string; notes: string; measured_value: number | null; unit: string | null; visibility: 'family' | 'staff' }) =>
   must<DevEntry>(db().from('coaching_development').insert(e).select(devCols).single());
 
-export type HomeTask = { id: string; business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string; done: boolean };
-export async function tasksFor(player: string, business?: string): Promise<HomeTask[]> {
-  let q = db().from('coaching_home_tasks').select('id,business_id,player_id,title,instructions,repetitions,due_date,coaching_home_completions(task_id)').eq('player_id', player);
-  if (business) q = q.eq('business_id', business);
-  const rows = await must<(Omit<HomeTask, 'done'> & { coaching_home_completions: unknown[] | null })[]>(q.order('due_date', { ascending: false }).limit(100));
-  return rows.map(({ coaching_home_completions, ...t }) => ({ ...t, done: (coaching_home_completions ?? []).length > 0 }));
+export type HomeTask = {
+  id: string; business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string; done: boolean;
+  /** From the library card (after the coach-builder SQL); empty before it. */
+  exercise_id?: string | null; program_id?: string | null; follow_up_of?: string | null; duration_min?: number | null;
+  equipment?: string; safety_notes?: string; coach_notes?: string; steps?: string[]; sport?: string | null;
+  pitch_preset?: string | null; area_w_m?: number | null; area_l_m?: number | null; diagram?: unknown;
+  comment?: string; video_url?: string | null; coach_feedback?: string; feedback_at?: string | null; completed_at?: string | null;
+};
+const taskBase = 'id,business_id,player_id,title,instructions,repetitions,due_date';
+const taskCard = ',exercise_id,program_id,follow_up_of,duration_min,equipment,safety_notes,coach_notes,steps,sport,pitch_preset,area_w_m,area_l_m,diagram';
+type TaskRow = Omit<HomeTask, 'done'> & { coaching_home_completions: { completed_at?: string; comment?: string; video_url?: string | null; coach_feedback?: string; feedback_at?: string | null }[] | { completed_at?: string }[] | null };
+/** A player's tasks; player null = every task of the business (the coach's home-practice board). */
+export async function tasksFor(player: string | null, business?: string): Promise<HomeTask[]> {
+  const run = (cols: string) => {
+    let q = db().from('coaching_home_tasks').select(cols);
+    if (player) q = q.eq('player_id', player);
+    if (business) q = q.eq('business_id', business);
+    return must<TaskRow[]>(q.order('due_date', { ascending: false }).limit(player ? 100 : 300) as never);
+  };
+  const rows = await run(`${taskBase}${taskCard},coaching_home_completions(completed_at,comment,video_url,coach_feedback,feedback_at)`)
+    .catch(() => run(`${taskBase},coaching_home_completions(task_id)`));
+  return rows.map(({ coaching_home_completions, ...t }) => {
+    const c = (coaching_home_completions ?? [])[0] as Record<string, string | null> | undefined;
+    return {
+      ...t, done: !!c, completed_at: c?.completed_at ?? null, comment: c?.comment ?? '', video_url: c?.video_url ?? null,
+      coach_feedback: c?.coach_feedback ?? '', feedback_at: c?.feedback_at ?? null,
+    };
+  });
 }
-export const addTask = (t: { business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string }) =>
-  must<null>(db().from('coaching_home_tasks').insert(t));
+export const addTask = (t: {
+  business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string;
+  exercise_id?: string | null; program_id?: string | null; follow_up_of?: string | null; coach_notes?: string; duration_min?: number | null;
+}) => {
+  // only send the new columns when used, so the old form keeps working before the SQL runs
+  const row = Object.fromEntries(Object.entries(t).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+  return must<null>(db().from('coaching_home_tasks').insert({ ...row, title: t.title, instructions: t.instructions, repetitions: t.repetitions }));
+};
 export const setTaskDone = (task: string, done: boolean) =>
   done ? must<null>(db().from('coaching_home_completions').insert({ task_id: task })) : must<null>(db().from('coaching_home_completions').delete().eq('task_id', task));
+/** Family: done, with a comment and an optional link to their own video (no upload). */
+export const reportHomeTask = (task: string, comment: string, video: string) =>
+  must<null>(db().rpc('studio_home_report', { p_task: task, p_comment: comment, p_video: video }));
+/** Coach: feedback on a done task. */
+export const homeFeedback = (task: string, text: string) => must<null>(db().rpc('studio_home_feedback', { p_task: task, p_text: text }));
+/** Links a family may attach: their own video on YouTube, Vimeo, Google Drive or Google Photos. */
+export const okVideoLink = (u: string) =>
+  /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com|photos\.app\.goo\.gl)\/[^\s<>"]+$/.test(u.trim()) && u.trim().length <= 300;
+
+/* ------------------------------------------------------------ programs (multi-week, owner only) */
+export type ProgramStatus = 'active' | 'done' | 'archived';
+export type Program = {
+  id: string; business_id: string; player_id: string | null; group_id: string | null; title: string; goal: string;
+  start_on: string; end_on: string; sessions_per_week: number; plan_ids: string[]; home_exercise_ids: string[];
+  goals: string; baseline: string; progress: { on: string; text: string }[]; final_evaluation: string; status: ProgramStatus; updated_at: string;
+};
+const programCols = 'id,business_id,player_id,group_id,title,goal,start_on,end_on,sessions_per_week,plan_ids,home_exercise_ids,goals,baseline,progress,final_evaluation,status,updated_at';
+/** null before the SQL runs. */
+export const programs = (business: string, player?: string) => {
+  let q = db().from('coaching_programs').select(programCols).eq('business_id', business).neq('status', 'archived');
+  if (player) q = q.eq('player_id', player);
+  return must<Program[]>(q.order('start_on', { ascending: false }).limit(200)).catch(() => null);
+};
+export const program = (id: string) => must<Program | null>(db().from('coaching_programs').select(programCols).eq('id', id).maybeSingle());
+export const saveProgram = (id: string | null, business: string, p: Omit<Program, 'id' | 'business_id' | 'progress' | 'updated_at'>) =>
+  must<string>(db().rpc('studio_save_program', { p_id: id, p_business: business, p }));
+export const programProgress = (id: string, text: string) => must<null>(db().rpc('studio_program_progress', { p_id: id, p_text: text }));
+export const programWeeks = (p: Pick<Program, 'start_on' | 'end_on'>) =>
+  Math.max(1, Math.ceil((Date.parse(p.end_on) - Date.parse(p.start_on)) / 86400000 / 7 + 1 / 7));
 
 export const setGoalAchieved = (entry: string, on: boolean) => must<null>(db().rpc('studio_set_goal_achieved', { p_entry: entry, p_on: on }));
 
@@ -636,7 +693,10 @@ export function bodyBmi(rows: BodyRow[]): number | null {
 }
 
 /* ------------------------------------------------------------ training plans (the coach's own; families see title + goal) */
-export type StudioPlanRow = { id: string; title: string; goal: string; total_min: number; blocks: number; assigned: number; updated_at: string };
+export type StudioPlanRow = {
+  id: string; title: string; goal: string; total_min: number; blocks: number; assigned: number; updated_at: string;
+  age_group?: string; level?: number | null; is_template?: boolean; favorite?: boolean;
+};
 export type SessionPlanLink = { session_id: string; plan_id: string | null; assigned_at: string; snapshot: Parameters<typeof fromJson>[0] & { total_min: number } };
 export const studioPlans = (business: string) => must<StudioPlanRow[]>(db().rpc('studio_plans', { p_business: business }));
 export async function studioPlan(id: string): Promise<Plan | null> {
@@ -646,6 +706,14 @@ export async function studioPlan(id: string): Promise<Plan | null> {
 /** Plan.team_id carries the business id here (the Club OS model is shared). */
 export const saveStudioPlan = (p: Plan) =>
   must<string>(db().rpc('studio_save_plan', { p_id: p.id, p_business: p.team_id, p: toSaveJson(p) }));
+export const duplicateStudioPlan = (id: string, title?: string) =>
+  must<string>(db().rpc('studio_duplicate_plan', { p_id: id, p_title: title ?? null }));
+/** Training mode: blocks marked done and the notes after the session. null before the SQL runs. */
+export type RunState = { done_blocks: number[]; run_notes: string; run_updated_at: string | null };
+export const runState = (session: string) => must<RunState | null>(db().rpc('studio_run_state', { p_session: session })).catch(() => null);
+export const runMark = (session: string, block: number, done: boolean) =>
+  must<null>(db().rpc('studio_run_mark', { p_session: session, p_block: block, p_done: done }));
+export const runNotes = (session: string, notes: string) => must<null>(db().rpc('studio_run_notes', { p_session: session, p_notes: notes }));
 export const archiveStudioPlan = (id: string) => must<null>(db().rpc('studio_archive_plan', { p_id: id }));
 export const assignStudioPlan = (session: string, plan: string) => must<null>(db().rpc('studio_assign_plan', { p_session: session, p_plan: plan }));
 export const unassignStudioPlan = (session: string) => must<null>(db().rpc('studio_unassign_plan', { p_session: session }));

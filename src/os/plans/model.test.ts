@@ -32,3 +32,5 @@ if (failed) {
   process.exit(1);
 }
 console.log('all passed');
+eq('rest after a block counts', blockMinutes({ ...newBlock('exercise', null, 10), rest_min: 2 }), 12);
+eq('total adds rests', planMinutes([{ ...newBlock('exercise', null, 10), rest_min: 2 }, newBlock('break')]), 15);

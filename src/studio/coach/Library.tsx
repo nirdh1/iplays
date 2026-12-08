@@ -46,7 +46,7 @@ export function CoachLibrary({ business, param, sub }: { business: Business; par
 const catLabel = (cats: Category[], code: string) => cats.find((c) => c.code === code)?.label ?? code;
 
 /** True when the coach may see this exercise in their library: the sport's system exercises and their own. */
-function inLibrary(e: Exercise, sport: DiagramSport, me: string | undefined) {
+export function inLibrary(e: Exercise, sport: DiagramSport, me: string | undefined) {
   if (e.sport !== sport) return false;
   if (e.scope === 'personal') return e.owner_id === me;
   return e.scope === 'iplays' && e.coach_library;
@@ -270,6 +270,9 @@ function ExercisePage({ id, cats, sport }: { id: string; cats: Category[]; sport
               </>
             )}
             <a className="st-btn line" href={`#studio/coach/plans/new/${ex.id}`}>שילוב במערך אימון חדש</a>
+            {ex.home_practice
+              ? <a className="st-btn line" href={`#studio/coach/homework/new/${ex.id}`}>שליחה כתרגול לבית</a>
+              : <small className="st-mut">התרגיל לא סומן כבטוח לתרגול לבד בבית, ולכן אי אפשר לשלוח אותו כתרגול בית.</small>}
             {ex.scope === 'iplays' && ex.review_status !== 'approved' && (
               <small className="st-mut">תוכן מקורי שנכתב עבור iPlays וטרם נבדק על ידי מאמן מוסמך. מומלץ להתאים לגיל וליכולת של המתאמנים.</small>
             )}

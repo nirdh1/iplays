@@ -5,7 +5,7 @@ import { Shell, Loading, ErrorLine, Empty, Flow, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
 import {
   book, devFor, myWaitlist, setWaitlist, familyFixed, familyRides, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
-  setTaskDone, addDays, familyEvents, kindLabel, toneOf, type PlayerEvent, setTeamAttendance, tasksFor,
+  addDays, familyEvents, kindLabel, toneOf, type PlayerEvent, setTeamAttendance, tasksFor,
   type Child, type DevEntry, type HomeTask, type OpenSession, type TeamItem,
 } from '../data';
 import { QuickChild } from './FamilyJoin';
@@ -21,6 +21,7 @@ import { HealthNudge } from './Health';
 import { PeerRhythmCard } from './PeerRhythm';
 import { PlayerProfile } from './Profile';
 import { GamesCard } from './Games';
+import { FamilyTask, answered } from '../coach/Homework';
 import { venueText, WazeButton } from '../venue';
 
 const CHILD_KEY = 'iplays.studio.child';
@@ -320,8 +321,8 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
         <FamilyCards playerId={child.player_id} />
         <section className="st-card">
           <h2>תרגול בבית</h2>
-          {!tasks ? <Loading /> : todo.length === 0 ? <Empty>אין משימות פתוחות</Empty> : todo.map((t) => (
-            <TaskRow key={t.id} t={t} onDone={() => setTasks((o) => o!.map((x) => (x.id === t.id ? { ...x, done: true } : x)))} />
+          {!tasks ? <Loading /> : todo.concat(answered(tasks)).length === 0 ? <Empty>אין משימות פתוחות</Empty> : todo.concat(answered(tasks)).map((t) => (
+            <FamilyTask key={t.id} t={t} onDone={() => tasksFor(child.player_id).then(setTasks).catch(() => undefined)} />
           ))}
         </section>
       </div>
@@ -343,28 +344,6 @@ export function ReportNotes({ notes, dark }: { notes: string; dark?: boolean }) 
       )}
       {text && <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{text}</p>}
     </>
-  );
-}
-
-function TaskRow({ t, onDone }: { t: HomeTask; onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <div className="st-row">
-      <span className="grow" style={{ display: 'grid' }}>
-        <b>{t.title}</b>
-        {(t.repetitions || t.instructions) && <span className="st-mut">{[t.repetitions, t.instructions].filter(Boolean).join(' · ')}</span>}
-      </span>
-      <button type="button" className={t.done ? 'st-btn line' : 'st-btn'} disabled={busy || t.done}
-        onClick={async () => {
-          setBusy(true);
-          try {
-            await setTaskDone(t.id, true);
-            onDone();
-          } finally {
-            setBusy(false);
-          }
-        }}>{t.done ? 'בוצע' : 'עשיתי'}</button>
-    </div>
   );
 }
 

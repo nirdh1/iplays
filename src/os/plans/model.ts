@@ -15,6 +15,11 @@ export interface PlanExercise {
   diagram: Diagram;
   coaching_points?: string;
   equipment?: string[];
+  sport?: string;
+  objective?: string;
+  steps?: string[];
+  duration_min?: number;
+  safety_notes?: string;
 }
 export interface PlanStation {
   exercise: PlanExercise | null;
@@ -34,6 +39,27 @@ export interface PlanBlock {
   station_min: number;
   transition_min: number;
   stations: PlanStation[];
+  /** Coach studio only (Club OS ignores these). */
+  phase?: Phase | null;
+  reps?: number | null;
+  sets?: number | null;
+  rest_min?: number;
+  notes?: string;
+}
+export type Phase = 'warmup' | 'technical' | 'skill' | 'tactical' | 'game' | 'cooldown';
+export const PHASES: { id: Phase; label: string }[] = [
+  { id: 'warmup', label: 'חימום' }, { id: 'technical', label: 'תרגול טכני' }, { id: 'skill', label: 'תרגול מקצועי' },
+  { id: 'tactical', label: 'תרגול טקטי' }, { id: 'game', label: 'משחקון' }, { id: 'cooldown', label: 'סיום ושחרור' },
+];
+export const phaseLabel = (p: Phase | null | undefined) => PHASES.find((x) => x.id === p)?.label ?? '';
+/** Coach studio plan details (Club OS plans leave them empty). */
+export interface PlanMeta {
+  age_group: string;
+  level: number | null;
+  participants: number | null;
+  equipment: string[];
+  is_template: boolean;
+  favorite: boolean;
 }
 export interface Plan {
   id: string | null;
@@ -43,11 +69,17 @@ export interface Plan {
   notes: string;
   status: 'draft' | 'ready';
   blocks: PlanBlock[];
+  meta?: PlanMeta;
 }
 
-export function blockMinutes(b: Pick<PlanBlock, 'kind' | 'duration_min' | 'rounds' | 'station_min' | 'transition_min'>): number {
+/** Minutes of the work itself (stations: all groups rotate together, no double counting). */
+export function workMinutes(b: Pick<PlanBlock, 'kind' | 'duration_min' | 'rounds' | 'station_min' | 'transition_min'>): number {
   if (b.kind === 'stations') return b.rounds * b.station_min + Math.max(b.rounds - 1, 0) * b.transition_min;
   return b.duration_min;
+}
+/** Work plus the rest after the block. */
+export function blockMinutes(b: Pick<PlanBlock, 'kind' | 'duration_min' | 'rounds' | 'station_min' | 'transition_min' | 'rest_min'>): number {
+  return workMinutes(b) + (b.rest_min ?? 0);
 }
 export const planMinutes = (blocks: PlanBlock[]) => blocks.reduce((t, b) => t + blockMinutes(b), 0);
 
@@ -105,7 +137,13 @@ export function toSaveJson(p: Plan) {
       station_min: b.station_min,
       transition_min: b.transition_min,
       stations: b.kind === 'stations' ? b.stations.map((s) => ({ exercise_id: s.exercise?.id ?? null, title: s.title.trim(), responsible: s.responsible.trim() })) : [],
+      phase: b.phase ?? null,
+      reps: b.reps ?? null,
+      sets: b.sets ?? null,
+      rest_min: b.rest_min ?? 0,
+      notes: (b.notes ?? '').trim(),
     })),
+    ...(p.meta ? { ...p.meta, age_group: p.meta.age_group.trim(), equipment: p.meta.equipment.map((x) => x.trim()).filter(Boolean) } : {}),
   };
 }
 
@@ -120,9 +158,17 @@ interface RawBlock {
   station_min: number | null;
   transition_min: number | null;
   stations: { exercise: PlanExercise | null; title: string; responsible: string }[];
+  phase?: Phase | null;
+  reps?: number | null;
+  sets?: number | null;
+  rest_min?: number | null;
+  notes?: string | null;
 }
 /** From session_plan_json() (or an assignment snapshot) to the editor model. */
-export function fromJson(j: { id: string; team_id: string; title: string; goal: string; notes: string; status: 'draft' | 'ready'; blocks: RawBlock[] }): Plan {
+export function fromJson(j: {
+  id: string; team_id: string; title: string; goal: string; notes: string; status: 'draft' | 'ready'; blocks: RawBlock[];
+  age_group?: string | null; level?: number | null; participants?: number | null; equipment?: string[] | null; is_template?: boolean | null; favorite?: boolean | null;
+}): Plan {
   return {
     id: j.id,
     team_id: j.team_id,
@@ -142,6 +188,17 @@ export function fromJson(j: { id: string; team_id: string; title: string; goal: 
       station_min: b.station_min ?? 10,
       transition_min: b.transition_min ?? 2,
       stations: (b.stations ?? []).map((s) => ({ exercise: s.exercise ?? null, title: s.title ?? '', responsible: s.responsible ?? '' })),
+      phase: b.phase ?? null,
+      reps: b.reps ?? null,
+      sets: b.sets ?? null,
+      rest_min: b.rest_min ?? 0,
+      notes: b.notes ?? '',
     })),
+    ...(j.age_group !== undefined || j.is_template !== undefined ? {
+      meta: {
+        age_group: j.age_group ?? '', level: j.level ?? null, participants: j.participants ?? null,
+        equipment: j.equipment ?? [], is_template: !!j.is_template, favorite: !!j.favorite,
+      },
+    } : {}),
   };
 }

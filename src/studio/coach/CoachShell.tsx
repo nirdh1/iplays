@@ -101,7 +101,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   }
   else if (active === 'trainees')
     body = param && !['invite', 'add', 'requests', 'groups', 'inactive'].includes(param) ? <TraineeCard business={business} playerId={param} /> : <Squad business={business} focus={param} />;
-  else if (active === 'training') body = <CoachTraining business={business} view={tab === 'library' ? 'library' : tab === 'plans' ? 'plans' : 'hub'} param={param} sub={sub} />;
+  else if (active === 'training') body = <CoachTraining business={business} view={tab === 'library' ? 'library' : tab === 'plans' ? 'plans' : tab === 'programs' ? 'programs' : tab === 'homework' ? 'homework' : 'hub'} param={param} sub={sub} />;
   else if (active === 'payments') body = <CoachMoney business={business} openNew={param === 'new'} focus={param} />;
   else body = <CoachHome business={business} />;
   // the last week of the trial: a quiet line on the home screen, linking to the plan card in settings

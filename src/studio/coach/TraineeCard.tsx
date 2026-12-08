@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import {
-  addDev, addTask, devFor, endRelationship, fmtDay, roster, tasksFor, traineeHistory,
+  addDev, devFor, endRelationship, fmtDay, roster, tasksFor, traineeHistory,
   type Business, type DevEntry, type DevKind, type HomeTask, type Trainee,
   setGoalAchieved,
 } from '../data';
@@ -11,6 +11,9 @@ import { AccountCard } from './Account';
 import { Empty, ErrorLine, Jersey, Loading } from '../ui';
 import { CoachBodyCard } from '../family/Body';
 import { CoachHealthCard } from '../family/Health';
+import { CoachTaskRow, HomeTaskForm } from './Homework';
+import { TraineePrograms } from './Programs';
+import { sportMeasures, sportFocus } from '../../lib/coachSports';
 
 type Tab = 'overview' | 'dev' | 'tasks';
 const attLabel: Record<string, string> = { pending: 'לא סומן', present: 'הגיע', late: 'איחר', absent: 'לא הגיע' };
@@ -63,6 +66,7 @@ export function TraineeCard({ business, playerId }: { business: Business; player
             <div className="st-kpi"><small>אימונים קרובים</small><b>{(hist ?? []).filter((h) => h.booking.status === 'booked' && new Date(h.session.starts_at) >= new Date()).length}</b></div>
             <div className="st-kpi"><small>יעדים</small><b>{dev?.filter((d) => d.kind === 'goal').length ?? '—'}</b></div>
           </div>
+          <TraineePrograms business={business} playerId={playerId} />
           <AccountCard business={business} playerId={playerId} firstName={t.first_name} />
           <CoachHealthCard business={business.id} playerId={playerId} firstName={t.first_name} />
           <TraineeDetailsCard business={business.id} playerId={playerId} firstName={t.first_name} />
@@ -95,14 +99,11 @@ export function TraineeCard({ business, playerId }: { business: Business; player
       )}
       {tab === 'tasks' && (
         <>
-          <AddTask business={business} playerId={playerId} onAdded={load} />
+          <HomeTaskForm key={tasks?.length ?? 0} business={business} playerId={playerId} onDone={load} />
           <section className="st-card">
             <h2>משימות</h2>
             {!tasks ? <Loading /> : tasks.length === 0 ? <Empty>אין משימות</Empty> : tasks.map((k) => (
-              <div key={k.id} className="st-row">
-                <span className="grow"><b>{k.title}</b>{k.repetitions && <span className="st-mut"> · {k.repetitions}</span>}<br /><span className="st-mut">עד {new Date(k.due_date).toLocaleDateString('he-IL')}</span></span>
-                <span className={k.done ? 'st-tag green' : 'st-tag'}>{k.done ? 'בוצע' : 'פתוח'}</span>
-              </div>
+              <CoachTaskRow key={k.id} business={business} t={k} onChanged={load} />
             ))}
           </section>
         </>
@@ -120,7 +121,8 @@ function AddDev({ business, playerId, onAdded }: { business: Business; playerId:
   const [staff, setStaff] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const presets = ['ספרינט 10 מ׳', 'ספרינט 20 מ׳', 'ספרינט 30 מ׳', 'קפיצה לרוחק', 'זריזות 5-10-5', 'ג׳אגלינג'];
+  const presets = sportMeasures(business.sport);
+  const focus = sportFocus(business.sport);
   return (
     <section className="st-card">
       <h2>רשומה חדשה</h2>
@@ -153,9 +155,22 @@ function AddDev({ business, playerId, onAdded }: { business: Business; playerId:
           ))}
         </div>
         <label>{kind === 'measurement' ? 'מה נמדד' : 'כותרת'}
-          <input list={kind === 'measurement' ? 'st-measures' : undefined} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input list={kind === 'measurement' ? 'st-measures' : 'st-focus'} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <datalist id="st-measures">{presets.map((p) => <option key={p} value={p} />)}</datalist>
+        <datalist id="st-measures">{presets.map((p) => <option key={p.title} value={p.title} />)}</datalist>
+        <datalist id="st-focus">{focus.map((p) => <option key={p} value={p} />)}</datalist>
+        {kind === 'measurement' && (
+          <div className="st-chips" role="group" aria-label="מדדים מוצעים">
+            {presets.map((p) => (
+              <button key={p.title} type="button" className={title === p.title ? 'st-chip on' : 'st-chip'} onClick={() => { setTitle(p.title); setUnit(p.unit); }}>{p.title}</button>
+            ))}
+          </div>
+        )}
+        {kind !== 'measurement' && kind !== 'feedback' && (
+          <div className="st-chips" role="group" aria-label="תחומים">
+            {focus.map((p) => <button key={p} type="button" className={title === p ? 'st-chip on' : 'st-chip'} onClick={() => setTitle(p)}>{p}</button>)}
+          </div>
+        )}
         {kind === 'measurement' && (
           <div className="st-grid2">
             <label>ערך<input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} /></label>
@@ -170,46 +185,6 @@ function AddDev({ business, playerId, onAdded }: { business: Business; playerId:
         </label>
         <p className="st-mut" style={{ margin: 0 }}>בלי ציונים. מודדים ביצוע, והילד מושווה רק לעצמו. לא רושמים כאן משקל או BMI.</p>
         <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
-        <ErrorLine text={error} />
-      </form>
-    </section>
-  );
-}
-
-function AddTask({ business, playerId, onAdded }: { business: Business; playerId: string; onAdded: () => void }) {
-  const [title, setTitle] = useState('');
-  const [reps, setReps] = useState('');
-  const [instructions, setInstructions] = useState('');
-  const [due, setDue] = useState(new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  return (
-    <section className="st-card">
-      <h2>משימת תרגול לבית</h2>
-      <form className="st-form" onSubmit={async (e) => {
-        e.preventDefault();
-        if (!title.trim()) return;
-        setBusy(true);
-        setError('');
-        try {
-          await addTask({ business_id: business.id, player_id: playerId, title: title.trim(), repetitions: reps.trim(), instructions: instructions.trim(), due_date: due });
-          setTitle('');
-          setReps('');
-          setInstructions('');
-          onAdded();
-        } catch {
-          setError('השמירה נכשלה');
-        } finally {
-          setBusy(false);
-        }
-      }}>
-        <label>תרגיל<input maxLength={120} placeholder="נגיעות ברגל חלשה" value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-        <div className="st-grid2">
-          <label>חזרות<input maxLength={60} placeholder="3×20" value={reps} onChange={(e) => setReps(e.target.value)} /></label>
-          <label>עד תאריך<input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
-        </div>
-        <label>הסבר<textarea rows={2} maxLength={3000} value={instructions} onChange={(e) => setInstructions(e.target.value)} /></label>
-        <button className="st-btn" disabled={busy || !title.trim()}>הוספה</button>
         <ErrorLine text={error} />
       </form>
     </section>
