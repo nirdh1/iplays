@@ -13,6 +13,7 @@ function goBack(home: string) {
 }
 import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
+import { AdminPendingBanner } from '../components/AdminPendingBanner';
 
 export type NavItem = { id: string; label: string; icon: IconName; /** shorter label for the phone's bottom bar */ short?: string };
 
@@ -64,7 +65,10 @@ export function Shell({
             {avatar}
           </button>
         </header>
-        <main className="st-main">{children}</main>
+        <main className="st-main">
+          <AdminPendingBanner dark />
+          {children}
+        </main>
       </div>
     </div>
   );

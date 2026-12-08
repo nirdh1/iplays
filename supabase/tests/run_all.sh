@@ -198,4 +198,9 @@ run supabase/rollback/20261208130000_coach_library_seed.down.sql
 run supabase/migrations/20261208130000_coach_library_seed.sql
 run supabase/migrations/20261208140000_coach_builder_programs.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_upgrade.sql
+# platform admins hear about new club requests
+run supabase/migrations/20261208150000_club_request_notify.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_request_notify.sql
+run supabase/rollback/20261208150000_club_request_notify.down.sql
+run supabase/migrations/20261208150000_club_request_notify.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

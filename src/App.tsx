@@ -45,6 +45,7 @@ import { PrivateCoachScreen } from './screens/PrivateCoachScreen';
 import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
 import { PrivateCoachParent } from './screens/PrivateCoachParent';
 import { isStudioHash, STUDIO_OPEN, useStudioAccess } from './studio/access';
+import { AdminPendingBanner } from './components/AdminPendingBanner';
 import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
@@ -415,6 +416,7 @@ function MainApp({ joinError }: { joinError: string | null }) {
         onOpenMenu={() => setMenuOpen(true)}
       />
       <main className="ip-main">
+        <AdminPendingBanner />
         {joinError && (
           <p className="ip-error" role="alert">
             {joinError}
