@@ -36,6 +36,11 @@ select step, file, ok from (values
   (30, 'iplays-studio-coach-bookings.sql',          exists (select 1 from pg_proc where proname = 'studio_coach_book')),
   (31, 'iplays-studio-series-open-signup.sql',      exists (select 1 from pg_proc where proname = 'studio_create_series' and prosrc like '%נפתח לרישום%')),
   (33, 'iplays-security-club-powers.sql',           pg_get_functiondef('public.adopt_team(uuid,uuid,uuid)'::regprocedure) like '%club not verified yet%'),
-  (36, 'iplays-studio-price-list.sql',              to_regclass('public.coaching_price_cards') is not null)
+  (36, 'iplays-studio-price-list.sql',              to_regclass('public.coaching_price_cards') is not null),
+  (37, 'iplays-coach-groups-manage.sql',            has_column_privilege('authenticated', 'public.coaching_groups', 'name', 'UPDATE')),
+  (38, 'iplays-coach-cards-overview.sql',           exists (select 1 from pg_proc where proname = 'studio_business_cards')),
+  (39, 'iplays-coach-library-sports.sql',           to_regclass('public.exercise_favorites') is not null),
+  (40, 'iplays-coach-library-seed.sql',             exists (select 1 from public.exercises where id = 'c0ac4000-0000-4000-a000-0000000b0050')),
+  (41, 'iplays-coach-builder-programs.sql',         to_regclass('public.coaching_programs') is not null)
 ) t(step, file, ok)
 order by ok, step;
