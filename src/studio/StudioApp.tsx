@@ -195,7 +195,9 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
   return (
     <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/staff')}>צוות מאמנים · הוספת מאמן לעסק</button>}
         {current === 'coach' && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
+        <button type="button" onClick={() => { onClose(); void shareApp(); }}>העבר לאחר · שיתוף iPlays</button>
         {showCoach && <button type="button" onClick={() => go('studio/coach', 'coach')}>{roles?.clubs.length ? 'מעבר לעסק שלי' : 'מעבר לסביבת המאמן'}</button>}
         {clubs.map((c) => <button key={c.id} type="button" onClick={() => go(`studio/club/${c.id}/calendar`, 'coach')}>מעבר למועדון: {c.name}</button>)}
         {showFamily && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
@@ -212,6 +214,18 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
 }
 
 export const initials = initialsOf;
+
+/** "העבר לאחר": the phone's share sheet when there is one, else WhatsApp with a short line and the link. */
+export async function shareApp() {
+  const url = 'https://iplays.io';
+  const text = 'iPlays: יומן, מתאמנים, תוכניות אימון ותשלומים למאמנים, והכול במקום אחד גם להורים ולשחקנים. כנסו והירשמו:';
+  const nav = navigator as Navigator & { share?: (d: { title?: string; text?: string; url?: string }) => Promise<void> };
+  if (nav.share) {
+    try { await nav.share({ title: 'iPlays', text, url }); return; }
+    catch (e) { if ((e as Error)?.name === 'AbortError') return; }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener');
+}
 
 /** coach: a business of their own or a club staff place; business: their own; clubs: where they are on the staff. */
 type Roles = { coach: boolean; business: boolean; family: boolean; clubs: Club[] };
