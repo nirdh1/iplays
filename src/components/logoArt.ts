@@ -1,39 +1,33 @@
 /**
  * The iPlays mark, as plain SVG markup shared by the React logo and the generated files
  * (favicon, PWA icons, brand/*.svg): the violet-to-cyan square with an italic "i" whose dot is
- * one ball, half football (white, navy pentagon and patches) and half basketball (brand gold,
- * navy seams). Coordinates are in a 1024 box. scripts/build-logo.mjs writes the files from here.
+ * one ball drawn as white line art (half football, half basketball, see-through inside). Coordinates are in a 1024 box. scripts/build-logo.mjs writes the files from here.
  */
 
-/** The ball in a 200 box (centre 100,100, radius 92). `id` keeps clip ids unique per page. */
+/** The ball in a 200 box (centre 100,100, radius 92): white line art only, see-through inside (user 2026-12-08:
+ * "transparent, no colours"). Left half football (pentagon + seams), right half basketball seams. */
 export function ballSvg(id: string): string {
-  const navy = '#0b1430';
+  const ink = '#ffffff';
   return `
   <defs>
     <clipPath id="${id}-l"><rect x="0" y="0" width="100" height="200"/></clipPath>
     <clipPath id="${id}-r"><rect x="100" y="0" width="100" height="200"/></clipPath>
     <clipPath id="${id}-c"><circle cx="100" cy="100" r="92"/></clipPath>
   </defs>
-  <g clip-path="url(#${id}-c)">
-    <g clip-path="url(#${id}-l)">
-      <rect width="200" height="200" fill="#ffffff"/>
-      <polygon points="58,62 91,86 79,125 37,125 25,86" fill="${navy}"/>
-      <polygon points="0,10 36,4 46,30 20,48 -6,36" fill="${navy}"/>
-      <polygon points="-4,150 22,140 44,162 32,196 0,198" fill="${navy}"/>
-      <g stroke="${navy}" stroke-width="7" stroke-linecap="round" fill="none">
-        <path d="M58 62 L46 30"/><path d="M25 86 L4 84"/><path d="M37 125 L26 143"/><path d="M79 125 L86 160"/><path d="M91 86 L100 80"/>
-      </g>
+  <g clip-path="url(#${id}-c)" fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round">
+    <g clip-path="url(#${id}-l)" stroke-width="7">
+      <polygon points="58,62 91,86 79,125 37,125 25,86" fill="${ink}"/>
+      <polygon points="0,10 36,4 46,30 20,48 -6,36"/>
+      <polygon points="-4,150 22,140 44,162 32,196 0,198"/>
+      <path d="M58 62 L46 30"/><path d="M25 86 L4 84"/><path d="M37 125 L26 143"/><path d="M79 125 L86 160"/><path d="M91 86 L100 80"/>
     </g>
-    <g clip-path="url(#${id}-r)">
-      <rect width="200" height="200" fill="#ffc53d"/>
-      <g stroke="${navy}" stroke-width="8" stroke-linecap="round" fill="none">
-        <path d="M100 100 H200"/>
-        <path d="M128 10 Q176 100 128 190"/>
-      </g>
+    <g clip-path="url(#${id}-r)" stroke-width="8">
+      <path d="M100 100 H200"/>
+      <path d="M128 10 Q176 100 128 190"/>
     </g>
-    <path d="M100 0 V200" stroke="${navy}" stroke-width="8"/>
+    <path d="M100 0 V200" stroke-width="8"/>
   </g>
-  <circle cx="100" cy="100" r="92" fill="none" stroke="${navy}" stroke-width="9"/>`;
+  <circle cx="100" cy="100" r="92" fill="none" stroke="${ink}" stroke-width="10"/>`;
 }
 
 /** The full square mark (1024 box). rounded=false for a maskable icon background without corners. */
