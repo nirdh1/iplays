@@ -1,11 +1,14 @@
+import { SportCards } from '../../components/SportCards';
+import { isCoachSport } from '../../lib/coachSports';
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
 import { StaffCard } from './Staff';
 import { PublicPageCard } from './PublicPage';
+import { PriceListCard } from './PriceList';
 import {
-  addAvailability, applyCoupon, availability, myPlan, planLocked, type MyPlan, deleteAvailability, friendly, money, sports, updateBusiness,
-  type Availability, type Business, type Sport,
+  addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, updateBusiness,
+  type Availability, type Business,
 } from '../data';
 
 const minutes = [30, 45, 60, 75, 90, 120];
@@ -17,7 +20,6 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
     sport: business.sport,
     phone: business.phone ?? '',
     bio: business.bio ?? '',
-    price: business.default_price != null ? String(business.default_price) : '',
     venue: business.default_venue ?? '',
     minutes: business.default_minutes ?? 60,
     cancelHours: business.cancel_hours ?? 24,
@@ -44,9 +46,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
           <form className="st-form" onSubmit={async (e) => {
             e.preventDefault();
             setError('');
-            const price = f.price.trim() === '' ? null : Number(f.price.replace(',', '.'));
             if (!f.name.trim()) return setError('צריך שם לעסק');
-            if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError('מחיר לא תקין');
             const bit = f.bit.trim();
             const paybox = f.paybox.trim();
             if (bit && !/^[0-9+\- ]{9,20}$/.test(bit)) return setError('מספר הביט לא תקין. למשל 050-1234567');
@@ -55,7 +55,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
             try {
               const b = await updateBusiness(business.id, {
                 name: f.name.trim(), sport: f.sport, phone: f.phone.trim(), bio: f.bio.trim(),
-                default_price: price, default_venue: f.venue.trim(), default_minutes: f.minutes,
+                default_venue: f.venue.trim(), default_minutes: f.minutes,
                 cancel_hours: f.cancelHours, late_cancel_charge: f.lateCharge, self_booking: f.selfBooking,
                 ...(business.remind_hours !== undefined ? { remind_hours: f.remindHours } : {}),
                 ...(business.pay_cash !== undefined ? { pay_bit_phone: bit, pay_paybox_url: paybox, pay_cash: f.cash } : {}),
@@ -69,19 +69,19 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
             }
           }}>
             <label>שם העסק (כך ההורים רואים אותך)<input maxLength={120} value={f.name} onChange={set('name')} /></label>
+            <div style={{ display: 'grid', gap: 6 }}>
+              <b style={{ fontSize: 14 }}>ענף</b>
+              <SportCards value={isCoachSport(f.sport) ? f.sport : null} onChange={(v) => setF((o) => ({ ...o, sport: v }))} />
+              <span className="st-mut">ספריית התרגילים, המערכים והמדדים מותאמים לענף. שינוי הענף לא מוחק מידע.</span>
+            </div>
             <div className="st-grid2">
-              <label>ענף<select value={f.sport} onChange={(e) => setF((o) => ({ ...o, sport: e.target.value as Sport }))}>
-                {sports.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select></label>
               <label>טלפון<input dir="ltr" type="tel" inputMode="tel" maxLength={30} placeholder="050-0000000" value={f.phone} onChange={set('phone')} /></label>
             </div>
             <label>כמה מילים עליך (לא חובה)<textarea rows={3} maxLength={600} placeholder="מאמן כדורגל מוסמך, 10 שנות ניסיון עם ילדים" value={f.bio} onChange={set('bio')} /></label>
 
             <h2 style={{ margin: '8px 0 0' }}>ברירות מחדל לאימון חדש</h2>
-            <div className="st-grid2">
-              <label>מחיר לאימון (₪)<input inputMode="decimal" placeholder="150" value={f.price} onChange={set('price')} /></label>
-              <label>משך<select value={f.minutes} onChange={set('minutes')}>{minutes.map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
-            </div>
+            <label>משך<select value={f.minutes} onChange={set('minutes')}>{minutes.map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
+            <span className="st-mut">מחיר האימון נקבע במחירון.</span>
             <label>מקום קבוע<input maxLength={250} placeholder="מגרש הדר יוסף" value={f.venue} onChange={set('venue')} /></label>
 
             <h2 style={{ margin: '8px 0 0' }}>מדיניות ביטול</h2>
@@ -135,6 +135,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
       </div>
       <div>
         <PlanCard business={business} />
+        <PriceListCard business={business} onSaved={onSaved} />
         <PublicPageCard business={business} />
         <StaffCard business={business} />
         <FreeHours business={business} />
@@ -155,6 +156,16 @@ function PlanCard({ business }: { business: Business }) {
   const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
   useEffect(() => { myPlan(business.id).then(setPlan).catch(() => setPlan(null)); }, [business.id]);
   if (!plan) return null; // loading, or before the plan SQL runs: no card
+  if (LAUNCH_FREE) return (
+    <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <h2 style={{ margin: 0, flex: 1 }}>המנוי שלי ב-iPlays</h2>
+        <s className="st-mut"><bdi dir="ltr">{money(plan.monthly_price)}</bdi></s>
+        <b className="st-num" style={{ fontSize: 24 }}>חינם</b>
+      </div>
+      <span className="st-mut">הכול פתוח, בלי הגבלה ובלי כרטיס אשראי.</span>
+    </section>
+  );
   return (
     <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
       <PlanPrice plan={plan} title="המנוי שלי ב-iPlays" />

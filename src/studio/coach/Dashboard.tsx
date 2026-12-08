@@ -80,7 +80,7 @@ export function CoachDashboard({ business }: { business: Business }) {
                 </div>
               </div>
               {m.ledgerEmpty && (
-                <a className="st-btn line" href="#studio/coach/money/new"><Icon name="plus" size={18} /> רישום הכנסה או הוצאה ראשונה</a>
+                <a className="st-btn line" href="#studio/coach/payments/new"><Icon name="plus" size={18} /> רישום הכנסה או הוצאה ראשונה</a>
               )}
             </section>
 
@@ -124,7 +124,7 @@ export function CoachDashboard({ business }: { business: Business }) {
             <section className="st-card" style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h2 style={{ margin: 0 }}>לאן הלך הכסף</h2>
-                <a href="#studio/coach/money" style={{ fontSize: 14, fontWeight: 700 }}>לכל הרישומים</a>
+                <a href="#studio/coach/payments/history" style={{ fontSize: 14, fontWeight: 700 }}>לכל הרישומים</a>
               </div>
               {m.byCategory.length === 0 ? <span className="st-mut">אין הוצאות בתקופה הזו</span> : m.byCategory.map((c) => (
                 <div key={c.label} style={{ display: 'grid', gap: 4 }}>

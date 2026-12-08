@@ -177,4 +177,25 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_securit
 run supabase/rollback/20261206210000_security_club_powers.down.sql
 run supabase/migrations/20261206210000_security_club_powers.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_club_powers.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_approval_os.sql
+run supabase/rollback/20261207120000_club_approval_os.down.sql
+run supabase/migrations/20261207120000_club_approval_os.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_approval_os.sql
+# the public-page rollback cycle above restores the older studio_public_coach: apply again first
+run supabase/migrations/20261207160000_studio_price_list.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_price_list.sql
+run supabase/rollback/20261207160000_studio_price_list.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_public_page_health.sql
+run supabase/migrations/20261207160000_studio_price_list.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_price_list.sql
+# coach upgrade: apply again (the rollback cycles above restore older plan/library functions), test,
+# then a rollback + re-apply round trip of the newest migrations
+for m in 20261208100000_coach_groups_manage 20261208110000_coach_cards_overview 20261208120000_coach_library_sports \
+         20261208130000_coach_library_seed 20261208140000_coach_builder_programs; do run supabase/migrations/$m.sql; done
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_upgrade.sql
+run supabase/rollback/20261208140000_coach_builder_programs.down.sql
+run supabase/rollback/20261208130000_coach_library_seed.down.sql
+run supabase/migrations/20261208130000_coach_library_seed.sql
+run supabase/migrations/20261208140000_coach_builder_programs.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_upgrade.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

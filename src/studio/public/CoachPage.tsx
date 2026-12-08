@@ -2,7 +2,7 @@ import { Logo } from '../../components/Logo';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
-import { fmtDay, fmtTime, friendly, money, publicCoach, sendTrialRequest, sports, waLink, type PublicCoach } from '../data';
+import { cardLabel, fmtDay, fmtTime, friendly, money, publicCoach, sendTrialRequest, sportLabels, waLink, type PublicCoach } from '../data';
 import '../studio.css';
 
 /** The iPlays mark, the same one the studio welcome screen uses. */
@@ -52,7 +52,7 @@ export function CoachPage({ slug }: { slug: string }) {
 }
 
 function Content({ c }: { c: PublicCoach }) {
-  const sport = sports.find(([id]) => id === c.sport)?.[1] ?? '';
+  const sport = sportLabels.find(([id]) => id === c.sport)?.[1] ?? '';
   const initials = c.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
   return (
     <>
@@ -67,6 +67,7 @@ function Content({ c }: { c: PublicCoach }) {
         {c.bio && <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.55 }}>{c.bio}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {c.price != null && <span className="st-tag sky">אימון אישי · {money(Number(c.price))}</span>}
+          {(c.cards ?? []).map((k) => <span key={k.id} className="st-tag sky">{cardLabel({ ...k, price: Number(k.price) })}</span>)}
           <span className="st-tag muted">{c.minutes} דק׳ לאימון</span>
           {c.trial_on && <span className="st-tag gold">{c.trial_price == null || Number(c.trial_price) === 0 ? 'אימון ניסיון חינם' : `אימון ניסיון · ${money(Number(c.trial_price))}`}</span>}
         </div>

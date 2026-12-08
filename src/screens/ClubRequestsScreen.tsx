@@ -14,6 +14,9 @@ import {
   clubError,
   clubStatusLabel,
   ifaClubSuggestions,
+  pendingClubs,
+  setClubStatus,
+  type PendingClub,
   pendingClubAccessRequests,
   reviewClubAccess,
   teamRoleLabel,
@@ -107,8 +110,70 @@ export function ClubRequestsScreen({ onBack }: { onBack: () => void }) {
           ))}
         </Card>
       )}
+      {admin && <PendingClubs />}
       {admin && <IfaCatalog />}
     </div>
+  );
+}
+
+/** Super Admin: clubs and academies opened at sign-up, waiting for approval. Approving opens club powers and Club OS. */
+function PendingClubs() {
+  const [rows, setRows] = useState<PendingClub[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setRows(await pendingClubs());
+    } catch (e) {
+      setError(errText(e));
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const decide = async (c: PendingClub, ok: boolean) => {
+    setError(null);
+    try {
+      await setClubStatus(c.club_id, ok ? 'verified' : 'suspended');
+      await load();
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+  return (
+    <>
+      <SectionHeader title={rows ? `מועדונים חדשים לאישור · ${rows.length}` : 'מועדונים חדשים לאישור'} icon="shield" />
+      <Err error={error} />
+      {rows === null ? (
+        <p className="ip-muted">טוען…</p>
+      ) : rows.length === 0 ? (
+        <Card>
+          <EmptyState icon="check" title="אין מועדונים שממתינים" text="מועדון או אקדמיה שנפתחים בהרשמה יופיעו כאן לאישור." />
+        </Card>
+      ) : (
+        <Card padded={false}>
+          {rows.map((c) => (
+            <div key={c.club_id} className="ip-club-row ip-club-request">
+              <span className="ip-list-row-text">
+                <span className="ip-list-row-title">{c.name}</span>
+                <span className="ip-club-tags">
+                  {c.city && <span className="ip-list-row-sub">{c.city}</span>}
+                  <Tag tone={c.kind === 'academy' ? 'blue' : 'navy'}>{c.kind === 'academy' ? 'אקדמיה פרטית' : 'מועדון'}</Tag>
+                  {c.ifa_registered && <Tag tone="lime">רשום בהתאחדות</Tag>}
+                  <span className="ip-list-row-sub">{c.teams} קבוצות</span>
+                </span>
+                <span className="ip-list-row-sub">נפתח על ידי {c.opened_by || 'ללא שם'}{c.opened_email ? ` · ${c.opened_email}` : ''}</span>
+              </span>
+              <Button variant="primary" size="sm" onClick={() => decide(c, true)}>
+                אישור
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => decide(c, false)}>
+                דחייה
+              </Button>
+            </div>
+          ))}
+        </Card>
+      )}
+    </>
   );
 }
 

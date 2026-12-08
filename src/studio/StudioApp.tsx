@@ -21,7 +21,10 @@ import './studio.css';
  * A coach's invite link (#private-coach/join/<token>) opens the family join flow.
  */
 export function StudioApp({ joinToken }: { joinToken?: string }) {
-  const userId = useAuth().session?.user.id ?? '';
+  const { session, profile } = useAuth();
+  const userId = session?.user.id ?? '';
+  // signed up as a club (IFA club or academy) only: the club area, not the coach or family studio
+  const clubOnly = isClubOnly(profile?.account_types);
   const [route, setRoute] = useState(readStudioHash());
   useEffect(() => {
     const on = () => setRoute(readStudioHash());
@@ -31,6 +34,17 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
 
   useEffect(() => {
     if (joinToken) return;
+    if (clubOnly && !route.ws) {
+      // the bare studio address of a club account goes to the club area,
+      // unless the account has since opened a coaching business or added a child
+      let live = true;
+      void loadRoles(userId).then((r) => {
+        if (!live) return;
+        if (!r.business && !r.family) window.location.replace('#club');
+        else { const w = r.business ? 'coach' : 'family'; rememberWorkspace(w); window.location.replace(`#studio/${w}`); }
+      });
+      return () => { live = false; };
+    }
     if (route.ws === 'coach' || route.ws === 'family') rememberWorkspace(route.ws);
     else if (route.ws === 'club') rememberWorkspace('coach');
     else if (route.ws) return;
@@ -49,7 +63,7 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
         return () => { live = false; };
       }
     }
-  }, [route.ws, joinToken, userId]);
+  }, [route.ws, joinToken, userId, clubOnly]);
 
   if (joinToken) return <FamilyJoin token={joinToken} />;
   const page = route.ws === 'coach' ? <CoachShell tab={route.tab} param={route.param} sub={route.sub} />
@@ -94,6 +108,9 @@ function DemoBar() {
     </div>
   );
 }
+
+/** The account chose only "club" at sign-up (account_types ['club']). */
+export const isClubOnly = (t: string[] | null | undefined) => !!t?.includes('club') && !t.includes('parent') && !t.includes('player');
 
 function Welcome() {
   const pick = (w: Workspace) => {

@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo';
 import type { ReactNode } from 'react';
 
 /** In-app page changes since the app opened: the back arrow steps back through them, else goes home. */
@@ -13,24 +14,39 @@ function goBack(home: string) {
 import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
 
-export type NavItem = { id: string; label: string; icon: IconName };
+export type NavItem = { id: string; label: string; icon: IconName; /** shorter label for the phone's bottom bar */ short?: string };
 
 export function Shell({
-  title, subtitle, avatar, onAvatar, nav, active, base, dark, children,
+  title, subtitle, avatar, onAvatar, nav, active, base, dark, footer, children,
 }: {
   title: string; subtitle?: string; avatar: string; onAvatar: () => void;
-  nav: NavItem[]; active: string; base: string; dark?: boolean; children: ReactNode;
+  nav: NavItem[]; active: string; base: string; dark?: boolean;
+  /** settings / sign-out, kept apart at the bottom of the side menu (desktop; on the phone they are in the avatar menu) */
+  footer?: { settings?: string; onSignOut?: () => void };
+  children: ReactNode;
 }) {
   return (
     <div className={dark ? 'st dark' : 'st'} dir="rtl">
       <nav className="st-nav" aria-label="ניווט ראשי">
-        <a className="brand" href={`#${base}`}><i>i</i>iPlays</a>
+        <a className="brand" href={`#${base}`} aria-label="iPlays, למסך הראשי"><Logo height={34} tone="white" /></a>
         {nav.map((n) => (
-          <a key={n.id} href={`#${base}/${n.id}`} className={n.id === active ? 'on' : ''} aria-current={n.id === active ? 'page' : undefined}>
+          <a key={n.id} href={`#${base}/${n.id}`} className={n.id === active ? 'on' : ''} aria-current={n.id === active ? 'page' : undefined} aria-label={n.short ? n.label : undefined}>
             <Icon name={n.icon} size={24} />
-            <span>{n.label}</span>
+            {n.short ? <><span className="lg">{n.label}</span><span className="sm" aria-hidden="true">{n.short}</span></> : <span>{n.label}</span>}
           </a>
         ))}
+        {footer && (
+          <div className="st-nav-foot">
+            {footer.settings && (
+              <a href={`#${base}/${footer.settings}`} className={active === footer.settings ? 'on' : ''} aria-current={active === footer.settings ? 'page' : undefined}>
+                <Icon name="settings" size={22} /><span>הגדרות</span>
+              </a>
+            )}
+            {footer.onSignOut && (
+              <button type="button" onClick={footer.onSignOut}><Icon name="logout" size={22} /><span>התנתקות</span></button>
+            )}
+          </div>
+        )}
       </nav>
       <div className="st-body">
         <header className="st-top">

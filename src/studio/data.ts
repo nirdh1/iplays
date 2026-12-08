@@ -14,9 +14,12 @@ async function must<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Prom
 
 /* ------------------------------------------------------------ coach */
 export type Sport = 'football' | 'basketball' | 'tennis' | 'swimming' | 'athletics' | 'other';
-export const sports: [Sport, string][] = [
+/** Labels for every value the database may hold (older businesses can still have tennis, swimming, ...). */
+export const sportLabels: [Sport, string][] = [
   ['football', 'כדורגל'], ['basketball', 'כדורסל'], ['tennis', 'טניס'], ['swimming', 'שחייה'], ['athletics', 'אתלטיקה'], ['other', 'אחר'],
 ];
+/** The sports a coach can choose: football and basketball only. */
+export const sports: [Sport, string][] = sportLabels.filter(([k]) => k === 'football' || k === 'basketball');
 export type Business = {
   id: string; name: string; sport: Sport;
   phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
@@ -53,7 +56,7 @@ export type BusinessPatch = Pick<Business, 'name' | 'sport'> & {
   cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean; remind_hours?: number;
   pay_bit_phone?: string; pay_paybox_url?: string; pay_cash?: boolean;
 };
-export const updateBusiness = (id: string, patch: BusinessPatch) =>
+export const updateBusiness = (id: string, patch: Partial<BusinessPatch>) =>
   must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols as '*').single());
 export const createBusiness = (name: string, sport: Sport) =>
   must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
@@ -90,6 +93,23 @@ export const roster = (business: string) => must<Trainee[]>(db().rpc('studio_ros
 export const groups = (business: string) =>
   must<Group[]>(db().from('coaching_groups').select('id,name').eq('business_id', business).order('name'));
 
+export type GroupMember = { group_id: string; player_id: string; left_at: string | null };
+export const groupMembers = (business: string) =>
+  must<GroupMember[]>(db().from('coaching_group_members').select('group_id,player_id,left_at').eq('business_id', business));
+export const createGroup = (business: string, name: string) =>
+  must<Group>(db().from('coaching_groups').insert({ business_id: business, name: name.trim() }).select('id,name').single());
+export const renameGroup = (id: string, name: string) =>
+  must<Group[]>(db().from('coaching_groups').update({ name: name.trim() }).eq('id', id).select('id,name'));
+/** Adds or (softly) removes a trainee from a training group. Removal keeps the row with left_at, so history stays. */
+export async function setGroupMember(business: string, group: string, player: string, on: boolean, existing: boolean) {
+  if (on && !existing) {
+    await must(db().from('coaching_group_members').insert({ group_id: group, business_id: business, player_id: player }));
+    return;
+  }
+  await must(db().from('coaching_group_members').update({ left_at: on ? null : new Date().toISOString() })
+    .eq('group_id', group).eq('player_id', player).select('group_id'));
+}
+
 export const createSession = (b: { business_id: string; group_id: string | null; title: string; starts_at: string; ends_at: string; venue: string; capacity: number; price?: number | null; note?: string }) =>
   must<Session>(db().from('coaching_sessions').insert(b).select('id,title,starts_at,ends_at,venue,capacity,status,group_id').single());
 export const cancelSession = (id: string, reason: string) => must<number>(db().rpc('cancel_coaching_session', { p_session: id, p_reason: reason }));
@@ -119,17 +139,74 @@ export const devFor = (player: string, business?: string) => {
 export const addDev = (e: { business_id: string; player_id: string; kind: DevKind; title: string; notes: string; measured_value: number | null; unit: string | null; visibility: 'family' | 'staff' }) =>
   must<DevEntry>(db().from('coaching_development').insert(e).select(devCols).single());
 
-export type HomeTask = { id: string; business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string; done: boolean };
-export async function tasksFor(player: string, business?: string): Promise<HomeTask[]> {
-  let q = db().from('coaching_home_tasks').select('id,business_id,player_id,title,instructions,repetitions,due_date,coaching_home_completions(task_id)').eq('player_id', player);
-  if (business) q = q.eq('business_id', business);
-  const rows = await must<(Omit<HomeTask, 'done'> & { coaching_home_completions: unknown[] | null })[]>(q.order('due_date', { ascending: false }).limit(100));
-  return rows.map(({ coaching_home_completions, ...t }) => ({ ...t, done: (coaching_home_completions ?? []).length > 0 }));
+export type HomeTask = {
+  id: string; business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string; done: boolean;
+  /** From the library card (after the coach-builder SQL); empty before it. */
+  exercise_id?: string | null; program_id?: string | null; follow_up_of?: string | null; duration_min?: number | null;
+  equipment?: string; safety_notes?: string; coach_notes?: string; steps?: string[]; sport?: string | null;
+  pitch_preset?: string | null; area_w_m?: number | null; area_l_m?: number | null; diagram?: unknown;
+  comment?: string; video_url?: string | null; coach_feedback?: string; feedback_at?: string | null; completed_at?: string | null;
+};
+const taskBase = 'id,business_id,player_id,title,instructions,repetitions,due_date';
+const taskCard = ',exercise_id,program_id,follow_up_of,duration_min,equipment,safety_notes,coach_notes,steps,sport,pitch_preset,area_w_m,area_l_m,diagram';
+type TaskRow = Omit<HomeTask, 'done'> & { coaching_home_completions: { completed_at?: string; comment?: string; video_url?: string | null; coach_feedback?: string; feedback_at?: string | null }[] | { completed_at?: string }[] | null };
+/** A player's tasks; player null = every task of the business (the coach's home-practice board). */
+export async function tasksFor(player: string | null, business?: string): Promise<HomeTask[]> {
+  const run = (cols: string) => {
+    let q = db().from('coaching_home_tasks').select(cols);
+    if (player) q = q.eq('player_id', player);
+    if (business) q = q.eq('business_id', business);
+    return must<TaskRow[]>(q.order('due_date', { ascending: false }).limit(player ? 100 : 300) as never);
+  };
+  const rows = await run(`${taskBase}${taskCard},coaching_home_completions(completed_at,comment,video_url,coach_feedback,feedback_at)`)
+    .catch(() => run(`${taskBase},coaching_home_completions(task_id)`));
+  return rows.map(({ coaching_home_completions, ...t }) => {
+    const c = (coaching_home_completions ?? [])[0] as Record<string, string | null> | undefined;
+    return {
+      ...t, done: !!c, completed_at: c?.completed_at ?? null, comment: c?.comment ?? '', video_url: c?.video_url ?? null,
+      coach_feedback: c?.coach_feedback ?? '', feedback_at: c?.feedback_at ?? null,
+    };
+  });
 }
-export const addTask = (t: { business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string }) =>
-  must<null>(db().from('coaching_home_tasks').insert(t));
+export const addTask = (t: {
+  business_id: string; player_id: string; title: string; instructions: string; repetitions: string; due_date: string;
+  exercise_id?: string | null; program_id?: string | null; follow_up_of?: string | null; coach_notes?: string; duration_min?: number | null;
+}) => {
+  // only send the new columns when used, so the old form keeps working before the SQL runs
+  const row = Object.fromEntries(Object.entries(t).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+  return must<null>(db().from('coaching_home_tasks').insert({ ...row, title: t.title, instructions: t.instructions, repetitions: t.repetitions }));
+};
 export const setTaskDone = (task: string, done: boolean) =>
   done ? must<null>(db().from('coaching_home_completions').insert({ task_id: task })) : must<null>(db().from('coaching_home_completions').delete().eq('task_id', task));
+/** Family: done, with a comment and an optional link to their own video (no upload). */
+export const reportHomeTask = (task: string, comment: string, video: string) =>
+  must<null>(db().rpc('studio_home_report', { p_task: task, p_comment: comment, p_video: video }));
+/** Coach: feedback on a done task. */
+export const homeFeedback = (task: string, text: string) => must<null>(db().rpc('studio_home_feedback', { p_task: task, p_text: text }));
+/** Links a family may attach: their own video on YouTube, Vimeo, Google Drive or Google Photos. */
+export const okVideoLink = (u: string) =>
+  /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com|photos\.app\.goo\.gl)\/[^\s<>"]+$/.test(u.trim()) && u.trim().length <= 300;
+
+/* ------------------------------------------------------------ programs (multi-week, owner only) */
+export type ProgramStatus = 'active' | 'done' | 'archived';
+export type Program = {
+  id: string; business_id: string; player_id: string | null; group_id: string | null; title: string; goal: string;
+  start_on: string; end_on: string; sessions_per_week: number; plan_ids: string[]; home_exercise_ids: string[];
+  goals: string; baseline: string; progress: { on: string; text: string }[]; final_evaluation: string; status: ProgramStatus; updated_at: string;
+};
+const programCols = 'id,business_id,player_id,group_id,title,goal,start_on,end_on,sessions_per_week,plan_ids,home_exercise_ids,goals,baseline,progress,final_evaluation,status,updated_at';
+/** null before the SQL runs. */
+export const programs = (business: string, player?: string) => {
+  let q = db().from('coaching_programs').select(programCols).eq('business_id', business).neq('status', 'archived');
+  if (player) q = q.eq('player_id', player);
+  return must<Program[]>(q.order('start_on', { ascending: false }).limit(200)).catch(() => null);
+};
+export const program = (id: string) => must<Program | null>(db().from('coaching_programs').select(programCols).eq('id', id).maybeSingle());
+export const saveProgram = (id: string | null, business: string, p: Omit<Program, 'id' | 'business_id' | 'progress' | 'updated_at'>) =>
+  must<string>(db().rpc('studio_save_program', { p_id: id, p_business: business, p }));
+export const programProgress = (id: string, text: string) => must<null>(db().rpc('studio_program_progress', { p_id: id, p_text: text }));
+export const programWeeks = (p: Pick<Program, 'start_on' | 'end_on'>) =>
+  Math.max(1, Math.ceil((Date.parse(p.end_on) - Date.parse(p.start_on)) / 86400000 / 7 + 1 / 7));
 
 export const setGoalAchieved = (entry: string, on: boolean) => must<null>(db().rpc('studio_set_goal_achieved', { p_entry: entry, p_on: on }));
 
@@ -297,6 +374,8 @@ export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864000
 export function friendly(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? '');
   if (m.includes('session full')) return 'האימון מלא';
+  if (m.includes('too many cards')) return 'אפשר עד 10 כרטיסיות במחירון';
+  if (m.includes('bad validity')) return 'תוקף בין שבוע לשנתיים';
   if (m.includes('coupon not valid')) return 'קוד הקופון לא תקין';
   if (m.includes('coupon used up')) return 'הקופון כבר נוצל עד הסוף';
   if (m.includes('session unavailable')) return 'האימון כבר לא פתוח להרשמה';
@@ -421,11 +500,54 @@ export const addCard = (business: string, player: string, c: { sessions: number;
   must<string>(db().rpc('studio_add_package', {
     p_business: business, p_player: player, p_sessions: c.sessions, p_price: c.price, p_started: c.started, p_expires: c.expires, p_note: c.note,
   }));
+export type BusinessCard = Omit<Card, 'manual'> & { player_id: string };
+/** All punch cards in the business; [] before the cards-overview SQL runs. */
+export const businessCards = async (business: string): Promise<BusinessCard[] | null> => {
+  try {
+    const r = await must<BusinessCard[]>(db().rpc('studio_business_cards', { p_business: business }));
+    return (r ?? []).map((c) => ({ ...c, price: Number(c.price), used: Number(c.used) }));
+  } catch { return null; }
+};
 export const punchCard = (card: string, add: boolean) => must<null>(db().rpc('studio_package_adjust', { p_package: card, p_add: add }));
 export const closeCard = (card: string) => must<null>(db().rpc('studio_close_package', { p_package: card }));
 export type FamilyAccount = { business_name: string; balance: number; sessions_left: number; cards_open: number; next_expiry: string | null; card_total: number | null };
 export const familyAccount = async (player: string) =>
   (await must<FamilyAccount[]>(db().rpc('studio_family_account', { p_player: player }))).map((a) => ({ ...a, balance: Number(a.balance) }));
+
+/* ------------------------------------------------------------ price list (single session + punch cards) */
+/** A punch-card offer on the coach's price list. Selling one to a trainee is still addCard. */
+export type PriceCard = { id: string; sessions: number; price: number; valid_days: number | null; title: string };
+export type PriceList = { single: number | null; cards: PriceCard[] };
+const numCards = (c: PriceCard[] | null | undefined): PriceCard[] => (c ?? []).map((x) => ({ ...x, price: Number(x.price) }));
+/** The owner's list; null before the price-list SQL runs. */
+export const priceList = async (business: string): Promise<PriceList | null> => {
+  try {
+    const r = await must<PriceList>(db().rpc('studio_price_list', { p_business: business }));
+    return { single: r.single == null ? null : Number(r.single), cards: numCards(r.cards) };
+  } catch { return null; }
+};
+export const savePriceCard = (business: string, c: { id: string | null; sessions: number; price: number; valid_days: number | null; title: string }) =>
+  must<string>(db().rpc('studio_save_price_card', {
+    p_business: business, p_id: c.id, p_sessions: c.sessions, p_price: c.price, p_valid_days: c.valid_days, p_title: c.title,
+  }));
+export const deletePriceCard = (id: string) => must<null>(db().rpc('studio_delete_price_card', { p_id: id }));
+export type FamilyPrices = { business_id: string; business_name: string; single: number | null; cards: PriceCard[] };
+/** Each coach's prices for one child; [] before the SQL runs. */
+export const familyPrices = async (player: string): Promise<FamilyPrices[]> => {
+  try {
+    return (await must<FamilyPrices[]>(db().rpc('studio_family_prices', { p_player: player })))
+      .map((b) => ({ ...b, single: b.single == null ? null : Number(b.single), cards: numCards(b.cards) }));
+  } catch { return []; }
+};
+/** "10 אימונים · ₪1,300 · תוקף 4 חודשים" */
+export const cardLabel = (c: PriceCard) => [
+  c.title || `${c.sessions} אימונים`, c.title ? `${c.sessions} אימונים` : '', money(c.price),
+  c.valid_days ? `תוקף ${validLabel(c.valid_days)}` : '',
+].filter(Boolean).join(' · ');
+export const validLabel = (days: number) =>
+  days % 30 === 0 ? (days === 30 ? 'חודש' : days === 60 ? 'חודשיים' : `${days / 30} חודשים`) : days % 7 === 0 ? (days === 7 ? 'שבוע' : `${days / 7} שבועות`) : `${days} ימים`;
+/** Per-session price of a card, rounded: "₪130 לאימון". */
+export const perSession = (c: PriceCard) => money(Math.round(c.price / c.sessions));
 
 /* ------------------------------------------------------------ fixed (weekly) sessions */
 export const createSeries = (b: {
@@ -571,7 +693,10 @@ export function bodyBmi(rows: BodyRow[]): number | null {
 }
 
 /* ------------------------------------------------------------ training plans (the coach's own; families see title + goal) */
-export type StudioPlanRow = { id: string; title: string; goal: string; total_min: number; blocks: number; assigned: number; updated_at: string };
+export type StudioPlanRow = {
+  id: string; title: string; goal: string; total_min: number; blocks: number; assigned: number; updated_at: string;
+  age_group?: string; level?: number | null; is_template?: boolean; favorite?: boolean;
+};
 export type SessionPlanLink = { session_id: string; plan_id: string | null; assigned_at: string; snapshot: Parameters<typeof fromJson>[0] & { total_min: number } };
 export const studioPlans = (business: string) => must<StudioPlanRow[]>(db().rpc('studio_plans', { p_business: business }));
 export async function studioPlan(id: string): Promise<Plan | null> {
@@ -581,6 +706,14 @@ export async function studioPlan(id: string): Promise<Plan | null> {
 /** Plan.team_id carries the business id here (the Club OS model is shared). */
 export const saveStudioPlan = (p: Plan) =>
   must<string>(db().rpc('studio_save_plan', { p_id: p.id, p_business: p.team_id, p: toSaveJson(p) }));
+export const duplicateStudioPlan = (id: string, title?: string) =>
+  must<string>(db().rpc('studio_duplicate_plan', { p_id: id, p_title: title ?? null }));
+/** Training mode: blocks marked done and the notes after the session. null before the SQL runs. */
+export type RunState = { done_blocks: number[]; run_notes: string; run_updated_at: string | null };
+export const runState = (session: string) => must<RunState | null>(db().rpc('studio_run_state', { p_session: session })).catch(() => null);
+export const runMark = (session: string, block: number, done: boolean) =>
+  must<null>(db().rpc('studio_run_mark', { p_session: session, p_block: block, p_done: done }));
+export const runNotes = (session: string, notes: string) => must<null>(db().rpc('studio_run_notes', { p_session: session, p_notes: notes }));
 export const archiveStudioPlan = (id: string) => must<null>(db().rpc('studio_archive_plan', { p_id: id }));
 export const assignStudioPlan = (session: string, plan: string) => must<null>(db().rpc('studio_assign_plan', { p_session: session, p_plan: plan }));
 export const unassignStudioPlan = (session: string) => must<null>(db().rpc('studio_unassign_plan', { p_session: session }));
@@ -665,7 +798,7 @@ export const publicLink = (slug: string) => `${window.location.origin}${window.l
 /** What anyone with the link sees. */
 export type PublicCoach = {
   slug: string; name: string; sport: Sport; bio: string; area: string; phone: string | null; price: number | null;
-  minutes: number; trial_on: boolean; trial_price: number | null; slots: { starts_at: string; ends_at: string }[];
+  minutes: number; trial_on: boolean; trial_price: number | null; cards?: PriceCard[]; slots: { starts_at: string; ends_at: string }[];
 };
 export const publicCoach = (slug: string) => must<PublicCoach | null>(db().rpc('studio_public_coach', { p_slug: slug }));
 export const sendTrialRequest = (r: { slug: string; parent: string; phone: string; child: string; birthYear: number | null; preferred: string | null; note: string; adult: boolean }) =>
@@ -737,8 +870,14 @@ export type MyPlan = {
 };
 const numPlan = (p: MyPlan): MyPlan => ({ ...p, monthly_price: Number(p.monthly_price), net_price: Number(p.net_price), percent_off: Number(p.percent_off),
   ...(p.days_left != null ? { days_left: Number(p.days_left), trial_days: Number(p.trial_days) } : {}) });
-/** Is the coach app closed? After the trial ends (or, before the trial SQL runs, without a full coupon). */
-export const planLocked = (p: MyPlan | null | undefined): boolean => !!p && (p.status ? p.status === 'expired' : p.net_price > 0);
+/**
+ * Launch (user decision 2026-12-07 11:42 IL): everyone uses iPlays free, with no limit, until the owner decides otherwise.
+ * No lock, no trial countdown, no coupon needed, no card. The trial fields on the server stay as they are (dormant):
+ * set LAUNCH_FREE to false to bring the trial and the lock back.
+ */
+export const LAUNCH_FREE = true;
+/** Is the coach app closed? Never during the free launch; otherwise after the trial ends (or, before the trial SQL, without a full coupon). */
+export const planLocked = (p: MyPlan | null | undefined): boolean => !LAUNCH_FREE && !!p && (p.status ? p.status === 'expired' : p.net_price > 0);
 /** A coupon code's benefit, before the business exists (sign-up form). Throws when the code is not valid. */
 export async function checkCoupon(code: string): Promise<{ percent_off: number; trial_days: number | null }> {
   const { data, error } = await db().rpc('studio_check_coupon', { p_code: code });

@@ -176,7 +176,7 @@ async function handle({ method, url, headers, body }) {
   const json = (status, data, extra) => ({ status, headers: { 'content-type': 'application/json', ...(extra || {}) }, body: data === undefined ? '' : JSON.stringify(data) });
   const sub = subOf(headers.authorization || headers.Authorization);
   if (u.pathname.startsWith('/auth/v1/')) {
-    if (u.pathname.endsWith('/user')) return json(200, { id: sub, aud: 'authenticated', role: 'authenticated', email: 'qa@test.invalid', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() });
+    if (u.pathname.endsWith('/user')) return json(200, { id: sub, aud: 'authenticated', role: 'authenticated', email: 'qa@test.invalid', app_metadata: {}, user_metadata: { has_password: true }, created_at: new Date().toISOString() });
     if (u.pathname.endsWith('/logout')) return json(204);
     return json(200, {});
   }

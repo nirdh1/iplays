@@ -1,37 +1,47 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
-import { Shell, Loading, ErrorLine, Empty, Fill, Ring, Todo, type NavItem } from '../ui';
-import { WorkspaceMenu, initials } from '../StudioApp';
+import { Shell, Loading, ErrorLine, Empty, type NavItem } from '../ui';
+import { WorkspaceMenu, initials, isClubOnly } from '../StudioApp';
 import {
   addDays, attendance, bookingsFor, cancelSession, deleteSession, createBusiness, createInvite, createSeries, createSession, endSeries, extendSeries, fmtDay, fmtTime, rideDirLabel, sessionExtras, sessionRides, waiveLateCancel, type RideNeed, type SessionExtras,
-  friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, sports, startOfWeek, updateSession,
-  setSessionNote, traineeGames, myPlan, planLocked, applyCoupon, checkCoupon, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Sport, type Trainee, type TraineeGame,
+  friendly, groups as loadGroups, myBusinesses, roster, sameDay, sessionsBetween, startOfWeek, updateSession, updateBusiness,
+  setSessionNote, traineeGames, myPlan, planLocked, applyCoupon, checkCoupon, LAUNCH_FREE, type MyPlan, sessionToRun, myClubs, staffSessions, staffList, assignCoach, assignCoachSeries, coachBook, type Club, type StaffMember, type StaffSession, type Booking, type Business, type Group, type Session, type Trainee, type TraineeGame,
 } from '../data';
 import { TraineeCard } from './TraineeCard';
-import { LiveCheckin, TrainingReport, wasReported } from './Live';
-import { CoachDashboard } from './Dashboard';
+import { LiveCheckin, TrainingReport } from './Live';
+import { CoachHome } from './Home';
 import { CoachMoney } from './Money';
 import { Squad } from './Squad';
 import { TimeGrid, Sheet, dateInput, timeInput } from '../TimeGrid';
 import { SessionAlbums } from './Albums';
 import { CoachLocked, CoachSettings } from './Settings';
 import { Flow } from '../ui';
+import { SportCards } from '../../components/SportCards';
+import { isCoachSport, sportLabelOf, type CoachSport } from '../../lib/coachSports';
+import { signupSport } from '../../auth/signup';
 import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
+import { sessionPlanLinks, type SessionPlanLink } from '../data';
 import { joinVenue, linkError, splitVenue, VenueFields, venueText, WazeButton } from '../venue';
 
+/** The coach's menu: six areas, settings and sign-out apart at the bottom. Older addresses still open
+ * (today -> calendar day view, players -> trainees, plans/library -> training center, money -> payments). */
 const nav: NavItem[] = [
-  { id: 'dash', label: 'לוח', icon: 'grid' },
-  { id: 'today', label: 'היום', icon: 'whistle' },
+  { id: 'dash', label: 'ראשי', icon: 'dashboard' },
   { id: 'calendar', label: 'יומן', icon: 'calendar' },
-  { id: 'players', label: 'שחקנים', icon: 'team' },
-  { id: 'plans', label: 'אימונים', icon: 'sports' },
-  { id: 'money', label: 'כסף', icon: 'wallet' },
+  { id: 'trainees', label: 'מתאמנים', icon: 'team' },
+  { id: 'training', label: 'מרכז האימונים', short: 'אימונים', icon: 'clipboard' },
+  { id: 'payments', label: 'תשלומים', icon: 'wallet' },
+  { id: 'messages', label: 'הודעות', icon: 'message' },
 ];
+const alias: Record<string, string> = {
+  today: 'calendar', players: 'trainees', plans: 'training', library: 'training', programs: 'training', homework: 'training',
+  money: 'payments', business: 'payments',
+};
 
 export function CoachShell({ tab, param, sub = '' }: { tab: string; param: string; sub?: string }) {
-  const { session, profile } = useAuth();
+  const { session, profile, signOut } = useAuth();
   const userId = session?.user.id;
   const [biz, setBiz] = useState<Business[] | null>(null);
   const [clubs, setClubs] = useState<Club[] | null>(null);
@@ -69,12 +79,14 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
       {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
     </>
   );
+  // a business from before the two-sport change (tennis, swimming, ...): pick football or basketball; nothing is deleted
+  if (!isCoachSport(business.sport)) return <SportPrompt business={business} onSaved={(b) => setBiz([b, ...biz.slice(1)])} />;
   if (tab === 'share') return <CoachShare business={business} />;
   if (tab === 'live' && param) return <LiveCheckin business={business} sessionId={param} />;
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
   if (tab === 'run' && param) return <RunLoader business={business} sessionId={param} />;
 
-  const active = nav.some((n) => n.id === tab) || tab === 'settings' || tab === 'messages' ? tab : tab === 'trainees' ? 'players' : tab === 'business' ? 'money' : tab === 'library' ? 'plans' : 'dash';
+  const active = nav.some((n) => n.id === tab) || tab === 'settings' ? tab : alias[tab] ?? 'dash';
   const first = profile?.full_name?.split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'בוקר טוב' : hour < 18 ? 'צהריים טובים' : 'ערב טוב';
@@ -83,15 +95,17 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   let body;
   if (active === 'settings') body = <CoachSettings business={business} onSaved={(b) => setBiz([b])} />;
   else if (active === 'messages') body = <CoachMessages key={param} business={business} playerId={param || undefined} />;
-  else if (active === 'calendar') body = <CoachCalendar business={business} openNew={param === 'new'} />;
-  else if (active === 'players')
-    body = param && param !== 'invite' ? <TraineeCard business={business} playerId={param} /> : <Squad business={business} />;
-  else if (active === 'plans') body = <CoachTraining business={business} view={tab === 'library' ? 'library' : 'plans'} param={param} sub={sub} />;
-  else if (active === 'money') body = <CoachMoney business={business} openNew={param === 'new'} />;
-  else if (active === 'today') body = <CoachToday business={business} />;
-  else body = <CoachDashboard business={business} />;
+  else if (active === 'calendar') {
+    const initial = tab === 'today' ? 'day' : (['day', 'week', 'month', 'list'] as const).find((v) => v === param);
+    body = <CoachCalendar key={tab + param} business={business} openNew={param === 'new'} initial={initial} />;
+  }
+  else if (active === 'trainees')
+    body = param && !['invite', 'add', 'requests', 'groups', 'inactive'].includes(param) ? <TraineeCard business={business} playerId={param} /> : <Squad business={business} focus={param} />;
+  else if (active === 'training') body = <CoachTraining business={business} view={tab === 'library' ? 'library' : tab === 'plans' ? 'plans' : tab === 'programs' ? 'programs' : tab === 'homework' ? 'homework' : 'hub'} param={param} sub={sub} />;
+  else if (active === 'payments') body = <CoachMoney business={business} openNew={param === 'new'} focus={param} />;
+  else body = <CoachHome business={business} />;
   // the last week of the trial: a quiet line on the home screen, linking to the plan card in settings
-  const trialNote = active === 'dash' && plan?.status === 'trial' && plan.days_left != null && plan.days_left <= 7
+  const trialNote = !LAUNCH_FREE && active === 'dash' && plan?.status === 'trial' && plan.days_left != null && plan.days_left <= 7
     ? <a className="st-card" href="#studio/coach/settings" style={{ display: 'block', color: 'inherit', textDecoration: 'none', marginBottom: 12 }}>
         <b>{plan.days_left <= 1 ? 'תקופת ההתנסות מסתיימת היום' : `נשארו ${plan.days_left} ימים לתקופת ההתנסות`}</b>
         <span className="st-mut"> · פרטים בהגדרות</span>
@@ -100,13 +114,14 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
 
   return (
     <Shell
-      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'today' ? 'היום שלך' : active === 'settings' ? 'הגדרות' : active === 'messages' ? 'הודעות' : nav.find((n) => n.id === active)!.label}
-      subtitle={active === 'dash' || active === 'today' ? today : business.name}
+      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'settings' ? 'הגדרות' : nav.find((n) => n.id === active)!.label}
+      subtitle={active === 'dash' ? today : business.name}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
       nav={nav}
       active={active}
       base="studio/coach"
+      footer={{ settings: 'settings', onSignOut: () => void signOut() }}
     >
       {trialNote}
       {body}
@@ -127,9 +142,10 @@ function nextWeekday(day: number, time: string) {
 }
 
 function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
-  const { profile } = useAuth();
+  const { profile, session } = useAuth();
   const [step, setStep] = useState(1);
-  const [sport, setSport] = useState<Sport>('football');
+  // the sport picked at sign-up, if any; otherwise the coach picks one here (required)
+  const [sport, setSport] = useState<CoachSport | null>(() => signupSport(session));
   const [name, setName] = useState(profile?.full_name ? `${profile.full_name} · אימונים אישיים` : '');
   const [f, setF] = useState({ title: 'אימון קבוצה קטנה', day: 1, time: '17:00', venue: '', venueLink: '', capacity: 8, minutes: 60, weeks: 8 });
   const [busy, setBusy] = useState(false);
@@ -168,7 +184,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
     setBusy(true);
     setError('');
     try {
-      const b = await createBusiness(name, sport);
+      const b = await createBusiness(name, sport ?? 'football');
       if (coupon.trim()) await applyCoupon(b.id, coupon).catch(() => undefined);
       if (withSession) {
         const start = nextWeekday(f.day, f.time);
@@ -191,22 +207,25 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
     return (
       <Flow back="#studio" label="שלב 1 מתוך 2">
         <div className="st-steps"><i style={{ width: '50%' }} /></div>
+        {isClubOnly(profile?.account_types) && (
+          <div className="st-card" role="note" style={{ display: 'grid', gap: 8 }}>
+            <b>נרשמת כמועדון או אקדמיה</b>
+            <span className="st-mut">כאן פותחים עסק של מאמן. מועדון רשום בהתאחדות או אקדמיה נרשמים בהרשמת המועדונים.</span>
+            <a className="st-btn" href="#club">להרשמת המועדון</a>
+          </div>
+        )}
         <h1>בוא נקים את העסק שלך</h1>
         <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>שני שלבים קצרים, ויש לך קישור הרשמה לשלוח להורים.</p>
         <div className="st-form">
           <span style={{ fontWeight: 700 }}>איזה ענף?</span>
-          <div className="st-chips" style={{ flexWrap: 'wrap' }}>
-            {sports.map(([k, l]) => (
-              <button key={k} type="button" className={sport === k ? 'st-chip on' : 'st-chip'} aria-pressed={sport === k} onClick={() => setSport(k)}>{l}</button>
-            ))}
-          </div>
+          <SportCards value={sport} onChange={setSport} />
           <label>שם העסק<input maxLength={120} placeholder="למשל: דני כהן · אימוני כדורגל" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label>קוד קופון (לא חובה)<input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponError(''); }} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="אם קיבלתם קוד" /></label>
+          {!LAUNCH_FREE && <label>קוד קופון (לא חובה)<input value={coupon} onChange={(e) => { setCoupon(e.target.value); setCouponError(''); }} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="אם קיבלתם קוד" /></label>}
         </div>
-        <p className="st-mut" style={{ margin: 0 }}>חודש התנסות חינם, בלי כרטיס אשראי. עם קוד קופון: חודשיים.</p>
+        <p className="st-mut" style={{ margin: 0 }}>{LAUNCH_FREE ? 'חינם, בלי הגבלה ובלי כרטיס אשראי.' : 'חודש התנסות חינם, בלי כרטיס אשראי. עם קוד קופון: חודשיים.'}</p>
         <ErrorLine text={couponError} />
         <span className="fill" />
-        <button type="button" className="st-btn big" disabled={!name.trim() || busy} onClick={() => void next()}>{busy ? 'בודק…' : 'המשך'}</button>
+        <button type="button" className="st-btn big" disabled={!name.trim() || !sport || busy} onClick={() => void next()}>{busy ? 'בודק…' : 'המשך'}</button>
       </Flow>
     );
 
@@ -233,11 +252,34 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
           <select value={f.weeks} onChange={set('weeks')}>{[4, 8, 12].map((n) => <option key={n} value={n}>{n} שבועות</option>)}</select>
         </label>
       </div>
-      <p className="st-mut" style={{ margin: 0 }}>{trialText} התנסות חינם{couponDays ? ' עם הקופון' : ''}. בלי כרטיס אשראי ובלי חיוב אוטומטי.</p>
+      <p className="st-mut" style={{ margin: 0 }}>{LAUNCH_FREE ? 'חינם, בלי הגבלה ובלי כרטיס אשראי.' : `${trialText} התנסות חינם${couponDays ? ' עם הקופון' : ''}. בלי כרטיס אשראי ובלי חיוב אוטומטי.`}</p>
       <ErrorLine text={error} />
       <span className="fill" />
       <button type="button" className="st-btn big" disabled={busy} onClick={() => void finish(true)}>{busy ? 'יוצר…' : 'צור קישור הרשמה'}</button>
       <button type="button" className="st-btn plain" disabled={busy} onClick={() => void finish(false)}>דלג, אצור אימונים אחר כך</button>
+    </Flow>
+  );
+}
+
+function SportPrompt({ business, onSaved }: { business: Business; onSaved: (b: Business) => void }) {
+  const [sport, setSport] = useState<CoachSport | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <Flow label="עדכון קצר">
+      <h1>באיזה ענף אתה מאמן?</h1>
+      <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>
+        iPlays מתמקדת עכשיו בכדורגל ובכדורסל: ספריית התרגילים, המערכים והמדדים מותאמים לענף שתבחר. כל המידע של העסק נשאר כמו שהוא.
+      </p>
+      <SportCards value={sport} onChange={setSport} />
+      <ErrorLine text={error} />
+      <span className="fill" />
+      <button type="button" className="st-btn big" disabled={!sport || busy} onClick={async () => {
+        if (!sport) return;
+        setBusy(true);
+        setError('');
+        try { onSaved(await updateBusiness(business.id, { sport })); } catch (x) { setError(friendly(x)); setBusy(false); }
+      }}>{busy ? 'שומר…' : 'שמירה והמשך'}</button>
     </Flow>
   );
 }
@@ -263,7 +305,7 @@ function CoachShare({ business }: { business: Business }) {
       <div className="st-card" style={{ display: 'grid', gap: 12, border: '1px solid var(--st-line)' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <span className="st-jersey lg" style={{ borderRadius: 14 }}>{initials(business.name)}</span>
-          <div style={{ display: 'grid' }}><b style={{ fontSize: 17 }}>{business.name}</b><span className="st-mut">{sports.find(([k]) => k === business.sport)?.[1]}</span></div>
+          <div style={{ display: 'grid' }}><b style={{ fontSize: 17 }}>{business.name}</b><span className="st-mut">{sportLabelOf(business.sport)}</span></div>
         </div>
         {next && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--st-bg)', borderRadius: 14, padding: '12px 14px', gap: 10 }}>
@@ -280,7 +322,7 @@ function CoachShare({ business }: { business: Business }) {
       <button type="button" className="st-btn line" disabled={!link} onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true)).catch(() => undefined)}>
         {copied ? 'הקישור הועתק' : 'העתק קישור'}
       </button>
-      <a className="st-btn plain" href="#studio/coach/today">לדף הבית</a>
+      <a className="st-btn plain" href="#studio/coach">לדף הבית</a>
     </Flow>
   );
 }
@@ -306,137 +348,6 @@ function useWindowData(business: string, fromDays: number, toDays: number) {
   return { data, error, reload: useCallback(() => setRev((r) => r + 1), []) };
 }
 
-function untilLabel(s: Session) {
-  const now = Date.now();
-  const start = new Date(s.starts_at).getTime();
-  if (start <= now) return 'עכשיו';
-  const min = Math.round((start - now) / 60000);
-  if (min < 60) return `בעוד ${min} דק׳`;
-  if (sameDay(new Date(s.starts_at), new Date())) return `היום · בעוד ${Math.round(min / 60)} שע׳`;
-  return fmtDay(s.starts_at);
-}
-
-/* ------------------------------------------------------------ today */
-function CoachToday({ business }: { business: Business }) {
-  const { data, error } = useWindowData(business.id, -14, 14);
-  const view = useMemo(() => {
-    if (!data) return null;
-    const now = new Date();
-    const live = data.sessions.filter((s) => s.status === 'scheduled');
-    const booked = (id: string) => data.bookings.filter((b) => b.session_id === id && b.status === 'booked');
-    const next = live.find((s) => new Date(s.ends_at) > now);
-    const unmarked = live.filter((s) => new Date(s.ends_at) < now && booked(s.id).some((b) => b.attendance === 'pending')).reverse();
-    const toReport = live
-      .filter((s) => new Date(s.ends_at) < now && new Date(s.ends_at) > addDays(now, -4) && !wasReported(s.id))
-      .filter((s) => booked(s.id).some((b) => b.attendance === 'present' || b.attendance === 'late'))
-      .reverse();
-    const fresh = data.bookings.filter((b) => b.status === 'booked' && b.booked_at && new Date(b.booked_at) > addDays(now, -2));
-    const absences = new Map<string, number>();
-    data.bookings.filter((b) => b.status === 'booked' && b.attendance === 'absent').forEach((b) => absences.set(b.player_id, (absences.get(b.player_id) ?? 0) + 1));
-    const often = data.trainees.filter((t) => (absences.get(t.player_id) ?? 0) >= 2).map((t) => ({ t, n: absences.get(t.player_id)! }));
-    const wk0 = startOfWeek(now);
-    const week = Array.from({ length: 7 }, (_, i) => {
-      const d = addDays(wk0, i);
-      return { d, n: live.filter((s) => sameDay(new Date(s.starts_at), d)).length };
-    });
-    const weekCount = week.reduce((n, w) => n + w.n, 0);
-    const marked = data.bookings.filter((b) => b.status === 'booked' && b.attendance !== 'pending');
-    const came = marked.filter((b) => b.attendance === 'present' || b.attendance === 'late').length;
-    const rate = marked.length ? Math.round((came / marked.length) * 100) : null;
-    return { next, booked, unmarked, toReport, fresh, often, week, weekCount, rate };
-  }, [data]);
-
-  if (error) return <ErrorLine text={error} />;
-  if (!data || !view) return <Loading />;
-  const { next } = view;
-  const who = (id: string) => data.trainees.find((t) => t.player_id === id);
-  const nextBooked = next ? view.booked(next.id) : [];
-  const todos = view.unmarked.length + view.toReport.length + view.often.length + (view.fresh.length ? 1 : 0) + (data.trainees.length ? 0 : 1);
-  const soon = next ? new Date(next.starts_at).getTime() - Date.now() < 2 * 3600000 : false;
-  const seats = next ? Math.min(Math.max(next.capacity, nextBooked.length), 8) : 0;
-  const more = next ? Math.max(next.capacity, nextBooked.length) - seats : 0;
-  const mins = next ? Math.round((new Date(next.ends_at).getTime() - new Date(next.starts_at).getTime()) / 60000) : 0;
-
-  return (
-    <div className="st-cols">
-      <div>
-        {next ? (
-          <section className="st-hero vio">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <Ring value={next.capacity ? nextBooked.length / next.capacity : 0} size={92}>
-                <b className="st-num" style={{ fontSize: 28 }}>{nextBooked.length}/{next.capacity}</b>
-                <span className="st-k" style={{ fontSize: 11 }}>נרשמו</span>
-              </Ring>
-              <div style={{ display: 'grid', gap: 4, flex: 1 }}>
-                <span className="st-tag gold" style={{ justifySelf: 'start' }}>{untilLabel(next)}</span>
-                <b style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
-                <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{venueText(next.venue)}{mins ? ` · ${mins} דק׳` : ''}</span>
-              </div>
-            </div>
-            {seats > 0 && (
-              <div className="st-stack" style={{ marginTop: 14 }} aria-label={`${nextBooked.length} שחקנים רשומים`}>
-                {Array.from({ length: seats }, (_, k) => {
-                  const b = nextBooked[k];
-                  const t = b ? who(b.player_id) : undefined;
-                  return b
-                    ? <span key={k} className="st-jersey in" title={t?.first_name}>{t?.shirt_number ?? initials(`${t?.first_name ?? ''} ${t?.last_name ?? ''}`)}</span>
-                    : <span key={k} className="st-jersey wait" aria-hidden="true" />;
-                })}
-                {more > 0 && <span className="st-k" style={{ alignSelf: 'center' }}>+{more} מקומות</span>}
-              </div>
-            )}
-            <a className="st-btn big" style={{ marginTop: 14 }} href={`#studio/coach/live/${next.id}`}>
-              <Icon name="bolt" size={20} /> {soon ? 'פתח אימון' : 'מי נרשם'}
-            </a>
-            <div style={{ marginTop: 10 }}><SessionPlan businessId={business.id} s={next} /></div>
-          </section>
-        ) : (
-          <section className="st-hero vio">
-            <div className="st-big">אין אימונים קרובים</div>
-            <p className="st-mut" style={{ margin: '6px 0 14px' }}>צור אימון קבוע ושלח להורים קישור הרשמה.</p>
-            <a className="st-btn big" href="#studio/coach/calendar/new"><Icon name="plus" size={20} /> אימון חדש</a>
-          </section>
-        )}
-        <div className="st-kpis">
-          <div className="st-kpi"><small>אימונים השבוע</small><b>{view.weekCount}</b></div>
-          <div className="st-kpi"><small>נוכחות</small><b>{view.rate != null ? `${view.rate}%` : '–'}</b>{view.rate != null && <Fill value={view.rate} max={100} />}</div>
-          <div className="st-kpi"><small>שחקנים</small><b>{data.trainees.length}</b></div>
-        </div>
-        <section className="st-sec">
-          <h2>השבוע</h2>
-          <div className="st-week">
-            {view.week.map(({ d, n }) => (
-              <a key={d.toISOString()} href="#studio/coach/calendar" className={sameDay(d, new Date()) ? 'on' : n === 0 ? 'zero' : ''} aria-label={`${d.toLocaleDateString('he-IL', { weekday: 'long' })}: ${n} אימונים`}>
-                <small>{d.toLocaleDateString('he-IL', { weekday: 'narrow' })}</small>
-                <b>{n}</b>
-              </a>
-            ))}
-          </div>
-        </section>
-      </div>
-      <div>
-        <section className="st-sec">
-          <h2>מחכה לך</h2>
-          {todos === 0 && <div className="st-card st-mut" style={{ textAlign: 'center' }}>הכול מסודר. אין משימות פתוחות.</div>}
-          {data.trainees.length === 0 && <Todo icon="plus" title="הזמן את השחקנים הראשונים" sub="קישור אחד לקבוצת הוואטסאפ" href="#studio/coach/share" />}
-          {view.toReport.slice(0, 2).map((s) => (
-            <Todo key={'r' + s.id} icon="star" tone="gold" title={`דוח אימון · ${s.title}`} sub={`${fmtDay(s.starts_at)} · ${view.booked(s.id).filter((b) => b.attendance === 'present' || b.attendance === 'late').length} שחקנים מחכים לנתונים · כדקה וחצי`} href={`#studio/coach/report/${s.id}`} />
-          ))}
-          {view.unmarked.slice(0, 3).map((s) => (
-            <Todo key={'u' + s.id} icon="check" tone="red" title="נוכחות לא סומנה" sub={`${s.title} · ${fmtDay(s.starts_at)}`} href={`#studio/coach/live/${s.id}`} />
-          ))}
-          {view.fresh.length > 0 && (
-            <Todo icon="user" tone="sky" title={view.fresh.length === 1 ? 'הרשמה חדשה' : `${view.fresh.length} הרשמות חדשות`}
-              sub={view.fresh.slice(0, 3).map((b) => who(b.player_id)?.first_name).filter(Boolean).join(', ')} href="#studio/coach/calendar" />
-          )}
-          {view.often.map(({ t, n }) => (
-            <Todo key={'a' + t.player_id} icon="bell" title={`${t.first_name} לא הגיע ${n} פעמים`} sub="בשבועיים האחרונים" href={`#studio/coach/players/${t.player_id}`} />
-          ))}
-        </section>
-      </div>
-    </div>
-  );
-}
 
 /* ------------------------------------------------------------ calendar */
 function useWeekData(business: string, start: Date, rev: number) {
@@ -458,17 +369,29 @@ function useWeekData(business: string, start: Date, rev: number) {
   return data;
 }
 
-function CoachCalendar({ business, openNew }: { business: Business; openNew: boolean }) {
+export type CalView = 'day' | 'week' | 'month' | 'list';
+const calViews: [CalView, string][] = [['day', 'יום'], ['week', 'שבוע'], ['month', 'חודש'], ['list', 'רשימה']];
+const VIEW_KEY = 'iplays.studio.calView';
+function savedView(): CalView {
+  try { const v = localStorage.getItem(VIEW_KEY) as CalView | null; return v && calViews.some(([k]) => k === v) ? v : 'week'; } catch { return 'week'; }
+}
+
+/** One calendar: day, week, month and list views, a "today" button, and every session action. */
+function CoachCalendar({ business, openNew, initial }: { business: Business; openNew: boolean; initial?: CalView }) {
   const { data, error, reload } = useWindowData(business.id, -7, 42);
   const [grp, setGrp] = useState<Group[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(openNew);
+  const [copyOf, setCopyOf] = useState<Session | null>(null);
   const [slot, setSlot] = useState<Date | null>(null);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   useEffect(() => { staffList(business.id).then((r) => setStaff(r?.staff ?? [])).catch(() => undefined); }, [business.id]);
   const coachName = (id?: string | null) => (id ? staff.find((m) => m.user_id === id)?.name ?? '' : '');
-  const [view, setView] = useState<'week' | 'list'>('week');
+  const [view, setViewState] = useState<CalView>(() => initial ?? savedView());
+  const setView = (v: CalView) => { setViewState(v); setOpen(null); try { localStorage.setItem(VIEW_KEY, v); } catch { /* ignore */ } };
+  useEffect(() => { if (initial) setViewState(initial); }, [initial]);
   const [start, setStart] = useState(() => startOfWeek());
+  const [day, setDay] = useState(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; });
   const [rev, setRev] = useState(0);
   const week = useWeekData(business.id, start, rev);
   const reloadAll = useCallback(() => { reload(); setRev((r) => r + 1); }, [reload]);
@@ -477,13 +400,35 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
   }, [business.id]);
   if (error) return <ErrorLine text={error} />;
   if (!data) return <Loading />;
+  const goToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); setDay(d); setStart(startOfWeek()); setOpen(null); };
   const seg = (
-    <div className="st-seg" role="tablist" aria-label="תצוגה">
-      {([['week', 'שבוע'], ['list', 'רשימה']] as const).map(([k, l]) => (
-        <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => { setView(k); setOpen(null); }}>{l}</button>
-      ))}
+    <div className="st-cal-bar">
+      <div className="st-seg" role="tablist" aria-label="תצוגה">
+        {calViews.map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>
+        ))}
+      </div>
+      <button type="button" className="st-btn line" onClick={goToday}>היום</button>
     </div>
   );
+  const newBtn = !adding && !copyOf && <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> אימון חדש</button>;
+  const newForm = (adding || copyOf) && (
+    <NewSession key={copyOf?.id ?? 'new'} business={business} groups={grp} copy={copyOf ?? undefined}
+      onClose={() => { setAdding(false); setCopyOf(null); }} onCreated={reloadAll} />
+  );
+  const onCopy = (x: Session) => { setOpen(null); setCopyOf(x); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  if (view === 'day' || view === 'month') {
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        {newBtn}
+        {newForm}
+        {seg}
+        {view === 'day'
+          ? <DayAgenda business={business} day={day} onDay={setDay} rev={rev} onChanged={reloadAll} onCopy={onCopy} coachName={coachName} />
+          : <MonthBoard business={business} day={day} onDay={(d) => { setDay(d); setView('day'); }} onMonth={setDay} rev={rev} />}
+      </div>
+    );
+  }
   if (view === 'week') {
     const wb = (id: string) => (week?.bookings ?? []).filter((b) => b.session_id === id && b.status === 'booked').length;
     const picked = week?.sessions.find((s) => s.id === open);
@@ -491,8 +436,8 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
     const clubSession = week?.club.find((c) => 'c' + c.id === open);
     return (
       <div style={{ display: 'grid', gap: 12 }}>
-        {!adding && <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> אימון חדש</button>}
-        {adding && <NewSession business={business} groups={grp} onClose={() => setAdding(false)} onCreated={reloadAll} />}
+        {newBtn}
+        {newForm}
         {seg}
         {!week ? <Loading /> : (
           <TimeGrid start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={setOpen} onSlot={setSlot} emptyText="אין אימונים בשבוע הזה"
@@ -535,7 +480,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
         )}
         {picked && (
           <Sheet title={<>{fmtDay(picked.starts_at)} · {fmtTime(picked.starts_at)} · {picked.title}{picked.series_id && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</>} onClose={() => setOpen(null)}>
-            {picked.status === 'scheduled' ? <SessionPanel key={picked.id} businessId={business.id} session={picked} onChanged={reloadAll} /> : (
+            {picked.status === 'scheduled' ? <SessionPanel key={picked.id} businessId={business.id} session={picked} onChanged={reloadAll} onCopy={onCopy} /> : (
               <>
                 <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span>
                 <DeleteSession session={picked} onDone={() => { setOpen(null); reloadAll(); }} />
@@ -555,8 +500,8 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
   return (
     <div className="st-cols">
       <div>
-        {!adding && <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> אימון חדש</button>}
-        {adding && <NewSession business={business} groups={grp} onClose={() => setAdding(false)} onCreated={reloadAll} />}
+        {newBtn}
+        {newForm}
         {seg}
         {byDay.size === 0 && <Empty>אין אימונים בשבועות הקרובים</Empty>}
         {[...byDay.entries()].map(([k, list]) => (
@@ -575,7 +520,7 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
                     </span>
                     {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span> : <span className={n >= s.capacity ? 'st-tag gold' : 'st-tag'}>{n}/{s.capacity}</span>}
                   </button>
-                  {open === s.id && s.status === 'scheduled' && <SessionPanel businessId={business.id} session={s} onChanged={reloadAll} />}
+                  {open === s.id && s.status === 'scheduled' && <SessionPanel businessId={business.id} session={s} onChanged={reloadAll} onCopy={onCopy} />}
                 </div>
               );
             })}
@@ -586,7 +531,114 @@ function CoachCalendar({ business, openNew }: { business: Business; openNew: boo
   );
 }
 
-function SessionPanel({ businessId, session, onChanged }: { businessId: string; session: Session; onChanged: () => void }) {
+/** Sessions of one day with every detail; tap one for attendance, edit, cancel, duplicate and the rest. */
+function DayAgenda({ business, day, onDay, rev, onChanged, onCopy, coachName }: {
+  business: Business; day: Date; onDay: (d: Date) => void; rev: number; onChanged: () => void; onCopy: (s: Session) => void; coachName: (id?: string | null) => string;
+}) {
+  const [d, setD] = useState<{ sessions: Session[]; bookings: Booking[]; plans: Map<string, string> } | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    setD(null);
+    (async () => {
+      const sessions = await sessionsBetween(business.id, day, addDays(day, 1));
+      const [bookings, links] = await Promise.all([
+        bookingsFor(business.id, sessions.map((x) => x.id)),
+        sessionPlanLinks(business.id, day, addDays(day, 1)).catch(() => [] as SessionPlanLink[]),
+      ]);
+      if (live) setD({ sessions, bookings, plans: new Map(links.map((l) => [l.session_id, l.snapshot?.title ?? ''])) });
+    })().catch(() => live && setD({ sessions: [], bookings: [], plans: new Map() }));
+    return () => { live = false; };
+  }, [business.id, day, rev]);
+  const isToday = sameDay(day, new Date());
+  const label = day.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label={`אימוני ${label}`}>
+      <div className="st-daybar">
+        <button type="button" className="st-bell" aria-label="היום הקודם" onClick={() => onDay(addDays(day, -1))}><Icon name="chevron" size={20} className="st-flip" /></button>
+        <b>{isToday ? `היום · ${label}` : label}</b>
+        <button type="button" className="st-bell" aria-label="היום הבא" onClick={() => onDay(addDays(day, 1))}><Icon name="chevron" size={20} /></button>
+      </div>
+      {!d ? <Loading /> : d.sessions.length === 0 ? <Empty>אין אימונים ביום הזה</Empty> : d.sessions.map((x) => {
+        const n = d.bookings.filter((b) => b.session_id === x.id && b.status === 'booked').length;
+        const mins = Math.round((new Date(x.ends_at).getTime() - new Date(x.starts_at).getTime()) / 60000);
+        const past = new Date(x.ends_at) < new Date();
+        const plan = d.plans.get(x.id);
+        const coach = coachName(x.coach_user_id);
+        return (
+          <div key={x.id} className="st-session">
+            <button type="button" className="st-session-head" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>
+              <span className="t"><b className="st-num">{fmtTime(x.starts_at)}</b><small>{mins} דק׳</small></span>
+              <span className="grow">
+                <b>{x.title}</b>
+                <span className="st-mut"><Icon name="pin" size={13} /> {venueText(x.venue)}{coach ? ` · ${coach}` : ''}</span>
+                <span className="tags">
+                  <span className="st-tag muted">{x.capacity === 1 ? 'אישי' : 'קבוצתי'}</span>
+                  {x.series_id && <span className="st-tag gold">קבוע</span>}
+                  {plan ? <span className="st-tag sky"><Icon name="clipboard" size={12} /> {plan}</span> : <span className="st-tag muted">אין מערך</span>}
+                </span>
+              </span>
+              <span className="side">
+                {x.status === 'cancelled' ? <span className="st-tag red">בוטל</span> : past ? <span className="st-tag muted">התקיים</span> : <span className="st-tag sky">מתוכנן</span>}
+                {x.status !== 'cancelled' && <span className="st-k">{n}/{x.capacity} נרשמו · {Math.max(0, x.capacity - n)} פנויים</span>}
+              </span>
+            </button>
+            {open === x.id && (x.status === 'scheduled'
+              ? <SessionPanel businessId={business.id} session={x} onChanged={onChanged} onCopy={onCopy} />
+              : <DeleteSession session={x} onDone={onChanged} />)}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** A month at a glance: how many sessions each day; tap a day to open it. */
+function MonthBoard({ business, day, onDay, onMonth, rev }: { business: Business; day: Date; onDay: (d: Date) => void; onMonth: (d: Date) => void; rev: number }) {
+  const first = new Date(day.getFullYear(), day.getMonth(), 1);
+  const gridStart = addDays(first, -first.getDay());
+  const [list, setList] = useState<Session[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    setList(null);
+    sessionsBetween(business.id, gridStart, addDays(gridStart, 42)).then((x) => live && setList(x)).catch(() => live && setList([]));
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [business.id, first.getTime(), rev]);
+  const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const title = first.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label={`חודש ${title}`}>
+      <div className="st-daybar">
+        <button type="button" className="st-bell" aria-label="החודש הקודם" onClick={() => onMonth(new Date(first.getFullYear(), first.getMonth() - 1, 1))}><Icon name="chevron" size={20} className="st-flip" /></button>
+        <b>{title}</b>
+        <button type="button" className="st-bell" aria-label="החודש הבא" onClick={() => onMonth(new Date(first.getFullYear(), first.getMonth() + 1, 1))}><Icon name="chevron" size={20} /></button>
+      </div>
+      {!list ? <Loading /> : (
+        <div className="st-month" role="grid">
+          {['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].map((w) => <span key={w} className="wd" role="columnheader">{w}</span>)}
+          {cells.map((c) => {
+            const items = list.filter((x) => sameDay(new Date(x.starts_at), c));
+            const on = items.filter((x) => x.status === 'scheduled');
+            const out = c.getMonth() !== first.getMonth();
+            const today = sameDay(c, new Date());
+            return (
+              <button key={c.toISOString()} type="button" role="gridcell" className={['d', out ? 'out' : '', today ? 'today' : '', on.length ? 'has' : ''].join(' ')}
+                aria-label={`${c.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}: ${on.length} אימונים`} onClick={() => onDay(c)}>
+                <span className="n">{c.getDate()}</span>
+                {on.slice(0, 2).map((x) => <span key={x.id} className="ev">{fmtTime(x.starts_at)} {x.title}</span>)}
+                {on.length > 2 && <span className="more">+{on.length - 2}</span>}
+                {items.length > on.length && <span className="cx">{items.length - on.length} בוטלו</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function SessionPanel({ businessId, session, onChanged, onCopy }: { businessId: string; session: Session; onChanged: () => void; onCopy?: (s: Session) => void }) {
   const [editing, setEditing] = useState(false);
   const [rows, setRows] = useState<{ player_id: string; player_name: string; attendance: string }[] | null>(null);
   const [error, setError] = useState('');
@@ -636,6 +688,7 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
         <a className="st-btn" href={`#studio/coach/live/${session.id}`}>נוכחות</a>
         {started && <a className="st-btn ghost" href={`#studio/coach/report/${session.id}`}>דוח אימון</a>}
         <button type="button" className="st-btn line" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> עריכה</button>
+        {onCopy && <button type="button" className="st-btn line" onClick={() => onCopy(session)}><Icon name="copy" size={16} /> שכפול</button>}
       </div>
       {!started && rows && <SessionRemind businessId={businessId} session={session} booked={rows.length} />}
       <SessionAlbums sessionId={session.id} />
@@ -666,14 +719,22 @@ function SessionPanel({ businessId, session, onChanged }: { businessId: string; 
   );
 }
 
-function NewSession({ business, groups, onClose, onCreated, at, bare }: {
+function NewSession({ business, groups, onClose, onCreated, at, bare, copy }: {
   business: Business; groups: Group[]; onClose: () => void; onCreated: () => void;
+  /** duplicate this session: same details, a week later */
+  copy?: Session;
   /** the hour tapped on the board */
   at?: Date;
   /** inside a sheet: no card and no heading */
   bare?: boolean;
 }) {
-  const [f, setF] = useState({
+  const cs = copy ? new Date(new Date(copy.starts_at).getTime() + 7 * 86400000) : null;
+  const [f, setF] = useState(copy && cs ? {
+    title: copy.title, group: copy.group_id ?? '', date: dateInput(cs), time: timeInput(cs),
+    minutes: Math.round((new Date(copy.ends_at).getTime() - new Date(copy.starts_at).getTime()) / 60000),
+    venue: splitVenue(copy.venue).text, venueLink: splitVenue(copy.venue).link, capacity: copy.capacity, weeks: 1,
+    price: copy.price != null ? String(copy.price) : '', note: copy.note ?? '',
+  } : {
     title: '', group: '', date: dateInput(at ?? addDays(new Date(), 1)), time: at ? timeInput(at) : '17:00', minutes: business.default_minutes ?? 60, venue: splitVenue(business.default_venue).text, venueLink: splitVenue(business.default_venue).link, capacity: 8, weeks: 1,
     price: business.default_price != null ? String(business.default_price) : '', note: '',
   });
@@ -732,7 +793,12 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
           setBusy(false);
         }
       }}>
-        <label>שם האימון<input autoFocus maxLength={120} placeholder="קבוצת חלוצים" value={f.title} onChange={set('title')} /></label>
+        {copy && <span className="st-tag sky" style={{ justifySelf: 'start' }}>שכפול של "{copy.title}". בדקו תאריך ושעה</span>}
+        <div className="st-seg" role="radiogroup" aria-label="סוג האימון">
+          <button type="button" role="radio" aria-checked={f.capacity === 1} className={f.capacity === 1 ? 'on' : ''} onClick={() => setF((o) => ({ ...o, capacity: 1 }))}>אימון אישי</button>
+          <button type="button" role="radio" aria-checked={f.capacity > 1} className={f.capacity > 1 ? 'on' : ''} onClick={() => setF((o) => ({ ...o, capacity: o.capacity > 1 ? o.capacity : 8 }))}>אימון קבוצתי</button>
+        </div>
+        <label>שם האימון<input autoFocus maxLength={120} placeholder={f.capacity === 1 ? 'אימון אישי' : 'קבוצת חלוצים'} value={f.title} onChange={set('title')} /></label>
         <div className="st-grid2">
           <label>תאריך<input type="date" value={f.date} onChange={set('date')} /></label>
           <label>שעה<input type="time" value={f.time} onChange={set('time')} /></label>
@@ -740,9 +806,10 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
         <VenueFields text={f.venue} link={f.venueLink} placeholder="מגרש הדר יוסף"
           onText={(v) => setF((o) => ({ ...o, venue: v }))} onLink={(v) => setF((o) => ({ ...o, venueLink: v }))} />
         <div className="st-grid2">
-          <label>מקומות<input type="number" inputMode="numeric" min={1} max={200} value={f.capacity} onChange={set('capacity')} /></label>
+          <label>מקומות (הגבלת משתתפים)<input type="number" inputMode="numeric" min={1} max={200} value={f.capacity} onChange={set('capacity')} /></label>
           <label>משך<select value={f.minutes} onChange={set('minutes')}>{minuteChoices(f.minutes).map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
         </div>
+        <small className="st-mut">ההרשמה פתוחה לפי סדר הגעה עד שהמקומות נגמרים; מי שנרשם אחר כך נכנס לרשימת המתנה ועולה אוטומטית כשמתפנה מקום.</small>
         <div className="st-grid2">
           <label>מחיר לשחקן (₪, לא חובה)<input inputMode="decimal" placeholder="150" value={f.price} onChange={set('price')} /></label>
           <label>חוזר<select value={f.weeks} onChange={set('weeks')}>{[1, 4, 8, 12, 26].map((n) => <option key={n} value={n}>{n === 1 ? 'פעם אחת' : n === 26 ? 'אימון קבוע · חצי שנה' : `אימון קבוע · ${n} שבועות`}</option>)}</select></label>
@@ -775,7 +842,7 @@ function NewSession({ business, groups, onClose, onCreated, at, bare }: {
         <ErrorLine text={error} />
       </form>
   );
-  return bare ? form : <section className="st-card"><h2>אימון חדש</h2>{form}</section>;
+  return bare ? form : <section className="st-card"><h2>{copy ? 'שכפול אימון' : 'אימון חדש'}</h2>{form}</section>;
 }
 
 /** The coach books a trainee by hand (e.g. a parent asked on the phone), or takes one off. The family is told. */

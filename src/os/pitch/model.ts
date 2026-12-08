@@ -4,8 +4,9 @@
  * Stored as JSON in exercises.diagram; the same JSON draws identically on a
  * phone and on a desktop because only the scale changes.
  */
-export type PitchPreset = '11v11' | '9v9' | '7v7' | 'half' | 'third' | 'custom';
-export type ElementType = 'player' | 'gk' | 'ball' | 'cone' | 'goal' | 'minigoal' | 'mannequin';
+export type PitchPreset = '11v11' | '9v9' | '7v7' | 'half' | 'third' | 'court' | 'halfcourt' | 'custom';
+export type DiagramSport = 'football' | 'basketball';
+export type ElementType = 'player' | 'gk' | 'ball' | 'cone' | 'goal' | 'minigoal' | 'mannequin' | 'hoop';
 export type LineType = 'pass' | 'run' | 'dribble' | 'shot';
 export type Team = 'a' | 'b' | 'n';
 
@@ -38,7 +39,15 @@ export const presetSize: Record<Exclude<PitchPreset, 'custom'>, { l: number; w: 
   '7v7': { l: 55, w: 35 },
   half: { l: 52.5, w: 68 },
   third: { l: 35, w: 68 },
+  // basketball (FIBA): full court 28×15, half court 14×15 with the basket on the right
+  court: { l: 28, w: 15 },
+  halfcourt: { l: 14, w: 15 },
 };
+
+/** Presets that fit each sport (custom fits both). */
+export const presetsFor = (sport: DiagramSport): PitchPreset[] =>
+  sport === 'basketball' ? ['halfcourt', 'court', 'custom'] : ['11v11', '9v9', '7v7', 'half', 'third', 'custom'];
+export const isCourt = (p: PitchPreset) => p === 'court' || p === 'halfcourt';
 
 export const presetLabel: Record<PitchPreset, string> = {
   '11v11': 'מגרש 11 (105×68)',
@@ -46,6 +55,8 @@ export const presetLabel: Record<PitchPreset, string> = {
   '7v7': 'מגרש 7 (55×35)',
   half: 'חצי מגרש',
   third: 'שליש מגרש',
+  court: 'מגרש כדורסל מלא (28×15)',
+  halfcourt: 'חצי מגרש כדורסל',
   custom: 'שטח מותאם',
 };
 
@@ -74,6 +85,7 @@ export function describe(d: Diagram): string {
     count('ball') && `${count('ball')} כדורים`,
     count('cone') && `${count('cone')} קונוסים`,
     count('goal') + count('minigoal') && `${count('goal') + count('minigoal')} שערים`,
+    count('hoop') && `${count('hoop')} סלים`,
     d.lines.filter((l) => l.type === 'pass').length && `${d.lines.filter((l) => l.type === 'pass').length} מסירות`,
     d.lines.filter((l) => l.type !== 'pass').length && `${d.lines.filter((l) => l.type !== 'pass').length} תנועות`,
   ].filter(Boolean);

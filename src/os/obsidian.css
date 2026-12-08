@@ -192,6 +192,9 @@
 /* day 3: pitch, library, editor */
 .os-pitch { display: block; width: 100%; height: auto; border-radius: 0.5rem; touch-action: none; user-select: none; }
 .os-pitch__grass { fill: #12321f; }
+.os-pitch__grass.os-pitch__wood { fill: #3a2a1a; }
+.os-it--hoop { fill: none; stroke: #ff8a3d; stroke-width: 0.12; }
+.os-it--hoop .os-it__board { stroke: #ffffff; stroke-width: 0.16; }
 .os-pitch__lines { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.18; }
 .os-pitch__spot { fill: rgba(255, 255, 255, 0.55); }
 .os-pitch__pending { fill: var(--os-tertiary); stroke: #2a1700; stroke-width: 0.1; }
@@ -211,6 +214,8 @@
 .os-it--player.os-it--b circle { fill: #7bd0ff; }
 .os-it--player.os-it--b text, .os-it--player.os-it--a text { fill: #0a0e16; }
 .os-it--gk circle { fill: #ffb95f; }
+.os-it--player.os-it--n circle { fill: #e9e4ff; }
+.os-it--player.os-it--n text { fill: #0a0e16; }
 .os-it--ball { fill: #ffffff; }
 .os-it--cone { fill: #ff9f1c; }
 .os-it--mannequin { fill: #c9c9c9; }

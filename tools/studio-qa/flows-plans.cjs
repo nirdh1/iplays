@@ -22,14 +22,14 @@ const SESSION = 'c0000000-0000-4000-8000-000000000001';
     await go(c, 'studio/coach/library');
     await c.waitForTimeout(800);
     const t = await c.locator('body').innerText();
-    expect(t.includes('ספריית iPlays'), 'no base library: ' + t.slice(0, 200));
+    expect(t.includes('ספריית תרגילי כדורגל') && !t.includes('כדרור במקום'), 'no football library: ' + t.slice(0, 200));
     await shot(c, 'coach-library');
   });
   await step('coach opens an exercise: drawing and copy to my exercises', async () => {
-    await c.locator('a.os-ex-card').first().click(); await c.waitForTimeout(1200);
+    await c.locator('a.st-excard__link').first().click(); await c.waitForTimeout(1200);
     expect(await c.locator('svg').count() > 0, 'no drawing');
     await shot(c, 'coach-exercise');
-    await c.getByRole('button', { name: /העתק|העתקה/ }).first().click(); await c.waitForTimeout(1500);
+    await c.getByRole('button', { name: /שכפול לעותק אישי/ }).first().click(); await c.waitForTimeout(1500);
     expect(/library\/[0-9a-f-]+\/edit/.test(c.url()), 'not in editor: ' + c.url());
     await c.getByRole('button', { name: /שמירה|שמור/ }).first().click(); await c.waitForTimeout(1500);
     const n = (await q(`select count(*)::int n from exercises where scope='personal' and owner_id='a0000000-0000-4000-8000-0000000000c1'`))[0].n;

@@ -8,7 +8,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
-import { passwordError, preferPassword, prefersPassword } from '../auth/remember';
+import { passwordError, passwordOk, preferPassword } from '../auth/remember';
 import { Button, Card, SectionHeader } from './ui';
 import { Icon } from './Icon';
 
@@ -21,7 +21,7 @@ function usePasswordForm(onDone: () => void) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (pw.length < 8) return setError('לפחות 8 תווים.');
+    if (!passwordOk(pw)) return setError('לפחות 8 תווים, עם אות באנגלית וספרה.');
     if (pw !== pw2) return setError('הסיסמאות לא זהות.');
     setBusy(true);
     const { error: err } = await supabase!.auth.updateUser({ password: pw, data: { has_password: true } });
@@ -104,21 +104,23 @@ const NUDGE_KEY = 'iplays.passwordNudge';
 
 /** One-time popup after sign-up is complete (has a team). Waits until the home-screen popup is gone. */
 export function PasswordNudge() {
-  const { session, profile, teams } = useAuth();
+  const { session, profile, recovery } = useAuth();
   const [open, setOpen] = useState(false);
   const userId = session?.user.id;
-  const eligible = !!session?.user.email && !!profile?.full_name && teams.length > 0 && !hasPassword(session?.user.user_metadata) && !prefersPassword();
+  // every account that signs in without a password (the older email code / link accounts): once per day until set
+  const eligible = !!session?.user.email && !!profile?.full_name && !recovery && !hasPassword(session?.user.user_metadata);
   const dismissedKey = `${NUDGE_KEY}.${userId}`;
 
   useEffect(() => {
     if (!eligible || !userId) return;
     try {
-      if (localStorage.getItem(dismissedKey)) return;
+      const at = Number(localStorage.getItem(dismissedKey) || 0);
+      if (Date.now() - at < 24 * 3600 * 1000) return;
     } catch {
       return;
     }
     const t = window.setInterval(() => {
-      // not over the iPlays 2.0 Club OS preview (#os/...)
+      // not over another popup or the Club OS preview (#os/...)
       if (!document.querySelector('.ip-a2hs') && !window.location.hash.startsWith('#os')) {
         setOpen(true);
         window.clearInterval(t);
@@ -129,7 +131,7 @@ export function PasswordNudge() {
 
   const close = () => {
     try {
-      localStorage.setItem(dismissedKey, '1');
+      localStorage.setItem(dismissedKey, String(Date.now()));
     } catch {
       /* ignore */
     }
@@ -146,8 +148,8 @@ export function PasswordNudge() {
         </button>
         <div className="ip-a2hs-head">
           <div>
-            <strong id="ip-pw-title">נכנסים גם ממחשב אחר?</strong>
-            <span>במכשיר הזה אתם כבר מחוברים. עם סיסמה תוכלו להיכנס מכל מכשיר אחר עם המייל והסיסמה, בלי לחכות למייל.</span>
+            <strong id="ip-pw-title">הגדירו סיסמה לחשבון</strong>
+            <span>iPlays עוברת לכניסה עם מייל וסיסמה. החשבון שלכם וכל המידע נשארים כמו שהם; מעכשיו נכנסים עם המייל והסיסמה, בלי לחכות למייל.</span>
           </div>
         </div>
         <input type="email" autoComplete="username" value={session.user.email} readOnly hidden />
@@ -156,7 +158,7 @@ export function PasswordNudge() {
           {form.busy ? 'שומרים…' : 'שמירת סיסמה'}
         </Button>
         <button type="button" className="ip-a2hs-later" onClick={close}>
-          לא עכשיו (אפשר גם אחר כך, בלשונית החשבון)
+          לא עכשיו (נזכיר מחר)
         </button>
       </form>
     </div>

@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { backendEnabled, supabase } from '../lib/supabase';
 import { getMyProfile, getMyTeams, type MyTeam, type Profile } from '../lib/api';
 import { consumeEmailLink, rememberEmail, requestPersistentStorage } from './remember';
+import { applySignupChoices } from './signup';
 
 interface AuthState {
   /** false when no backend is configured: the app runs on demo data only */
@@ -16,6 +17,9 @@ interface AuthState {
   setDemo: (v: boolean) => void;
   /** The login email link could not be used (expired / already used) */
   linkError: string | null;
+  /** Signed in from a password-reset link (or code): the app asks for a new password first */
+  recovery: boolean;
+  endRecovery: () => void;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -29,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(backendEnabled);
   const [demo, setDemo] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [recovery, setRecovery] = useState(false);
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) {
@@ -36,6 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setTeams([]);
       return;
     }
+    // first sign-in after sign-up: save what the sign-up form asked (role, phone) once
+    await applySignupChoices(s).catch(() => undefined);
     const [p, t] = await Promise.all([getMyProfile(s.user.id), getMyTeams(s.user.id)]);
     setProfile(p);
     setTeams(t);
@@ -47,9 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = supabase;
     (async () => {
       // Opened from the login email: sign in with its token first.
-      const err = await consumeEmailLink().catch(() => null);
+      const link = await consumeEmailLink().catch(() => ({ error: null, recovery: false }));
       if (!alive) return;
-      setLinkError(err);
+      setLinkError(link.error);
+      if (link.recovery) setRecovery(true);
       const { data } = await client.auth.getSession();
       if (!alive) return;
       setSession(data.session);
@@ -64,6 +72,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
     const { data: sub } = client.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      // a reset link in the older format (#access_token=…&type=recovery) signs in with this event
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
+      if (event === 'SIGNED_OUT') setRecovery(false);
       if (event === 'SIGNED_IN' && s) {
         if (s.user.email) rememberEmail(s.user.email);
         requestPersistentStorage();
@@ -85,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <Ctx.Provider value={{ enabled: backendEnabled, loading, session, profile, teams, demo, setDemo, linkError, refresh, signOut }}>
+    <Ctx.Provider value={{ enabled: backendEnabled, loading, session, profile, teams, demo, setDemo, linkError, recovery, endRecovery: () => setRecovery(false), refresh, signOut }}>
       {children}
     </Ctx.Provider>
   );

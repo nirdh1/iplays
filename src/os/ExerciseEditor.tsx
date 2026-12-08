@@ -1,12 +1,12 @@
-import { useLibraryBase } from './libraryBase';
+import { useLibraryBase, useLibrarySport } from './libraryBase';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyError } from '../lib/api';
-import { blankExercise, getExercise, saveExercise, scopeLabel, setExerciseTopics, setExerciseVideo, type Category, type Exercise, type ExerciseClub, type ExerciseInput } from './exercisesApi';
+import { blankExercise, catsFor, getExercise, saveExercise, scopeLabel, setExerciseTopics, setExerciseVideo, type Category, type Exercise, type ExerciseClub, type ExerciseInput } from './exercisesApi';
 import { TopicChips, useTopics } from './TopicChips';
 import { isVideoUrl } from './pitch/video';
 import { Pitch } from './pitch/Pitch';
-import { areaOf, MAX_ITEMS, presetLabel, type Diagram, type DiagramElement, type ElementType, type LineType, type PitchPreset, type Team } from './pitch/model';
+import { areaOf, MAX_ITEMS, presetLabel, presetsFor, type Diagram, type DiagramSport, type DiagramElement, type ElementType, type LineType, type PitchPreset, type Team } from './pitch/model';
 import { ErrorNote, Loading, NoData } from './StateView';
 
 /**
@@ -16,23 +16,25 @@ import { ErrorNote, Loading, NoData } from './StateView';
  */
 type Tool =
   | { key: string; label: string; kind: 'select' }
-  | { key: string; label: string; kind: 'el'; type: ElementType; team?: Team; full?: boolean }
-  | { key: string; label: string; kind: 'line'; type: LineType; full?: boolean };
+  | { key: string; label: string; kind: 'el'; type: ElementType; team?: Team; full?: boolean; only?: DiagramSport }
+  | { key: string; label: string; kind: 'line'; type: LineType; full?: boolean; only?: DiagramSport };
 
 const tools: Tool[] = [
   { key: 'select', label: 'בחירה והזזה', kind: 'select' },
   { key: 'pa', label: 'שחקן קבוצה א', kind: 'el', type: 'player', team: 'a' },
   { key: 'pb', label: 'שחקן קבוצה ב', kind: 'el', type: 'player', team: 'b' },
-  { key: 'gk', label: 'שוער', kind: 'el', type: 'gk', team: 'n' },
+  { key: 'gk', label: 'שוער', kind: 'el', type: 'gk', team: 'n', only: 'football' },
   { key: 'ball', label: 'כדור', kind: 'el', type: 'ball' },
   { key: 'cone', label: 'קונוס', kind: 'el', type: 'cone' },
-  { key: 'minigoal', label: 'שער קטן', kind: 'el', type: 'minigoal' },
-  { key: 'goal', label: 'שער גדול', kind: 'el', type: 'goal', full: true },
+  { key: 'minigoal', label: 'שער קטן', kind: 'el', type: 'minigoal', only: 'football' },
+  { key: 'goal', label: 'שער גדול', kind: 'el', type: 'goal', full: true, only: 'football' },
+  { key: 'hoop', label: 'סל', kind: 'el', type: 'hoop', only: 'basketball' },
   { key: 'mannequin', label: 'בובה', kind: 'el', type: 'mannequin', full: true },
   { key: 'pass', label: 'מסירה', kind: 'line', type: 'pass' },
   { key: 'run', label: 'ריצה', kind: 'line', type: 'run' },
   { key: 'dribble', label: 'כדרור', kind: 'line', type: 'dribble', full: true },
-  { key: 'shot', label: 'בעיטה', kind: 'line', type: 'shot', full: true },
+  { key: 'shot', label: 'בעיטה', kind: 'line', type: 'shot', full: true, only: 'football' },
+  { key: 'shotb', label: 'זריקה לסל', kind: 'line', type: 'shot', full: true, only: 'basketball' },
 ];
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -55,7 +57,12 @@ export function ExerciseEditor({ id, cats, clubs }: { id: string | null; cats: C
   const me = auth.session?.user.id;
   const [loaded, setLoaded] = useState<Exercise | null | undefined>(id ? undefined : null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [form, setForm] = useState<ExerciseInput>(() => blankExercise(cats[0]?.code ?? 'warmup'));
+  const libSport = useLibrarySport();
+  const [form, setForm] = useState<ExerciseInput>(() => {
+    const first = catsFor(cats, libSport)[0]?.code ?? 'warmup';
+    const b = blankExercise(first);
+    return { ...b, sport: libSport, pitch_preset: libSport === 'basketball' ? 'halfcourt' : b.pitch_preset, area_w_m: libSport === 'basketball' ? null : b.area_w_m, area_l_m: libSport === 'basketball' ? null : b.area_l_m };
+  });
   const writeClubs = clubs.filter((c) => c.can_write);
   const [target, setTarget] = useState<string>('personal'); // 'personal' or a club id
 
@@ -65,7 +72,7 @@ export function ExerciseEditor({ id, cats, clubs }: { id: string | null; cats: C
       .then((ex) => {
         setLoaded(ex);
         if (ex) {
-          const { id: _i, scope: _s, owner_id: _o, club_id: _c, review_status: _r, copied_from: _f, updated_at: _u, ...rest } = ex;
+          const { id: _i, scope: _s, owner_id: _o, club_id: _c, review_status: _r, copied_from: _f, updated_at: _u, reviewed_at: _ra, coach_library: _cl, ...rest } = ex;
           setForm(rest);
         }
       })
@@ -113,7 +120,21 @@ function EditorBody({
   const [error, setError] = useState<string | null>(null);
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null);
 
-  const palette = tools.filter((t) => !phone || !('full' in t && t.full));
+  const studio = base !== 'os/library';
+  const palette = tools.filter((t) => (!phone || !('full' in t && t.full)) && (!('only' in t) || !t.only || t.only === form.sport));
+  const sportCats = catsFor(cats, form.sport);
+  const textField = (k: 'objective' | 'setup' | 'common_mistakes' | 'safety_notes' | 'easier_variation' | 'harder_variation', label: string, max: number, rows = 2) => (
+    <label className="os-form__full">
+      {label}
+      <textarea rows={rows} maxLength={max} value={form[k]} onChange={(e) => set(k, e.target.value)} />
+    </label>
+  );
+  const optNum = (k: 'repetitions' | 'sets' | 'rest_seconds', label: string, max: number) => (
+    <label>
+      {label}
+      <input type="number" inputMode="numeric" min={0} max={max} value={form[k] ?? ''} onChange={(e) => set(k, e.target.value === '' ? null : Math.min(max, Math.max(k === 'rest_seconds' ? 0 : 1, Number(e.target.value) || 0)))} />
+    </label>
+  );
   const tool = palette.find((t) => t.key === toolKey) ?? palette[0];
   const d = form.diagram;
   const items = d.elements.length + d.lines.length;
@@ -211,7 +232,8 @@ function EditorBody({
     try {
       const scope = loaded ? (loaded.scope as 'club' | 'personal') : target === 'personal' ? 'personal' : 'club';
       const club = loaded ? loaded.club_id : target === 'personal' ? null : target;
-      const nid = await saveExercise(id, scope, club, { ...form, title, equipment: form.equipment.map((x) => x.trim()).filter(Boolean) });
+      const steps = form.steps.map((x) => x.trim()).filter(Boolean).slice(0, 12);
+      const nid = await saveExercise(id, scope, club, { ...form, title, steps, equipment: form.equipment.map((x) => x.trim()).filter(Boolean) });
       if (topics.length > 0 && (form.topics.length > 0 || (loaded?.topics.length ?? 0) > 0)) await setExerciseTopics(nid, form.topics);
       const video = (form.video_url ?? '').trim();
       if (video !== (loaded?.video_url ?? '')) await setExerciseVideo(nid, video || null);
@@ -270,6 +292,7 @@ function EditorBody({
           {phone && ' בטלפון מוצגים הכלים הבסיסיים; עריכה מלאה בטאבלט או במחשב.'}
         </p>
         <Pitch
+          sport={form.sport}
           preset={form.pitch_preset}
           areaW={form.area_w_m}
           areaL={form.area_l_m}
@@ -332,7 +355,7 @@ function EditorBody({
           <label>
             קטגוריה
             <select value={form.category} onChange={(e) => set('category', e.target.value)}>
-              {cats.map((c) => (
+              {sportCats.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.label}
                 </option>
@@ -342,21 +365,31 @@ function EditorBody({
           <label>
             רמה
             <select value={form.difficulty} onChange={(e) => set('difficulty', Number(e.target.value))}>
-              <option value={1}>קל</option>
-              <option value={2}>בינוני</option>
-              <option value={3}>מאתגר</option>
-              <option value={4}>מתקדם</option>
+              {studio ? (
+                <>
+                  <option value={1}>בסיסית</option>
+                  <option value={2}>בינונית</option>
+                  <option value={3}>מתקדמת</option>
+                </>
+              ) : (
+                <>
+                  <option value={1}>קל</option>
+                  <option value={2}>בינוני</option>
+                  <option value={3}>מאתגר</option>
+                  <option value={4}>מתקדם</option>
+                </>
+              )}
             </select>
           </label>
           {num('duration_min', 'משך (דקות)', 1, 120)}
           {num('players_min', 'שחקנים מ', 1, 30)}
           {num('players_max', 'שחקנים עד', 1, 40)}
-          {num('age_from', 'גיל מ', 5, 21)}
-          {num('age_to', 'גיל עד', 5, 21)}
+          {num('age_from', 'גיל מ', 5, 99)}
+          {num('age_to', 'גיל עד (99 = בוגרים)', 5, 99)}
           <label>
             שטח
             <select value={form.pitch_preset} onChange={(e) => set('pitch_preset', e.target.value as PitchPreset)}>
-              {(Object.keys(presetLabel) as PitchPreset[]).map((p) => (
+              {presetsFor(form.sport).map((p) => (
                 <option key={p} value={p}>
                   {presetLabel[p]}
                 </option>
@@ -402,6 +435,23 @@ function EditorBody({
           <label className="os-form__full">
             דגשים למאמן
             <textarea rows={3} maxLength={600} value={form.coaching_points} onChange={(e) => set('coaching_points', e.target.value)} />
+          </label>
+          {textField('objective', 'מטרת התרגיל', 400)}
+          {textField('setup', 'הכנת התרגיל (מה מציבים ואיפה)', 800, 3)}
+          <label className="os-form__full">
+            ביצוע בשלבים (שלב בכל שורה, עד 12)
+            <textarea rows={4} value={form.steps.join('\n')} onChange={(e) => set('steps', e.target.value.split('\n').slice(0, 12))} />
+          </label>
+          {optNum('repetitions', 'חזרות', 500)}
+          {optNum('sets', 'סטים', 30)}
+          {optNum('rest_seconds', 'מנוחה (שניות)', 900)}
+          {textField('common_mistakes', 'טעויות נפוצות', 600)}
+          {textField('safety_notes', 'דגשי בטיחות', 500)}
+          {textField('easier_variation', 'איך להקל', 400)}
+          {textField('harder_variation', 'איך להקשות', 400)}
+          <label className="os-form__full os-check">
+            <input type="checkbox" checked={form.home_practice} onChange={(e) => set('home_practice', e.target.checked)} />
+            מתאים לתרגול עצמאי בבית (בלי מאמן, בלי בן זוג וללא סיכון)
           </label>
         </div>
         {error && <ErrorNote message={error} />}

@@ -12,12 +12,12 @@ const back = (p) => p.getByRole('button', { name: 'חזרה', exact: true });
   await step('coach: no arrow on the first tab opened directly, arrow after moving', async () => {
     await c.goto('http://localhost:4201/#studio/coach/dash'); await c.waitForTimeout(1500);
     expect(await back(c).count() === 0, 'arrow on home');
-    await c.getByRole('link', { name: 'כסף' }).click(); await c.waitForTimeout(800);
-    expect(await back(c).count() === 1, 'no arrow on money');
+    await c.getByRole('link', { name: 'תשלומים' }).click(); await c.waitForTimeout(800);
+    expect(await back(c).count() === 1, 'no arrow on payments');
     if (shots) await c.screenshot({ path: `${shots}/coach-money-back.png` });
-    await c.getByRole('link', { name: 'שחקנים' }).click(); await c.waitForTimeout(800);
+    await c.getByRole('link', { name: 'מתאמנים' }).click(); await c.waitForTimeout(800);
     await back(c).click(); await c.waitForTimeout(800);
-    expect(c.url().endsWith('#studio/coach/money'), 'back went to ' + c.url());
+    expect(c.url().endsWith('#studio/coach/payments'), 'back went to ' + c.url());
     await back(c).click(); await c.waitForTimeout(800);
     expect(c.url().endsWith('#studio/coach/dash'), 'second back went to ' + c.url());
   });
@@ -29,7 +29,7 @@ const back = (p) => p.getByRole('button', { name: 'חזרה', exact: true });
   const f = await page(b, 'parent2');
   await step('family: arrow on the calendar, back to home', async () => {
     await f.goto('http://localhost:4201/#studio/family/home'); await f.waitForTimeout(1500);
-    await f.getByRole('link', { name: 'יומן' }).click(); await f.waitForTimeout(800);
+    await f.getByRole('navigation').getByRole('link', { name: 'יומן' }).first().click(); await f.waitForTimeout(800);
     if (shots) await f.screenshot({ path: `${shots}/family-calendar-back.png` });
     await back(f).click(); await f.waitForTimeout(800);
     expect(f.url().endsWith('#studio/family/home'), 'went to ' + f.url());

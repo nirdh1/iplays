@@ -25,7 +25,7 @@ const notes = async (u, like) => (await q(`select count(*)::int n from notificat
     await go(c, 'studio/coach/calendar');
     await c.getByRole('button', { name: 'אימון חדש' }).click();
     await c.getByLabel('שם האימון').fill('סדנת בעיטות');
-    await c.getByLabel('מקום').fill('מגרש הדר יוסף');
+    await c.getByLabel('מקום', { exact: true }).fill('מגרש הדר יוסף');
     await c.getByLabel(/הערה למשתתפים/).fill('להגיע עם נעלי ספורט');
     await shot(c, 'coach-new-session-note');
     await c.getByRole('button', { name: 'יצירה', exact: true }).click(); await c.waitForTimeout(1500);
@@ -53,8 +53,8 @@ const notes = async (u, like) => (await q(`select count(*)::int n from notificat
     const P1 = (await q(`select id from players where first_name='נועם'`))[0].id;
     await go(c, 'studio/coach/players/' + P1);
     await c.getByRole('tab', { name: 'תרגול בבית' }).click(); await c.waitForTimeout(500);
-    await c.getByLabel('תרגיל').fill('קפיצות חבל'); await c.getByLabel('חזרות').fill('3×50');
-    await c.getByRole('button', { name: /הוספה|שמירה/ }).first().click(); await c.waitForTimeout(1000);
+    await c.getByLabel(/שם לתרגיל חופשי/).fill('קפיצות חבל'); await c.getByLabel(/^חזרות/).fill('3×50');
+    await c.getByRole('button', { name: 'שליחה', exact: true }).click(); await c.waitForTimeout(1000);
     expect(await notes(A1, 'משימה חדשה לבית לנועם') === 1, 'no task notice');
   });
   await step('parent menu: no coach environment, only "I am also a coach"', async () => {

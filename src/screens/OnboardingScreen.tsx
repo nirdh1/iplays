@@ -99,7 +99,8 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
       await updateMyName(userId, name);
       if (askRole && role) {
         if (role !== 'coach') await updateMyAccountTypes(userId, role === 'club' ? ['club'] : ['parent']).catch(() => undefined);
-        try { localStorage.setItem('iplays.studio.workspace', role === 'club' ? 'coach' : role); } catch { /* storage blocked */ }
+        // a club is not a coach workspace: never remember 'coach' for it (the bare address would open the coach setup)
+        try { if (role === 'club') localStorage.removeItem('iplays.studio.workspace'); else localStorage.setItem('iplays.studio.workspace', role); } catch { /* storage blocked */ }
         markOnboarded();
         await refresh();
         window.location.hash = role === 'coach' ? 'studio/coach' : role === 'family' ? 'studio/family' : 'club';
@@ -440,6 +441,7 @@ function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick:
           </span>
         </label>
       ))}
+      {value === 'club' && <p className="ip-notice" role="note">רישום מועדון שרשום בהתאחדות (מעל 10 קבוצות) או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.</p>}
     </fieldset>
   );
 }

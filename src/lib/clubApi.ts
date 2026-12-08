@@ -63,7 +63,7 @@ export interface Transfer {
 export const clubStatusLabel: Record<ClubStatus, string> = {
   catalog: 'במאגר, ללא מנהל',
   draft: 'טיוטה',
-  pending_verification: 'ממתין לאימות',
+  pending_verification: 'ממתין לאישור מנהל המערכת',
   verified: 'מאומת',
   suspended: 'מושהה',
 };
@@ -119,6 +119,20 @@ export async function createClub(name: string, city: string): Promise<string> {
   if (error) throw error;
   return data as string;
 }
+
+/** Super Admin: clubs opened at sign-up that wait for approval. Approve / reject with setClubStatus. */
+export type PendingClub = { club_id: string; name: string; city: string; kind: ClubKind; ifa_registered: boolean; opened_by: string; opened_email: string; teams: number; created_at: string };
+export async function pendingClubs(): Promise<PendingClub[]> {
+  const { data, error } = await db().rpc('admin_pending_clubs');
+  if (error) throw error;
+  return (data ?? []) as PendingClub[];
+}
+export async function setClubStatus(clubId: string, status: 'verified' | 'suspended') {
+  const { error } = await db().rpc('set_club_status', { p_club: clubId, p_status: status });
+  if (error) throw error;
+}
+/** The approval notice shown wherever a club is opened. */
+export const CLUB_APPROVAL_NOTE = 'רישום מועדון שרשום בהתאחדות (מעל 10 קבוצות) או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.';
 
 export async function requestVerification(clubId: string, message: string) {
   const { error } = await db().rpc('request_club_verification', { p_club: clubId, p_message: message });

@@ -17,14 +17,14 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
   await step('coach creates one-off session', async () => {
     await go(c, 'studio/coach/calendar');
     await c.getByRole('button', { name: 'אימון חדש' }).first().click();
-    await c.getByLabel('שם האימון').fill('QA אימון יחיד'); await c.getByLabel('מקום').first().fill('מגרש QA');
+    await c.getByLabel('שם האימון').fill('QA אימון יחיד'); await c.getByLabel('מקום', { exact: true }).first().fill('מגרש QA');
     await c.getByRole('button', { name: 'יצירה' }).click(); await c.waitForTimeout(1200);
     expect((await q(`select count(*)::int n from coaching_sessions where title='QA אימון יחיד'`))[0].n === 1, 'session not created');
   });
   await step('coach creates fixed session (4 weeks) with fixed trainee', async () => {
     await go(c, 'studio/coach/calendar');
     await c.getByRole('button', { name: 'אימון חדש' }).first().click();
-    await c.getByLabel('שם האימון').fill('QA קבוע'); await c.getByLabel('מקום').first().fill('מגרש QA');
+    await c.getByLabel('שם האימון').fill('QA קבוע'); await c.getByLabel('מקום', { exact: true }).first().fill('מגרש QA');
     await c.getByLabel('חוזר').selectOption('4'); await c.waitForTimeout(300);
     await c.getByRole('button', { name: 'נועם לוי' }).click();
     await c.getByRole('button', { name: 'יצירה' }).click(); await c.waitForTimeout(1500);

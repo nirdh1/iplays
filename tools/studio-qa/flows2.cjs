@@ -44,8 +44,8 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
   await step('coach adds home task', async () => {
     await go(c, 'studio/coach/players/' + P1);
     await c.getByRole('tab', { name: 'תרגול בבית' }).click(); await c.waitForTimeout(500);
-    await c.getByLabel('תרגיל').fill('נגיעות ברגל חלשה'); await c.getByLabel('חזרות').fill('3×20');
-    await c.getByRole('button', { name: /הוספה|שמירה/ }).first().click(); await c.waitForTimeout(1000);
+    await c.getByLabel(/שם לתרגיל חופשי/).fill('נגיעות ברגל חלשה'); await c.getByLabel(/^חזרות/).fill('3×20');
+    await c.getByRole('button', { name: 'שליחה', exact: true }).click(); await c.waitForTimeout(1000);
     expect((await q(`select count(*)::int n from coaching_home_tasks where player_id=$1`, [P1]))[0].n === 1, 'no task');
   });
   await step('coach money: add, edit, delete income', async () => {
@@ -96,6 +96,7 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
   });
   await step('parent marks home task done', async () => {
     await go(f1, 'studio/family/home');
+    await f1.getByRole('button', { name: /נגיעות ברגל חלשה/ }).first().click(); await f1.waitForTimeout(300);
     await f1.getByRole('button', { name: 'עשיתי' }).first().click(); await f1.waitForTimeout(1000);
     expect((await q(`select count(*)::int n from coaching_home_completions`))[0].n === 1, 'not done');
   });
@@ -106,7 +107,7 @@ const go = async (p, h) => { await p.goto('about:blank'); await p.goto('http://l
   const nc = await page(b, 'newbie');
   await step('new user sets up a coach business', async () => {
     await go(nc, 'studio/coach');
-    await nc.getByRole('button', { name: 'המשך' }).click(); await nc.waitForTimeout(500);
+    await nc.getByRole('radio', { name: /כדורגל/ }).first().click(); await nc.getByRole('button', { name: 'המשך' }).click(); await nc.waitForTimeout(500);
     const skip = nc.getByRole('button', { name: /בלי|דלג|אחר כך|מאוחר/ }); 
     if (await skip.count()) await skip.first().click(); else { await nc.getByLabel(/מקום/).first().fill('מגרש'); await nc.getByRole('button', { name: /סיום|יצירה|יאללה/ }).last().click(); }
     await nc.waitForTimeout(1500);

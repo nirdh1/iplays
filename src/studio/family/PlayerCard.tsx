@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Loading, ErrorLine } from '../ui';
 import {
-  cohortBands, devFor, measurementSeries, playerSummary, REPORT_PREFIX, setPlayerCard, setTaskDone, tasksFor, teamPrivateCount,
+  cohortBands, devFor, measurementSeries, playerSummary, REPORT_PREFIX, setPlayerCard, tasksFor, teamPrivateCount,
   type Band, type Child, type DevEntry, type HomeTask, type Summary,
 } from '../data';
 import { ReportNotes } from './FamilyShell';
+import { FamilyTask, answered } from '../coach/Homework';
 import { BodyCard } from './Body';
 
 const bandText: Record<Band['band'], string> = { top10: '10% העליונים', top25: 'רבע עליון', top50: 'חצי עליון', progress: '' };
@@ -98,8 +99,8 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
 
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <b style={{ fontSize: 16 }}>משימות מהמאמן</b>
-          {!tasks ? <Loading /> : open.length === 0 ? <span className="st-mut">אין משימות פתוחות</span> : open.map((t) => (
-            <TaskDo key={t.id} t={t} onDone={() => setTasks((o) => o!.map((x) => (x.id === t.id ? { ...x, done: true } : x)))} />
+          {!tasks ? <Loading /> : open.concat(answered(tasks)).length === 0 ? <span className="st-mut">אין משימות פתוחות</span> : open.concat(answered(tasks)).map((t) => (
+            <FamilyTask key={t.id} t={t} onDone={() => tasksFor(child.player_id).then(setTasks).catch(() => undefined)} />
           ))}
         </section>
 
@@ -149,27 +150,6 @@ function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) 
         <span dir="rtl" style={{ color: 'var(--st-gold)', fontWeight: 700 }}>{date(last.recorded_at)}: {s.last}</span>
       </div>
     </section>
-  );
-}
-
-function TaskDo({ t, onDone }: { t: HomeTask; onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <span style={{ flex: 1, display: 'grid' }}>
-        <b>{t.title}</b>
-        {t.repetitions && <span className="st-mut">{t.repetitions}</span>}
-      </span>
-      <button type="button" className="st-btn" disabled={busy} onClick={async () => {
-        setBusy(true);
-        try {
-          await setTaskDone(t.id, true);
-          onDone();
-        } finally {
-          setBusy(false);
-        }
-      }}>עשיתי</button>
-    </div>
   );
 }
 

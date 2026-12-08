@@ -8,7 +8,8 @@ import { CalendarScreen, FamilyScreen } from './screens/OtherScreens';
 import { TeamScreen } from './screens/TeamScreen';
 import { MatchCenterScreen } from './screens/MatchCenterScreen';
 import { BrandScreen } from './screens/BrandScreen';
-import { AuthScreen } from './screens/AuthScreen';
+import { AuthScreen, ResetPasswordScreen } from './screens/AuthScreen';
+import { LegalPage, legalHash } from './screens/LegalPage';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { MyTeamScreen } from './screens/MyTeamScreen';
 import { ClubScreen } from './screens/ClubScreen';
@@ -122,6 +123,14 @@ export function App() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
+  const [legal, setLegal] = useState(legalHash);
+  useEffect(() => {
+    const on = () => setLegal(legalHash());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  // terms of use and privacy policy: open for anyone, signed in or not
+  if (legal) return <LegalPage kind={legal} />;
   if (slug)
     return (
       <Suspense fallback={<div className="ip-splash" aria-busy="true"><Logo height={48} /></div>}>
@@ -237,6 +246,8 @@ function AppGate() {
       );
     }
     if (!auth.session) return <AuthScreen />;
+    // opened from a password-reset link or code: set the new password first
+    if (auth.recovery) return <ResetPasswordScreen />;
     if (privateCoachRoute && coachInvite && !needsName && studioAccess === 'checking') {
       return (
         <div className="ip-splash" aria-busy="true">
