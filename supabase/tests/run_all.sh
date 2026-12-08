@@ -181,4 +181,11 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_ap
 run supabase/rollback/20261207120000_club_approval_os.down.sql
 run supabase/migrations/20261207120000_club_approval_os.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_approval_os.sql
+# the public-page rollback cycle above restores the older studio_public_coach: apply again first
+run supabase/migrations/20261207160000_studio_price_list.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_price_list.sql
+run supabase/rollback/20261207160000_studio_price_list.down.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_public_page_health.sql
+run supabase/migrations/20261207160000_studio_price_list.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_price_list.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

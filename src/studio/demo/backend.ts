@@ -170,6 +170,7 @@ export function demoBackend(mode: DemoMode) {
   var planLinks = [{ session_id: 's1', plan_id: 'pl1', assigned_at: D(-1, 9), snapshot: demoPlan }];
   // body metrics the player fills in; shared with the demo coach
   var shareBody = true;
+  var priceCards = [{ id: 'pc1', sessions: 5, price: 700, valid_days: 60, title: '' }, { id: 'pc2', sessions: 10, price: 1300, valid_days: 120, title: '' }];
   var pubPage = { slug: 'dani-football', published: true, area: 'תל אביב', show_phone: true, show_price: true, trial_on: true, trial_price: null };
   var trials = [{ id: 'tr1', parent_name: 'רונית אבן', phone: '052-7654321', child_name: 'איתי', birth_year: 2015, preferred_at: D(3, 17), note: 'משחק בקבוצה, רוצה לשפר מהירות', status: 'new', created_at: new Date(Date.now() - 3 * 36e5).toISOString() }];
   var health = { p1: { id: 'hd1', answers: { heart: false, chest_pain: false, dizzy: false, lungs: false, family_heart: false, supervision: false, chronic: false, injury: false }, any_yes: false, details: '', signer_name: 'מיכל לוי', signed_at: D(-40, 10), valid_until: D(325, 10).slice(0, 10) } };
@@ -293,8 +294,15 @@ export function demoBackend(mode: DemoMode) {
       case 'studio_waive_late_cancel': return null;
       case 'studio_trainee_invite': return '22222222-3333-4444-8555-666666666666';
       case 'studio_public_page': return pubPage;
+      case 'studio_price_list': return { single: biz.default_price, cards: priceCards };
+      case 'studio_family_prices': return [{ business_id: 'b1', business_name: biz.name, single: biz.default_price, cards: priceCards }];
+      case 'studio_save_price_card':
+        if (body.p_id) { priceCards = priceCards.map(function (c) { return c.id === body.p_id ? { id: c.id, sessions: body.p_sessions, price: body.p_price, valid_days: body.p_valid_days, title: body.p_title || '' } : c; }); return body.p_id; }
+        var npc = { id: 'pc' + Date.now(), sessions: body.p_sessions, price: body.p_price, valid_days: body.p_valid_days, title: body.p_title || '' };
+        priceCards = priceCards.concat([npc]).sort(function (a, b) { return a.sessions - b.sessions; }); return npc.id;
+      case 'studio_delete_price_card': priceCards = priceCards.filter(function (c) { return c.id !== body.p_id; }); return null;
       case 'studio_save_public_page': pubPage = { slug: body.p_slug, published: body.p_published, area: body.p_area, show_phone: body.p_show_phone, show_price: body.p_show_price, trial_on: body.p_trial_on, trial_price: body.p_trial_price }; return body.p_slug;
-      case 'studio_public_coach': return pubPage.published && body.p_slug === pubPage.slug ? { slug: pubPage.slug, name: biz.name, sport: biz.sport, bio: biz.bio, area: pubPage.area, phone: pubPage.show_phone ? biz.phone : null, price: pubPage.show_price ? biz.default_price : null, minutes: biz.default_minutes, trial_on: pubPage.trial_on, trial_price: pubPage.trial_price, slots: freeSlots().slice(0, 12).map(function (x) { return { starts_at: x.starts_at, ends_at: x.ends_at }; }) } : null;
+      case 'studio_public_coach': return pubPage.published && body.p_slug === pubPage.slug ? { slug: pubPage.slug, name: biz.name, sport: biz.sport, bio: biz.bio, area: pubPage.area, phone: pubPage.show_phone ? biz.phone : null, price: pubPage.show_price ? biz.default_price : null, cards: pubPage.show_price ? priceCards : [], minutes: biz.default_minutes, trial_on: pubPage.trial_on, trial_price: pubPage.trial_price, slots: freeSlots().slice(0, 12).map(function (x) { return { starts_at: x.starts_at, ends_at: x.ends_at }; }) } : null;
       case 'studio_trial_request': var tid = 'tr' + Date.now(); trials.unshift({ id: tid, parent_name: body.p_parent, phone: body.p_phone, child_name: body.p_child, birth_year: body.p_birth_year, preferred_at: body.p_preferred, note: body.p_note || '', status: 'new', created_at: new Date().toISOString() }); return tid;
       case 'studio_trial_requests': return trials;
       case 'studio_set_trial_status': trials.forEach(function (t) { if (t.id === body.p_request) t.status = body.p_status; }); return null;

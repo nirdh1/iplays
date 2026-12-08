@@ -53,7 +53,7 @@ export type BusinessPatch = Pick<Business, 'name' | 'sport'> & {
   cancel_hours: number; late_cancel_charge: boolean; self_booking: boolean; remind_hours?: number;
   pay_bit_phone?: string; pay_paybox_url?: string; pay_cash?: boolean;
 };
-export const updateBusiness = (id: string, patch: BusinessPatch) =>
+export const updateBusiness = (id: string, patch: Partial<BusinessPatch>) =>
   must<Business>(db().from('coaching_businesses').update(patch).eq('id', id).select(bizCols as '*').single());
 export const createBusiness = (name: string, sport: Sport) =>
   must<Business>(db().from('coaching_businesses').insert({ name: name.trim(), sport }).select('id,name,sport').single());
@@ -297,6 +297,8 @@ export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864000
 export function friendly(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? '');
   if (m.includes('session full')) return 'האימון מלא';
+  if (m.includes('too many cards')) return 'אפשר עד 10 כרטיסיות במחירון';
+  if (m.includes('bad validity')) return 'תוקף בין שבוע לשנתיים';
   if (m.includes('coupon not valid')) return 'קוד הקופון לא תקין';
   if (m.includes('coupon used up')) return 'הקופון כבר נוצל עד הסוף';
   if (m.includes('session unavailable')) return 'האימון כבר לא פתוח להרשמה';
@@ -426,6 +428,41 @@ export const closeCard = (card: string) => must<null>(db().rpc('studio_close_pac
 export type FamilyAccount = { business_name: string; balance: number; sessions_left: number; cards_open: number; next_expiry: string | null; card_total: number | null };
 export const familyAccount = async (player: string) =>
   (await must<FamilyAccount[]>(db().rpc('studio_family_account', { p_player: player }))).map((a) => ({ ...a, balance: Number(a.balance) }));
+
+/* ------------------------------------------------------------ price list (single session + punch cards) */
+/** A punch-card offer on the coach's price list. Selling one to a trainee is still addCard. */
+export type PriceCard = { id: string; sessions: number; price: number; valid_days: number | null; title: string };
+export type PriceList = { single: number | null; cards: PriceCard[] };
+const numCards = (c: PriceCard[] | null | undefined): PriceCard[] => (c ?? []).map((x) => ({ ...x, price: Number(x.price) }));
+/** The owner's list; null before the price-list SQL runs. */
+export const priceList = async (business: string): Promise<PriceList | null> => {
+  try {
+    const r = await must<PriceList>(db().rpc('studio_price_list', { p_business: business }));
+    return { single: r.single == null ? null : Number(r.single), cards: numCards(r.cards) };
+  } catch { return null; }
+};
+export const savePriceCard = (business: string, c: { id: string | null; sessions: number; price: number; valid_days: number | null; title: string }) =>
+  must<string>(db().rpc('studio_save_price_card', {
+    p_business: business, p_id: c.id, p_sessions: c.sessions, p_price: c.price, p_valid_days: c.valid_days, p_title: c.title,
+  }));
+export const deletePriceCard = (id: string) => must<null>(db().rpc('studio_delete_price_card', { p_id: id }));
+export type FamilyPrices = { business_id: string; business_name: string; single: number | null; cards: PriceCard[] };
+/** Each coach's prices for one child; [] before the SQL runs. */
+export const familyPrices = async (player: string): Promise<FamilyPrices[]> => {
+  try {
+    return (await must<FamilyPrices[]>(db().rpc('studio_family_prices', { p_player: player })))
+      .map((b) => ({ ...b, single: b.single == null ? null : Number(b.single), cards: numCards(b.cards) }));
+  } catch { return []; }
+};
+/** "10 אימונים · ₪1,300 · תוקף 4 חודשים" */
+export const cardLabel = (c: PriceCard) => [
+  c.title || `${c.sessions} אימונים`, c.title ? `${c.sessions} אימונים` : '', money(c.price),
+  c.valid_days ? `תוקף ${validLabel(c.valid_days)}` : '',
+].filter(Boolean).join(' · ');
+export const validLabel = (days: number) =>
+  days % 30 === 0 ? (days === 30 ? 'חודש' : days === 60 ? 'חודשיים' : `${days / 30} חודשים`) : days % 7 === 0 ? (days === 7 ? 'שבוע' : `${days / 7} שבועות`) : `${days} ימים`;
+/** Per-session price of a card, rounded: "₪130 לאימון". */
+export const perSession = (c: PriceCard) => money(Math.round(c.price / c.sessions));
 
 /* ------------------------------------------------------------ fixed (weekly) sessions */
 export const createSeries = (b: {
@@ -665,7 +702,7 @@ export const publicLink = (slug: string) => `${window.location.origin}${window.l
 /** What anyone with the link sees. */
 export type PublicCoach = {
   slug: string; name: string; sport: Sport; bio: string; area: string; phone: string | null; price: number | null;
-  minutes: number; trial_on: boolean; trial_price: number | null; slots: { starts_at: string; ends_at: string }[];
+  minutes: number; trial_on: boolean; trial_price: number | null; cards?: PriceCard[]; slots: { starts_at: string; ends_at: string }[];
 };
 export const publicCoach = (slug: string) => must<PublicCoach | null>(db().rpc('studio_public_coach', { p_slug: slug }));
 export const sendTrialRequest = (r: { slug: string; parent: string; phone: string; child: string; birthYear: number | null; preferred: string | null; note: string; adult: boolean }) =>

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine, Loading } from '../ui';
 import {
-  addCard, addLedger, closeCard, friendly, isoDay, money, payMethods, punchCard, traineeAccount, traineeDetails,
-  type Account, type Business, type Card, type PayMethod,
+  addCard, addLedger, cardLabel, closeCard, friendly, isoDay, money, payMethods, priceList, punchCard, traineeAccount, traineeDetails,
+  type Account, type Business, type Card, type PayMethod, type PriceCard,
 } from '../data';
 
 const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL');
@@ -20,6 +20,7 @@ export function BalanceTag({ balance }: { balance: number }) {
 export function AccountCard({ business, playerId, firstName }: { business: Business; playerId: string; firstName: string }) {
   const [data, setData] = useState<{ account: Account | null; cards: Card[] } | null | undefined>(undefined);
   const [agreed, setAgreed] = useState<number | null>(null);
+  const [offers, setOffers] = useState<PriceCard[]>([]);
   const [mode, setMode] = useState<'' | 'card' | 'pay'>('');
   const [showOld, setShowOld] = useState(false);
   const [error, setError] = useState('');
@@ -29,6 +30,7 @@ export function AccountCard({ business, playerId, firstName }: { business: Busin
   useEffect(() => {
     load();
     traineeDetails(business.id, playerId).then((d) => setAgreed(d?.price ?? null)).catch(() => undefined);
+    priceList(business.id).then((l) => setOffers(l?.cards ?? []));
   }, [business.id, playerId, load]);
 
   if (data === undefined) return <section className="st-card"><Loading /></section>;
@@ -61,7 +63,7 @@ export function AccountCard({ business, playerId, firstName }: { business: Busin
       {open.map((c) => <CardRow key={c.id} c={c} onPunch={(add) => act(() => punchCard(c.id, add))} onClose={() => act(() => closeCard(c.id))} />)}
 
       {mode === 'card' && (
-        <NewCard unit={unit} onCancel={() => setMode('')} onSave={async (c) => {
+        <NewCard unit={unit} offers={offers} onCancel={() => setMode('')} onSave={async (c) => {
           await addCard(business.id, playerId, c);
           setMode('');
           load();
@@ -137,16 +139,23 @@ function CardRow({ c, onPunch, onClose }: { c: Card; onPunch: (add: boolean) => 
   );
 }
 
-function NewCard({ unit, onCancel, onSave }: {
-  unit: number | null; onCancel: () => void;
+function NewCard({ unit, offers, onCancel, onSave }: {
+  unit: number | null; offers: PriceCard[]; onCancel: () => void;
   onSave: (c: { sessions: number; price: number; started: string; expires: string | null; note: string }) => Promise<void>;
 }) {
-  const [sessions, setSessions] = useState('10');
-  const [price, setPrice] = useState(unit ? String(unit * 10) : '');
-  const [touched, setTouched] = useState(false);
+  const first = offers[0];
+  const plus = (day: string, days: number | null) => (days ? isoDay(new Date(new Date(`${day}T12:00:00`).getTime() + days * 86400000)) : '');
+  const [sessions, setSessions] = useState(String(first?.sessions ?? 10));
+  const [price, setPrice] = useState(first ? String(first.price) : unit ? String(unit * 10) : '');
+  const [touched, setTouched] = useState(!!first);
   const [started, setStarted] = useState(isoDay(new Date()));
-  const [expires, setExpires] = useState('');
-  const [note, setNote] = useState('');
+  const [expires, setExpires] = useState(first ? plus(isoDay(new Date()), first.valid_days) : '');
+  const [note, setNote] = useState(first?.title ?? '');
+  const [offer, setOffer] = useState<string | null>(first?.id ?? null);
+  const choose = (c: PriceCard) => {
+    setOffer(c.id); setSessions(String(c.sessions)); setPrice(String(c.price)); setTouched(true);
+    setExpires(plus(started, c.valid_days)); setNote(c.title);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pick = (n: string) => {
@@ -171,17 +180,29 @@ function NewCard({ unit, onCancel, onSave }: {
       }
     }}>
       <b>כרטיסייה חדשה</b>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {['4', '5', '8', '10', '12'].map((n) => (
-          <button key={n} type="button" className={sessions === n ? 'st-toggle on' : 'st-toggle'} aria-pressed={sessions === n} onClick={() => pick(n)}>{n} אימונים</button>
-        ))}
+      {offers.length > 0 ? (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} role="group" aria-label="מהמחירון">
+          {offers.map((c) => (
+            <button key={c.id} type="button" className={offer === c.id ? 'st-toggle on' : 'st-toggle'} aria-pressed={offer === c.id} onClick={() => choose(c)}>{cardLabel(c)}</button>
+          ))}
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {['4', '5', '8', '10', '12'].map((n) => (
+            <button key={n} type="button" className={sessions === n ? 'st-toggle on' : 'st-toggle'} aria-pressed={sessions === n} onClick={() => pick(n)}>{n} אימונים</button>
+          ))}
+        </div>
+      )}
+      <div className="st-grid2">
+        <label>מספר אימונים<input inputMode="numeric" value={sessions} onChange={(e) => { setOffer(null); pick(e.target.value); }} /></label>
+        <label>מחיר הכרטיסייה (₪)<input inputMode="decimal" value={price} onChange={(e) => { setOffer(null); setTouched(true); setPrice(e.target.value); }} /></label>
       </div>
       <div className="st-grid2">
-        <label>מספר אימונים<input inputMode="numeric" value={sessions} onChange={(e) => pick(e.target.value)} /></label>
-        <label>מחיר הכרטיסייה (₪)<input inputMode="decimal" value={price} onChange={(e) => { setTouched(true); setPrice(e.target.value); }} /></label>
-      </div>
-      <div className="st-grid2">
-        <label>מתחילה ב<input type="date" value={started} onChange={(e) => setStarted(e.target.value)} /></label>
+        <label>מתחילה ב<input type="date" value={started} onChange={(e) => {
+          setStarted(e.target.value);
+          const c = offers.find((x) => x.id === offer);
+          if (c?.valid_days && e.target.value) setExpires(plus(e.target.value, c.valid_days));
+        }} /></label>
         <label>בתוקף עד (לא חובה)<input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} /></label>
       </div>
       <label>הערה (לא חובה)<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
