@@ -122,3 +122,9 @@ body:has(.st), body:has(.st-skin), body:has(.ip-auth), body:has(.ip-splash) { ba
 .ip-legal h2 { font-size: 17px; margin: 18px 0 6px; color: #eef1ff; }
 .ip-legal p { line-height: 1.65; color: #c9cfea; margin: 0 0 8px; }
 .ip-legal a { color: #c3aeff; }
+
+/* Super Admin: clubs waiting for approval (stays until handled) */
+.ip-admin-alert { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 12px 0; padding: 12px 14px;
+  border-radius: 14px; background: #f5b83d; color: #1a1300; text-decoration: none; font-size: 15px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
+.ip-admin-alert span { font-weight: 700; white-space: nowrap; }
+.ip-admin-alert--dark { margin: 0 0 12px; }

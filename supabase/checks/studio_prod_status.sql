@@ -41,6 +41,7 @@ select step, file, ok from (values
   (38, 'iplays-coach-cards-overview.sql',           exists (select 1 from pg_proc where proname = 'studio_business_cards')),
   (39, 'iplays-coach-library-sports.sql',           to_regclass('public.exercise_favorites') is not null),
   (40, 'iplays-coach-library-seed.sql',             exists (select 1 from public.exercises where id = 'c0ac4000-0000-4000-a000-0000000b0050')),
-  (41, 'iplays-coach-builder-programs.sql',         to_regclass('public.coaching_programs') is not null)
+  (41, 'iplays-coach-builder-programs.sql',         to_regclass('public.coaching_programs') is not null),
+  (42, 'iplays-club-request-notify.sql',           exists (select 1 from pg_trigger where tgname = 'clubs_notify_request'))
 ) t(step, file, ok)
 order by ok, step;
