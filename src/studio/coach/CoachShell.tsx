@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { StaffCard } from './Staff';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, type NavItem } from '../ui';
@@ -86,7 +87,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   if (tab === 'report' && param) return <TrainingReport business={business} sessionId={param} />;
   if (tab === 'run' && param) return <RunLoader business={business} sessionId={param} />;
 
-  const active = nav.some((n) => n.id === tab) || tab === 'settings' ? tab : alias[tab] ?? 'dash';
+  const active = nav.some((n) => n.id === tab) || tab === 'settings' || tab === 'staff' ? tab : alias[tab] ?? 'dash';
   const first = profile?.full_name?.split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'בוקר טוב' : hour < 18 ? 'צהריים טובים' : 'ערב טוב';
@@ -94,6 +95,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
 
   let body;
   if (active === 'settings') body = <CoachSettings business={business} onSaved={(b) => setBiz([b])} />;
+  else if (active === 'staff') body = <div style={{ maxWidth: 640 }}><StaffCard business={business} /></div>;
   else if (active === 'messages') body = <CoachMessages key={param} business={business} playerId={param || undefined} />;
   else if (active === 'calendar') {
     const initial = tab === 'today' ? 'day' : (['day', 'week', 'month', 'list'] as const).find((v) => v === param);
@@ -114,7 +116,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
 
   return (
     <Shell
-      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'settings' ? 'הגדרות' : nav.find((n) => n.id === active)!.label}
+      title={active === 'dash' ? `${greet}${first ? `, ${first}` : ''}` : active === 'settings' ? 'הגדרות' : active === 'staff' ? 'צוות מאמנים' : nav.find((n) => n.id === active)!.label}
       subtitle={active === 'dash' ? today : business.name}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
