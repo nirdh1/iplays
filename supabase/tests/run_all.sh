@@ -219,4 +219,9 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_b
 run supabase/rollback/20261209120000_admin_business_edit_close.down.sql
 run supabase/migrations/20261209120000_admin_business_edit_close.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_business_edit_close.sql
+# coach is notified when a trainee joins through his link
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_new_trainee_notify.sql
+run supabase/rollback/20261209130000_coach_new_trainee_notify.down.sql
+run supabase/migrations/20261209130000_coach_new_trainee_notify.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_new_trainee_notify.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

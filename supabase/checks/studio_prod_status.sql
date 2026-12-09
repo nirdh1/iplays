@@ -45,6 +45,7 @@ select step, file, ok from (values
   (42, 'iplays-club-request-notify.sql',           exists (select 1 from pg_trigger where tgname = 'clubs_notify_request')),
   (43, 'iplays-parent-join-no-approval.sql',       position('user decision 2026-12-09' in pg_get_functiondef('public.request_join_with_child(uuid,uuid,text)'::regprocedure)) > 0),
   (44, 'iplays-unverified-club-not-team-staff.sql', position('verified' in pg_get_functiondef('public.team_staff_ids(uuid)'::regprocedure)) > 0),
-  (45, 'iplays-admin-business-edit-close.sql',     exists (select 1 from pg_proc where proname = 'studio_admin_close_business'))
+  (45, 'iplays-admin-business-edit-close.sql',     exists (select 1 from pg_proc where proname = 'studio_admin_close_business')),
+  (46, 'iplays-coach-new-trainee-notify.sql',      exists (select 1 from pg_trigger where tgname = 'studio_new_trainee_to_coach'))
 ) t(step, file, ok)
 order by ok, step;
