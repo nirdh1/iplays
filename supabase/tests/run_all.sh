@@ -208,4 +208,9 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_
 run supabase/rollback/20261209100000_parent_join_no_approval.down.sql
 run supabase/migrations/20261209100000_parent_join_no_approval.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_join_no_approval.sql
+# a club iPlays has not approved is not team staff
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_unverified_club_not_team_staff.sql
+run supabase/rollback/20261209110000_unverified_club_not_team_staff.down.sql
+run supabase/migrations/20261209110000_unverified_club_not_team_staff.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_unverified_club_not_team_staff.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"
