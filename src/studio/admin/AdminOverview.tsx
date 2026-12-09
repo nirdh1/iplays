@@ -119,9 +119,9 @@ export function Overview({ d }: { d: AdminOverviewData }) {
       <div>
         <section className="st-hero vio" style={{ display: 'grid', gap: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-            <Big label="מאמנים רשומים" value={n(d.coaches.total)} add={d.coaches.new_period} />
+            <Big label="מאמנים רשומים" value={n(d.coaches.total)} add={d.coaches.new_period} href="#studio/admin/coaches" />
             <Big label="שחקנים אצל מאמנים" value={n(d.players.trainees)} add={d.players.new_period} />
-            <Big label="משתמשים" value={n(d.users.total)} add={d.users.new_period} />
+            <Big label="משתמשים" value={n(d.users.total)} add={d.users.new_period} href="#studio/admin/users" />
           </div>
           <span className="st-k" style={{ color: '#e6deff' }}>המספר הקטן: חדשים ב-{p} האחרונים</span>
         </section>
@@ -260,14 +260,16 @@ function agoText(s: string) {
   return days === 1 ? 'אתמול' : `לפני ${days} ימים`;
 }
 
-function Big({ label, value, add }: { label: string; value: string; add: number }) {
-  return (
-    <div style={{ display: 'grid', gap: 2, minWidth: 0 }}>
+function Big({ label, value, add, href }: { label: string; value: string; add: number; href?: string }) {
+  const style = { display: 'grid', gap: 2, minWidth: 0, color: 'inherit', textDecoration: 'none' } as const;
+  const body = (
+    <>
       <b className="st-num" style={{ fontSize: 36, lineHeight: 1 }}><bdi dir="ltr">{value}</bdi></b>
       <small style={{ color: '#e6deff' }}>{label}</small>
       {add > 0 && <span className="st-tag sky" style={{ justifySelf: 'start' }}><bdi dir="ltr">+{n(add)}</bdi></span>}
-    </div>
+    </>
   );
+  return href ? <a href={href} style={style} aria-label={`${label}: ${value}`}>{body}</a> : <div style={style}>{body}</div>;
 }
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
