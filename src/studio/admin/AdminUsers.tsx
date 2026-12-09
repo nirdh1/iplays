@@ -91,7 +91,7 @@ export function UserSearch() {
 }
 
 /** An action that needs a reason before it runs. */
-function WithReason({ label, warn, onConfirm }: { label: string; warn?: string; onConfirm: (reason: string) => Promise<void> }) {
+export function WithReason({ label, warn, onConfirm }: { label: string; warn?: string; onConfirm: (reason: string) => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -118,6 +118,10 @@ const actionText: Record<string, string> = {
   'studio.admin_restore_family': 'ביטול ניתוק',
   'studio.admin_end_staff': 'הסרה מצוות',
   'studio.admin_restore_staff': 'החזרה לצוות',
+  'studio.admin_edit_business': 'עריכת כרטיס העסק',
+  'studio.admin_restore_business_edit': 'ביטול עריכת העסק',
+  'studio.admin_close_business': 'סגירת העסק',
+  'studio.admin_reopen_business': 'פתיחת העסק מחדש',
   'family.admin_remove': 'הסרה מילד (פאנל ישן)',
 };
 
@@ -215,7 +219,7 @@ export function UserCard({ id }: { id: string }) {
         <h2 style={{ margin: 0 }}>יומן פעולות של מנהלים</h2>
         {u.log.length === 0 ? <span className="st-mut">עוד לא בוצעו פעולות על המשתמש.</span> : u.log.map((a) => {
           const what = String(a.details.player ?? a.details.business ?? '');
-          const canUndo = !a.undone && (a.action === 'studio.admin_unlink_family' || a.action === 'studio.admin_end_staff');
+          const canUndo = !a.undone && (a.action === 'studio.admin_unlink_family' || a.action === 'studio.admin_end_staff' || a.action === 'studio.admin_edit_business');
           return (
             <div key={a.id} className="st-row" style={{ flexWrap: 'wrap' }}>
               <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
@@ -224,7 +228,7 @@ export function UserCard({ id }: { id: string }) {
               </span>
               {canUndo && (
                 <button type="button" className="st-btn line" style={{ minHeight: 36 }}
-                  onClick={() => run(a.action === 'studio.admin_unlink_family' ? 'studio_admin_restore_family' : 'studio_admin_restore_staff', { p_audit: a.id }, 'בוטל. המצב חזר למה שהיה.')}>ביטול</button>
+                  onClick={() => run(a.action === 'studio.admin_unlink_family' ? 'studio_admin_restore_family' : a.action === 'studio.admin_edit_business' ? 'studio_admin_restore_business_edit' : 'studio_admin_restore_staff', { p_audit: a.id }, 'בוטל. המצב חזר למה שהיה.')}>ביטול</button>
               )}
             </div>
           );

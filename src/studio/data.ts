@@ -22,6 +22,8 @@ export const sportLabels: [Sport, string][] = [
 export const sports: [Sport, string][] = sportLabels.filter(([k]) => k === 'football' || k === 'basketball');
 export type Business = {
   id: string; name: string; sport: Sport;
+  /** set when the iPlays admin closed the business (data kept, can be reopened) */
+  closed_at?: string | null;
   phone?: string; bio?: string; default_price?: number | null; default_venue?: string; default_minutes?: number;
   cancel_hours?: number; late_cancel_charge?: boolean; self_booking?: boolean; remind_hours?: number;
   pay_bit_phone?: string; pay_paybox_url?: string; pay_cash?: boolean;
@@ -38,7 +40,7 @@ export type Group = { id: string; name: string };
 
 const bizColsBase = 'id,name,sport,phone,bio,default_price,default_venue,default_minutes,cancel_hours,late_cancel_charge,self_booking';
 // columns that newer migrations add; until a migration runs, the app works without its columns
-const bizExtras = ['remind_hours', 'pay_bit_phone,pay_paybox_url,pay_cash'];
+const bizExtras = ['remind_hours', 'pay_bit_phone,pay_paybox_url,pay_cash', 'closed_at'];
 let bizCols = [bizColsBase, ...bizExtras].join(',');
 export async function myBusinesses(userId: string): Promise<Business[]> {
   try {
