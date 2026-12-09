@@ -128,3 +128,17 @@ body:has(.st), body:has(.st-skin), body:has(.ip-auth), body:has(.ip-splash) { ba
   border-radius: 14px; background: #f5b83d; color: #1a1300; text-decoration: none; font-size: 15px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
 .ip-admin-alert span { font-weight: 700; white-space: nowrap; }
 .ip-admin-alert--dark { margin: 0 0 12px; }
+
+/* Team-app header and bottom nav inside the skin (club and Super Admin screens, 2026-12-09) */
+.st-skin .ip-header { background: rgba(7, 11, 24, .9); border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.st-skin .ip-header :is(.ip-icon-btn, .ip-parent-btn) { color: #eef1ff; }
+.st-skin .ip-header .ip-btn--primary { background: linear-gradient(135deg, #8a5cff, #3ec5ff); color: #fff; }
+.st-skin .ip-bottom-nav { background: rgba(11, 16, 34, .96); border-top: 1px solid rgba(255, 255, 255, .08); }
+.st-skin .ip-tab { color: #8d95b8; }
+.st-skin .ip-tab.is-active { color: #fff; }
+.st-skin .ip-tab.is-active .ip-tab-icon { background: rgba(138, 92, 255, .35); }
+/* long tab rows (the club screen has up to nine) scroll sideways instead of spilling out */
+.st-skin .ip-segmented { overflow-x: auto; scrollbar-width: none; }
+.st-skin .ip-segmented::-webkit-scrollbar { display: none; }
+.st-skin .ip-segmented button { flex: 1 0 auto; white-space: nowrap; }
+.st-skin .ip-stat--accent :is(.ip-stat-value, .ip-stat-label) { color: #fff; }
