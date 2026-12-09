@@ -213,4 +213,10 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_unverif
 run supabase/rollback/20261209110000_unverified_club_not_team_staff.down.sql
 run supabase/migrations/20261209110000_unverified_club_not_team_staff.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_unverified_club_not_team_staff.sql
+# Super Admin edits / closes a coach business (apply again: the admin-users round trip above restores studio_admin_user)
+run supabase/migrations/20261209120000_admin_business_edit_close.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_business_edit_close.sql
+run supabase/rollback/20261209120000_admin_business_edit_close.down.sql
+run supabase/migrations/20261209120000_admin_business_edit_close.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_business_edit_close.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"
