@@ -203,4 +203,9 @@ run supabase/migrations/20261208150000_club_request_notify.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_request_notify.sql
 run supabase/rollback/20261208150000_club_request_notify.down.sql
 run supabase/migrations/20261208150000_club_request_notify.sql
+# parents join a team without approval
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_join_no_approval.sql
+run supabase/rollback/20261209100000_parent_join_no_approval.down.sql
+run supabase/migrations/20261209100000_parent_join_no_approval.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_join_no_approval.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

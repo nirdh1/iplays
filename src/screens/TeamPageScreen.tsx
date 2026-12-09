@@ -89,10 +89,10 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
   }, [load]);
 
   if (team === undefined) return <p className="ip-muted ip-pad">טוען…</p>;
-  // Who approves a parent's request: nobody when the team has no staff and the
-  // child has no declared parent yet (the parent joins right away).
+  // Who approves a parent's request: nobody while the child has no declared parent yet (the parent
+  // joins right away, user decision 2026-12-09); a child who already has one: the staff, else that parent.
   const approverFor = (player?: RosterName): string | null =>
-    team?.has_staff ? 'מאמן הקבוצה או מנהל המועדון' : player?.has_parent ? 'ההורה שכבר רשום לילד' : null;
+    !player?.has_parent ? null : team?.has_staff ? 'מאמן הקבוצה או מנהל המועדון' : 'ההורה שכבר רשום לילד';
   // Who approves "this is me" (the server decides; this is the same rule for the text):
   // under 18 the child's parent, else the team's staff, else the platform admin.
   const selfApprover = (p: RosterName): SelfApprover => {
@@ -271,8 +271,8 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
             )}
             <p className="ip-footnote">
               {team.has_staff
-                ? 'הורה מצהיר שהוא ההורה, ומאמן הקבוצה (או מנהל המועדון) מאשר. '
-                : 'לקבוצה אין עדיין מאמן: הורה שמצהיר שהוא ההורה מתווסף מיד, בלי בקשה ובלי אישור. אם לילד כבר רשום הורה, ההורה הרשום מאשר. '}
+                ? 'הורה שמצהיר שהוא ההורה מתווסף מיד, בלי לחכות לאישור. אם לילד כבר רשום הורה, מאמן הקבוצה או מנהל המועדון מאשרים. '
+                : 'הורה שמצהיר שהוא ההורה מתווסף מיד, בלי לחכות לאישור. אם לילד כבר רשום הורה, ההורה הרשום מאשר. '}
               בני משפחה אחרים (סבא, סבתא, דודים) מבקשים לעקוב, וההורה הרשום מאשר.
             </p>
           </section>
