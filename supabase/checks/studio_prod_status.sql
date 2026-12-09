@@ -43,6 +43,7 @@ select step, file, ok from (values
   (40, 'iplays-coach-library-seed.sql',             exists (select 1 from public.exercises where id = 'c0ac4000-0000-4000-a000-0000000b0050')),
   (41, 'iplays-coach-builder-programs.sql',         to_regclass('public.coaching_programs') is not null),
   (42, 'iplays-club-request-notify.sql',           exists (select 1 from pg_trigger where tgname = 'clubs_notify_request')),
-  (43, 'iplays-parent-join-no-approval.sql',       position('user decision 2026-12-09' in pg_get_functiondef('public.request_join_with_child(uuid,uuid,text)'::regprocedure)) > 0)
+  (43, 'iplays-parent-join-no-approval.sql',       position('user decision 2026-12-09' in pg_get_functiondef('public.request_join_with_child(uuid,uuid,text)'::regprocedure)) > 0),
+  (44, 'iplays-unverified-club-not-team-staff.sql', position('verified' in pg_get_functiondef('public.team_staff_ids(uuid)'::regprocedure)) > 0)
 ) t(step, file, ok)
 order by ok, step;
