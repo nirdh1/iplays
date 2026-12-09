@@ -3,7 +3,7 @@ import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
 import { Sheet } from '../TimeGrid';
 import { addTrainee, friendly, saveTraineeDetails, type Business, type Trainee } from '../data';
-import { parseFile, parseText, type ImportRow } from '../importList';
+import { hasLetter, parseFile, parseText, type ImportRow } from '../importList';
 
 type Row = ImportRow & { on: boolean; dup: boolean };
 type Who = 'players' | 'parents';
@@ -43,7 +43,7 @@ export function ImportTrainees({ business, existing, onDone }: { business: Busin
     );
   }
 
-  const ready = (rows ?? []).filter((r) => r.on && r.first.trim());
+  const ready = (rows ?? []).filter((r) => r.on && hasLetter(r.first.trim()));
   const set = (i: number, patch: Partial<Row>) => setRows((rs) => rs && rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   const run = async () => {
