@@ -24,12 +24,12 @@ const setTrial = (daysAgo, coupon) => q(`update coaching_businesses set trial_st
         expect(await c.getByRole('navigation').count() > 0, 'no app nav at ' + h);
       }
     });
-    await step('settings: 79 ₪ struck through, "free", no countdown, no coupon field', async () => {
+    await step('settings: "free" and NO list price (user 2026-12-09), no countdown, no coupon field', async () => {
       await open('studio/coach/settings');
       const card = c.getByRole('region', { name: 'המנוי שלי' });
       const t = await card.innerText();
-      expect(t.includes('₪79') && t.includes('חינם') && t.includes('בלי כרטיס אשראי'), 'card: ' + t);
-      expect(await card.locator('s').count() === 1, 'price not struck through');
+      expect(!t.includes('79') && t.includes('חינם') && t.includes('בלי כרטיס אשראי'), 'card: ' + t);
+      expect(await card.locator('s').count() === 0, 'no struck-through price');
       expect(!/ימים|התנסות|קופון|פיילוט/.test(t), 'trial/coupon wording: ' + t);
       expect(await card.getByLabel('קוד קופון').count() === 0, 'coupon field shown');
       if (shots) await card.screenshot({ path: `${shots}/plan-free.png` });
