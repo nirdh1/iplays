@@ -321,10 +321,10 @@ function Users({ m }: { m: GrowthMetrics }) {
   if (!m.recent_users.length) return <Card><EmptyState icon="user" title="עוד אין כניסות" text="כשמשתמשים יתחברו הם יופיעו כאן." /></Card>;
   return (
     <section className="ip-stack ip-stack--tight">
-      <p className="ip-muted">40 המשתמשים האחרונים שנכנסו או פתחו את האפליקציה.</p>
+      <p className="ip-muted">40 המשתמשים האחרונים שנכנסו או פתחו את האפליקציה. לחיצה על משתמש פותחת את הכרטיס שלו.</p>
       <Card padded={false}>
         {m.recent_users.map((u) => (
-          <div key={u.id} className="ip-gm-row">
+          <a key={u.id} className="ip-gm-row" href={`#studio/admin/user/${u.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
             <span className="ip-gm-row-text">
               <strong>{u.name || u.email || 'ללא שם'}</strong>
               <span className="ip-muted">
@@ -338,7 +338,7 @@ function Users({ m }: { m: GrowthMetrics }) {
                 {u.kids > 0 && <Tag tone="lime">{u.kids === 1 ? 'ילד 1' : `${u.kids} ילדים`}</Tag>}
               </span>
             </span>
-          </div>
+          </a>
         ))}
       </Card>
     </section>
