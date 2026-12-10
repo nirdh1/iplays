@@ -1,0 +1,4 @@
+{
+  "//": "Live updates: the lowest store-app version (CFBundleShortVersionString / versionName) that can run today's web code. Raise it when a change needs a new native build (new plugin, permission, push setup); older store apps then keep their current screens until the user updates from the store.",
+  "minNative": "1.0"
+}
