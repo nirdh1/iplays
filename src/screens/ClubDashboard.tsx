@@ -20,6 +20,7 @@ import {
   type GameUpdate,
   type Match,
 } from '../lib/matchApi';
+import { FEDERATION } from '../lib/features';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
 const fmtWhen = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
@@ -107,7 +108,7 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
                   {teamName(m.team_id)} נגד {m.opponent}
                 </span>
                 <span className="ip-list-row-sub">
-                  {[`${fmtDate(m.starts_at)} ${matchTimeLabel(m)}`, m.home ? 'בית' : 'חוץ', m.source === 'ifa' ? 'ליגה · התאחדות' : competitionLabel[m.competition], matchVenueLabel(m)]
+                  {[`${fmtDate(m.starts_at)} ${matchTimeLabel(m)}`, m.home ? 'בית' : 'חוץ', m.source === 'ifa' ? 'ליגה' : competitionLabel[m.competition], matchVenueLabel(m)]
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
@@ -142,7 +143,7 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
         </Card>
       )}
 
-      {history && history.length > 0 && (
+      {FEDERATION && history && history.length > 0 && (
         <>
           <SectionHeader title="עדכוני משחקים מההתאחדות" icon="bell" />
           <Card padded={false}>

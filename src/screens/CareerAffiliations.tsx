@@ -273,7 +273,7 @@ function LeaveSheet({
               <strong>{self ? `אתה בטוח שאתה רוצה לעזוב את ${team.team_name}?` : `בטוחים ש${career.player.first_name} עוזב/ת את ${team.team_name}?`}</strong>
             </p>
             <p className="ip-footnote">
-              שום מידע לא נמחק: הפרופיל, הסטטיסטיקות, הנוכחות, המשחקים וההיסטוריה בקבוצה נשמרים, וממשיכים איתם לקבוצה הבאה. הצוות של הקבוצה יקבל הודעה, והרישום בהתאחדות לא משתנה.
+              שום מידע לא נמחק: הפרופיל, הסטטיסטיקות, הנוכחות, המשחקים וההיסטוריה בקבוצה נשמרים, וממשיכים איתם לקבוצה הבאה. הצוות של הקבוצה יקבל הודעה.
             </p>
             <Err error={error} />
             <Button type="submit" variant="primary" block disabled={busy}>
@@ -292,7 +292,7 @@ function LeaveSheet({
               <input className="ip-input" type="date" dir="ltr" value={date} onChange={(e) => setDate(e.target.value)} required />
             </Field>
             <p className="ip-footnote">
-              ההיסטוריה של {career.player.first_name} בקבוצה נשמרת, והצוות שלה יקבל הודעה. הרישום בהתאחדות לא משתנה. אם הקבוצה החדשה נמצאת ב-iPlays, אפשר להצטרף אליה אחר כך דרך החיפוש.
+              ההיסטוריה של {career.player.first_name} בקבוצה נשמרת, והצוות שלה יקבל הודעה. אם הקבוצה החדשה נמצאת ב-iPlays, אפשר להצטרף אליה אחר כך דרך החיפוש.
             </p>
             <Button type="submit" variant="primary" block>
               המשך

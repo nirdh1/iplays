@@ -262,7 +262,7 @@ export function LiveMatch({
         />
         {match.score_for != null && match.score_against != null && match.source === 'ifa' && (
           <p className="ip-muted ip-center">
-            תוצאה רשמית (התאחדות):{' '}
+            תוצאה רשמית:{' '}
             <bdi dir="ltr">
               {match.home ? match.score_for : match.score_against} : {match.home ? match.score_against : match.score_for}
             </bdi>

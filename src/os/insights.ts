@@ -168,7 +168,7 @@ export function allInsights(dash: Dash, results: TeamResult[], trends: Trends | 
     out.push({
       key: insightKey('results_down', r.team_id), kind: 'results_down', teamId: r.team_id, level: 'warn',
       title: `${r.name} במגמת ירידה במשחקים`,
-      what: `ב־${r.form.length} המשחקים האחרונים ${recent!.toFixed(1)} נקודות למשחק, לעומת ${season!.toFixed(1)} בעונה כולה (טבלת ההתאחדות).${falling.length > 1 ? ` עוד ${falling.length - 1} קבוצות באותו מצב.` : ''}`,
+      what: `ב־${r.form.length} המשחקים האחרונים ${recent!.toFixed(1)} נקודות למשחק, לעומת ${season!.toFixed(1)} בעונה כולה (טבלת הליגה).${falling.length > 1 ? ` עוד ${falling.length - 1} קבוצות באותו מצב.` : ''}`,
       why: 'ירידה בתוצאות אחרי פתיחה טובה מצביעה לרוב על עומס, פציעות או תוכנית אימון שלא מתאימה לשלב העונה.',
       todo: 'לצפות באימון, לעבור עם המאמן על תוכנית השבועות הקרובים ועל נושאי האימון.',
       cta: 'למאזנים', href: '#os/dashboard',

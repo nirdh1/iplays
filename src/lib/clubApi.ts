@@ -132,7 +132,7 @@ export async function setClubStatus(clubId: string, status: 'verified' | 'suspen
   if (error) throw error;
 }
 /** The approval notice shown wherever a club is opened. */
-export const CLUB_APPROVAL_NOTE = 'רישום מועדון שרשום בהתאחדות (מעל 10 קבוצות) או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.';
+export const CLUB_APPROVAL_NOTE = 'רישום מועדון או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.';
 
 export async function requestVerification(clubId: string, message: string) {
   const { error } = await db().rpc('request_club_verification', { p_club: clubId, p_message: message });

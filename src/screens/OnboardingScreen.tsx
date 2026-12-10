@@ -426,7 +426,7 @@ function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick:
   const opts: { id: StudioRole; title: string; sub: string }[] = [
     { id: 'coach', title: 'מאמן/ת או עסק אימונים', sub: 'האימונים והקבוצות שלך, גם אם יש לך 5 קבוצות ויותר: הרשמה, נוכחות, תשלומים והתקדמות' },
     { id: 'family', title: 'הורה או שחקן/ית', sub: 'הלוח, ההרשמה לאימונים, ההודעות מהמאמן וכרטיס השחקן. הורה מנהל את הילדים, ושחקן רואה את הכרטיס שלו' },
-    { id: 'club', title: 'מועדון רשום בהתאחדות או אקדמיה פרטית', sub: 'ארגון עם כמה קבוצות, צוות מאמנים ובעלי תפקידים (גם בית ספר לכדורגל). נפתח אחרי אישור של iPlays. מאמן שמנהל כמה קבוצות בעצמו בוחר "מאמן"' },
+    { id: 'club', title: 'מועדון ספורט או אקדמיה פרטית', sub: 'ארגון עם כמה קבוצות, צוות מאמנים ובעלי תפקידים (גם בית ספר לכדורגל). נפתח אחרי אישור של iPlays. מאמן שמנהל כמה קבוצות בעצמו בוחר "מאמן"' },
   ];
   return (
     <fieldset className="ip-kind-picker" role="radiogroup" aria-label="איך אתם משתמשים ב-iPlays">
@@ -441,7 +441,7 @@ function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick:
           </span>
         </label>
       ))}
-      {value === 'club' && <p className="ip-notice" role="note">רישום מועדון שרשום בהתאחדות (מעל 10 קבוצות) או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.</p>}
+      {value === 'club' && <p className="ip-notice" role="note">רישום מועדון או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.</p>}
     </fieldset>
   );
 }

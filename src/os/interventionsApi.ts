@@ -85,7 +85,7 @@ export const OUTCOME_HE: Record<Outcome, string> = {
 export const METRIC_HE: Record<Metric, { label: string; unit: string; higherIsBetter: boolean }> = {
   marked_pct: { label: 'אימונים עם סימון נוכחות (14 ימים)', unit: '%', higherIsBetter: true },
   attendance_pct: { label: 'נוכחות מסימוני צוות (14 ימים)', unit: '%', higherIsBetter: true },
-  form_ppg: { label: 'נקודות למשחק ב־5 האחרונים (טבלת ההתאחדות)', unit: '', higherIsBetter: true },
+  form_ppg: { label: 'נקודות למשחק ב־5 האחרונים (טבלת הליגה)', unit: '', higherIsBetter: true },
   report_pct: { label: 'אימונים עם דוח (14 ימים)', unit: '%', higherIsBetter: true },
   plan_pct: { label: 'אימונים עם מערך (14 ימים אחורה ו־7 קדימה)', unit: '%', higherIsBetter: true },
   drills_adopted: { label: 'מהתרגילים שהוצעו, כמה שולבו באימונים (30 ימים)', unit: '', higherIsBetter: true },

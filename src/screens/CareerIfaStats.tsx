@@ -28,10 +28,11 @@ import {
   type StatValues,
 } from '../lib/ifaStats';
 import { ACCEPT, ScheduleReadError } from '../lib/scheduleImport';
+import { FEDERATION } from '../lib/features';
 
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
 
-export function IfaStatsSection({ playerId, name, teamName }: { playerId: string; name: string; teamName?: string }) {
+function IfaStatsSectionImpl({ playerId, name, teamName }: { playerId: string; name: string; teamName?: string }) {
   const [links, setLinks] = useState<IfaLinks | null>(null);
   const [rows, setRows] = useState<IfaStatsRow[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -280,4 +281,10 @@ function LoadSheet({
       </div>
     </BottomSheet>
   );
+}
+
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function IfaStatsSection(props: Parameters<typeof IfaStatsSectionImpl>[0]) {
+  return FEDERATION ? <IfaStatsSectionImpl {...props} /> : null;
 }
