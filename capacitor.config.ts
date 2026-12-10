@@ -26,6 +26,16 @@ const config: CapacitorConfig = {
       backgroundColor: '#070b18',
       showSpinner: false,
     },
+    // Live updates, self-hosted and manual (src/lib/liveUpdate.ts, scripts/build-live-bundle.mjs).
+    // Nothing is sent to Capgo's servers: no auto-update server, no statistics.
+    CapacitorUpdater: {
+      autoUpdate: false,
+      statsUrl: '',
+      appReadyTimeout: 15000,
+      resetWhenUpdate: true,
+      autoDeletePrevious: true,
+      autoDeleteFailed: true,
+    },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },

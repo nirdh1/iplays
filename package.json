@@ -6,7 +6,7 @@
   "description": "iplays — Hebrew RTL youth sports platform for parents",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-live-bundle.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "build:native": "tsc -b && vite build && cap sync",
@@ -20,6 +20,7 @@
     "@capacitor/push-notifications": "^9.0.2",
     "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-updater": "^9.1.0",
     "@supabase/supabase-js": "^2.118.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/heb": "^1.0.0",
@@ -35,6 +36,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "fflate": "^0.8.4",
     "typescript": "~5.9.2",
     "vite": "^7.1.0"
   }

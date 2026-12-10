@@ -3,6 +3,7 @@ import { App } from '@capacitor/app';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { initNativePush } from './nativePush';
+import { initLiveUpdates } from './liveUpdate';
 
 export async function initNativeApp() {
   document.documentElement.classList.add('ip-native');
@@ -14,4 +15,6 @@ export async function initNativeApp() {
   });
   await initNativePush().catch(() => undefined);
   await SplashScreen.hide().catch(() => undefined);
+  // after the first screen is up: confirms this bundle works, then looks for newer screens
+  window.setTimeout(() => void initLiveUpdates().catch(() => undefined), 1500);
 }
