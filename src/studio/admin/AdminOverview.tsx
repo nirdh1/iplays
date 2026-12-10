@@ -4,7 +4,7 @@ import { money } from '../data';
 import { supabase } from '../../lib/supabase';
 import { isPlatformAdmin } from '../../lib/ifaApi';
 import { WorkspaceMenu } from '../StudioApp';
-import { UserCard, UserSearch } from './AdminUsers';
+import { UserCard, UserSearch, WithReason } from './AdminUsers';
 import { venueText } from '../venue';
 import { AdminDeletions } from './AdminDeletions';
 
@@ -129,9 +129,9 @@ export function Overview({ d }: { d: AdminOverviewData }) {
       <div>
         <section className="st-hero vio" style={{ display: 'grid', gap: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-            <Big label="מאמנים רשומים" value={n(d.coaches.total)} add={d.coaches.new_period} />
+            <Big label="מאמנים רשומים" value={n(d.coaches.total)} add={d.coaches.new_period} href="#studio/admin/coaches" />
             <Big label="שחקנים אצל מאמנים" value={n(d.players.trainees)} add={d.players.new_period} />
-            <Big label="משתמשים" value={n(d.users.total)} add={d.users.new_period} />
+            <Big label="משתמשים" value={n(d.users.total)} add={d.users.new_period} href="#studio/admin/users" />
           </div>
           <span className="st-k" style={{ color: '#e6deff' }}>המספר הקטן: חדשים ב-{p} האחרונים</span>
         </section>
@@ -270,14 +270,16 @@ function agoText(s: string) {
   return days === 1 ? 'אתמול' : `לפני ${days} ימים`;
 }
 
-function Big({ label, value, add }: { label: string; value: string; add: number }) {
-  return (
-    <div style={{ display: 'grid', gap: 2, minWidth: 0 }}>
+function Big({ label, value, add, href }: { label: string; value: string; add: number; href?: string }) {
+  const style = { display: 'grid', gap: 2, minWidth: 0, color: 'inherit', textDecoration: 'none' } as const;
+  const body = (
+    <>
       <b className="st-num" style={{ fontSize: 36, lineHeight: 1 }}><bdi dir="ltr">{value}</bdi></b>
       <small style={{ color: '#e6deff' }}>{label}</small>
       {add > 0 && <span className="st-tag sky" style={{ justifySelf: 'start' }}><bdi dir="ltr">+{n(add)}</bdi></span>}
-    </div>
+    </>
   );
+  return href ? <a href={href} style={style} aria-label={`${label}: ${value}`}>{body}</a> : <div style={style}>{body}</div>;
 }
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -322,6 +324,7 @@ function Bars({ label, values, color }: { label: string; values: number[]; color
 type BusinessCard = {
   business_id: string; business: string; sport: string; phone: string; bio: string; default_price: number | null; default_venue: string;
   default_minutes: number; created_at: string; owner: string; email: string | null; last_seen: string | null;
+  closed_at?: string | null; closed_reason?: string | null;
   stats: { trainees: number; ended: number; held_30d: number; upcoming_7d: number; cancelled_30d: number; present_30d: number; marked_30d: number };
   trainees: { player_id: string; name: string; birth_year: number | null; joined_at: string; has_family: boolean; has_own_account: boolean }[];
   sessions: { id: string; title: string; starts_at: string; venue: string; capacity: number; status: string; booked: number }[];
@@ -331,6 +334,7 @@ type BusinessCard = {
 export function CoachCard({ id }: { id: string }) {
   const [c, setC] = useState<BusinessCard | null | undefined>(undefined);
   const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     if (!supabase) return;
     let live = true;
@@ -342,7 +346,7 @@ export function CoachCard({ id }: { id: string }) {
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, version]);
   if (error) return <ErrorLine text={error} />;
   if (c === undefined) return <Loading />;
   if (c === null) return <Empty>העסק הזה לא נמצא.</Empty>;
@@ -354,6 +358,7 @@ export function CoachCard({ id }: { id: string }) {
         <a href="#studio/admin/coaches" className="st-k" style={{ fontWeight: 700 }}>חזרה לכל המאמנים</a>
         <section className="st-hero vio" style={{ display: 'grid', gap: 6 }}>
           <b style={{ fontSize: 24 }}>{c.business}</b>
+          {c.closed_at && <span className="st-tag amber" style={{ justifySelf: 'start' }}>העסק סגור מ-{dateText(c.closed_at)}{c.closed_reason ? ` · ${c.closed_reason}` : ''}</span>}
           <span style={{ color: '#e6deff', overflowWrap: 'anywhere' }}>{[c.owner, c.email, c.phone].filter(Boolean).join(' · ')}</span>
           <span className="st-k" style={{ color: '#e6deff' }}>נרשם {dateText(c.created_at)} · נראה לאחרונה {c.last_seen ? agoText(c.last_seen) : 'אף פעם'}</span>
           {c.bio && <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{c.bio}</p>}
@@ -367,6 +372,7 @@ export function CoachCard({ id }: { id: string }) {
           <Kpi label="נוכחות" value={rate != null ? `${rate}%` : '–'} sub={`${n(c.stats.upcoming_7d)} אימונים השבוע`} />
         </div>
         <span className="st-k">כספי העסק לא מוצגים כאן. ספר ההכנסות של כל מאמן נשאר פרטי שלו.</span>
+        <AdminBusinessTools card={c} onChanged={() => setVersion((v) => v + 1)} />
       </div>
       <div>
         <section className="st-card">
@@ -396,5 +402,55 @@ export function CoachCard({ id }: { id: string }) {
         </section>
       </div>
     </div>
+  );
+}
+
+/** Super Admin: edit the coach's card (logged, undo in the user's log) and close / reopen the business. */
+function AdminBusinessTools({ card, onChanged }: { card: BusinessCard; onChanged: () => void }) {
+  const [edit, setEdit] = useState(false);
+  const [f, setF] = useState({ name: card.business, phone: card.phone ?? '', sport: card.sport, bio: card.bio ?? '' });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+  const call = async (fn: string, args: Record<string, unknown>, done: string) => {
+    if (!supabase) return;
+    setBusy(true); setError(''); setMsg('');
+    const { error: e } = await supabase.rpc(fn, args);
+    setBusy(false);
+    if (e) { setError(e.code === 'PGRST202' || e.code === '42883' ? 'קובץ ה-SQL של עריכת וסגירת עסקים עוד לא הורץ ב-Supabase.' : 'הפעולה נכשלה'); return; }
+    setMsg(done); setEdit(false); onChanged();
+  };
+  return (
+    <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label="ניהול העסק">
+      <h2 style={{ margin: 0 }}>ניהול העסק</h2>
+      {!edit ? (
+        <button type="button" className="st-btn line" style={{ justifySelf: 'start' }} onClick={() => { setF({ name: card.business, phone: card.phone ?? '', sport: card.sport, bio: card.bio ?? '' }); setEdit(true); }}>עריכת פרטי העסק</button>
+      ) : (
+        <form className="st-form" onSubmit={(e) => { e.preventDefault(); void call('studio_admin_update_business', { p_business: card.business_id, p_name: f.name, p_phone: f.phone, p_sport: f.sport, p_bio: f.bio }, 'נשמר. אפשר לבטל ביומן של המאמן.'); }}>
+          <label>שם העסק<input value={f.name} maxLength={120} required onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+          <label>טלפון<input value={f.phone} maxLength={30} inputMode="tel" onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+          <label>ענף
+            <select value={f.sport} onChange={(e) => setF({ ...f, sport: e.target.value })}>
+              <option value="football">כדורגל</option>
+              <option value="basketball">כדורסל</option>
+            </select>
+          </label>
+          <label>תיאור<textarea value={f.bio} maxLength={1000} rows={3} onChange={(e) => setF({ ...f, bio: e.target.value })} /></label>
+          <div className="st-actions">
+            <button className="st-btn" disabled={busy || !f.name.trim()}>{busy ? 'שומר…' : 'שמירה'}</button>
+            <button type="button" className="st-btn plain" onClick={() => setEdit(false)}>ביטול</button>
+          </div>
+        </form>
+      )}
+      {card.closed_at ? (
+        <button type="button" className="st-btn" style={{ justifySelf: 'start' }} disabled={busy}
+          onClick={() => void call('studio_admin_reopen_business', { p_business: card.business_id }, 'העסק נפתח מחדש.')}>פתיחת העסק מחדש</button>
+      ) : (
+        <WithReason label="סגירת העסק" warn="המאמן לא ייכנס לסביבת המאמן והדף הציבורי יוסתר. שום נתון לא נמחק, ואפשר לפתוח מחדש."
+          onConfirm={(reason) => call('studio_admin_close_business', { p_business: card.business_id, p_reason: reason }, 'העסק נסגר. הנתונים נשמרו.')} />
+      )}
+      {msg && <span className="st-tag sky" style={{ justifySelf: 'start' }}>{msg}</span>}
+      <ErrorLine text={error} />
+    </section>
   );
 }

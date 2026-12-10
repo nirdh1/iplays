@@ -52,7 +52,7 @@ const linked = (first) => q(`select p.first_name, p.last_name, p.birth_year, d.c
   await step('WhatsApp chat export as a parents list: senders become contacts, the coach types the child', async () => {
     const d = await open();
     await d.getByLabel('קובץ רשימה').setInputFiles(fx('whatsapp.txt')); await c.waitForTimeout(500);
-    expect((await d.innerText()).includes('3 ברשימה'), 'senders: ' + (await d.innerText()).slice(0, 200));
+    expect((await d.innerText()).includes('5 ברשימה') && !(await d.innerText()).includes('~'), 'senders (no ~ / emoji-only, phone row kept): ' + (await d.innerText()).slice(0, 200));
     await d.getByRole('radio', { name: 'רשימת הורים' }).click();
     expect((await d.innerText()).includes('0 יתווספו'), 'children names should be empty');
     const kids = d.getByLabel('שם פרטי של השחקן');

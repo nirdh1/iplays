@@ -203,6 +203,27 @@ run supabase/migrations/20261208150000_club_request_notify.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_request_notify.sql
 run supabase/rollback/20261208150000_club_request_notify.down.sql
 run supabase/migrations/20261208150000_club_request_notify.sql
+# parents join a team without approval
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_join_no_approval.sql
+run supabase/rollback/20261209100000_parent_join_no_approval.down.sql
+run supabase/migrations/20261209100000_parent_join_no_approval.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_join_no_approval.sql
+# a club iPlays has not approved is not team staff
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_unverified_club_not_team_staff.sql
+run supabase/rollback/20261209110000_unverified_club_not_team_staff.down.sql
+run supabase/migrations/20261209110000_unverified_club_not_team_staff.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_unverified_club_not_team_staff.sql
+# Super Admin edits / closes a coach business (apply again: the admin-users round trip above restores studio_admin_user)
+run supabase/migrations/20261209120000_admin_business_edit_close.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_business_edit_close.sql
+run supabase/rollback/20261209120000_admin_business_edit_close.down.sql
+run supabase/migrations/20261209120000_admin_business_edit_close.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_business_edit_close.sql
+# coach is notified when a trainee joins through his link
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_new_trainee_notify.sql
+run supabase/rollback/20261209130000_coach_new_trainee_notify.down.sql
+run supabase/migrations/20261209130000_coach_new_trainee_notify.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_new_trainee_notify.sql
 # store apps: native push tokens + account deletion
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_app_store_readiness.sql
 run supabase/rollback/20261208200000_app_store_readiness.down.sql

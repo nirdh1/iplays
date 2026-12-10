@@ -10,7 +10,6 @@ import {
   addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, updateBusiness,
   type Availability, type Business,
 } from '../data';
-import { isNativeApp } from '../../lib/native';
 
 const minutes = [30, 45, 60, 75, 90, 120];
 
@@ -152,7 +151,7 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
   );
 }
 
-/** The coach's iPlays plan: the free trial (or a full coupon), the monthly price after it, and a place for a coupon. Nothing is charged. */
+/** The coach's iPlays plan (user 2026-12-09: during the free launch no list price is shown to coaches): the free trial (or a full coupon), the monthly price after it, and a place for a coupon. Nothing is charged. */
 function PlanCard({ business }: { business: Business }) {
   const [plan, setPlan] = useState<MyPlan | null | undefined>(undefined);
   useEffect(() => { myPlan(business.id).then(setPlan).catch(() => setPlan(null)); }, [business.id]);
@@ -161,11 +160,9 @@ function PlanCard({ business }: { business: Business }) {
     <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
         <h2 style={{ margin: 0, flex: 1 }}>המנוי שלי ב-iPlays</h2>
-        {/* store app: no price for iPlays itself (App Store / Play billing rules, docs/app-stores/GUIDE.md §IAP) */}
-        {!isNativeApp() && <s className="st-mut"><bdi dir="ltr">{money(plan.monthly_price)}</bdi></s>}
         <b className="st-num" style={{ fontSize: 24 }}>חינם</b>
       </div>
-      <span className="st-mut">הכול פתוח, בלי הגבלה ובלי כרטיס אשראי.</span>
+      <span className="st-mut">הכול פתוח, בלי הגבלה, בלי תשלום ובלי כרטיס אשראי.</span>
     </section>
   );
   return (

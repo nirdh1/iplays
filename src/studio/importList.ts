@@ -6,7 +6,13 @@
 export type ImportRow = { first: string; last: string; year: number | null; phone: string; contact: string };
 
 const MAX_ROWS = 200;
-const clean = (s: unknown) => String(s ?? '').replace(/[‎‏‪-‮⁦-⁩]/g, '').replace(/\s+/g, ' ').trim();
+// WhatsApp writes numbers with non-breaking hyphens (+972 54‑123‑4567) and members who are not in the phone's
+// contacts as "~ Name"; both became junk names ("~", "+972") in a real import (user 2026-12-09).
+const clean = (s: unknown) => String(s ?? '').replace(/[‎‏‪-‮⁦-⁩]/g, '').replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim();
+/** A display name from a chat: without WhatsApp's leading "~" and stray symbols. */
+const cleanWho = (s: string) => clean(s).replace(/^[~\s.\-_*•·]+/, '').trim();
+/** A first name must hold at least one letter (not "~", "+972" or a stray number). */
+export const hasLetter = (s: string) => /\p{L}/u.test(s);
 
 /** Israeli numbers as 05X-XXXXXXX; other numbers as typed (digits and a leading +). */
 export function normalizePhone(raw: string): string {
@@ -145,11 +151,11 @@ export function parseWhatsApp(text: string): ImportRow[] {
   for (const raw of text.split(/\r?\n/)) {
     const m = clean(raw).match(waLine);
     if (!m) continue;
-    const who = clean(m[1]);
+    const who = cleanWho(m[1]);
     if (!who || seen.has(who)) continue;
     seen.add(who);
     if (looksLikePhone(who)) out.push({ first: '', last: '', year: null, phone: normalizePhone(who), contact: '' });
-    else out.push({ ...splitName(who), year: null, phone: '', contact: '' });
+    else if (hasLetter(who)) out.push({ ...splitName(who), year: null, phone: '', contact: '' });
   }
   return dedupe(out);
 }

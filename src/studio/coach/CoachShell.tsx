@@ -74,6 +74,21 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     return <Flow><Loading /></Flow>;
   }
   if (!business) return <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} />;
+  if (business.closed_at) return (
+    <>
+      <Flow>
+        <section className="st-card" style={{ display: 'grid', gap: 10, maxWidth: 520, margin: '40px auto' }} role="alert">
+          <b style={{ fontSize: 20 }}>העסק "{business.name}" סגור</b>
+          <span className="st-mut">צוות iPlays סגר את העסק. כל הנתונים נשמרו: המתאמנים, האימונים וההיסטוריה. כדי לפתוח אותו מחדש פנו אלינו דרך "צור קשר" בתפריט.</span>
+          <div className="st-actions">
+            <a className="st-btn" href="#studio/feedback">צור קשר</a>
+            <button type="button" className="st-btn plain" onClick={() => setMenu(true)}>תפריט</button>
+          </div>
+        </section>
+      </Flow>
+      {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
+    </>
+  );
   if (plan === undefined) return <Flow><Loading /></Flow>;
   if (planLocked(plan)) return (
     <>

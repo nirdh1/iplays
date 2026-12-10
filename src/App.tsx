@@ -404,8 +404,10 @@ function MainApp({ joinError }: { joinError: string | null }) {
   const coachTeam = route === 'coach' && signedIn ? auth.teams.find((t) => t.id === param) : undefined;
   const back = (fallback: Route) => (history.length > 1 ? history.back() : go(fallback));
 
+  // every screen wears the Pro Night skin like the studio (user 2026-12-09: "the screen must be the same colour")
+  const proSkin = STUDIO_OPEN;
   return (
-    <div className="ip-app">
+    <div className={proSkin ? 'ip-app st-skin' : 'ip-app'}>
       <AppHeader
         parentName={parentName}
         unread={demoMode ? parent.unread : unread}
