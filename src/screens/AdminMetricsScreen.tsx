@@ -178,7 +178,7 @@ function Overview({ m }: { m: GrowthMetrics }) {
       <Card>
         <SectionHeader title="שחקנים: ייבוא מול שימוש אמיתי" icon="team" />
         <div className="ip-stats ip-stats--compact">
-          <StatTile value={n(t.players_imported)} label="יובאו מההתאחדות" />
+          <StatTile value={n(t.players_imported)} label="שחקנים מיובאים" />
           <StatTile value={n(t.players_imported_linked)} label="מהם קושרו להורה" accent />
           <StatTile value={n(t.players_added_in_app)} label="נוספו באפליקציה" />
           <StatTile value={n(t.self_players)} label="שחקנים שתבעו פרופיל" />
@@ -439,7 +439,7 @@ function Multi({ rows }: { rows: MultiChildUser[] | null }) {
                       </span>
                       <span className="ip-gm-tags">
                         <Tag tone={k.relation === 'parent' ? 'lime' : 'neutral'}>{k.kinship || relationLabel[k.relation]}</Tag>
-                        {k.imported && <Tag tone="navy">התאחדות</Tag>}
+                        {k.imported && <Tag tone="navy">מיובא</Tag>}
                       </span>
                     </li>
                   ))}

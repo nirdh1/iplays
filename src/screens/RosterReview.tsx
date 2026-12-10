@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon';
 import { Button, Card, SectionHeader } from '../components/ui';
 import { friendlyError } from '../lib/api';
 import { decideRosterChanges, myRosterReviewCounts, teamRosterReview, type RosterReviewRow } from '../lib/ifaApi';
+import { FEDERATION } from '../lib/features';
 
 const KIND_LABEL: Record<RosterReviewRow['kind'], string> = {
   added: 'שחקן חדש בסגל ההתאחדות',
@@ -35,7 +36,7 @@ function rowHint(r: RosterReviewRow): string {
 }
 
 /** Home screen: one line per team with differences waiting. */
-export function RosterReviewHomeCard() {
+function RosterReviewHomeCardImpl() {
   const [rows, setRows] = useState<{ team_id: string; team_name: string; pending: number }[]>([]);
   useEffect(() => {
     void myRosterReviewCounts().then(setRows);
@@ -67,7 +68,7 @@ export function RosterReviewHomeCard() {
 }
 
 /** Team screen (staff): the differences, each with accept / keep, plus bulk. */
-export function RosterReviewSection({ teamId, onChanged }: { teamId: string; onChanged: () => void }) {
+function RosterReviewSectionImpl({ teamId, onChanged }: { teamId: string; onChanged: () => void }) {
   const [rows, setRows] = useState<RosterReviewRow[]>([]);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -152,4 +153,15 @@ export function RosterReviewSection({ teamId, onChanged }: { teamId: string; onC
       </Card>
     </section>
   );
+}
+
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function RosterReviewHomeCard() {
+  return FEDERATION ? <RosterReviewHomeCardImpl /> : null;
+}
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function RosterReviewSection(props: Parameters<typeof RosterReviewSectionImpl>[0]) {
+  return FEDERATION ? <RosterReviewSectionImpl {...props} /> : null;
 }

@@ -20,6 +20,7 @@ import {
   type MatchConflict,
   type MatchOverride,
 } from '../lib/matchApi';
+import { FEDERATION } from '../lib/features';
 
 const CONFLICT_TEXT = 'שים לב, נמצאה סתירה בין הנתונים שהגדרת לבין נתוני ההתאחדות לכדורגל.';
 
@@ -108,7 +109,7 @@ export function IfaMatchOverrides({
 
   return (
     <div className="ip-stack ip-stack--tight">
-      {conflicts.map((o) => (
+      {FEDERATION && conflicts.map((o) => (
         <div key={o.field} className="ip-card ip-card--padded ip-conflict" role="alert">
           <p>
             <Icon name="bell" size={16} /> {CONFLICT_TEXT}
@@ -135,7 +136,7 @@ export function IfaMatchOverrides({
         </div>
       ))}
 
-      {quiet.length > 0 && (
+      {FEDERATION && quiet.length > 0 && (
         <ul className="ip-override-list">
           {quiet.map((o) => (
             <li key={o.field}>
@@ -153,7 +154,9 @@ export function IfaMatchOverrides({
       {!editing ? (
         <>
           <p className="ip-muted">
-            {limited
+            {!FEDERATION
+              ? (limited ? 'משחק ליגה. אפשר לעדכן מועד ומגרש; השינוי נשלח כהתראה לכל הקבוצה.' : 'משחק ליגה. אפשר לעדכן כאן מועד, מגרש ותוצאה.')
+              : limited
               ? 'משחק ליגה של ההתאחדות. אפשר לעדכן מועד ומגרש; השינוי נשלח כהתראה לכל הקבוצה.'
               : 'מועד, מגרש ותוצאה מתעדכנים מאתר ההתאחדות. שינוי שתעשה כאן גובר על ההתאחדות בשדה ששינית בלבד.'}
           </p>
@@ -197,7 +200,7 @@ export function IfaMatchOverrides({
 }
 
 /** Home screen: IFA conflicts waiting in teams I manage. */
-export function MatchConflictsHomeCard() {
+function MatchConflictsHomeCardImpl() {
   const [rows, setRows] = useState<MatchConflict[]>([]);
   useEffect(() => {
     void myMatchConflicts().then(setRows);
@@ -222,4 +225,10 @@ export function MatchConflictsHomeCard() {
       <Icon name="chevron" size={18} className="ip-muted" />
     </button>
   );
+}
+
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function MatchConflictsHomeCard() {
+  return FEDERATION ? <MatchConflictsHomeCardImpl /> : null;
 }

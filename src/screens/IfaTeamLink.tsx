@@ -6,8 +6,9 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { teamIfaLink } from '../lib/ifaApi';
+import { FEDERATION } from '../lib/features';
 
-export function IfaTeamLink({ teamId }: { teamId: string }) {
+function IfaTeamLinkImpl({ teamId }: { teamId: string }) {
   const [href, setHref] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -23,4 +24,10 @@ export function IfaTeamLink({ teamId }: { teamId: string }) {
       <Icon name="arrow" size={16} />
     </a>
   );
+}
+
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function IfaTeamLink(props: Parameters<typeof IfaTeamLinkImpl>[0]) {
+  return FEDERATION ? <IfaTeamLinkImpl {...props} /> : null;
 }

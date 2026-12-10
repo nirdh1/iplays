@@ -581,7 +581,7 @@ function Agenda({ teams }: { teams: MyTeam[] }) {
           </p>
         </Card>
       )}
-      {!shown.length && <EmptyState icon="calendar" title="היומן ריק" text="אימונים ומשחקים של הקבוצות שלך יופיעו כאן, כולל משחקי הליגה מההתאחדות ואימונים אישיים." />}
+      {!shown.length && <EmptyState icon="calendar" title="היומן ריק" text="אימונים ומשחקים של הקבוצות שלך יופיעו כאן, כולל משחקי ליגה ואימונים אישיים." />}
       {[...days.entries()].map(([day, list]) => (
         <section key={day}>
           <SectionHeader title={day} />

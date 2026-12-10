@@ -227,7 +227,7 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
         {isClubOnly(profile?.account_types) && (
           <div className="st-card" role="note" style={{ display: 'grid', gap: 8 }}>
             <b>נרשמת כמועדון או אקדמיה</b>
-            <span className="st-mut">כאן פותחים עסק של מאמן. מועדון רשום בהתאחדות או אקדמיה נרשמים בהרשמת המועדונים.</span>
+            <span className="st-mut">כאן פותחים עסק של מאמן. מועדון או אקדמיה נרשמים בהרשמת המועדונים.</span>
             <a className="st-btn" href="#club">להרשמת המועדון</a>
           </div>
         )}

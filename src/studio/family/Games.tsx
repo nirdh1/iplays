@@ -121,7 +121,7 @@ function ImportGames({ teamId, teamName, onClose, onSaved }: { teamId: string; t
       {done && <span className="st-tag sky" role="status" style={{ justifySelf: 'start' }}><Icon name="check" size={14} /> {done}</span>}
       {!games && (
         <>
-          <span className="st-mut">צלמו מסך של לוח המשחקים (מאתר ההתאחדות, מהקבוצה או מהוואטסאפ), או בחרו PDF, אקסל או CSV. הקובץ נקרא בטלפון, בחינם. לפני השמירה תראו כל משחק ותוכלו לתקן.</span>
+          <span className="st-mut">צלמו מסך של לוח המשחקים (מאתר הליגה, מהקבוצה או מהוואטסאפ), או בחרו PDF, אקסל או CSV. הקובץ נקרא בטלפון, בחינם. לפני השמירה תראו כל משחק ותוכלו לתקן.</span>
           <div className="st-actions">
             <button type="button" className="st-btn" disabled={!!busy} onClick={() => fileRef.current?.click()}>
               {busy === 'reading' ? (progress || 'קורא את הקובץ…') : done ? 'קובץ נוסף' : 'בחירת קובץ'}

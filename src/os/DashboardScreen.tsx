@@ -6,6 +6,7 @@ import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
 import { DecisionHub, QuickLinks, SetupGuide, TodayPitches } from './Cockpit';
 import { envLabel } from './env';
 import { allInsights, setupSteps, avg, delta, formPpg, heldWeeks, pctOf, topInsights, trend, type Dash, type TeamResult, type TeamRow, type Trends } from './insights';
+import { FEDERATION } from '../lib/features';
 
 interface DrillRow {
   team_id: string;
@@ -171,7 +172,7 @@ const FORM_HE: Record<string, string> = { W: 'נ', D: 'ת', L: 'ה' };
 const TREND_LABEL = { up: 'במגמת עלייה', down: 'במגמת ירידה', flat: 'יציב' };
 const TREND_MARK = { up: '↑', down: '↓', flat: '→' };
 function coachOf(r: TeamResult): string {
-  return r.app_coaches[0] || r.ifa_coach || 'ללא מאמן';
+  return r.app_coaches[0] || (FEDERATION && r.ifa_coach) || 'ללא מאמן';
 }
 const planPct = (w: TeamRow | undefined) => (w && w.held > 0 ? pctOf(w.held - w.held_no_plan, w.held) : null);
 function level(v: number | null, good = 80, ok = 60): 'good' | 'ok' | 'low' | 'none' {
@@ -440,7 +441,7 @@ function TeamCards({ results, work, trends, days }: { results: TeamResult[] | nu
         </div>
       )}
       <p className="os-muted os-small">
-        תוצאות רק ממה שההתאחדות פרסמה ונטען לאפליקציה{lastResult ? ` (עדכון אחרון ${new Date(lastResult).toLocaleDateString('he-IL')})` : ''}. מגמה: 5 המשחקים האחרונים מול כל העונה.
+        תוצאות רק ממה שנטען לאפליקציה{lastResult ? ` (עדכון אחרון ${new Date(lastResult).toLocaleDateString('he-IL')})` : ''}. מגמה: 5 המשחקים האחרונים מול כל העונה.
       </p>
     </section>
   );
@@ -452,7 +453,7 @@ function CoachBars({ rows, loading }: { rows: CoachRow[]; loading: boolean }) {
     return (
       <section className="os-card">
         <h2>השוואת מאמנים</h2>
-        <p className="os-muted">תופיע כשיהיו קבוצות משויכות עם מאמן (רשום באפליקציה או מאתר ההתאחדות).</p>
+        <p className="os-muted">תופיע כשיהיו קבוצות משויכות עם מאמן (רשום באפליקציה).</p>
       </section>
     );
   const metrics: { key: keyof CoachRow; label: string; max: number; fmt: (v: number) => string }[] = [
@@ -498,7 +499,7 @@ function CoachBars({ rows, loading }: { rows: CoachRow[]; loading: boolean }) {
         </div>
       </div>
       <p className="os-muted os-small">
-        ההשוואה מעלה שאלות, היא לא פוסקת מי מאמן טוב. בגילאים צעירים התוצאה תלויה גם בליגה ובסגל, ולכן היא מוצגת לצד מדדי העבודה. מאמן: הרשום באפליקציה, ואם אין, זה שבאתר ההתאחדות.
+        ההשוואה מעלה שאלות, היא לא פוסקת מי מאמן טוב. בגילאים צעירים התוצאה תלויה גם בליגה ובסגל, ולכן היא מוצגת לצד מדדי העבודה. מאמן: הרשום באפליקציה.
       </p>
     </section>
   );

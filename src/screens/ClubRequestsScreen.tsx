@@ -24,6 +24,7 @@ import {
   type IfaClubSuggestion,
 } from '../lib/clubApi';
 import '../theme/club.css';
+import { FEDERATION } from '../lib/features';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 
@@ -158,7 +159,7 @@ function PendingClubs() {
                 <span className="ip-club-tags">
                   {c.city && <span className="ip-list-row-sub">{c.city}</span>}
                   <Tag tone={c.kind === 'academy' ? 'blue' : 'navy'}>{c.kind === 'academy' ? 'אקדמיה פרטית' : 'מועדון'}</Tag>
-                  {c.ifa_registered && <Tag tone="lime">רשום בהתאחדות</Tag>}
+                  {FEDERATION && c.ifa_registered && <Tag tone="lime">רשום בהתאחדות</Tag>}
                   <span className="ip-list-row-sub">{c.teams} קבוצות</span>
                 </span>
                 <span className="ip-list-row-sub">נפתח על ידי {c.opened_by || 'ללא שם'}{c.opened_email ? ` · ${c.opened_email}` : ''}</span>
@@ -178,7 +179,7 @@ function PendingClubs() {
 }
 
 /** Platform admin: turn imported IFA teams into catalog clubs (no owner until a request is approved). */
-function IfaCatalog() {
+function IfaCatalogImpl() {
   const [rows, setRows] = useState<IfaClubSuggestion[] | null>(null);
   const [edits, setEdits] = useState<Record<string, { name: string; city: string }>>({});
   const [error, setError] = useState<string | null>(null);
@@ -267,4 +268,10 @@ function IfaCatalog() {
       )}
     </section>
   );
+}
+
+
+/** Hidden while FEDERATION is off (see lib/features). */
+function IfaCatalog() {
+  return FEDERATION ? <IfaCatalogImpl /> : null;
 }

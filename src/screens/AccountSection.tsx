@@ -408,7 +408,7 @@ export function AccountSection() {
               icon="shield"
               iconTone="lime"
               title="פאנל ניהול על"
-              subtitle="מנהלי מערכת בלבד: נתוני ההתאחדות ומועדונים"
+              subtitle="מנהלי מערכת בלבד: מועדונים ומשתמשים"
               onClick={() => (window.location.hash = 'admin')}
             />
           )}
