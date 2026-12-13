@@ -12,6 +12,7 @@ import { myContactCard, saveMyContactCard } from '../lib/contactsApi';
 import { markOnboarded } from '../lib/joinApi';
 import { pendingCoachInvite } from '../lib/coachInvite';
 import { isCoachSport, type CoachSport } from '../lib/coachSports';
+import { rememberWorkspaceFor } from '../studio/access';
 
 export type SignupRole = 'coach' | 'family' | 'club';
 export type SignupMeta = {
@@ -43,10 +44,7 @@ export async function applySignupChoices(s: Session) {
       const card = await myContactCard().catch(() => null);
       if (card && !card.phone) await saveMyContactCard({ ...card, phone }).catch(() => undefined);
     }
-    try {
-      if (role === 'club') localStorage.removeItem('iplays.studio.workspace');
-      else localStorage.setItem('iplays.studio.workspace', role);
-    } catch { /* storage blocked */ }
+    rememberWorkspaceFor(s.user.id, role === 'club' ? null : role);
     markOnboarded();
     await supabase.auth.updateUser({ data: { signup_applied: true } });
     // the first screen: an invite link in progress wins

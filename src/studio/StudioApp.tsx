@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { lastWorkspace, readStudioHash, rememberWorkspace, type Workspace } from './access';
+import { lastWorkspace, readStudioHash, rememberWorkspace, setWorkspaceUser, type Workspace } from './access';
 import { CoachShell } from './coach/CoachShell';
 import { FamilyShell } from './family/FamilyShell';
 import { FamilyJoin } from './family/FamilyJoin';
 import { AdminOverview } from './admin/AdminOverview';
 import { isPlatformAdmin } from '../lib/ifaApi';
-import { initialsOf } from './ui';
+import { Flow, Loading, initialsOf } from './ui';
 import { endStudioDemo, studioDemo } from '../lib/supabase';
 import { myBusinesses, myChildren, myClubs, type Club } from './data';
 import { ClubShell, StaffJoin } from './coach/ClubShell';
@@ -23,9 +23,13 @@ import './studio.css';
 export function StudioApp({ joinToken }: { joinToken?: string }) {
   const { session, profile } = useAuth();
   const userId = session?.user.id ?? '';
+  // the remembered workspace belongs to this account only (set before any effect reads it)
+  setWorkspaceUser(userId);
   // signed up as a club (IFA club or academy) only: the club area, not the coach or family studio
   const clubOnly = isClubOnly(profile?.account_types);
   const [route, setRoute] = useState(readStudioHash());
+  // on the bare address: the welcome screen only once it is clear there is nowhere to send the account
+  const [welcome, setWelcome] = useState(false);
   useEffect(() => {
     const on = () => setRoute(readStudioHash());
     window.addEventListener('hashchange', on);
@@ -48,20 +52,20 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
     if (route.ws === 'coach' || route.ws === 'family') rememberWorkspace(route.ws);
     else if (route.ws === 'club') rememberWorkspace('coach');
     else if (route.ws) return;
-    else {
-      const last = lastWorkspace();
-      if (last === 'coach' || last === 'family') window.location.replace(`#studio/${last}`);
-      else if (userId) {
-        // a new device: land where the account already is (a coach business, or children)
-        let live = true;
-        void loadRoles(userId).then((r) => {
-          if (!live || r.coach === r.family) return;
-          const w = r.coach ? 'coach' : 'family';
-          rememberWorkspace(w);
-          window.location.replace(`#studio/${w}`);
-        });
-        return () => { live = false; };
-      }
+    else if (userId) {
+      // the bare address: go where the account really is. The remembered workspace only decides
+      // when the account has both a coach side and a family side, or neither yet. A coach with a
+      // business is never sent to an empty family screen (or the other way round) by an old choice.
+      let live = true;
+      void loadRoles(userId).then((r) => {
+        if (!live) return;
+        const last = lastWorkspace();
+        const w: Workspace | null = r.coach && !r.family ? 'coach' : r.family && !r.coach ? 'family' : last;
+        if (w !== 'coach' && w !== 'family') return setWelcome(true);
+        rememberWorkspace(w);
+        window.location.replace(`#studio/${w}`);
+      });
+      return () => { live = false; };
     }
   }, [route.ws, joinToken, userId, clubOnly]);
 
@@ -75,7 +79,9 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
     // own details and contact: the shared screens, in the studio's look and without the team app's frame
     : route.ws === 'me' ? <SharedPage><MyDetailsScreen studio onBack={leaveSharedPage} /></SharedPage>
     : route.ws === 'feedback' ? <SharedPage><FeedbackScreen onBack={leaveSharedPage} /></SharedPage>
-    : <Welcome />;
+    // #studio/start: the role choice itself, never redirected (the back arrow of the first-step screens)
+    : route.ws === 'start' || welcome || !userId || clubOnly ? <Welcome />
+    : <Flow><Loading /></Flow>;
   if (!studioDemo) return page;
   return (
     <>
@@ -196,7 +202,7 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
     <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/staff')}>צוות מאמנים · הוספת מאמן לעסק</button>}
-        {current === 'coach' && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
+        {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
         <button type="button" onClick={() => { onClose(); void shareApp(); }}>העבר לאחר · שיתוף iPlays</button>
         {showCoach && <button type="button" onClick={() => go('studio/coach', 'coach')}>{roles?.clubs.length ? 'מעבר לעסק שלי' : 'מעבר לסביבת המאמן'}</button>}
         {clubs.map((c) => <button key={c.id} type="button" onClick={() => go(`studio/club/${c.id}/calendar`, 'coach')}>מעבר למועדון: {c.name}</button>)}
