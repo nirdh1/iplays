@@ -7,7 +7,7 @@
 //
 // Secrets (Supabase -> Edge Functions -> Secrets), never in the app:
 //   ANTHROPIC_API_KEY   (required)
-//   ASSISTANT_MODEL     (optional, default claude-opus-5-5; e.g. claude-haiku-5-5 for a much lower cost)
+//   ASSISTANT_MODEL     (optional, default claude-haiku-5-5: under 1 agora per command; claude-opus-5-5 is stronger and costs more)
 //   ASSISTANT_DAILY_LIMIT (optional, commands per coach per day, default 40)
 //   SUPABASE_URL and SUPABASE_ANON_KEY are provided by Supabase.
 // Deploy: supabase functions deploy coach-assistant   (JWT verification stays ON)
@@ -16,7 +16,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { SCHEMA, SYSTEM, buildContext, mapAnswer, type Business, type Group, type RawAnswer, type Session, type Trainee } from './prompt.ts';
 
 const env = (name: string) => (Deno.env.get(name) ?? '').trim();
-const MODEL = env('ASSISTANT_MODEL') || 'claude-opus-5-5';
+const MODEL = env('ASSISTANT_MODEL') || 'claude-haiku-5-5';
 const LIMIT = Number(env('ASSISTANT_DAILY_LIMIT')) || 40;
 
 const cors = {

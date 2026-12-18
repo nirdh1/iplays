@@ -23,7 +23,7 @@ New and changed sessions already notify families automatically, so "ושלח ה�
 1. Run the SQL file (Supabase SQL editor). It only adds one table and one function.
 2. Anthropic Console (platform.claude.com) → API keys → create a key; set a monthly spend limit there.
 3. Supabase → Edge Functions → Secrets: `ANTHROPIC_API_KEY` = the key.
-   Optional: `ASSISTANT_MODEL` (default `claude-opus-5-5`; `claude-haiku-5-5` costs far less),
+   Optional: `ASSISTANT_MODEL` (default `claude-haiku-5-5`, under 1 agora per command; `claude-opus-5-5` is stronger and costs about 10 agorot),
    `ASSISTANT_DAILY_LIMIT` (default 40).
 4. Deploy the function: `supabase functions deploy coach-assistant` (keep "Verify JWT" on).
 5. Vercel/Render env: `VITE_COACH_ASSISTANT=1`, redeploy. Without it the button stays hidden.
