@@ -71,6 +71,7 @@ Deno.serve(async (req) => {
 
   const tick = await db.rpc('coach_assistant_tick', { p_limit: LIMIT });
   if (tick.error) {
+    console.error('coach-assistant tick', tick.error.message);
     return /limit/.test(tick.error.message ?? '') ? fail('daily_limit', 429) : fail('not_configured', 503);
   }
 
@@ -84,7 +85,10 @@ Deno.serve(async (req) => {
       .lt('starts_at', new Date(now.getTime() + 60 * 86400000).toISOString())
       .order('starts_at').limit(800),
   ]);
-  if (groups.error || roster.error || sessions.error) return fail('context', 500);
+  if (groups.error || roster.error || sessions.error) {
+    console.error('coach-assistant context', groups.error?.message, roster.error?.message, sessions.error?.message);
+    return fail('context', 500);
+  }
 
   const ctx = buildContext({
     now, business: biz as Business, groups: (groups.data ?? []) as Group[],
@@ -113,11 +117,15 @@ Deno.serve(async (req) => {
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
       messages,
     });
-    if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') return fail('no_answer', 502);
+    if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
+      console.error('coach-assistant stop', response.stop_reason);
+      return fail('no_answer', 502);
+    }
     const out = response.content.find((b) => b.type === 'text');
     if (!out || out.type !== 'text') return fail('no_answer', 502);
     answer = JSON.parse(out.text) as RawAnswer;
   } catch (e) {
+    if (e instanceof Anthropic.APIError) console.error('coach-assistant anthropic', e.status, e.message);
     if (e instanceof Anthropic.RateLimitError) return fail('busy', 503);
     if (e instanceof Anthropic.AuthenticationError) return fail('not_configured', 503);
     if (e instanceof SyntaxError) return fail('no_answer', 502);
