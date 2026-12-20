@@ -54,7 +54,9 @@ async function ask(business: string, text: string, history: { text: string; repl
     const res = (error as { context?: Response }).context;
     let code = '';
     try { code = res ? ((await res.json()) as { error?: string }).error ?? '' : ''; } catch { /* not json */ }
-    throw new Error(errors[code] ?? (res?.status === 404 ? errors.not_configured : 'העוזר לא זמין כרגע. נסו שוב.'));
+    // the code in brackets helps support find the cause in the function's logs
+    const tag = code || (res?.status ? String(res.status) : 'network');
+    throw new Error(errors[code] ?? (res?.status === 404 ? errors.not_configured : `העוזר לא זמין כרגע. נסו שוב. (${tag})`));
   }
   return data as Answer;
 }
