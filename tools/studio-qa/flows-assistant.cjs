@@ -12,7 +12,8 @@ const step = async (n, fn) => { try { await fn(); console.log('PASS', n); } catc
 const expect = (c, m) => { if (!c) throw new Error(m); };
 const BIZ = 'b0000000-0000-4000-8000-000000000001';
 const PAST = 'c0000000-0000-4000-8000-0000000000a9';
-const empty = { session_ref: null, title: null, date: null, time: null, minutes: null, venue_ref: null, venue_text: null, capacity: null, price: null, weeks: null, group_ref: null, player_refs: [], note: null, audience: null, target_ref: null, body: null, reason: null };
+// "not set" as the model sends it (no nulls in the schema)
+const empty = { session_ref: '', title: '', date: '', time: '', minutes: 0, venue_ref: '', venue_text: '', capacity: 0, price: -1, weeks: 0, group_ref: '', player_refs: [], note: '', audience: 'none', target_ref: '', body: '', reason: '' };
 
 (async () => {
   const P = await import('../../supabase/functions/coach-assistant/prompt.ts');
@@ -35,13 +36,13 @@ const empty = { session_ref: null, title: null, date: null, time: null, minutes:
     let raw;
     if (/מיכה/.test(body.text)) {
       raw = {
-        reply: 'אקבע אימון ביום שני ב-15:30 בבית ספר מיכה. כל המתאמנים יקבלו התראה אוטומטית.', question: null,
+        reply: 'אקבע אימון ביום שני ב-15:30 בבית ספר מיכה. כל המתאמנים יקבלו התראה אוטומטית.', question: '',
         actions: [{ ...empty, kind: 'create_session', title: 'קבוצה קטנה', date: ref(/שני=(\d{4}-\d{2}-\d{2})/), time: '15:30', minutes: 75,
           venue_ref: ref(/(v\d+): בית ספר מיכה/), capacity: 6, weeks: 1 }],
       };
     } else {
       raw = {
-        reply: 'אבטל את אימון הטכניקה ואשלח הודעה לכולם.', question: null,
+        reply: 'אבטל את אימון הטכניקה ואשלח הודעה לכולם.', question: '',
         actions: [
           { ...empty, kind: 'cancel_session', session_ref: ref(/(s\d+): טכניקה/), reason: 'גשם' },
           { ...empty, kind: 'send_message', audience: 'all', body: 'האימון בוטל בגלל גשם' },

@@ -21,16 +21,18 @@ export const ACTION_KINDS = ['create_session', 'update_session', 'cancel_session
 export const AUDIENCES = ['all', 'group', 'player', 'session'] as const;
 
 const str = { type: 'string' };
-const nullable = (s: Record<string, unknown>) => ({ anyOf: [s, { type: 'null' }] });
+const int = { type: 'integer' };
 
-/** JSON schema of the model's answer (structured outputs: every property required, nulls for "not said"). */
+/** JSON schema of the model's answer (structured outputs: every property required, no additional ones).
+ * No union/nullable types: the API limits how many a schema may have. "Not said" is an empty string,
+ * 0 for numbers, -1 for price, "none" for audience; mapAnswer turns those into null. */
 export const SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: ['reply', 'question', 'actions'],
   properties: {
     reply: { type: 'string', description: 'One or two short Hebrew sentences to the coach: what will happen, or why nothing.' },
-    question: nullable({ type: 'string', description: 'A short Hebrew question when something essential is missing or ambiguous.' }),
+    question: { type: 'string', description: 'A short Hebrew question when something essential is missing or ambiguous, else empty.' },
     actions: {
       type: 'array',
       items: {
@@ -42,23 +44,23 @@ export const SCHEMA = {
         ],
         properties: {
           kind: { type: 'string', enum: [...ACTION_KINDS] },
-          session_ref: nullable(str),
-          title: nullable(str),
-          date: nullable({ type: 'string', description: 'YYYY-MM-DD, Israel local date' }),
-          time: nullable({ type: 'string', description: 'HH:MM 24h, Israel local time' }),
-          minutes: nullable({ type: 'integer' }),
-          venue_ref: nullable(str),
-          venue_text: nullable(str),
-          capacity: nullable({ type: 'integer' }),
-          price: nullable({ type: 'number' }),
-          weeks: nullable({ type: 'integer' }),
-          group_ref: nullable(str),
+          session_ref: str,
+          title: str,
+          date: { type: 'string', description: 'YYYY-MM-DD, Israel local date, or empty' },
+          time: { type: 'string', description: 'HH:MM 24h, Israel local time, or empty' },
+          minutes: int,
+          venue_ref: str,
+          venue_text: str,
+          capacity: int,
+          price: { type: 'number', description: '-1 when not set' },
+          weeks: int,
+          group_ref: str,
           player_refs: { type: 'array', items: str },
-          note: nullable(str),
-          audience: nullable({ type: 'string', enum: [...AUDIENCES] }),
-          target_ref: nullable(str),
-          body: nullable(str),
-          reason: nullable(str),
+          note: str,
+          audience: { type: 'string', enum: [...AUDIENCES, 'none'] },
+          target_ref: str,
+          body: str,
+          reason: str,
         },
       },
     },
@@ -72,7 +74,9 @@ You turn it into a list of proposed actions. You never run anything: the app sho
 confirmation card built from your answer, and nothing happens until the coach confirms. So fill EVERY field
 you can, from the command first and from the coach's context and defaults second, so the coach only has to tap "confirm".
 
-Actions (set only the fields that belong to the kind; all others null, player_refs []):
+Actions. Every field is always present. Fill only the fields that belong to the kind; leave the others "not set":
+empty string "" for text, 0 for numbers, -1 for price, [] for player_refs, "none" for audience.
+"question" is "" when there is nothing to ask.
 1. create_session: a new training.
    title: short Hebrew name. If the command gives none, reuse the coach's usual title for that kind of training
    (see recent titles), else "אימון קבוצתי" / "אימון אישי - <first name>".
@@ -82,16 +86,16 @@ Actions (set only the fields that belong to the kind; all others null, player_re
    minutes: from the command ("שעה וחצי" = 90), else the coach's default duration.
    venue: if the command names a place, match it to the coach's known places (fuzzy, partial names, nicknames:
    "במיכה" matches "מגרש מיכה" or "בית ספר מיכה") and set venue_ref. If no known place matches, put the place as said
-   in venue_text (without "ב" prefix). If no place is said, use the default place (venue_ref of the default) or null.
+   in venue_text (without "ב" prefix). If no place is said, use the default place (venue_ref of the default) or leave it empty.
    capacity: personal training (one trainee named, "אימון אישי") = 1; a group = the number said, else the coach's usual
    capacity for that title, else 8.
-   price: only if said or the coach's default price exists; else null.
+   price: only if said or the coach's default price exists; else -1.
    weeks: 1 for a one-off; for "כל יום שני" / "קבוע" / "כל שבוע" the number of weeks said, else 8.
    group_ref: when the command names one of the coach's groups.
    player_refs: trainees named for a personal or fixed booking (they get booked and told).
    note: a note for participants if the command contains one ("להביא מים", "לבוא עם נעלי קטרגל").
 2. update_session: change an existing upcoming session (session_ref from the list). Set only the fields that change
-   (new date/time/minutes/venue/title/capacity/price); keep the rest null.
+   (new date/time/minutes/venue/title/capacity/price); leave the rest not set.
 3. cancel_session: cancel an upcoming session (session_ref). reason: short Hebrew reason if given, else "".
 4. send_message: a written message to families. audience: all (all active trainees) / group (target_ref = g..) /
    player (target_ref = p..) / session (target_ref = s.. or "new" for a session created in this same command,
@@ -208,6 +212,7 @@ export function buildContext(input: {
 }
 
 /* ---------------------------------------------------------------- the answer, checked and mapped back */
+/** As the model sends it: "" / 0 / -1 / "none" mean not set (older null values are accepted too). */
 export type RawAction = {
   kind: string; session_ref: string | null; title: string | null; date: string | null; time: string | null;
   minutes: number | null; venue_ref: string | null; venue_text: string | null; capacity: number | null;

@@ -60,4 +60,22 @@ assert.equal(personal.group_id, 'G-1');
 const item = SCHEMA.properties.actions.items;
 assert.deepEqual([...item.required].sort(), Object.keys(item.properties).sort());
 assert.equal(item.additionalProperties, false);
+// no union/nullable types (the API caps how many a schema may have; the first live call hit that cap)
+assert.ok(!JSON.stringify(SCHEMA).includes('anyOf') && !JSON.stringify(SCHEMA).includes('"null"'), 'schema has no unions');
+
+// "not set" as the schema sends it: "" / 0 / -1 / "none"
+const unset = { session_ref: '', title: '', date: '', time: '', minutes: 0, venue_ref: '', venue_text: '', capacity: 0, price: -1, weeks: 0, group_ref: '', player_refs: [], note: '', audience: 'none', target_ref: '', body: '', reason: '' };
+const u = mapAnswer({ reply: 'x', question: '', actions: [
+  { ...unset, kind: 'create_session', title: 'קבוצה', date: '2026-12-21', time: '15:30', venue_ref: 'v2' },
+  { ...unset, kind: 'send_message', audience: 'all', body: 'שלום' },
+  { ...unset, kind: 'send_message', body: 'no audience' },
+  { ...unset, kind: 'cancel_session', session_ref: 's1' },
+] }, refs);
+assert.equal(u.question, null);
+assert.equal(u.proposals.length, 3);
+assert.deepEqual([u.proposals[0].minutes, u.proposals[0].capacity, u.proposals[0].price, u.proposals[0].weeks, u.proposals[0].note, u.proposals[0].group_id],
+  [null, null, null, null, null, null]);
+assert.equal(u.proposals[1].audience, 'all');
+assert.equal(u.proposals[2].kind, 'cancel_session');
+assert.equal(u.proposals[2].reason, '');
 console.log('coach assistant: all tests passed');
