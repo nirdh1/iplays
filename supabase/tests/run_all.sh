@@ -224,6 +224,10 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_n
 run supabase/rollback/20261209130000_coach_new_trainee_notify.down.sql
 run supabase/migrations/20261209130000_coach_new_trainee_notify.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_new_trainee_notify.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_assistant_usage.sql
+run supabase/rollback/20261218100000_coach_assistant_usage.down.sql
+run supabase/migrations/20261218100000_coach_assistant_usage.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_assistant_usage.sql
 # store apps: native push tokens + account deletion
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_app_store_readiness.sql
 run supabase/rollback/20261208200000_app_store_readiness.down.sql

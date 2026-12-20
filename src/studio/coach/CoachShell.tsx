@@ -26,6 +26,7 @@ import { CoachRun, CoachTraining, SessionPlan } from './Plans';
 import { sessionPlanLinks, type SessionPlanLink } from '../data';
 import { joinVenue, linkError, splitVenue, VenueFields, venueText, WazeButton } from '../venue';
 import { siteBase } from '../../lib/native';
+import { CoachAssistant } from './Assistant';
 
 /** The coach's menu: six areas, settings and sign-out apart at the bottom. Older addresses still open
  * (today -> calendar day view, players -> trainees, plans/library -> training center, money -> payments). */
@@ -148,6 +149,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     >
       {trialNote}
       {body}
+      <CoachAssistant business={business} />
       {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
     </Shell>
   );
