@@ -7,6 +7,7 @@ import { WorkspaceMenu } from '../StudioApp';
 import { UserCard, UserSearch, WithReason } from './AdminUsers';
 import { venueText } from '../venue';
 import { AdminDeletions } from './AdminDeletions';
+import { ActivityList, activityHref } from './AdminActivity';
 
 /**
  * Platform admin overview for the studio (#studio/admin). Data: studio_admin_overview()
@@ -43,9 +44,14 @@ const nav: NavItem[] = [
 type Days = 7 | 30 | 90;
 const periods: [Days, string][] = [[7, '7 ימים'], [30, '30 יום'], [90, '3 חודשים']];
 
-export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
+export function AdminOverview({ tab, param, sub }: { tab: string; param?: string; sub?: string }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  const [days, setDays] = useState<Days>(30);
+  // the chosen period survives a visit to a tile's detail and back
+  const [days, setDaysState] = useState<Days>(() => {
+    const v = Number(sessionStorage.getItem('iplays.admin.days'));
+    return v === 7 || v === 90 ? v : 30;
+  });
+  const setDays = (v: Days) => { setDaysState(v); try { sessionStorage.setItem('iplays.admin.days', String(v)); } catch { /* private mode */ } };
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
@@ -75,6 +81,14 @@ export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
     return (
       <Shell title="משתמש" subtitle="ניהול iPlays" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active="users" base="studio/admin" dark>
         <UserCard id={userId} />
+        {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
+      </Shell>
+    );
+  }
+  if (tab === 'activity' && param && allowed) {
+    return (
+      <Shell title="פירוט פעילות" subtitle="ניהול iPlays" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active="overview" base="studio/admin" dark>
+        <ActivityList kind={param} days={Number(sub) || 30} />
         {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
       </Shell>
     );
@@ -138,15 +152,16 @@ export function Overview({ d }: { d: AdminOverviewData }) {
 
         <div className="st-sec"><h2>פעילות</h2></div>
         <div className="st-kpis">
-          <Kpi label="מחוברים עכשיו" value={n(d.users.online_now)} />
-          <Kpi label="פעילים היום" value={n(d.users.active_today)} />
-          <Kpi label="פעילים השבוע" value={n(d.users.active_7d)} sub={stick != null ? `${stick}% מכל המשתמשים` : undefined} />
+          <Kpi label="מחוברים עכשיו" value={n(d.users.online_now)} href={activityHref('online', d.days)} />
+          <Kpi label="פעילים היום" value={n(d.users.active_today)} href={activityHref('today', d.days)} />
+          <Kpi label="פעילים השבוע" value={n(d.users.active_7d)} sub={stick != null ? `${stick}% מכל המשתמשים` : undefined} href={activityHref('week', d.days)} />
         </div>
         <div className="st-kpis">
-          <Kpi label="פעילים בחודש" value={n(d.users.active_30d)} />
-          <Kpi label="מאמנים פעילים השבוע" value={n(d.coaches.active_7d)} />
-          <Kpi label="מאמנים שהעבירו אימון" value={n(d.coaches.teaching_period)} sub={`ב-${p}`} />
+          <Kpi label="פעילים בחודש" value={n(d.users.active_30d)} href={activityHref('month', d.days)} />
+          <Kpi label="מאמנים פעילים השבוע" value={n(d.coaches.active_7d)} href={activityHref('coaches_week', d.days)} />
+          <Kpi label="מאמנים שהעבירו אימון" value={n(d.coaches.teaching_period)} sub={`ב-${p}`} href={activityHref('teaching', d.days)} />
         </div>
+        <span className="st-k">לחיצה על ריבוע מציגה מי נמצא בו.</span>
 
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <h2 style={{ margin: 0 }}>כל יום ב-{p} האחרונים</h2>
@@ -281,14 +296,17 @@ function Big({ label, value, add, href }: { label: string; value: string; add: n
   );
   return href ? <a href={href} style={style} aria-label={`${label}: ${value}`}>{body}</a> : <div style={style}>{body}</div>;
 }
-function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="st-kpi">
+export function Kpi({ label, value, sub, href }: { label: string; value: string; sub?: string; href?: string }) {
+  const body = (
+    <>
       <small>{label}</small>
       <b><bdi dir="ltr">{value}</bdi></b>
       {sub && <small>{sub}</small>}
-    </div>
+    </>
   );
+  return href
+    ? <a className="st-kpi link" href={href} aria-label={`${label}: ${value}. לפירוט`}>{body}</a>
+    : <div className="st-kpi">{body}</div>;
 }
 function Mini({ value, label }: { value: string; label: string }) {
   return (
