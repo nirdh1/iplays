@@ -18,6 +18,7 @@ import { getTeamLeagueTable, ifaTeamGamesUrl, ourRow, type LeagueRow, type Leagu
 import { compareSnapshot, deleteLeagueSnapshot, getLeagueSnapshot, nameSimilarity, type LeagueSnapshot } from '../lib/screenshotTables';
 import { LeagueSnapshotSheet } from './ScreenshotUpdates';
 import { IfaUpdateIcon } from '../components/IfaSteps';
+import { FEDERATION } from '../lib/features';
 
 const formLabel: Record<string, string> = { W: 'נ', D: 'ת', L: 'ה' };
 
@@ -186,7 +187,7 @@ function around(rows: LeagueRow[]): LeagueRow[] {
   return rows.slice(start, start + 5);
 }
 
-export function LeagueHomeCard({ teamId, teamName, ourName }: { teamId: string; teamName?: string; ourName?: string }) {
+function LeagueHomeCardImpl({ teamId, teamName, ourName }: { teamId: string; teamName?: string; ourName?: string }) {
   const t = useLeagueTable(teamId);
   const [snap] = useLeagueSnapshot(teamId);
   const [open, setOpen] = useState(false);
@@ -259,7 +260,7 @@ export function LeagueHomeCard({ teamId, teamName, ourName }: { teamId: string; 
   );
 }
 
-export function LeagueTableSection({ teamId, ourName, allowUpload = false }: { teamId: string; ourName?: string; allowUpload?: boolean }) {
+function LeagueTableSectionImpl({ teamId, ourName, allowUpload = false }: { teamId: string; ourName?: string; allowUpload?: boolean }) {
   const t = useLeagueTable(teamId);
   const [snap, reloadSnap] = useLeagueSnapshot(teamId);
   const [view, setView] = useState<'results' | 'snap'>('results');
@@ -362,7 +363,7 @@ export function LeagueTableSection({ teamId, ourName, allowUpload = false }: { t
  * team. The IFA site is the source for game times and venues; the app does not
  * copy rounds from it every week. Nothing shows for a team with no IFA link.
  */
-export function IfaTeamGamesLink({ teamId, className }: { teamId: string; className?: string }) {
+function IfaTeamGamesLinkImpl({ teamId, className }: { teamId: string; className?: string }) {
   const t = useLeagueTable(teamId);
   if (!t?.our_ifa_team_id) return null;
   return (
@@ -370,4 +371,20 @@ export function IfaTeamGamesLink({ teamId, className }: { teamId: string; classN
       לוח המשחקים באתר ההתאחדות ↗
     </a>
   );
+}
+
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function LeagueHomeCard(props: Parameters<typeof LeagueHomeCardImpl>[0]) {
+  return FEDERATION ? <LeagueHomeCardImpl {...props} /> : null;
+}
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function LeagueTableSection(props: Parameters<typeof LeagueTableSectionImpl>[0]) {
+  return FEDERATION ? <LeagueTableSectionImpl {...props} /> : null;
+}
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function IfaTeamGamesLink(props: Parameters<typeof IfaTeamGamesLinkImpl>[0]) {
+  return FEDERATION ? <IfaTeamGamesLinkImpl {...props} /> : null;
 }

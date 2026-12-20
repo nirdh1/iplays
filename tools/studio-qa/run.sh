@@ -40,4 +40,5 @@ reseed; QA_SHOTS=$ROOT/docs/studio-screens/pilot-qa node flows-series-coach.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/pilot-qa node flows-coach-book.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/pilot-qa node flows-prices.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/rhythm node flows-rhythm.cjs
+reseed; node flows-no-dead-end.cjs
 reseed; node overflow.cjs

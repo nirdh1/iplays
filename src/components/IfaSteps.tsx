@@ -12,6 +12,7 @@ import { Icon } from './Icon';
 import { Button } from './ui';
 import { getTeamLeagueTable, ifaLeagueGamesUrl, ifaLeagueTableUrl, ifaTeamGamesUrl } from '../lib/leagueApi';
 import { teamIfaLink } from '../lib/ifaApi';
+import { FEDERATION } from '../lib/features';
 
 export type IfaPageKind = 'table' | 'roster' | 'games' | 'player';
 
@@ -51,7 +52,7 @@ const seenTip = () => {
  * site (league table, roster, games, a player's numbers). Until it is tapped
  * once it pulses gently, and the sheet it opens explains what it means.
  */
-export function IfaUpdateIcon({ label, onClick }: { label: string; onClick: () => void }) {
+function IfaUpdateIconImpl({ label, onClick }: { label: string; onClick: () => void }) {
   const [fresh, setFresh] = useState(() => !seenTip());
   return (
     <button
@@ -205,4 +206,10 @@ export function UploadIntro({
       <p className="ip-footnote">אפשר גם לבחור PDF, אקסל או CSV.</p>
     </>
   );
+}
+
+
+/** Hidden while FEDERATION is off (see lib/features). */
+export function IfaUpdateIcon(props: Parameters<typeof IfaUpdateIconImpl>[0]) {
+  return FEDERATION ? <IfaUpdateIconImpl {...props} /> : null;
 }

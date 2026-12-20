@@ -190,7 +190,7 @@ function LoginForm({ email, setEmail, error: first, info, onForgot, onSignup, on
 const roles: { id: SignupRole; label: string; sub: string; icon: 'whistle' | 'family' | 'shield' }[] = [
   { id: 'coach', label: 'מאמן/ת פרטי/ת', sub: 'אימונים אישיים או קבוצות, גם עסק עם כמה מאמנים', icon: 'whistle' },
   { id: 'family', label: 'הורה או שחקן/ית', sub: 'נרשמים לאימונים, רואים לוח, תשלומים והתקדמות', icon: 'family' },
-  { id: 'club', label: 'מועדון או אקדמיה', sub: 'מועדון רשום בהתאחדות או אקדמיה פרטית (באישור iPlays)', icon: 'shield' },
+  { id: 'club', label: 'מועדון או אקדמיה', sub: 'מועדון ספורט או אקדמיה פרטית (באישור iPlays)', icon: 'shield' },
 ];
 
 function SignupForm({ email, setEmail, invited, onSent, onLogin }: {

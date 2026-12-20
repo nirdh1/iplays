@@ -73,7 +73,12 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     window.location.replace(`#studio/club/${clubs[0].id}/calendar`);
     return <Flow><Loading /></Flow>;
   }
-  if (!business) return <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} />;
+  if (!business) return (
+    <>
+      <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} onMenu={() => setMenu(true)} />
+      {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
+    </>
+  );
   if (business.closed_at) return (
     <>
       <Flow>
@@ -159,7 +164,7 @@ function nextWeekday(day: number, time: string) {
   return addDays(d, add);
 }
 
-function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
+function CoachSetup({ onCreated, onMenu }: { onCreated: (b: Business) => void; onMenu: () => void }) {
   const { profile, session } = useAuth();
   const [step, setStep] = useState(1);
   // the sport picked at sign-up, if any; otherwise the coach picks one here (required)
@@ -223,12 +228,13 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
 
   if (step === 1)
     return (
-      <Flow back="#studio" label="שלב 1 מתוך 2">
+      // never a dead end: back to the role choice (not #studio, which would land here again) and the menu
+      <Flow back="#studio/start" label="שלב 1 מתוך 2" right={<button type="button" className="st-btn plain" onClick={onMenu}>תפריט</button>}>
         <div className="st-steps"><i style={{ width: '50%' }} /></div>
         {isClubOnly(profile?.account_types) && (
           <div className="st-card" role="note" style={{ display: 'grid', gap: 8 }}>
             <b>נרשמת כמועדון או אקדמיה</b>
-            <span className="st-mut">כאן פותחים עסק של מאמן. מועדון רשום בהתאחדות או אקדמיה נרשמים בהרשמת המועדונים.</span>
+            <span className="st-mut">כאן פותחים עסק של מאמן. מועדון או אקדמיה נרשמים בהרשמת המועדונים.</span>
             <a className="st-btn" href="#club">להרשמת המועדון</a>
           </div>
         )}

@@ -47,6 +47,7 @@ import { PrivateCoachParent } from './screens/PrivateCoachParent';
 import { isStudioHash, STUDIO_OPEN, useStudioAccess } from './studio/access';
 import { AdminPendingBanner } from './components/AdminPendingBanner';
 import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
+import { FEDERATION } from './lib/features';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
@@ -440,7 +441,7 @@ function MainApp({ joinError }: { joinError: string | null }) {
         {route === 'pay' && (signedIn ? <PayScreen onBack={() => back('family')} /> : <FamilyScreen />)}
         {route === 'costs' && (signedIn && param ? <CostsScreen playerId={param} onBack={() => back('family')} /> : <FamilyScreen />)}
         {route === 'fund' && (signedIn && param ? <FundScreen teamId={param} onBack={() => back('family')} /> : <FamilyScreen />)}
-        {route === 'ifa' && (signedIn ? <IfaAdminScreen onBack={() => back('family')} /> : <FamilyScreen />)}
+        {route === 'ifa' && (signedIn && FEDERATION ? <IfaAdminScreen onBack={() => back('family')} /> : <FamilyScreen />)}
         {route === 'admin' && (signedIn ? <AdminPanelScreen onBack={() => back('home')} /> : <FamilyScreen />)}
         {route === 'adminparents' && (signedIn ? <AdminGuardiansScreen onBack={() => back('admin')} /> : <FamilyScreen />)}
         {route === 'feedback' && <FeedbackScreen onBack={() => back('family')} />}

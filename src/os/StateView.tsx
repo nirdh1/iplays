@@ -12,7 +12,7 @@ const sourceLabel: Record<DataSource, string> = {
   coach: 'דיווח מאמן',
   parent: 'דיווח הורה',
   self: 'דיווח עצמי',
-  ifa: 'IFA',
+  ifa: 'ייבוא',
   synthetic: 'נתון בדוי (Staging)',
 };
 

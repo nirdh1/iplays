@@ -202,7 +202,7 @@ function JoinTeam({ child, sport, onJoined }: { child: Child; sport: string | nu
   );
   if (!open) return (
     <button type="button" className="st-btn ghost" onClick={() => { setOpen(true); setMode('player'); setQ(`${child.first_name} ${child.last_name}`.trim()); }}>
-      <Icon name="search" size={18} /> חיפוש בסגלי ההתאחדות
+      <Icon name="search" size={18} /> חיפוש בסגלי הקבוצות
     </button>
   );
   return (
@@ -213,15 +213,15 @@ function JoinTeam({ child, sport, onJoined }: { child: Child; sport: string | nu
         <button type="button" role="tab" aria-selected={mode === 'team'} className={mode === 'team' ? 'on' : ''}
           onClick={() => { setMode('team'); setQ(''); }}>לפי שם הקבוצה</button>
       </div>
-      <label>{mode === 'player' ? 'שם השחקן כפי שמופיע בהתאחדות' : 'שם הקבוצה או המועדון'}
+      <label>{mode === 'player' ? 'שם השחקן כפי שמופיע בסגל' : 'שם הקבוצה או המועדון'}
         <input autoFocus value={q} placeholder={mode === 'player' ? 'שם פרטי ושם משפחה' : 'למשל: הפועל רמת גן'} onChange={(e) => setQ(e.target.value)} />
       </label>
-      {child.birth_year && <small className="st-mut">מחפש בשנתון {child.birth_year}. הסגלים יובאו מאתר ההתאחדות.</small>}
+      {child.birth_year && <small className="st-mut">מחפש בשנתון {child.birth_year}.</small>}
       <ErrorLine text={error} />
       {mode === 'player' && players && (players.length === 0 ? <Empty>לא מצאנו שחקן בשם הזה. נסו לכתוב את השם אחרת, או לחפש לפי שם הקבוצה.</Empty> : players.slice(0, 8).map((x) => (
         <div key={x.player_id + x.team_id} className="st-row">
           <span className="grow" style={{ display: 'grid' }}>
-            <b>{x.first_name} {x.last_name}{x.from_ifa && <span className="st-tag" style={{ marginInlineStart: 6 }}>התאחדות</span>}</b>
+            <b>{x.first_name} {x.last_name}</b>
             <span className="st-mut">{[x.team_name, x.club_name, foundBirthLabel(x)].filter(Boolean).join(' · ') || ' '}</span>
           </span>
           {joinBtn(x.team_id, 'זה אני/הילד שלי')}

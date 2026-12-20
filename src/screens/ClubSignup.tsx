@@ -27,6 +27,7 @@ import {
   type SignupTeam,
   type StaffTeamRole,
 } from '../lib/clubApi';
+import { FEDERATION } from '../lib/features';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 const staffRoles: StaffTeamRole[] = ['coach', 'assistant_coach', 'instructor', 'team_manager'];
@@ -178,7 +179,7 @@ export function ClubSignup({ onCreated }: { onCreated: (clubId: string) => void 
                       {c.city && <span className="ip-list-row-sub">{c.city}</span>}
                       <span className="ip-list-row-sub">{c.teams} קבוצות</span>
                       {c.kind === 'academy' && <Tag tone="blue">אקדמיה</Tag>}
-                      {c.ifa_registered && <Tag tone="navy">התאחדות</Tag>}
+                      {FEDERATION && c.ifa_registered && <Tag tone="navy">התאחדות</Tag>}
                       {!c.managed && <Tag tone="warning">{clubStatusLabel.catalog}</Tag>}
                       {c.my_status === 'staff' && <Tag tone="lime">את/ה כבר בצוות</Tag>}
                       {c.my_status === 'pending' && <Tag tone="warning">בקשה ממתינה</Tag>}
@@ -330,7 +331,7 @@ function ManualClubCard({ onCreated, defaultCity }: { onCreated: (id: string) =>
     <Card>
       <form className="ip-stack ip-stack--tight" onSubmit={submit}>
         <h2 className="ip-club-h2">פתיחה ידנית</h2>
-        <p className="ip-muted">למועדונים ולאקדמיות פרטיות שלא מופיעים במאגר ההתאחדות. את/ה הבעלים.</p>
+        <p className="ip-muted">למועדונים ולאקדמיות פרטיות שעוד לא מופיעים במאגר. את/ה הבעלים.</p>
         <p className="ip-notice" role="note">{CLUB_APPROVAL_NOTE}</p>
         <div className="ip-club-grid">
           <Field label="סוג">
@@ -346,10 +347,10 @@ function ManualClubCard({ onCreated, defaultCity }: { onCreated: (id: string) =>
             <input className="ip-input" value={city} maxLength={60} onChange={(e) => setCity(e.target.value)} required />
           </Field>
         </div>
-        <label className="ip-check">
+        {FEDERATION && <label className="ip-check">
           <input type="checkbox" checked={ifa} onChange={(e) => setIfa(e.target.checked)} />
           <span>רשום בהתאחדות לכדורגל</span>
-        </label>
+        </label>}
         <Err error={error} />
         <Button type="submit" variant="primary" disabled={busy || !name.trim() || !city.trim()}>
           {busy ? 'פותח…' : 'פתיחה'}

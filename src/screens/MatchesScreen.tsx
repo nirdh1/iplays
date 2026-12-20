@@ -50,6 +50,7 @@ import '../theme/club.css';
 import { IfaMatchOverrides } from './MatchOverrides';
 import { ScheduleImportSheet } from './ScheduleImport';
 import { IfaUpdateIcon } from '../components/IfaSteps';
+import { FEDERATION } from '../lib/features';
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
@@ -261,7 +262,7 @@ function MatchCard({ m, profile, live, onOpen }: { m: Match; profile: SportProfi
         ) : m.score_for != null ? (
           <Score m={m} />
         ) : (
-          <Tag tone="blue">{m.source === 'ifa' ? 'ליגה · התאחדות' : competitionLabel[m.competition]}</Tag>
+          <Tag tone="blue">{m.source === 'ifa' ? 'ליגה' : competitionLabel[m.competition]}</Tag>
         )}
       </div>
       <MetaRow icon="clock">
@@ -314,7 +315,7 @@ function VenueCard({ match }: { match: Match }) {
           <strong>{guess ? `כנראה: ${name}` : name}</strong>
           <span className="ip-list-row-sub">
             {loc?.address ? loc.address : 'עוד אין כתובת שמורה למגרש הזה'}
-            {guess && ' · מגרש הבית הרגיל של הקבוצה המארחת, לא אושר בהתאחדות'}
+            {guess && ' · מגרש הבית הרגיל של הקבוצה המארחת, לא אושר'}
           </span>
         </div>
         <a className="ip-btn ip-btn--primary ip-btn--sm" href={wazeUrl(name, loc)} target="_blank" rel="noopener noreferrer">
@@ -411,7 +412,7 @@ function MatchDetail({
         <div className="ip-match-hero">
           <span>
             {match.home ? 'משחק בית' : 'משחק חוץ'} · {competitionLabel[match.competition]}
-            {match.source === 'ifa' && ' · לפי אתר ההתאחדות'}
+            {FEDERATION && match.source === 'ifa' && ' · לפי אתר ההתאחדות'}
           </span>
           <strong>
             {fmtDate(match.starts_at)} · {matchTimeLabel(match)}

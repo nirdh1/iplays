@@ -70,7 +70,7 @@ export function ChildDetailsSheet({
         <Field label="מספר חולצה בקבוצה הזו">
           <input id="kit-shirt" className="ip-input" inputMode="numeric" dir="ltr" value={shirt} onChange={(e) => setShirt(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="לדוגמה: 10" />
         </Field>
-        <p className="ip-footnote">מספר החולצה לא מגיע מההתאחדות. אפשר לשנות אותו בכל זמן.</p>
+        <p className="ip-footnote">אפשר לשנות את מספר החולצה בכל זמן.</p>
 
         <h3 className="ip-club-h3">ציוד שיש לילד</h3>
         <div className="ip-kit-grid">

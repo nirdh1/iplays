@@ -72,7 +72,7 @@ const notes = async (u, like) => (await q(`select count(*)::int n from notificat
   await step('a new device lands in the right environment', async () => {
     for (const [p, w] of [[c, 'coach'], [f2, 'family']]) {
       await p.goto('about:blank'); await p.goto('http://localhost:4201/');
-      await p.evaluate(() => { try { localStorage.removeItem('iplays.studio.workspace'); } catch {} });
+      await p.evaluate(() => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('iplays.studio.workspace')) localStorage.removeItem(k); } catch {} });
       await p.goto('about:blank'); await p.goto('http://localhost:4201/#studio'); await p.waitForTimeout(2500);
       expect(p.url().includes('#studio/' + w), w + ' landed on ' + p.url());
     }
