@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine, Loading } from '../ui';
 import { friendly, saveTraineeDetails, traineeDetails, traineeFamily, traineeLink, type TraineeDetails } from '../data';
+import { siteBase } from '../../lib/native';
 
 const empty: TraineeDetails = { contact_name: '', contact_phone: '', price: null, notes: '' };
 const waPhone = (p: string) => {
@@ -134,7 +135,7 @@ function LinkRow({ business, playerId, relation, done, label, text }: {
             setError('');
             try {
               const token = await traineeLink(business, playerId, relation);
-              setLink(`${window.location.origin}${window.location.pathname}#private-coach/join/${token}`);
+              setLink(`${siteBase()}#private-coach/join/${token}`);
             } catch (e) {
               setError(friendly(e));
             } finally {

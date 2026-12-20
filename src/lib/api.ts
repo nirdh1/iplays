@@ -3,6 +3,7 @@
  * Every call goes through Row Level Security (see supabase/migrations).
  */
 import { supabase } from './supabase';
+import { siteBase } from './native';
 
 export type Sport = 'football' | 'basketball' | 'other';
 export type Role = 'admin' | 'coach' | 'assistant_coach' | 'instructor' | 'team_manager' | 'parent';
@@ -244,5 +245,5 @@ export async function newInviteCode(teamId: string, role: 'parent' | 'coach' = '
 }
 
 export function inviteLink(code: string) {
-  return `${window.location.origin}${window.location.pathname}#join/${code}`;
+  return `${siteBase()}#join/${code}`;
 }

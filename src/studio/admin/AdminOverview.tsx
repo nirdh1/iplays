@@ -6,6 +6,7 @@ import { isPlatformAdmin } from '../../lib/ifaApi';
 import { WorkspaceMenu } from '../StudioApp';
 import { UserCard, UserSearch, WithReason } from './AdminUsers';
 import { venueText } from '../venue';
+import { AdminDeletions } from './AdminDeletions';
 
 /**
  * Platform admin overview for the studio (#studio/admin). Data: studio_admin_overview()
@@ -36,6 +37,7 @@ const nav: NavItem[] = [
   { id: 'overview', label: 'סקירה', icon: 'grid' },
   { id: 'coaches', label: 'מאמנים', icon: 'whistle' },
   { id: 'users', label: 'משתמשים', icon: 'user' },
+  { id: 'deletions', label: 'מחיקת חשבונות', short: 'מחיקות', icon: 'trash' },
 ];
 
 type Days = 7 | 30 | 90;
@@ -85,7 +87,15 @@ export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
       </Shell>
     );
   }
-  const title = active === 'coaches' ? 'מאמנים' : active === 'users' ? 'משתמשים' : 'מבט על';
+  const title = active === 'coaches' ? 'מאמנים' : active === 'users' ? 'משתמשים' : active === 'deletions' ? 'מחיקת חשבונות' : 'מבט על';
+  if (active === 'deletions') {
+    return (
+      <Shell title={title} subtitle="ניהול iPlays" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active={active} base="studio/admin" dark>
+        {allowed === null ? <Loading /> : !allowed ? <Empty>הדף הזה פתוח רק למנהלי המערכת.</Empty> : <AdminDeletions />}
+        {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
+      </Shell>
+    );
+  }
   return (
     <Shell title={title} subtitle="ניהול iPlays" avatar="מנ" onAvatar={() => setMenu(true)} nav={nav} active={active} base="studio/admin" dark>
       {allowed === null ? <Loading /> : !allowed ? (

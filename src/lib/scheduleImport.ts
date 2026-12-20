@@ -14,6 +14,7 @@
  */
 import { supabase } from './supabase';
 import { setMatchOverride, updateMatch, type Competition } from './matchApi';
+import { isNativeApp, PUBLIC_SITE } from './native';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -180,7 +181,8 @@ async function readImage(file: File, onProgress?: (text: string) => void): Promi
   onProgress?.('טוענים את זיהוי הטקסט (בפעם הראשונה זה לוקח יותר)…');
   const { createWorker } = await import('tesseract.js');
   // served from our own site (see vite.config.ts), not a CDN
-  const base = new URL('ocr/', document.baseURI).href;
+  // the store app's live updates leave the large OCR files out: it loads them from the site
+  const base = isNativeApp() ? `${PUBLIC_SITE}ocr/` : new URL('ocr/', document.baseURI).href;
   let pass = 0;
   const worker = await createWorker(['heb', 'eng'], 1, {
     workerPath: `${base}worker.min.js`,

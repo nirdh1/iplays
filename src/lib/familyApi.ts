@@ -5,6 +5,7 @@
  */
 import { supabase } from './supabase';
 import type { Relation } from './joinApi';
+import { siteBase } from './native';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -176,7 +177,7 @@ export async function acceptFamilyInvite(code: string): Promise<string[]> {
 }
 
 export function familyInviteLink(code: string) {
-  return `${window.location.origin}${window.location.pathname}#fam/${code}`;
+  return `${siteBase()}#fam/${code}`;
 }
 
 /** Hebrew messages for the errors these functions raise (null = use the generic one). */

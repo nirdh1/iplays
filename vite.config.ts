@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -37,7 +38,16 @@ function ocrAssets(): Plugin {
   };
 }
 
+/** Identifies this build; the store app compares it with /live/manifest.json (see scripts/build-live-bundle.mjs). */
+function bundleVersion(): string {
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || (() => {
+    try { return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; }
+  })();
+  return sha ? `live-${sha.slice(0, 7)}` : 'dev';
+}
+
 export default defineConfig({
   base: './',
+  define: { 'import.meta.env.VITE_BUNDLE_VERSION': JSON.stringify(process.env.VITE_BUNDLE_VERSION || bundleVersion()) },
   plugins: [react(), ocrAssets()],
 });

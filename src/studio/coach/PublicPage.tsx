@@ -5,6 +5,7 @@ import {
   addTrainee, fmtDay, fmtTime, friendly, publicLink, publicPage, savePublicPage, saveTraineeDetails, setTrialStatus, suggestSlug, traineeLink, trialRequests, waLink,
   type Business, type PublicPage, type TrialRequest, type TrialStatus,
 } from '../data';
+import { siteBase } from '../../lib/native';
 
 /** Settings card: the coach's public page, its address, what it shows, and the trial offer. */
 export function PublicPageCard({ business }: { business: Business }) {
@@ -112,7 +113,7 @@ export function TrialInbox({ business }: { business: Business }) {
       await saveTraineeDetails(business.id, id, { contact_name: r.parent_name.slice(0, 80), contact_phone: r.phone.slice(0, 30), price: null, notes: r.note.slice(0, 1000) });
       const token = await traineeLink(business.id, id, 'parent');
       await setTrialStatus(r.id, 'joined');
-      setJoined((j) => ({ ...j, [r.id]: `${window.location.origin}${window.location.pathname}#private-coach/join/${token}` }));
+      setJoined((j) => ({ ...j, [r.id]: `${siteBase()}#private-coach/join/${token}` }));
       load();
     } catch (e) {
       setErr(friendly(e));

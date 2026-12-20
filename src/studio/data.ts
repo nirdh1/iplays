@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { fromJson, toSaveJson, type Plan } from '../os/plans/model';
 import { fixDiagrams } from '../os/plans/api';
+import { siteBase } from '../lib/native';
 
 function db() {
   if (!supabase) throw new Error('no backend');
@@ -780,7 +781,7 @@ export const coachBook = (session: string, player: string, on: boolean) =>
 export const assignCoachSeries = (session: string, user: string | null) => must<number>(db().rpc('studio_assign_coach_series', { p_session: session, p_user: user }));
 export const staffInviteName = (token: string) => must<string | null>(db().rpc('studio_staff_invite_name', { p_token: token }));
 export const staffAccept = (token: string) => must<string>(db().rpc('studio_staff_accept', { p_token: token }));
-export const staffLink = (token: string) => `${window.location.origin}${window.location.pathname}#studio/staff/${token}`;
+export const staffLink = (token: string) => `${siteBase()}#studio/staff/${token}`;
 
 /* ------------------------------------------------------------ public page */
 /** The coach's public page settings (owner only). */
@@ -796,7 +797,7 @@ export const savePublicPage = (business: string, p: PublicPage) =>
     p_business: business, p_slug: p.slug, p_published: p.published, p_area: p.area, p_show_phone: p.show_phone,
     p_show_price: p.show_price, p_trial_on: p.trial_on, p_trial_price: p.trial_price,
   }));
-export const publicLink = (slug: string) => `${window.location.origin}${window.location.pathname}#c/${slug}`;
+export const publicLink = (slug: string) => `${siteBase()}#c/${slug}`;
 /** What anyone with the link sees. */
 export type PublicCoach = {
   slug: string; name: string; sport: Sport; bio: string; area: string; phone: string | null; price: number | null;

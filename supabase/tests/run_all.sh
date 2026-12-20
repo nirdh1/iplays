@@ -228,4 +228,9 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_a
 run supabase/rollback/20261218100000_coach_assistant_usage.down.sql
 run supabase/migrations/20261218100000_coach_assistant_usage.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_coach_assistant_usage.sql
+# store apps: native push tokens + account deletion
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_app_store_readiness.sql
+run supabase/rollback/20261208200000_app_store_readiness.down.sql
+run supabase/migrations/20261208200000_app_store_readiness.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_app_store_readiness.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"
