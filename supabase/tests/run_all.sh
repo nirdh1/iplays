@@ -204,10 +204,13 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_club_re
 run supabase/rollback/20261208150000_club_request_notify.down.sql
 run supabase/migrations/20261208150000_club_request_notify.sql
 # parents join a team without approval
+# the 2026-12-09 rule was superseded on 2026-12-23: test it with the newer migration rolled back
+run supabase/rollback/20261223120000_join_approval_by_team.down.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_join_no_approval.sql
 run supabase/rollback/20261209100000_parent_join_no_approval.down.sql
 run supabase/migrations/20261209100000_parent_join_no_approval.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_parent_join_no_approval.sql
+run supabase/migrations/20261223120000_join_approval_by_team.sql
 # a club iPlays has not approved is not team staff
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_unverified_club_not_team_staff.sql
 run supabase/rollback/20261209110000_unverified_club_not_team_staff.down.sql
@@ -238,4 +241,19 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_
 run supabase/rollback/20261220100000_studio_admin_activity_list.down.sql
 run supabase/migrations/20261220100000_studio_admin_activity_list.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_admin_activity_list.sql
+# finance lookups answer only the family or finance staff
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_finance_lookups.sql
+run supabase/rollback/20261223100000_security_finance_lookups.down.sql
+run supabase/migrations/20261223100000_security_finance_lookups.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_finance_lookups.sql
+# signed-in-only functions closed to signed-out visitors (the rollback cycles above recreate some of
+# them with default grants, so apply again before the first check)
+run supabase/rollback/20261223110000_security_signed_in_helpers.down.sql
+run supabase/migrations/20261223110000_security_signed_in_helpers.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_security_signed_in_helpers.sql
+# join approval: staff, else a parent already in the team
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_join_approval_by_team.sql
+run supabase/rollback/20261223120000_join_approval_by_team.down.sql
+run supabase/migrations/20261223120000_join_approval_by_team.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_join_approval_by_team.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

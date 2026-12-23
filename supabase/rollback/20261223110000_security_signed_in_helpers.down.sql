@@ -1,0 +1,22 @@
+-- Rollback of 20261223110000_security_signed_in_helpers.sql
+grant execute on function public.apply_ifa_request(uuid, boolean) to anon;
+grant execute on function public.cancel_ifa_request(uuid) to anon;
+grant execute on function public.create_ifa_agent_key(text) to anon;
+grant execute on function public.decide_ifa_roster_changes(bigint[], boolean) to anon;
+grant execute on function public.my_match_conflicts() to anon;
+grant execute on function public.my_roster_review_counts() to anon;
+grant execute on function public.release_match_override(uuid, text) to anon;
+grant execute on function public.request_ifa_sync(integer, integer) to anon;
+grant execute on function public.resolve_match_conflict(uuid, text, boolean) to anon;
+grant execute on function public.revoke_ifa_agent_key(uuid) to anon;
+grant execute on function public.set_match_override(uuid, text, jsonb) to anon;
+grant execute on function public.team_ifa_link(uuid) to anon;
+grant execute on function public.team_roster_review(uuid) to anon;
+grant execute on function public.can_edit_player_domain(uuid, text, integer) to anon;
+grant execute on function public.can_edit_player_profile(uuid) to anon;
+grant execute on function public.is_fund_treasurer(uuid) to anon;
+grant execute on function public.is_team_admin(uuid) to anon;
+grant execute on function public.is_team_staff(uuid) to anon;
+grant execute on function public.handle_new_user() to anon;
+grant execute on function public.studio_business_trial_start() to anon;
+grant execute on function public.team_matches_keep_overrides() to anon;
