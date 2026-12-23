@@ -12,6 +12,10 @@ findings are never listed in this repository (see `SECURITY.md`).
 ## [Unreleased]
 
 ### Added
+- Arabic: the whole app in Arabic, right to left, offered in the language picker. The picker now
+  lists the languages in a scrollable list ordered by number of speakers; a language appears only once
+  its translation is complete. No SQL.
+- Spanish: the whole app in Spanish, offered in the language picker. No SQL.
 - Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
   when a new user signs up or a new coach opens a business; a banner lists everything waiting
   (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
