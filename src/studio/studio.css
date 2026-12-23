@@ -144,7 +144,7 @@
 /* ---------- forms */
 .st-form { display: grid; gap: 12px; }
 .st-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--st-on-dark); }
-.st-form input, .st-form select, .st-form textarea { font: inherit; font-size: 16px; color: var(--st-ink); background: rgba(255, 255, 255, .05);
+.st-form input:where(:not([type=checkbox], [type=radio])), .st-form select, .st-form textarea { font: inherit; font-size: 16px; color: var(--st-ink); background: rgba(255, 255, 255, .05);
   border: 1px solid var(--st-line-2); border-radius: 14px; padding: 12px 14px; width: 100%; min-height: 50px; }
 .st-form select option { background: var(--st-card-solid); color: var(--st-ink); }
 .st-form input:focus, .st-form select:focus, .st-form textarea:focus { outline: none; border-color: var(--st-vio); box-shadow: 0 0 0 3px rgba(138, 92, 255, .25); }
@@ -518,7 +518,7 @@ html:has(.st-top) { scroll-padding-block-start: 96px; }
 .st-exrow p { margin: 0; white-space: pre-line; }
 .st-link { background: none; border: 0; padding: 0; color: var(--st-sky); cursor: pointer; font: inherit; text-decoration: underline; }
 .st-check { display: flex; align-items: center; gap: 8px; }
-.st-check input { width: 18px; height: 18px; min-height: 0; }
+.st-check input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--st-vio-fill); }
 
 /* home practice + builder */
 .st-plainrow { display: flex; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: start; }
