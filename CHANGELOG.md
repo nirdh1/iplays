@@ -12,6 +12,15 @@ findings are never listed in this repository (see `SECURITY.md`).
 ## [Unreleased]
 
 ### Added
+- Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
+  when a new user signs up or a new coach opens a business; a banner lists everything waiting
+  (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
+  app for every new notification, for all users. SQL: `iplays-admin-attention-alerts.sql`.
+- Accessibility (IS 5568 / WCAG 2.2 AA), in the code: "skip to content", a main area and heading
+  on every screen, page titles per screen, menus and sheets that work from the keyboard (focus in,
+  Escape, focus back), arrow keys in tab rows, stronger contrast for white-on-violet, names that
+  match the visible text, calendar and home page usable at 320 px and with larger text spacing.
+  Automated checks in `tools/studio-qa/audit-a11y*.cjs`; rules in `docs/accessibility.md`.
 - English: the whole app is translated and offered in the language picker; screens switch to
   left-to-right. Player positions stay stored in Hebrew and are shown translated.
 - Procedure files: `CLAUDE.md` (working rules), `RELEASE_CHECKLIST.md`, `SECURITY.md` and this

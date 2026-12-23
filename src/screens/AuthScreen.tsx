@@ -57,7 +57,7 @@ export function AuthScreen({ startMode = 'login' }: { startMode?: 'login' | 'sig
   );
 
   return (
-    <div className="ip-auth">
+    <div className="ip-auth" role="main">
       <div className="ip-auth-hero">
         {showHomeLink && <a className="ip-auth-home" href="#"><span aria-hidden="true">→</span>{' '}{tx('screens.AuthScreen.97')}</a>}
         <Logo height={44} tone="white" />
@@ -516,7 +516,7 @@ export function ResetPasswordScreen() {
     setDone(true);
   }
   return (
-    <div className="ip-auth">
+    <div className="ip-auth" role="main">
       <div className="ip-auth-hero"><Logo height={44} tone="white" /></div>
       <div className="ip-auth-card">
         {done ? (

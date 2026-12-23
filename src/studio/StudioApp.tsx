@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { ModalFrame } from '../components/ModalFrame';
+import { SkipLink } from '../components/SkipLink';
 import { useAuth } from '../auth/AuthContext';
 import { lastWorkspace, readStudioHash, rememberWorkspace, setWorkspaceUser, type Workspace } from './access';
 import { CoachShell } from './coach/CoachShell';
@@ -111,6 +113,7 @@ function leaveSharedPage() {
 function DemoBar() {
   return (
     <div className="st-demobar" dir={textDir()} role="status">
+      <SkipLink />
       <span><b>{tx('studio.StudioApp.0')}</b> · {studioDemo === 'coach' ? tx('studio.StudioApp.1') : studioDemo === 'parent' ? tx('studio.StudioApp.32') : tx('studio.StudioApp.2')}{tx('studio.StudioApp.3')}</span>
       <button type="button" onClick={endStudioDemo}>{tx('studio.StudioApp.4')}</button>
     </div>
@@ -126,7 +129,7 @@ function Welcome() {
     window.location.hash = `studio/${w}`;
   };
   return (
-    <div className="st" dir={textDir()}>
+    <div className="st" dir={textDir()} role="main">
       <div className="st-welcome">
         <svg className="field" viewBox="0 0 390 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
           <g stroke="#fff" strokeOpacity="0.07" strokeWidth="2" fill="none">
@@ -201,7 +204,7 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
     window.location.hash = hash;
   };
   return (
-    <div className="st-menu" role="dialog" aria-modal="true" aria-label={tx('studio.StudioApp.16')} onClick={onClose}>
+    <ModalFrame label={tx('studio.StudioApp.16')} onClose={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/staff')}>{tx('studio.StudioApp.17')}</button>}
         {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/settings')}>{tx('studio.StudioApp.18')}</button>}
@@ -215,9 +218,9 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
         <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? tx('studio.StudioApp.4') : tx('studio.StudioApp.27')}</button>
         {offerFamily && <button type="button" onClick={() => go('studio/family', 'family')} style={{ color: '#7d86a6', fontSize: 14 }}>{tx('studio.StudioApp.28')}</button>}
         {offerCoach && <button type="button" onClick={() => go('studio/coach', 'coach')} style={{ color: '#7d86a6', fontSize: 14 }}>{tx('studio.StudioApp.29')}</button>}
-        <button type="button" onClick={onClose} style={{ color: '#4a5170' }}>{tx('studio.StudioApp.30')}</button>
+        <button type="button" onClick={onClose} style={{ color: '#9aa3c0' }}>{tx('studio.StudioApp.30')}</button>
       </div>
-    </div>
+    </ModalFrame>
   );
 }
 

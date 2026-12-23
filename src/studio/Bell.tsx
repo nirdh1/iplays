@@ -4,6 +4,7 @@
  * is there even before a server scheduler runs.
  */
 import { useCallback, useEffect, useState } from 'react';
+import { ModalFrame } from '../components/ModalFrame';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '../components/Icon';
 import { ago, inbox, markInboxRead, queueMyReminders, unreadInbox, type InboxRow } from './data';
@@ -18,6 +19,7 @@ function iconOf(kind: string): IconName {
   if (kind === 'coaching_reminder') return 'clock';
   if (kind === 'coaching_message' || kind === 'announcement') return 'chat';
   if (kind === 'payment' || kind === 'payment_reminder') return 'wallet';
+  if (kind === 'admin_alert' || kind === 'team_claim') return 'user';
   return 'calendar';
 }
 
@@ -36,9 +38,12 @@ export function Bell() {
     const t = window.setInterval(() => document.visibilityState === 'visible' && refresh(), POLL_MS);
     const onVisible = () => document.visibilityState === 'visible' && refresh();
     document.addEventListener('visibilitychange', onVisible);
+    // a new notification popped up (InboxToast): refresh the badge now
+    window.addEventListener('iplays:inbox', refresh);
     return () => {
       window.clearInterval(t);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('iplays:inbox', refresh);
     };
   }, [refresh]);
 
@@ -73,7 +78,7 @@ export function Bell() {
         {unread > 0 && <i aria-hidden="true">{unread > 9 ? '9+' : unread}</i>}
       </button>
       {open && createPortal(
-        <div className="st-menu" role="dialog" aria-modal="true" aria-label={tx('studio.Bell.1')} onClick={() => setOpen(false)}>
+        <ModalFrame label={tx('studio.Bell.1')} onClose={() => setOpen(false)}>
           <div className="sheet st-inbox" onClick={(e) => e.stopPropagation()}>
             <div className="head">
               <b>{tx('studio.Bell.1')}</b>
@@ -101,7 +106,7 @@ export function Bell() {
               </ul>
             )}
           </div>
-        </div>,
+        </ModalFrame>,
         // the header has a backdrop filter, which would trap a fixed sheet inside it
         document.querySelector('.st') ?? document.body,
       )}

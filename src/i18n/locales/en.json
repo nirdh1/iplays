@@ -7210,5 +7210,22 @@
     "sf": "Small forward",
     "pf": "Power forward",
     "c": "Centre"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "runHeading": "Run the session",
+    "reportHeading": "Session report: {{title}}",
+    "cancelled": "Cancelled"
+  },
+  "adminAttention": {
+    "title": "{{count}} items are waiting for you",
+    "clubs": "Clubs to approve: {{count}}",
+    "team_claims": "Requests to manage a team: {{count}}",
+    "deletions": "Account deletion requests: {{count}}",
+    "feedback": "New feedback: {{count}}"
+  },
+  "inboxToast": {
+    "more": "and {{count}} more in the bell",
+    "close": "Close notification"
   }
 }

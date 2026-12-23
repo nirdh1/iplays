@@ -6,6 +6,8 @@
   --st-line: rgba(255, 255, 255, .09); --st-line-2: rgba(255, 255, 255, .16);
   --st-navy: #0b1430; --st-deep: #070b18; --st-surface: #121a3a; --st-on-dark: #c9cfea;
   --st-vio: #8a5cff; --st-vio-2: #a98bff; --st-vio-soft: rgba(138, 92, 255, .18); --st-vio-ink: #c3aeff; --st-vio-deep: #5b2ef0;
+  /* violet behind white text: #8a5cff gives 4.15:1, this gives 4.8:1 (WCAG AA 1.4.3) */
+  --st-vio-fill: #7c4dff;
   --st-gold: #ffc53d; --st-gold-soft: rgba(255, 197, 61, .14); --st-gold-ink: #ffc53d;
   --st-sky: #3ec5ff; --st-sky-soft: rgba(62, 197, 255, .14);
   --st-red: #ff5a6a; --st-red-soft: rgba(255, 90, 106, .14);
@@ -406,6 +408,11 @@
 .st-tg-line { position: absolute; inset-inline: 0; border-top: 1px solid var(--st-line); pointer-events: none; }
 .st-tg-slot { position: absolute; inset-inline: 0; border: 0; background: transparent; padding: 0 6px; cursor: pointer; color: transparent; font: inherit; font-size: 12px; text-align: start; }
 .st-tg-slot:hover, .st-tg-slot:focus-visible { background: var(--st-vio-soft); color: var(--st-vio-ink); outline: none; border-radius: 6px; }
+.st-tg-slot:focus-visible { outline: 2px solid var(--st-vio-ink); outline-offset: -2px; }
+/* the studio header sticks to the top: Tab and anchors scroll focused items clear of it (WCAG 2.4.11) */
+html:has(.st-top) { scroll-padding-block-start: 96px; }
+/* a focused slot or item scrolls clear of the sticky week header and day strip (WCAG 2.4.11) */
+.st-tg-slot, .st-tg-ev { scroll-margin-block: 180px 24px; }
 .st-tg-now { position: absolute; inset-inline: 0; height: 0; border-top: 2px solid var(--st-red); pointer-events: none; z-index: 2; }
 .st-tg-ev { position: absolute; z-index: 1; display: flex; flex-direction: column; gap: 1px; overflow: hidden; text-align: start; padding: 3px 6px;
   border: 1px solid var(--st-line-2); border-inline-start: 3px solid var(--st-vio); border-radius: 8px; background: #241a4d; color: var(--st-ink); cursor: pointer; font: inherit; }

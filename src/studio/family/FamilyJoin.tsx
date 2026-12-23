@@ -138,7 +138,7 @@ export function FamilyJoin({ token }: { token: string }) {
     );
 
   return (
-    <div className="st" dir={textDir()}>
+    <div className="st" dir={textDir()} role="main">
       <div style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 18px) 18px 0', maxWidth: 520, margin: '0 auto', width: '100%' }}>
         <div className="st-hero vio" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span className="st-jersey lg" style={{ borderRadius: 18, background: 'linear-gradient(135deg, var(--st-vio), var(--st-sky))', border: 0, width: 58, height: 58, fontFamily: 'Rubik', fontSize: 20, fontWeight: 800 }}>{initials(biz)}</span>

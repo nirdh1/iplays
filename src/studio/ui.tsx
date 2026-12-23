@@ -14,8 +14,10 @@ function goBack(home: string) {
 import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
 import { AdminPendingBanner } from '../components/AdminPendingBanner';
+import { InboxToast } from '../components/InboxToast';
 import { tx } from '../i18n';
 import { textDir } from '../i18n/format';
+import { SkipLink } from '../components/SkipLink';
 
 export type NavItem = { id: string; label: string; icon: IconName; /** shorter label for the phone's bottom bar */ short?: string };
 
@@ -30,12 +32,13 @@ export function Shell({
 }) {
   return (
     <div className={dark ? 'st dark' : 'st'} dir={textDir()}>
+      <SkipLink />
       <nav className="st-nav" aria-label={tx('studio.ui.0')}>
         <a className="brand" href={`#${base}`} aria-label={tx('studio.ui.1')}><Logo height={34} tone="white" /></a>
         {nav.map((n) => (
-          <a key={n.id} href={`#${base}/${n.id}`} className={n.id === active ? 'on' : ''} aria-current={n.id === active ? 'page' : undefined} aria-label={n.short ? n.label : undefined}>
+          <a key={n.id} href={`#${base}/${n.id}`} className={n.id === active ? 'on' : ''} aria-current={n.id === active ? 'page' : undefined}>
             <Icon name={n.icon} size={24} />
-            {n.short ? <><span className="lg">{n.label}</span><span className="sm" aria-hidden="true">{n.short}</span></> : <span>{n.label}</span>}
+            {n.short ? <><span className="lg">{n.label}</span><span className="sm">{n.short}</span></> : <span>{n.label}</span>}
           </a>
         ))}
         {footer && (
@@ -64,11 +67,12 @@ export function Shell({
           </h1>
           <Bell />
           <button type="button" className="st-av" onClick={onAvatar} aria-label={tx('studio.ui.5')}>
-            {avatar}
+            <span aria-hidden="true" className="st-av-txt" data-t={avatar} />
           </button>
         </header>
-        <main className="st-main">
+        <main className="st-main" id="main-content">
           <AdminPendingBanner dark />
+          <InboxToast />
           {children}
         </main>
       </div>
@@ -77,10 +81,11 @@ export function Shell({
 }
 
 /** Full-screen step (setup, live check-in, report): no navigation, one job. */
-export function Flow({ back, label, right, dark, wide, children }: { back?: string; label?: string; right?: ReactNode; dark?: boolean; wide?: boolean; children: ReactNode }) {
+export function Flow({ back, label, right, dark, wide, heading, children }: { back?: string; label?: string; right?: ReactNode; dark?: boolean; wide?: boolean;
+  /** the screen's name for screen readers, when the screen shows no heading of its own */ heading?: string; children: ReactNode }) {
   return (
     <div className={dark ? 'st dark st-live' : 'st'} dir={textDir()}>
-      <div className={wide ? 'st-flow wide' : 'st-flow'}>
+      <div className={wide ? 'st-flow wide' : 'st-flow'} role="main" id="main-content">
         <div className="bar">
           {back ? (
             <a className="back" href={back} aria-label={tx('studio.ui.4')}><Icon name="back" size={22} /></a>
@@ -88,6 +93,7 @@ export function Flow({ back, label, right, dark, wide, children }: { back?: stri
           {label && <span className="st-mut">{label}</span>}
           {right ?? <span style={{ width: 44 }} />}
         </div>
+        {heading && <h1 className="st-sr">{heading}</h1>}
         {children}
       </div>
     </div>

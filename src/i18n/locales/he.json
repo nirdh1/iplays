@@ -7531,5 +7531,22 @@
     "sf": "סמול פורוורד",
     "pf": "פאוור פורוורד",
     "c": "סנטר"
+  },
+  "a11y": {
+    "skip": "דילוג לתוכן",
+    "runHeading": "ניהול אימון",
+    "reportHeading": "דוח אימון: {{title}}",
+    "cancelled": "בוטל"
+  },
+  "adminAttention": {
+    "title": "{{count}} דברים מחכים לטיפול שלך",
+    "clubs": "מועדונים לאישור: {{count}}",
+    "team_claims": "בקשות לנהל קבוצה: {{count}}",
+    "deletions": "בקשות למחיקת חשבון: {{count}}",
+    "feedback": "פניות חדשות: {{count}}"
+  },
+  "inboxToast": {
+    "more": "ועוד {{count}} התראות בפעמון",
+    "close": "סגירת ההתראה"
   }
 }
