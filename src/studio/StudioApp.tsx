@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ModalFrame } from '../components/ModalFrame';
 import { SkipLink } from '../components/SkipLink';
 import { useAuth } from '../auth/AuthContext';
-import { lastWorkspace, readStudioHash, rememberWorkspace, setWorkspaceUser, type Workspace } from './access';
+import { declaredWorkspace, keepWorkspaceOnAccount, lastWorkspace, readStudioHash, rememberWorkspace, setWorkspaceUser, type Workspace } from './access';
 import { CoachShell } from './coach/CoachShell';
 import { FamilyShell } from './family/FamilyShell';
 import { FamilyJoin } from './family/FamilyJoin';
@@ -53,8 +53,8 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
       });
       return () => { live = false; };
     }
-    if (route.ws === 'coach' || route.ws === 'family') rememberWorkspace(route.ws);
-    else if (route.ws === 'club') rememberWorkspace('coach');
+    if (route.ws === 'coach' || route.ws === 'family') { rememberWorkspace(route.ws); keepWorkspaceOnAccount(session, route.ws); }
+    else if (route.ws === 'club') { rememberWorkspace('coach'); keepWorkspaceOnAccount(session, 'coach'); }
     else if (route.ws) return;
     else if (userId) {
       // the bare address: go where the account really is. The remembered workspace only decides
@@ -63,8 +63,12 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
       let live = true;
       void loadRoles(userId).then((r) => {
         if (!live) return;
-        const last = lastWorkspace();
-        const w: Workspace | null = r.coach && !r.family ? 'coach' : r.family && !r.coach ? 'family' : last;
+        // this device's last choice, else the one kept on the account (another device, a new
+        // browser, a Google sign-in), else the role picked at sign-up. An account that is both a
+        // coach and a parent is never asked again: with nothing known it opens the coach side,
+        // which has the switch to the family side. The role question is only for an empty account.
+        const last = lastWorkspace() ?? declaredWorkspace(session);
+        const w: Workspace | null = r.coach && !r.family ? 'coach' : r.family && !r.coach ? 'family' : r.coach && r.family ? last ?? 'coach' : last;
         if (w !== 'coach' && w !== 'family') return setWelcome(true);
         rememberWorkspace(w);
         window.location.replace(`#studio/${w}`);

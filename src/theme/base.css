@@ -166,6 +166,10 @@ body:has(.st-demobar) .st .ip-skip {
 html.a11y-zoom #root { zoom: var(--a11y-zoom, 1); }
 /* screen size rules don't see the zoom: the home page's decorative phone pictures stay inside the page */
 html.a11y-zoom .lp-hero-shots { overflow: hidden; }
+/* long words (German, Russian...) at 150% on a phone: wrap inside the word instead of scrolling sideways */
+html.a11y-zoom .lp { overflow-wrap: anywhere; }
+html.a11y-zoom .lp-top { overflow-wrap: normal; }
+html.a11y-zoom .lp-hero > *, html.a11y-zoom .lp-feat-grid > * { min-width: 0; }
 
 /* stop motion */
 html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after {

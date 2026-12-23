@@ -14,6 +14,24 @@ findings are never listed in this repository (see `SECURITY.md`).
 ### Added
 - Accessibility button on every screen: text size up to 150%, high contrast, stop motion,
   underlined links and reset, saved on the device (own code, no plugin).
+- Arabic: the whole app in Arabic, right to left, offered in the language picker. The picker now
+  lists the languages in a scrollable list ordered by number of speakers; a language appears only once
+  its translation is complete. No SQL.
+- Spanish: the whole app in Spanish, offered in the language picker. No SQL.
+- French: the whole app in French, offered in the language picker. No SQL.
+- German: the whole app in German, offered in the language picker. No SQL.
+- Portuguese (Brazilian): the whole app in Portuguese, offered in the language picker. No SQL.
+- Russian: the whole app in Russian, offered in the language picker. No SQL.
+- Dutch: the whole app in Dutch, offered in the language picker. Long tab rows in the Training center now scroll sideways instead of overlapping, and long screen titles wrap instead of running under the bell. No SQL.
+- Italian: the whole app in Italian, offered in the language picker. No SQL.
+- Chinese (Simplified): the whole app in Simplified Chinese, offered in the language picker. No SQL.
+- Hindi: the whole app in Hindi, offered in the language picker. No SQL.
+- Indonesian: the whole app in Indonesian, offered in the language picker. No SQL.
+- Japanese: the whole app in Japanese, offered in the language picker. No SQL.
+- Turkish: the whole app in Turkish, offered in the language picker. No SQL.
+- Korean: the whole app in Korean, offered in the language picker. No SQL.
+- Polish: the whole app in Polish, offered in the language picker. No SQL.
+- Ukrainian: the whole app in Ukrainian, offered in the language picker. No SQL.
 - Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
   when a new user signs up or a new coach opens a business; a banner lists everything waiting
   (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
@@ -44,6 +62,9 @@ findings are never listed in this repository (see `SECURITY.md`).
   Supabase Auth accepts.
 
 ### Fixed
+- Signing in on a new device or browser (for example with Google) no longer asks an existing account
+  "coach or parent" again: the choice is kept on the account, the role picked at sign-up counts, and an
+  account that is both a coach and a parent opens the side it last used (the coach side if none). No SQL.
 - The "save to home screen" popup no longer covers the sign-in screen: the screen makes room for it.
 
 ## History before versioning
