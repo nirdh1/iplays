@@ -5,9 +5,10 @@ import {
   addBody, BODY_FIELDS, bodyBmi, bodyMetrics, friendly, removeBody, setShareBody, traineeBody,
   type BodyKey, type BodyRow, type BodyView,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
-const fmt = (v: number) => (Math.round(v * 10) / 10).toLocaleString('he-IL');
-const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL');
+const fmt = (v: number) => (Math.round(v * 10) / 10).toLocaleString(intlLocale());
+const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale());
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 /**

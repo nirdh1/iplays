@@ -14,6 +14,7 @@ import { isMissing } from '../lib/coachApi';
 import { isPlatformAdmin } from '../lib/ifaApi';
 import { getGrowthMetrics, getMultiChildUsers, pct, pctChange, type DailyPoint, type GrowthMetrics, type MultiChildUser } from '../lib/adminMetrics';
 import '../theme/adminMetrics.css';
+import { intlLocale } from '../i18n/format';
 
 type Tab = 'overview' | 'growth' | 'users' | 'clubs' | 'multi';
 const tabs: { id: Tab; label: string }[] = [
@@ -24,7 +25,7 @@ const tabs: { id: Tab; label: string }[] = [
   { id: 'multi', label: 'רב-ילדים' },
 ];
 
-const nf = new Intl.NumberFormat('he-IL');
+const nf = { format: (v: number) => new Intl.NumberFormat(intlLocale()).format(v) };
 const n = (v: number | null | undefined) => (v == null ? '—' : nf.format(v));
 const pctText = (v: number | null) => (v == null ? '—' : `${v}%`);
 
@@ -47,7 +48,7 @@ function when(iso: string | null): string {
   if (mins < 2) return 'עכשיו';
   if (mins < 60) return `לפני ${mins} דק׳`;
   if (mins < 24 * 60) return `לפני ${Math.round(mins / 60)} שע׳`;
-  return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+  return d.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 }
 
 const dayLabel = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;

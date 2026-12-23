@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Loading, ErrorLine, Empty } from '../ui';
 import { supabase } from '../../lib/supabase';
 import { emailRedirectUrl } from '../../auth/remember';
+import { intlLocale } from '../../i18n/format';
 
 /**
  * Platform admin: find any user and fix common account problems (#studio/admin/users,
@@ -23,7 +24,7 @@ type UserCardData = {
 };
 
 const notReady = (e: { code?: string } | null) => e && (e.code === 'PGRST202' || e.code === '42883');
-const dateText = (s: string) => new Date(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+const dateText = (s: string) => new Date(s).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 const ago = (s: string | null) => {
   if (!s) return 'אף פעם';
   const min = Math.round((Date.now() - new Date(s).getTime()) / 60000);
@@ -224,7 +225,7 @@ export function UserCard({ id }: { id: string }) {
             <div key={a.id} className="st-row" style={{ flexWrap: 'wrap' }}>
               <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
                 <b>{actionText[a.action] ?? a.action}{what ? ` · ${what}` : ''}</b>
-                <span className="st-k">{new Date(a.at).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · <bdi dir="ltr">{a.by}</bdi>{a.details.reason ? ` · ${String(a.details.reason)}` : ''}{a.undone ? ' · בוטל' : ''}</span>
+                <span className="st-k">{new Date(a.at).toLocaleString(intlLocale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · <bdi dir="ltr">{a.by}</bdi>{a.details.reason ? ` · ${String(a.details.reason)}` : ''}{a.undone ? ' · בוטל' : ''}</span>
               </span>
               {canUndo && (
                 <button type="button" className="st-btn line" style={{ minHeight: 36 }}

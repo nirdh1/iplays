@@ -8,6 +8,7 @@ import {
 import { ReportNotes } from './FamilyShell';
 import { FamilyTask, answered } from '../coach/Homework';
 import { BodyCard } from './Body';
+import { intlLocale } from '../../i18n/format';
 
 const bandText: Record<Band['band'], string> = { top10: '10% העליונים', top25: 'רבע עליון', top50: 'חצי עליון', progress: '' };
 const bandCells: Record<Band['band'], number> = { top10: 3, top25: 3, top50: 2, progress: -1 };
@@ -109,7 +110,7 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
             <b style={{ fontSize: 16 }}>מהמאמן</b>
             {reports.map((r) => (
               <div key={r.id} style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
-                <span className="st-mut">{r.title.startsWith(REPORT_PREFIX) ? r.title.slice(REPORT_PREFIX.length + 3) || 'דוח אימון' : r.title} · {new Date(r.recorded_at).toLocaleDateString('he-IL')}</span>
+                <span className="st-mut">{r.title.startsWith(REPORT_PREFIX) ? r.title.slice(REPORT_PREFIX.length + 3) || 'דוח אימון' : r.title} · {new Date(r.recorded_at).toLocaleDateString(intlLocale())}</span>
                 <ReportNotes notes={r.notes} dark />
               </div>
             ))}
@@ -130,7 +131,7 @@ function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) 
   };
   const x = (i: number) => (vals.length === 1 ? W / 2 : pad + (i / (vals.length - 1)) * (W - pad * 2));
   const first = s.pts[0], last = s.pts[s.pts.length - 1];
-  const date = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'short' });
+  const date = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { month: 'short' });
   const gid = s.title.replace(/[^\p{L}\p{N}]/gu, '');
   return (
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>

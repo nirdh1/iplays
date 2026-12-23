@@ -2,6 +2,7 @@
  * App shell components: header, child switcher, bottom sheet, bottom navigation.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
 import { Avatar, InitialsAvatar } from './Avatar';
@@ -122,23 +123,25 @@ export function ChildSwitcherSheet({ open, onClose, items, selectedId, onSelect 
 
 /* ---------- Bottom navigation ---------- */
 export type TabId = 'home' | 'team' | 'calendar' | 'career' | 'family';
+/** label = translation key */
 export const tabs: { id: TabId; label: string; icon: IconName }[] = [
-  { id: 'home', label: 'בית', icon: 'home' },
-  { id: 'team', label: 'קבוצה', icon: 'team' },
-  { id: 'calendar', label: 'יומן', icon: 'calendar' },
-  { id: 'career', label: 'קריירה', icon: 'career' },
-  { id: 'family', label: 'חשבון', icon: 'user' },
+  { id: 'home', label: 'nav.home', icon: 'home' },
+  { id: 'team', label: 'nav.team', icon: 'team' },
+  { id: 'calendar', label: 'nav.calendar', icon: 'calendar' },
+  { id: 'career', label: 'nav.career', icon: 'career' },
+  { id: 'family', label: 'nav.account', icon: 'user' },
 ];
 
 export function BottomNav({ active, onChange }: { active: TabId; onChange: (id: TabId) => void }) {
+  const { t: tr } = useTranslation();
   return (
-    <nav className="ip-bottom-nav" aria-label="ניווט ראשי">
+    <nav className="ip-bottom-nav" aria-label={tr('nav.main')}>
       {tabs.map((t) => (
         <button key={t.id} type="button" className={`ip-tab ${active === t.id ? 'is-active' : ''}`} aria-current={active === t.id ? 'page' : undefined} onClick={() => onChange(t.id)}>
           <span className="ip-tab-icon">
             <Icon name={t.icon} size={24} strokeWidth={active === t.id ? 2.4 : 2} />
           </span>
-          <span className="ip-tab-label">{t.label}</span>
+          <span className="ip-tab-label">{tr(t.label)}</span>
         </button>
       ))}
     </nav>

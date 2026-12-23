@@ -22,8 +22,9 @@ import {
   type RosterSyncResult,
   type SyncRequest,
 } from '../lib/ifaApi';
+import { intlLocale } from '../i18n/format';
 
-const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+const fmt = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' });
 
 const reqStatus: Record<SyncRequest['status'], { label: string; tone: 'lime' | 'warning' | 'live' | 'neutral' | 'blue' }> = {
   pending: { label: 'ממתין לסוכן', tone: 'neutral' },

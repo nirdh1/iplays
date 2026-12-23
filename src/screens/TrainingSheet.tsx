@@ -12,6 +12,7 @@ import { Err, Field } from '../components/form';
 import { friendlyError } from '../lib/api';
 import { addDays, localIso, sessionDate, todayYmd, ymd, type SessionInput, type SessionPatch, type TrainingAudience, type TrainingKind, type TrainingSession } from '../lib/coachApi';
 import { calendarError, isGoalkeeperPosition } from '../lib/calendarApi';
+import { intlLocale } from '../i18n/format';
 
 export interface RosterRef {
   id: string;
@@ -99,7 +100,7 @@ export function TrainingSheet({
   const picking = def.audience === 'players';
   const pickable = picking ? roster : [];
   const valid = !!f.date && !!f.time && (!picking || (players.length > 0 && (staff || players.some((p) => myPlayerIds.includes(p)))));
-  const weekday = f.date ? new Date(`${f.date}T12:00`).toLocaleDateString('he-IL', { weekday: 'long' }) : '';
+  const weekday = f.date ? new Date(`${f.date}T12:00`).toLocaleDateString(intlLocale(), { weekday: 'long' }) : '';
   const toggle = (id: string) => setPlayers((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
 
   async function submit(e: FormEvent) {

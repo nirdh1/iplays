@@ -51,9 +51,10 @@ import { IfaMatchOverrides } from './MatchOverrides';
 import { ScheduleImportSheet } from './ScheduleImport';
 import { IfaUpdateIcon } from '../components/IfaSteps';
 import { FEDERATION } from '../lib/features';
+import { intlLocale } from '../i18n/format';
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  new Date(iso).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
 const errText = (e: unknown) => matchError(e) ?? friendlyError(e);
 
 type LiveTotals = Map<string, { home: number; away: number }>;
@@ -1044,7 +1045,7 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
                       .filter((c) => reason === 'all' || c.reason === reason)
                       .map((c) => (
                         <li key={c.kind + c.event_id}>
-                          {new Date(c.starts_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} · {c.kind === 'match' ? 'משחק' : 'אימון'} · {c.title}
+                          {new Date(c.starts_at).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })} · {c.kind === 'match' ? 'משחק' : 'אימון'} · {c.title}
                           {' · '}
                           {c.status === 'excused' ? 'פטור' : 'חסר'}
                           {c.reason ? ` (${reasonLabel[c.reason] ?? c.reason})` : c.source === 'mark' ? ' (סימון מאמן)' : ''}

@@ -13,8 +13,9 @@ import type { Diagram, PitchPreset } from '../../os/pitch/model';
 import { isCoachSport } from '../../lib/coachSports';
 import { inLibrary } from './Library';
 import '../../os/obsidian.css';
+import { intlLocale } from '../../i18n/format';
 
-const day = (d: string) => new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+const day = (d: string) => new Date(d).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 const inWeek = () => addDays(new Date(), 6).toISOString().slice(0, 10);
 
 /** The coach's sport exercises marked safe to do alone at home. */

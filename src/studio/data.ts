@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { fromJson, toSaveJson, type Plan } from '../os/plans/model';
 import { fixDiagrams } from '../os/plans/api';
+import { intlLocale } from '../i18n/format';
 
 function db() {
   if (!supabase) throw new Error('no backend');
@@ -244,7 +245,7 @@ export const deleteLedger = (id: string) => must<null>(db().from('coaching_ledge
 export function isoDay(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-export const money = (n: number) => `₪${Math.round(n).toLocaleString('he-IL')}`;
+export const money = (n: number) => `₪${Math.round(n).toLocaleString(intlLocale())}`;
 
 /* ------------------------------------------------------------ family */
 export type Child = {
@@ -363,8 +364,8 @@ export const REPORT_PREFIX = 'דוח אימון';
 export const lowerIsBetter = (unit: string | null | undefined) => /^(s|sec|שנ)/i.test((unit ?? '').trim());
 
 /* ------------------------------------------------------------ helpers */
-export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
-export const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
+export const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 export const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 export function startOfWeek(d = new Date()) {
   const s = new Date(d);
@@ -631,7 +632,7 @@ export function ago(iso: string) {
   if (h < 24) return h === 1 ? 'לפני שעה' : `לפני ${h} שעות`;
   const d = Math.round(h / 24);
   if (d < 7) return d === 1 ? 'אתמול' : `לפני ${d} ימים`;
-  return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+  return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 }
 
 /* ------------------------------------------------------------ payment reports (Bit / PayBox / cash) */

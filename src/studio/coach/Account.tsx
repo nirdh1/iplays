@@ -5,8 +5,9 @@ import {
   addCard, addLedger, cardLabel, closeCard, friendly, isoDay, money, payMethods, priceList, punchCard, traineeAccount, traineeDetails,
   type Account, type Business, type Card, type PayMethod, type PriceCard,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
-const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL');
+const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale());
 
 /** A short line on what a trainee owes: "חוב ₪300", "זכות ₪50", "מאוזן". */
 export function BalanceTag({ balance }: { balance: number }) {

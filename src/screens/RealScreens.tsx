@@ -28,6 +28,7 @@ import { RosterReviewHomeCard } from './RosterReview';
 import { MatchConflictsHomeCard } from './MatchOverrides';
 import { LeagueHomeCard } from './LeagueTable';
 import { LiveNowSection } from './LiveNow';
+import { intlLocale } from '../i18n/format';
 
 const goFind = () => (window.location.hash = 'find');
 const goTeam = (id: string) => (window.location.hash = `myteam/${id}`);
@@ -319,8 +320,8 @@ type TeamEvent = {
   training?: TrainingSession;
 };
 
-const dayFmt = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
-const hhmm = (d: Date) => d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+const dayFmt = { format: (v: Date) => new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric' }).format(v) };
+const hhmm = (d: Date) => d.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 
 /** Upcoming trainings and matches (club + IFA league games) of all my teams. */
 function useTeamEvents(teams: MyTeam[]): [TeamEvent[] | null, () => void] {

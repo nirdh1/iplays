@@ -47,6 +47,7 @@ import { teams as demoTeams } from '../data/team';
 import { parent, type Child } from '../data/demo';
 import '../theme/coach.css';
 import { AttendanceSheet } from './AttendanceSheet';
+import { intlLocale } from '../i18n/format';
 
 interface PlayerRef {
   id: string;
@@ -484,16 +485,16 @@ function parseYmd(d: string) {
 function fmtDay(d: string) {
   if (d === todayYmd()) return 'היום';
   if (d === addDays(todayYmd(), 1)) return 'מחר';
-  return parseYmd(d).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  return parseYmd(d).toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric' });
 }
 function fmtShort(d: string) {
-  return parseYmd(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+  return parseYmd(d).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 }
 function fmtRange(a: Absence) {
   return a.from_date === a.to_date ? fmtDay(a.from_date) : `${fmtShort(a.from_date)}–${fmtShort(a.to_date)}`;
 }
 function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 function endTime(s: TrainingSession) {
   return fmtTime(new Date(new Date(s.starts_at).getTime() + s.duration_min * 60_000).toISOString());

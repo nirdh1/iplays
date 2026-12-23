@@ -29,8 +29,9 @@ import {
 } from '../lib/ifaStats';
 import { ACCEPT, ScheduleReadError } from '../lib/scheduleImport';
 import { FEDERATION } from '../lib/features';
+import { intlLocale } from '../i18n/format';
 
-const dateLabel = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 
 function IfaStatsSectionImpl({ playerId, name, teamName }: { playerId: string; name: string; teamName?: string }) {
   const [links, setLinks] = useState<IfaLinks | null>(null);

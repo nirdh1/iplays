@@ -6,6 +6,7 @@ import {
   accounts, businessCards, addDays, addLedger, ago, decidePayment, payMethodLabel, payMethods, payReports, deleteLedger, friendly, updateLedger, isoDay, ledgerBetween, ledgerCategories, money, roster,
   type Account, type BusinessCard, type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type PayMethod, type PayReport, type Trainee,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
 type PayTab = 'overview' | 'debts' | 'cards' | 'history' | 'report';
 const payTabs: [PayTab, string][] = [['overview', 'סקירה'], ['debts', 'חובות'], ['cards', 'כרטיסיות'], ['history', 'היסטוריה'], ['report', 'דוח עסקי']];
@@ -161,7 +162,7 @@ function Cards({ business, name }: { business: Business; name: (id: string | nul
           <a key={c.id} className="st-row" href={`#studio/coach/trainees/${c.player_id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
             <span className="grow" style={{ display: 'grid' }}>
               <b>{name(c.player_id) || 'מתאמן'}</b>
-              <span className="st-mut">{c.sessions_total} אימונים · <bdi dir="ltr">{money(c.price)}</bdi> · מ-{new Date(`${c.started_on}T12:00:00`).toLocaleDateString('he-IL')}{c.expires_on ? ` עד ${new Date(`${c.expires_on}T12:00:00`).toLocaleDateString('he-IL')}` : ''}</span>
+              <span className="st-mut">{c.sessions_total} אימונים · <bdi dir="ltr">{money(c.price)}</bdi> · מ-{new Date(`${c.started_on}T12:00:00`).toLocaleDateString(intlLocale())}{c.expires_on ? ` עד ${new Date(`${c.expires_on}T12:00:00`).toLocaleDateString(intlLocale())}` : ''}</span>
             </span>
             <span className={f === 'ending' ? 'st-tag amber' : f === 'done' ? 'st-tag muted' : 'st-tag sky'}>{c.closed ? 'נסגרה' : `נשארו ${left}`}</span>
           </a>
@@ -182,7 +183,7 @@ function Row({ e, title, who, onEdit, onDeleted }: { e: LedgerEntry; title: stri
       </span>
       <span className="grow" style={{ display: 'grid' }}>
         <b>{title}{who ? ` · ${who}` : ''}</b>
-        <span className="st-mut">{new Date(`${e.occurred_on}T12:00:00`).toLocaleDateString('he-IL')}{e.method ? ` · ${payMethodLabel(e.method)}` : ''}{e.note ? ` · ${e.note}` : ''}</span>
+        <span className="st-mut">{new Date(`${e.occurred_on}T12:00:00`).toLocaleDateString(intlLocale())}{e.method ? ` · ${payMethodLabel(e.method)}` : ''}{e.note ? ` · ${e.note}` : ''}</span>
       </span>
       <b className="st-num" style={{ fontSize: 20, color: inc ? 'var(--st-sky)' : '#ff8f9a' }}><bdi dir="ltr">{inc ? '+' : '−'}{money(e.amount)}</bdi></b>
       <button type="button" aria-label="תיקון רישום" onClick={onEdit} style={{ background: 'none', border: 0, color: 'var(--st-mut)', cursor: 'pointer', padding: 6 }}><Icon name="edit" size={16} /></button>

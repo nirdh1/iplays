@@ -22,6 +22,7 @@ import {
   type ProNote,
   type ProNoteKind,
 } from '../lib/clubApi';
+import { intlLocale } from '../i18n/format';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 const kinds = Object.keys(proNoteKindLabel) as ProNoteKind[];
@@ -143,7 +144,7 @@ export function ProNotesSheet({
                     <div className="ip-club-tags">
                       <Tag tone="navy">{proNoteKindLabel[n.kind]}</Tag>
                       <span className="ip-list-row-sub">
-                        {n.author_name} · {new Date(n.created_at).toLocaleDateString('he-IL')}
+                        {n.author_name} · {new Date(n.created_at).toLocaleDateString(intlLocale())}
                         {n.updated_at ? ' · נערך' : ''}
                       </span>
                     </div>

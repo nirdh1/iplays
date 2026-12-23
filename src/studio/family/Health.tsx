@@ -6,8 +6,9 @@ import {
   HEALTH_QUESTIONS, friendly, healthFor, healthState, healthStatus, signHealth,
   type Child, type HealthDeclaration, type HealthStatus,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
-const fmtDate = (d: string) => new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
+const fmtDate = (d: string) => new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: 'numeric' });
 
 /**
  * The family's health declaration for one child: yes/no questions, a short note, and a

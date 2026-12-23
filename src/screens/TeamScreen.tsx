@@ -10,6 +10,7 @@ import { Button, Card, ListRow, LiveBadge, MetaRow, SectionHeader, Segmented, Ta
 import { useLive } from '../data/liveStore';
 import { teams, type Fixture, type TrainingEvent } from '../data/team';
 import type { Child } from '../data/demo';
+import { intlLocale } from '../i18n/format';
 
 type Section = 'overview' | 'matches' | 'training' | 'fund' | 'roster';
 const sections: { id: Section; label: string }[] = [
@@ -20,7 +21,7 @@ const sections: { id: Section; label: string }[] = [
   { id: 'roster', label: 'סגל' },
 ];
 
-const shekel = (n: number) => `${n.toLocaleString('he-IL')} ₪`;
+const shekel = (n: number) => `${n.toLocaleString(intlLocale())} ₪`;
 
 export function TeamScreen({ child, onOpenMatch, onOpenCoach }: { child: Child; onOpenMatch: () => void; onOpenCoach: () => void }) {
   const [section, setSection] = useState<Section>('overview');

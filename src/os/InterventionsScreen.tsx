@@ -27,10 +27,11 @@ import {
   type OwnerOption,
 } from './interventionsApi';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
+import { intlLocale } from '../i18n/format';
 
-const fmtDate = (iso: string | null) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '');
+const fmtDate = (iso: string | null) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' }) : '');
 const fmtWhen = (iso: string) =>
-  new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
+  new Date(iso).toLocaleString(intlLocale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
 
 export function InterventionsScreen({ id }: { id?: string }) {
   return id ? <InterventionPage key={id} id={id} /> : <InterventionList />;

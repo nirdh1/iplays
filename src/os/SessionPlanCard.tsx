@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { friendlyError } from '../lib/api';
 import { getAssignment, unassignPlan, type Assignment } from './plans/api';
 import { ErrorNote, Loading, SourceTag } from './StateView';
+import { intlLocale } from '../i18n/format';
 
 type SnapBlock = Assignment['snapshot']['blocks'][number] & { minutes?: number };
 
@@ -70,7 +71,7 @@ export function SessionPlanCard({ sessionId }: { sessionId: string }) {
           </li>
         ))}
       </ol>
-      <p className="os-muted os-small">עותק מתאריך השיוך {new Date(a.assigned_at).toLocaleDateString('he-IL')}. הורים ושחקנים רואים רק את השם והנושא.</p>
+      <p className="os-muted os-small">עותק מתאריך השיוך {new Date(a.assigned_at).toLocaleDateString(intlLocale())}. הורים ושחקנים רואים רק את השם והנושא.</p>
       <div className="os-row os-row--start">
         {a.plan_id && (
           <a className="os-btn os-btn--ghost" href={`#os/plans/${a.plan_id}`}>

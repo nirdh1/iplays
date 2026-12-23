@@ -25,6 +25,7 @@ import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
 import { sessionPlanLinks, type SessionPlanLink } from '../data';
 import { joinVenue, linkError, splitVenue, VenueFields, venueText, WazeButton } from '../venue';
+import { intlLocale } from '../../i18n/format';
 
 /** The coach's menu: six areas, settings and sign-out apart at the bottom. Older addresses still open
  * (today -> calendar day view, players -> trainees, plans/library -> training center, money -> payments). */
@@ -106,7 +107,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
   const first = profile?.full_name?.split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'בוקר טוב' : hour < 18 ? 'צהריים טובים' : 'ערב טוב';
-  const today = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  const today = new Date().toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 
   let body;
   if (active === 'settings') body = <CoachSettings business={business} onSaved={(b) => setBiz([b])} />;
@@ -528,7 +529,7 @@ function CoachCalendar({ business, openNew, initial }: { business: Business; ope
               const n = booked(s.id);
               return (
                 <div key={s.id}>
-                  <button type="button" className="st-row" style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'right' }}
+                  <button type="button" className="st-row" style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'start' }}
                     onClick={() => setOpen(open === s.id ? null : s.id)} aria-expanded={open === s.id}>
                     <b className="st-num" style={{ fontSize: 20 }}>{fmtTime(s.starts_at)}</b>
                     <span className="grow" style={{ display: 'grid' }}>
@@ -568,7 +569,7 @@ function DayAgenda({ business, day, onDay, rev, onChanged, onCopy, coachName }: 
     return () => { live = false; };
   }, [business.id, day, rev]);
   const isToday = sameDay(day, new Date());
-  const label = day.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  const label = day.toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label={`אימוני ${label}`}>
       <div className="st-daybar">
@@ -623,7 +624,7 @@ function MonthBoard({ business, day, onDay, onMonth, rev }: { business: Business
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [business.id, first.getTime(), rev]);
   const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
-  const title = first.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+  const title = first.toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' });
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label={`חודש ${title}`}>
       <div className="st-daybar">
@@ -641,7 +642,7 @@ function MonthBoard({ business, day, onDay, onMonth, rev }: { business: Business
             const today = sameDay(c, new Date());
             return (
               <button key={c.toISOString()} type="button" role="gridcell" className={['d', out ? 'out' : '', today ? 'today' : '', on.length ? 'has' : ''].join(' ')}
-                aria-label={`${c.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}: ${on.length} אימונים`} onClick={() => onDay(c)}>
+                aria-label={`${c.toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}: ${on.length} אימונים`} onClick={() => onDay(c)}>
                 <span className="n">{c.getDate()}</span>
                 {on.slice(0, 2).map((x) => <span key={x.id} className="ev">{fmtTime(x.starts_at)} {x.title}</span>)}
                 {on.length > 2 && <span className="more">+{on.length - 2}</span>}
@@ -678,7 +679,7 @@ function SessionPanel({ businessId, session, onChanged, onCopy }: { businessId: 
         <span className="st-mut grow" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{venueText(session.venue)}</span>
         <WazeButton venue={session.venue} />
       </span>
-      {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString('he-IL')}</span>}
+      {session.price != null && <span className="st-mut">מחיר: ₪{Number(session.price).toLocaleString(intlLocale())}</span>}
       {session.note !== undefined && session.status === 'scheduled' && <SessionNote session={session} onSaved={onChanged} />}
       <SessionCoach businessId={businessId} session={session} onChanged={onChanged} />
       <SessionPlan businessId={businessId} s={session} />

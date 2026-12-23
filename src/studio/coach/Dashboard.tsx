@@ -7,6 +7,7 @@ import {
   addDays, bookingsFor, fmtDay, fmtTime, sameDay, ledgerBetween, ledgerCategories, money, sessionsBetween,
   type Booking, type Business, type LedgerEntry, type Session,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
 type Period = 30 | 90 | 365;
 const periods: [Period, string][] = [[30, '30 יום'], [90, '3 חודשים'], [365, 'שנה']];
@@ -272,7 +273,7 @@ function compute({ sessions, bookings, ledger }: { sessions: Session[]; bookings
   const months = Array.from({ length: 6 }, (_, k) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (5 - k), 1);
     const list = ledger.filter((e) => { const x = day(e.occurred_on); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth(); });
-    return { label: d.toLocaleDateString('he-IL', { month: 'short' }), income: sum(list, 'income'), expense: sum(list, 'expense') };
+    return { label: d.toLocaleDateString(intlLocale(), { month: 'short' }), income: sum(list, 'income'), expense: sum(list, 'expense') };
   });
   const weeks = Array.from({ length: 12 }, (_, k) => playersIn(addDays(now, -7 * (12 - k)), addDays(now, -7 * (11 - k))).size);
 

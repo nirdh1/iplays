@@ -10,6 +10,7 @@ import {
   addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, updateBusiness,
   type Availability, type Business,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
 const minutes = [30, 45, 60, 75, 90, 120];
 
@@ -178,7 +179,7 @@ function PlanCard({ business }: { business: Business }) {
   );
 }
 
-const endDay = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' });
+const endDay = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' });
 
 function CouponForm({ business, onPlan, autoFocus, needsFree }: { business: Business; onPlan: (p: MyPlan) => void; autoFocus?: boolean; needsFree?: boolean }) {
   const [code, setCode] = useState('');

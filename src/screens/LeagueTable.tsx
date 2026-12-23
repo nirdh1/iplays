@@ -19,6 +19,7 @@ import { compareSnapshot, deleteLeagueSnapshot, getLeagueSnapshot, nameSimilarit
 import { LeagueSnapshotSheet } from './ScreenshotUpdates';
 import { IfaUpdateIcon } from '../components/IfaSteps';
 import { FEDERATION } from '../lib/features';
+import { intlLocale } from '../i18n/format';
 
 const formLabel: Record<string, string> = { W: 'נ', D: 'ת', L: 'ה' };
 
@@ -52,7 +53,7 @@ export function useLeagueSnapshot(teamId: string): [LeagueSnapshot | null | unde
   return [s, useCallback(() => setN((x) => x + 1), [])];
 }
 
-const shortDate = (d: string) => new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+const shortDate = (d: string) => new Date(d).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 
 /** Snapshot rows with "is us" and "differs from the computed table". */
 function snapRows(snap: LeagueSnapshot, computed: LeagueTable | null | undefined, ourName?: string) {
@@ -131,7 +132,7 @@ function aroundSnap(rows: SnapView): SnapView {
 function updatedLabel(t: LeagueTable): string {
   const parts = [`${t.games_counted} משחקים עם תוצאה רשמית`];
   if (t.games_awaiting_result > 0) parts.push(`${t.games_awaiting_result} ממתינים לתוצאה`);
-  if (t.last_result_at) parts.push(`עודכן ${new Date(t.last_result_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}`);
+  if (t.last_result_at) parts.push(`עודכן ${new Date(t.last_result_at).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })}`);
   return parts.join(' · ');
 }
 

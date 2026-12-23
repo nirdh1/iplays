@@ -53,9 +53,10 @@ import {
   type Side,
 } from '../lib/matchApi';
 import type { SportProfile } from '../lib/sports';
+import { intlLocale } from '../i18n/format';
 
 const errText = (e: unknown) => liveError(e) ?? friendlyError(e);
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 const kindWord = (k: EventKind2 | undefined, basket: boolean, points = 1) =>
   k === 'yellow' ? 'כרטיס צהוב' : k === 'red' ? 'כרטיס אדום' : basket ? (points === 3 ? 'שלשה' : points === 2 ? 'סל' : 'עונשין') : 'גול';
 

@@ -6,6 +6,7 @@ import { isPlatformAdmin } from '../../lib/ifaApi';
 import { WorkspaceMenu } from '../StudioApp';
 import { UserCard, UserSearch, WithReason } from './AdminUsers';
 import { venueText } from '../venue';
+import { intlLocale } from '../../i18n/format';
 
 /**
  * Platform admin overview for the studio (#studio/admin). Data: studio_admin_overview()
@@ -106,7 +107,7 @@ export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
   );
 }
 
-const n = (x: number) => x.toLocaleString('he-IL');
+const n = (x: number) => x.toLocaleString(intlLocale());
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : null);
 const periodLabel = (d: AdminOverviewData) => (d.days === 7 ? '7 ימים' : d.days === 90 ? '3 חודשים' : '30 יום');
 
@@ -248,7 +249,7 @@ function pctText(part: number, whole: number) {
   return p == null ? undefined : `${p}%`;
 }
 function dateText(s: string) {
-  return new Date(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+  return new Date(s).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 }
 function agoText(s: string) {
   const min = Math.round((Date.now() - new Date(s).getTime()) / 60000);
@@ -383,7 +384,7 @@ export function CoachCard({ id }: { id: string }) {
             <div key={s.id} className="st-row">
               <span className="grow" style={{ display: 'grid', gap: 2 }}>
                 <b>{s.title}</b>
-                <span className="st-k">{new Date(s.starts_at).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · {venueText(s.venue)}</span>
+                <span className="st-k">{new Date(s.starts_at).toLocaleString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · {venueText(s.venue)}</span>
               </span>
               {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span>
                 : <span className={new Date(s.starts_at).getTime() > now ? 'st-tag sky' : 'st-tag muted'}><bdi dir="ltr">{s.booked}/{s.capacity}</bdi></span>}

@@ -13,6 +13,7 @@ import { friendlyError } from '../lib/api';
 import { isPlatformAdmin } from '../lib/ifaApi';
 import { adminChildGuardians, adminRemoveGuardian, familyError, type AdminGuardianRow } from '../lib/familyApi';
 import '../theme/coach.css';
+import { intlLocale } from '../i18n/format';
 
 const errText = (e: unknown) => familyError(e) ?? friendlyError(e);
 
@@ -117,7 +118,7 @@ export function AdminGuardiansScreen({ onBack }: { onBack: () => void }) {
                   <span className="ip-list-row-text">
                     <span className="ip-list-row-title">{m.member_name || 'ללא שם'}</span>
                     <span className="ip-list-row-sub" dir="auto">
-                      {[m.member_email, m.kinship, `מאז ${new Date(m.since).toLocaleDateString('he-IL')}`].filter(Boolean).join(' · ')}
+                      {[m.member_email, m.kinship, `מאז ${new Date(m.since).toLocaleDateString(intlLocale())}`].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <span className="ip-find-actions">

@@ -30,9 +30,10 @@ import {
   type PayMethod,
   type Payment,
 } from '../lib/fundApi';
+import { intlLocale } from '../i18n/format';
 
 const errText = (e: unknown) => fundError(e) ?? friendlyError(e);
-const dateLabel = (ymd: string) => new Date(`${ymd}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+const dateLabel = (ymd: string) => new Date(`${ymd}T12:00:00`).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 const today = () => new Date().toISOString().slice(0, 10);
 const isUrl = (s: string) => /^https?:\/\//i.test(s.trim());
 

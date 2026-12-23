@@ -6,6 +6,7 @@
  * and transaction id on club_payments.
  */
 import { supabase } from './supabase';
+import { intlLocale } from '../i18n/format';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -359,8 +360,8 @@ export function clubFinanceError(e: unknown): string | null {
   return null;
 }
 
-export const ils = (n: number) => `₪${n.toLocaleString('he-IL', { maximumFractionDigits: 2 })}`;
-export const dmy = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+export const ils = (n: number) => `₪${n.toLocaleString(intlLocale(), { maximumFractionDigits: 2 })}`;
+export const dmy = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00`).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 export const personName = (p?: Person) => (p ? `${p.first_name} ${p.last_name}`.trim() : 'ילד/ה');
 
 /** CSV for the treasurer (Excel opens it; BOM keeps Hebrew readable). */

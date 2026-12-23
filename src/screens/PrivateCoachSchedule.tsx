@@ -1,5 +1,6 @@
 import { useEffect,useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { intlLocale } from '../i18n/format';
 type Group={id:string;name:string};
 type Session={id:string;title:string;starts_at:string;ends_at:string;venue:string;capacity:number;status?:string};
 export function PrivateCoachSchedule({businessId}:{businessId:string}){
@@ -52,7 +53,7 @@ export function PrivateCoachSchedule({businessId}:{businessId:string}){
  <label>שם קבוצה <input required maxLength={120} value={groupName} onChange={e=>setGroupName(e.target.value)}/></label>
  <button disabled={!ready||busy}>הוספת קבוצה</button></form>
  <h3>יומן אימונים</h3>
- {sessions.map(s=><article key={s.id}><strong>{s.title}</strong><p>{new Date(s.starts_at).toLocaleString('he-IL')} – {new Date(s.ends_at).toLocaleTimeString('he-IL')} · {s.venue} · עד {s.capacity} משתתפים</p>{s.status==='cancelled'?<p role="status">האימון בוטל</p>:<><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.venue)} target="_blank" rel="noreferrer">מיקום במפה</a><Attendance sessionId={s.id}/><CancelSession sessionId={s.id} onDone={()=>setSessions(old=>old.map(x=>x.id===s.id?{...x,status:'cancelled'}:x))}/></>}</article>)}
+ {sessions.map(s=><article key={s.id}><strong>{s.title}</strong><p>{new Date(s.starts_at).toLocaleString(intlLocale())} – {new Date(s.ends_at).toLocaleTimeString(intlLocale())} · {s.venue} · עד {s.capacity} משתתפים</p>{s.status==='cancelled'?<p role="status">האימון בוטל</p>:<><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.venue)} target="_blank" rel="noreferrer">מיקום במפה</a><Attendance sessionId={s.id}/><CancelSession sessionId={s.id} onDone={()=>setSessions(old=>old.map(x=>x.id===s.id?{...x,status:'cancelled'}:x))}/></>}</article>)}
  <form onSubmit={e=>{e.preventDefault();void addSession();}} style={{display:'grid',gap:8}}>
  <label>שם האימון <input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
  <label>קבוצה <select value={group} onChange={e=>setGroup(e.target.value)}><option value="">ללא קבוצה קבועה</option>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>

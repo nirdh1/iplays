@@ -45,6 +45,7 @@ import { ProNotesSheet } from './ProNotesSheet';
 import { ClubFinanceSection } from './ClubFinanceSection';
 import { ClubActivitiesSection } from './ClubActivitiesSection';
 import '../theme/club.css';
+import { intlLocale } from '../i18n/format';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 
@@ -559,7 +560,7 @@ function TransferList({ transfers, teamName }: { transfers: ClubData['transfers'
           title={`${t.player_name} · ${transferKindLabel[t.kind]}`}
           subtitle={[
             [teamName(t.from_team_id), teamName(t.to_team_id)].filter(Boolean).join(' ← '),
-            new Date(t.effective_on).toLocaleDateString('he-IL'),
+            new Date(t.effective_on).toLocaleDateString(intlLocale()),
             t.reason,
           ]
             .filter(Boolean)

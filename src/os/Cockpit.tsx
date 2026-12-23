@@ -22,9 +22,10 @@ import {
   type TodaySession,
 } from './interventionsApi';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
+import { intlLocale } from '../i18n/format';
 
 const LEVEL_HE = { critical: 'דחוף', warn: 'לטיפול השבוע', chance: 'הזדמנות' };
-const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
+const hhmm = (iso: string) => new Date(iso).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
 
 /** Area A. Only what the calendar says; never a "live" state without a check-in. */
 export function TodayPitches({ club }: { club: string }) {

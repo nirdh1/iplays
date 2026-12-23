@@ -5,8 +5,9 @@ import {
   ago, cardLabel, familyAccount, familyPayOptions, familyPrices, friendly, money, perSession, reportPayment, withdrawPayment,
   type FamilyAccount, type FamilyPrices, type PayOptions, type ReportMethod,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
-const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL');
+const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale());
 const methodName: Record<ReportMethod, string> = { bit: 'ביט', paybox: 'PayBox', cash: 'מזומן' };
 
 /**

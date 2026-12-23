@@ -21,9 +21,10 @@ import {
   type Match,
 } from '../lib/matchApi';
 import { FEDERATION } from '../lib/features';
+import { intlLocale } from '../i18n/format';
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
-const fmtWhen = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
+const fmtWhen = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' });
 
 interface TeamWeek {
   teamId: string;

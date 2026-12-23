@@ -5,6 +5,7 @@
  * gave and the app tracks who paid.
  */
 import { supabase } from './supabase';
+import { intlLocale } from '../i18n/format';
 
 export type PayMethod = 'bit' | 'paybox' | 'transfer' | 'cash' | 'other';
 export type PayStatus = 'reported' | 'confirmed' | 'rejected' | 'exempt';
@@ -184,7 +185,7 @@ export function fundError(e: unknown): string | null {
   return null;
 }
 
-export const shekel = (n: number) => `₪${n.toLocaleString('he-IL', { maximumFractionDigits: 2 })}`;
+export const shekel = (n: number) => `₪${n.toLocaleString(intlLocale(), { maximumFractionDigits: 2 })}`;
 
 /** What a collection aims to raise: its goal, or amount × children in the team. */
 export const collectionTarget = (c: Collection, s?: Summary) => c.goal ?? c.amount_per_child * (s?.children ?? 0);

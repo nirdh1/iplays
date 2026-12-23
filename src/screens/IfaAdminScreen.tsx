@@ -24,6 +24,7 @@ import { IfaGamesAdmin, PushControl } from './IfaGamesAdmin';
 import { IfaAgentAdmin, RosterCheck } from './IfaAgentAdmin';
 import '../theme/club.css';
 import '../theme/coach.css';
+import { intlLocale } from '../i18n/format';
 
 const runStatus: Record<string, { label: string; tone: 'lime' | 'warning' | 'live' | 'neutral' }> = {
   ok: { label: 'תקין', tone: 'lime' },
@@ -33,7 +34,7 @@ const runStatus: Record<string, { label: string; tone: 'lime' | 'warning' | 'liv
   dry_run: { label: 'בדיקה', tone: 'neutral' },
 };
 
-const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+const fmt = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' });
 
 export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);

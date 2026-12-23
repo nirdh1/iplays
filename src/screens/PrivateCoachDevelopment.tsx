@@ -1,6 +1,7 @@
 import {PrivateCoachHomeTasks} from './PrivateCoachHomeTasks';
 import {useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
+import { intlLocale } from '../i18n/format';
 const kinds={strength:'חוזקה',improvement:'נקודה לשיפור',goal:'יעד אישי',measurement:'מדידה',feedback:'משוב'};
 type Kind=keyof typeof kinds;
 type Entry={visibility?:string;id:string;kind:Kind;title:string;notes:string;measured_value:number|null;unit:string|null;recorded_at:string;player_id:string};
@@ -54,7 +55,7 @@ export function PrivateCoachDevelopment({businessId}:{businessId?:string}){
  <label>פירוט <textarea maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)}/></label><button disabled={!ready||busy}>שמירה בפרופיל</button></form>}
  {error&&<p role="alert">{error}</p>}
  {ready&&!entries.length&&<p>עדיין אין רשומות התפתחות.</p>}
- {entries.map(e=><article key={e.id} style={{border:'1px solid currentColor',borderRadius:12,padding:12,marginBlock:8}}><small>{kinds[e.kind]} · {new Date(e.recorded_at).toLocaleDateString('he-IL')}{e.visibility==='staff'?' · פנימי':''}</small><h3>{e.title}</h3>{e.kind==='measurement'&&<strong>{e.measured_value} {e.unit}</strong>}<p>{e.notes}</p></article>)}
+ {entries.map(e=><article key={e.id} style={{border:'1px solid currentColor',borderRadius:12,padding:12,marginBlock:8}}><small>{kinds[e.kind]} · {new Date(e.recorded_at).toLocaleDateString(intlLocale())}{e.visibility==='staff'?' · פנימי':''}</small><h3>{e.title}</h3>{e.kind==='measurement'&&<strong>{e.measured_value} {e.unit}</strong>}<p>{e.notes}</p></article>)}
  {player&&<PrivateCoachHomeTasks key={player} playerId={player} businessId={businessId}/>}
  </section>;
 }

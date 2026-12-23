@@ -22,10 +22,11 @@ import {
   type CostKind,
   type FundPaid,
 } from '../lib/fundApi';
+import { intlLocale } from '../i18n/format';
 
 const errText = (e: unknown) => fundError(e) ?? friendlyError(e);
 const today = () => new Date().toISOString().slice(0, 10);
-const dateLabel = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+const dateLabel = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00`).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 
 export function CostsScreen({ playerId, onBack }: { playerId: string; onBack: () => void }) {
   const { session, teams } = useAuth();

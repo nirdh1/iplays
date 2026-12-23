@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import { addDays, fmtTime, sameDay, startOfWeek } from './data';
+import { intlLocale } from '../i18n/format';
 
 export type GridItem = {
   id: string; at: string; end?: string; title: string; sub?: string;
@@ -85,7 +86,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
   const slots = Array.from({ length: (to - from) / SLOT }, (_, i) => from + i * SLOT);
   const now = new Date();
   const end = addDays(start, 6);
-  const label = `${start.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} – ${end.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}`;
+  const label = `${start.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })} – ${end.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })}`;
   return (
     <section className="st-card st-tg-card" style={{ display: 'grid', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -100,7 +101,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
             const n = inWeek.filter((x) => sameDay(new Date(x.at), d)).length;
             return (
               <button key={i} type="button" role="tab" aria-selected={day === i} className={`${day === i ? 'on' : ''}${sameDay(d, now) ? ' today' : ''}`} onClick={() => setDay(i)}>
-                <small>{d.toLocaleDateString('he-IL', { weekday: 'short' })}</small>
+                <small>{d.toLocaleDateString(intlLocale(), { weekday: 'short' })}</small>
                 <b>{d.getDate()}</b>
                 <i className={n ? 'dot' : 'dot none'} aria-label={n ? `${n} פריטים` : 'ריק'} />
               </button>
@@ -115,7 +116,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
             <span />
             {shown.map((d) => (
               <span key={d.toISOString()} className={sameDay(d, now) ? 'on' : ''}>
-                <small>{d.toLocaleDateString('he-IL', { weekday: 'short' })}</small> <b>{d.getDate()}</b>
+                <small>{d.toLocaleDateString(intlLocale(), { weekday: 'short' })}</small> <b>{d.getDate()}</b>
               </span>
             ))}
           </div>
@@ -127,7 +128,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
           {shown.map((d) => {
             const list = inWeek.filter((x) => sameDay(new Date(x.at), d));
             const lane = lanes(list);
-            const dayName = d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
+            const dayName = d.toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric' });
             return (
               <div key={d.toISOString()} className={sameDay(d, now) ? 'st-tg-col on' : 'st-tg-col'}>
                 {hours.map((h) => <i key={h} className="st-tg-line" style={{ top: ((h - from) / 60) * HOUR }} />)}

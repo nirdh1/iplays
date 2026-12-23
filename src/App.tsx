@@ -318,7 +318,7 @@ function AppGate() {
 /** #os in a build where Club OS is off: say why instead of silently showing V1. */
 function OsOffNotice() {
   return (
-    <div className="ip-app" dir="rtl" style={{ padding: 24 }}>
+    <div className="ip-app" style={{ padding: 24 }}>
       <h1 style={{ fontSize: 20 }}>Club OS לא פעיל בבנייה הזאת</h1>
       <p>{v2OffReason()}</p>
       {backendHost && <p style={{ opacity: 0.7, fontSize: 13 }}>שרת: {backendHost}</p>}

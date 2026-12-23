@@ -5,6 +5,7 @@ import {
   friendly, staffInvite, staffLink, staffList, staffRemove, staffRevokeInvite,
   type Business, type StaffInvite, type StaffMember,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
 
 /**
  * The club's coaching staff (the owner's settings): invite a coach by link, see the staff and
@@ -73,7 +74,7 @@ export function StaffCard({ business }: { business: Business }) {
               <small className="st-mut">{data.invites.length === 1 ? 'קישור אחד פתוח' : `${data.invites.length} קישורים פתוחים`}</small>
               {data.invites.map((i) => (
                 <div key={i.token} className="st-row" style={{ alignItems: 'center' }}>
-                  <small className="grow st-mut">נוצר {new Date(i.created_at).toLocaleDateString('he-IL')} · בתוקף עד {new Date(i.expires_at).toLocaleDateString('he-IL')}</small>
+                  <small className="grow st-mut">נוצר {new Date(i.created_at).toLocaleDateString(intlLocale())} · בתוקף עד {new Date(i.expires_at).toLocaleDateString(intlLocale())}</small>
                   <button type="button" className="st-btn plain" style={{ minHeight: 32 }} disabled={busy} onClick={() => run(() => staffRevokeInvite(i.token), 'הקישור בוטל')}>ביטול קישור</button>
                 </div>
               ))}

@@ -35,6 +35,7 @@ import {
 } from '../lib/familyApi';
 import { AppLinkShare, TeamLinkShare } from './TeamLinkShare';
 import '../theme/coach.css';
+import { intlLocale } from '../i18n/format';
 
 const errText = (e: unknown) => familyError(e) ?? friendlyError(e);
 const NO_PERMS: FamilyPerms = { report: false, rides: false, pay: false };
@@ -381,7 +382,7 @@ export function FamilyMembersSection() {
                   <span className="ip-list-row-title">
                     {i.kinship || (i.relation === 'parent' ? 'הורה שני' : 'בן משפחה')} · {i.player_ids.map(kidName).filter(Boolean).join(', ')}
                   </span>
-                  <span className="ip-list-row-sub">בתוקף עד {new Date(i.expires_at).toLocaleDateString('he-IL')}</span>
+                  <span className="ip-list-row-sub">בתוקף עד {new Date(i.expires_at).toLocaleDateString(intlLocale())}</span>
                 </span>
                 <span className="ip-find-actions">
                   <Button variant="primary" size="sm" onClick={() => setSending(i)}>

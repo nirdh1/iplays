@@ -1,6 +1,7 @@
 import { PrivateCoachDevelopment } from './PrivateCoachDevelopment';
 import {useCallback,useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
+import { intlLocale } from '../i18n/format';
 type Item={session_id:string;player_id:string;player_name:string;business_name:string;title:string;starts_at:string;ends_at:string;venue:string;capacity:number;booked:number;is_booked:boolean};
 export function PrivateCoachParent(){
  const [items,setItems]=useState<Item[]>([]);
@@ -29,7 +30,7 @@ export function PrivateCoachParent(){
  {!loaded&&!error&&<p>טוען...</p>}
  {loaded&&!items.length&&<p>אין אימונים זמינים כרגע.</p>}
  {items.map(s=><article key={s.session_id+s.player_id} style={{border:'1px solid currentColor',borderRadius:12,padding:16,marginBlock:12}}>
- <h2>{s.title}</h2><p>{s.business_name} · {s.player_name}</p><p>{new Date(s.starts_at).toLocaleString('he-IL')} · {s.venue}</p>
+ <h2>{s.title}</h2><p>{s.business_name} · {s.player_name}</p><p>{new Date(s.starts_at).toLocaleString(intlLocale())} · {s.venue}</p>
  <p>{s.booked} מתוך {s.capacity} מקומות · {s.is_booked?'הרשמתך אושרה':s.booked>=s.capacity?'האימון מלא':`נותרו ${Math.max(0,s.capacity-s.booked)} מקומות`}</p>
  <progress aria-label="תפוסת האימון" value={s.booked} max={s.capacity} style={{width:'100%'}} />
  <p>הרשמה מראש · כל הקודם זוכה</p>

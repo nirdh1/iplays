@@ -6,10 +6,11 @@ import {
   type Business, type Group, type Program, type ProgramStatus, type StudioPlanRow, type Trainee,
 } from '../data';
 import { useHomeExercises } from './Homework';
+import { intlLocale } from '../../i18n/format';
 
 const BASE = 'studio/coach/programs';
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-const day = (d: string) => new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+const day = (d: string) => new Date(d).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 const statusLabel: Record<ProgramStatus, string> = { active: 'פעילה', done: 'הסתיימה', archived: 'בארכיון' };
 
 /** Week n of the program today (0 before it starts). */

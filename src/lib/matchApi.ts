@@ -4,6 +4,7 @@ import { splitVenue } from './venueLink';
  * Server side: supabase/migrations/20261101500000_matches_lineups_attendance.sql
  */
 import { supabase } from './supabase';
+import { intlLocale } from '../i18n/format';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -53,7 +54,7 @@ export const VENUE_TBD = 'מיקום טרם נקבע';
 /** "18:30", or "שעה טרם נקבעה" for an IFA game without a confirmed time. */
 export function matchTimeLabel(m: Pick<Match, 'starts_at' | 'time_confirmed'>): string {
   if (m.time_confirmed === false) return TIME_TBD;
-  return new Date(m.starts_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+  return new Date(m.starts_at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 /** When the match counts as over: 3 h after kickoff, or the end of the day while the time is not set yet. */
@@ -629,8 +630,8 @@ export function overrideValueLabel(field: OverrideField, v: unknown): string {
     const o = v as { starts_at?: string; time_confirmed?: boolean };
     if (!o.starts_at) return '—';
     const d = new Date(o.starts_at);
-    const date = d.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
-    return o.time_confirmed === false ? `${date} · ${TIME_TBD}` : `${date} · ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`;
+    const date = d.toLocaleDateString(intlLocale(), { day: '2-digit', month: '2-digit' });
+    return o.time_confirmed === false ? `${date} · ${TIME_TBD}` : `${date} · ${d.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })}`;
   }
   if (field === 'venue') return (v as string) || VENUE_TBD;
   if (field === 'status') return ({ scheduled: 'מתוכנן', played: 'שוחק', canceled: 'בוטל' } as Record<string, string>)[v as string] ?? String(v);

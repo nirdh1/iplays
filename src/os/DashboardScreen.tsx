@@ -7,6 +7,7 @@ import { DecisionHub, QuickLinks, SetupGuide, TodayPitches } from './Cockpit';
 import { envLabel } from './env';
 import { allInsights, setupSteps, avg, delta, formPpg, heldWeeks, pctOf, topInsights, trend, type Dash, type TeamResult, type TeamRow, type Trends } from './insights';
 import { FEDERATION } from '../lib/features';
+import { intlLocale } from '../i18n/format';
 
 interface DrillRow {
   team_id: string;
@@ -160,7 +161,7 @@ export function DashboardScreen() {
       )}
       <p className="os-muted os-small">
         <SourceTag source="db" /> נוכחות מחושבת רק מסימוני צוות; אימון בלי סימון לא נספר כ־100%. אימונים אישיים לא נכללים. עודכן{' '}
-        {new Date(dash.generated_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+        {new Date(dash.generated_at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })}
       </p>
     </div>
   );
@@ -441,7 +442,7 @@ function TeamCards({ results, work, trends, days }: { results: TeamResult[] | nu
         </div>
       )}
       <p className="os-muted os-small">
-        תוצאות רק ממה שנטען לאפליקציה{lastResult ? ` (עדכון אחרון ${new Date(lastResult).toLocaleDateString('he-IL')})` : ''}. מגמה: 5 המשחקים האחרונים מול כל העונה.
+        תוצאות רק ממה שנטען לאפליקציה{lastResult ? ` (עדכון אחרון ${new Date(lastResult).toLocaleDateString(intlLocale())})` : ''}. מגמה: 5 המשחקים האחרונים מול כל העונה.
       </p>
     </section>
   );

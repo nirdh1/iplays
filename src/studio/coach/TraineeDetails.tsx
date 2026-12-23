@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { ErrorLine, Loading } from '../ui';
 import { friendly, saveTraineeDetails, traineeDetails, traineeFamily, traineeLink, type TraineeDetails } from '../data';
+import { intlLocale } from '../../i18n/format';
 
 const empty: TraineeDetails = { contact_name: '', contact_phone: '', price: null, notes: '' };
 const waPhone = (p: string) => {
@@ -50,7 +51,7 @@ export function TraineeDetailsCard({ business, playerId, firstName }: { business
                 {x.contact_phone && <a className="st-btn line" style={{ minHeight: 36 }} href={`https://wa.me/${waPhone(x.contact_phone)}`} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ"><Icon name="whatsapp" size={16} /></a>}
               </div>
             )}
-            {x.price != null && <span>מחיר מוסכם: <b className="st-num">₪{Number(x.price).toLocaleString('he-IL')}</b> לאימון</span>}
+            {x.price != null && <span>מחיר מוסכם: <b className="st-num">₪{Number(x.price).toLocaleString(intlLocale())}</b> לאימון</span>}
             {x.notes && <span style={{ whiteSpace: 'pre-wrap' }}>{x.notes}</span>}
           </div>
         )

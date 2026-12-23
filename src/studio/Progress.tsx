@@ -1,5 +1,6 @@
 import { measurementSeries, devKinds, type DevEntry } from './data';
 import { Empty } from './ui';
+import { intlLocale } from '../i18n/format';
 
 /** One small line chart per measurement: the child compared only with themself. */
 export function MeasurementCharts({ entries }: { entries: DevEntry[] }) {
@@ -58,7 +59,7 @@ export function DevList({ entries, kinds, onAchieve }: { entries: DevEntry[]; ki
           ) : e.kind === 'goal' && onAchieve ? (
             <button type="button" className="st-toggle" style={{ minHeight: 32 }} onClick={() => onAchieve(e)}>סמן שהושג</button>
           ) : (
-            <span className="st-mut" style={{ whiteSpace: 'nowrap' }}>{new Date(e.recorded_at).toLocaleDateString('he-IL')}</span>
+            <span className="st-mut" style={{ whiteSpace: 'nowrap' }}>{new Date(e.recorded_at).toLocaleDateString(intlLocale())}</span>
           )}
         </div>
       ))}

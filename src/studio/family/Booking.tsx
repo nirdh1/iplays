@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import { ErrorLine } from '../ui';
 import { bookSlot, familyPolicies, familySlots, fmtTime, friendly, money, type OpenSession, type Policy, type Slot } from '../data';
 import { venueText } from '../venue';
+import { intlLocale } from '../../i18n/format';
 
 let policiesP: Promise<Policy[]> | null = null;
 /** Each coach's cancellation policy, loaded once per page. */
@@ -56,7 +57,7 @@ export function SlotPicker({ playerId, firstName, onBooked }: { playerId: string
           return (
             <button key={k} type="button" role="tab" aria-selected={k === cur} className={k === cur ? 'st-toggle on' : 'st-toggle'} style={{ flex: 'none', display: 'grid', justifyItems: 'center', minWidth: 58 }}
               onClick={() => { setDay(k); setPick(null); }}>
-              <small>{d.toLocaleDateString('he-IL', { weekday: 'short' })}</small><b className="st-num">{d.getDate()}.{d.getMonth() + 1}</b>
+              <small>{d.toLocaleDateString(intlLocale(), { weekday: 'short' })}</small><b className="st-num">{d.getDate()}.{d.getMonth() + 1}</b>
             </button>
           );
         })}
@@ -69,7 +70,7 @@ export function SlotPicker({ playerId, firstName, onBooked }: { playerId: string
       </div>
       {pick && (
         <div style={{ display: 'grid', gap: 8, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
-          <b>{new Date(pick.starts_at).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' })} · <bdi dir="ltr">{fmtTime(pick.starts_at)}–{fmtTime(pick.ends_at)}</bdi></b>
+          <b>{new Date(pick.starts_at).toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric' })} · <bdi dir="ltr">{fmtTime(pick.starts_at)}–{fmtTime(pick.ends_at)}</bdi></b>
           <span className="st-mut">{[coaches.size > 1 ? pick.business_name : '', venueText(pick.venue), pick.price != null ? money(Number(pick.price)) : ''].filter(Boolean).join(' · ') || 'המקום יתואם עם המאמן'}</span>
           <button type="button" className="st-btn" disabled={busy} onClick={async () => {
             setBusy(true);

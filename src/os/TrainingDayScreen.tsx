@@ -9,6 +9,7 @@ import { parseDiagram } from './pitch/model';
 import { getAssignment, getReport, submitReport, type Assignment, type BlockStatus, type TrainingReport } from './plans/api';
 import { clock, stationFor, stationPhase } from './plans/timer';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
+import { intlLocale } from '../i18n/format';
 
 type SnapBlock = Assignment['snapshot']['blocks'][number] & { minutes?: number };
 
@@ -275,7 +276,7 @@ function ReportCard({ sessionId, blocks }: { sessionId: string; blocks: SnapBloc
     <section className="os-card">
       <div className="os-card__head">
         <h2>דוח בדקה</h2>
-        {report && <span className="os-chip os-chip--done">נשלח {new Date(report.updated_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</span>}
+        {report && <span className="os-chip os-chip--done">נשלח {new Date(report.updated_at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })}</span>}
       </div>
       {error && <ErrorNote message={error} />}
       {!showForm && report ? (

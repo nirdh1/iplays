@@ -23,6 +23,7 @@ import { PlayerProfile } from './Profile';
 import { GamesCard } from './Games';
 import { FamilyTask, answered } from '../coach/Homework';
 import { venueText, WazeButton } from '../venue';
+import { intlLocale } from '../../i18n/format';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -302,7 +303,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
           <a className="st-card" href="#studio/family/card" style={{ display: 'grid', gap: 10, textDecoration: 'none', color: 'inherit' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <b style={{ fontSize: 16 }}>מהמאמן</b>
-              {report && <span className="st-mut">{new Date(report.recorded_at).toLocaleDateString('he-IL')}</span>}
+              {report && <span className="st-mut">{new Date(report.recorded_at).toLocaleDateString(intlLocale())}</span>}
             </div>
             {pb && latest && (
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>

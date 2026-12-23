@@ -6,6 +6,7 @@
  */
 import { supabase } from './supabase';
 import type { IconName } from '../components/Icon';
+import { intlLocale } from '../i18n/format';
 
 export interface InboxItem {
   id: string;
@@ -86,5 +87,5 @@ export function timeAgo(iso: string, now = Date.now()): string {
   const d = Math.round(h / 24);
   if (d === 1) return 'אתמול';
   if (d < 7) return `לפני ${d} ימים`;
-  return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+  return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 }

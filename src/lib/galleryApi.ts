@@ -10,6 +10,7 @@
  */
 import { supabase } from './supabase';
 import { isMissing } from './coachApi';
+import { intlLocale } from '../i18n/format';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -320,7 +321,7 @@ export async function linkableEvents(teamId: string): Promise<GalleryEvent[]> {
   return [...trainings, ...matches].sort((a, b) => b.starts_at.localeCompare(a.starts_at));
 }
 
-export const shortDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+export const shortDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 
 export function galleryError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? '';

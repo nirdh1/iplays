@@ -247,7 +247,7 @@ function RideRow({ e, child, onChanged }: { e: TeamEvent; child: Child; onChange
   return (
     <div style={{ borderTop: '1px solid var(--st-line)', paddingTop: 8 }}>
       <button type="button" className="st-row" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'right', color: 'inherit' }}>
+        style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'start', color: 'inherit' }}>
         <span style={{ display: 'grid', justifyItems: 'center', minWidth: 52 }}>
           <b className="st-num" style={{ fontSize: 20 }}>{fmtTime(e.starts_at)}</b>
           <span className="st-k" style={{ fontSize: 11 }}>{fmtDay(e.starts_at)}</span>
