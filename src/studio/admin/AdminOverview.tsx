@@ -6,6 +6,8 @@ import { isPlatformAdmin } from '../../lib/ifaApi';
 import { WorkspaceMenu } from '../StudioApp';
 import { UserCard, UserSearch, WithReason } from './AdminUsers';
 import { venueText } from '../venue';
+import { AdminDeletions } from './AdminDeletions';
+import { ActivityList, activityHref } from './AdminActivity';
 import { intlLocale } from '../../i18n/format';
 import { tx } from '../../i18n';
 
@@ -38,14 +40,20 @@ const nav: NavItem[] = [
   { id: 'overview', label: tx('studio.admin.AdminOverview.0'), icon: 'grid' },
   { id: 'coaches', label: tx('studio.admin.AdminOverview.1'), icon: 'whistle' },
   { id: 'users', label: tx('studio.admin.AdminOverview.2'), icon: 'user' },
+  { id: 'deletions', label: tx('studio.admin.AdminOverview.121'), short: tx('studio.admin.AdminOverview.122'), icon: 'trash' },
 ];
 
 type Days = 7 | 30 | 90;
 const periods: [Days, string][] = [[7, tx('studio.admin.AdminOverview.3')], [30, tx('studio.admin.AdminOverview.4')], [90, tx('studio.admin.AdminOverview.5')]];
 
-export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
+export function AdminOverview({ tab, param, sub }: { tab: string; param?: string; sub?: string }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  const [days, setDays] = useState<Days>(30);
+  // the chosen period survives a visit to a tile's detail and back
+  const [days, setDaysState] = useState<Days>(() => {
+    const v = Number(sessionStorage.getItem('iplays.admin.days'));
+    return v === 7 || v === 90 ? v : 30;
+  });
+  const setDays = (v: Days) => { setDaysState(v); try { sessionStorage.setItem('iplays.admin.days', String(v)); } catch { /* private mode */ } };
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
@@ -79,6 +87,14 @@ export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
       </Shell>
     );
   }
+  if (tab === 'activity' && param && allowed) {
+    return (
+      <Shell title={tx('studio.admin.AdminOverview.123')} subtitle={tx('studio.admin.AdminOverview.9')} avatar={tx('studio.admin.AdminOverview.10')} onAvatar={() => setMenu(true)} nav={nav} active="overview" base="studio/admin" dark>
+        <ActivityList kind={param} days={Number(sub) || 30} />
+        {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
+      </Shell>
+    );
+  }
   if (coachId && allowed) {
     return (
       <Shell title={tx('studio.admin.AdminOverview.11')} subtitle={tx('studio.admin.AdminOverview.12')} avatar={tx('studio.admin.AdminOverview.10')} onAvatar={() => setMenu(true)} nav={nav} active="coaches" base="studio/admin" dark>
@@ -87,7 +103,15 @@ export function AdminOverview({ tab, param }: { tab: string; param?: string }) {
       </Shell>
     );
   }
-  const title = active === 'coaches' ? tx('studio.admin.AdminOverview.1') : active === 'users' ? tx('studio.admin.AdminOverview.2') : tx('studio.admin.AdminOverview.13');
+  const title = active === 'coaches' ? tx('studio.admin.AdminOverview.1') : active === 'users' ? tx('studio.admin.AdminOverview.2') : active === 'deletions' ? tx('studio.admin.AdminOverview.121') : tx('studio.admin.AdminOverview.13');
+  if (active === 'deletions') {
+    return (
+      <Shell title={title} subtitle={tx('studio.admin.AdminOverview.9')} avatar={tx('studio.admin.AdminOverview.10')} onAvatar={() => setMenu(true)} nav={nav} active={active} base="studio/admin" dark>
+        {allowed === null ? <Loading /> : !allowed ? <Empty>{tx('studio.admin.AdminOverview.14')}</Empty> : <AdminDeletions />}
+        {menu && <WorkspaceMenu current="admin" onClose={() => setMenu(false)} />}
+      </Shell>
+    );
+  }
   return (
     <Shell title={title} subtitle={tx('studio.admin.AdminOverview.9')} avatar={tx('studio.admin.AdminOverview.10')} onAvatar={() => setMenu(true)} nav={nav} active={active} base="studio/admin" dark>
       {allowed === null ? <Loading /> : !allowed ? (
@@ -130,15 +154,16 @@ export function Overview({ d }: { d: AdminOverviewData }) {
 
         <div className="st-sec"><h2>{tx('studio.admin.AdminOverview.20')}</h2></div>
         <div className="st-kpis">
-          <Kpi label={tx('studio.admin.AdminOverview.21')} value={n(d.users.online_now)} />
-          <Kpi label={tx('studio.admin.AdminOverview.22')} value={n(d.users.active_today)} />
-          <Kpi label={tx('studio.admin.AdminOverview.23')} value={n(d.users.active_7d)} sub={stick != null ? tx('studio.admin.AdminOverview.24', { v0: stick }) : undefined} />
+          <Kpi label={tx('studio.admin.AdminOverview.21')} value={n(d.users.online_now)} href={activityHref('online', d.days)} />
+          <Kpi label={tx('studio.admin.AdminOverview.22')} value={n(d.users.active_today)} href={activityHref('today', d.days)} />
+          <Kpi label={tx('studio.admin.AdminOverview.23')} value={n(d.users.active_7d)} sub={stick != null ? tx('studio.admin.AdminOverview.24', { v0: stick }) : undefined} href={activityHref('week', d.days)} />
         </div>
         <div className="st-kpis">
-          <Kpi label={tx('studio.admin.AdminOverview.25')} value={n(d.users.active_30d)} />
-          <Kpi label={tx('studio.admin.AdminOverview.26')} value={n(d.coaches.active_7d)} />
-          <Kpi label={tx('studio.admin.AdminOverview.27')} value={n(d.coaches.teaching_period)} sub={tx('studio.admin.AdminOverview.28', { v0: p })} />
+          <Kpi label={tx('studio.admin.AdminOverview.25')} value={n(d.users.active_30d)} href={activityHref('month', d.days)} />
+          <Kpi label={tx('studio.admin.AdminOverview.26')} value={n(d.coaches.active_7d)} href={activityHref('coaches_week', d.days)} />
+          <Kpi label={tx('studio.admin.AdminOverview.27')} value={n(d.coaches.teaching_period)} sub={tx('studio.admin.AdminOverview.28', { v0: p })} href={activityHref('teaching', d.days)} />
         </div>
+        <span className="st-k">{tx('studio.admin.AdminOverview.124')}</span>
 
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <h2 style={{ margin: 0 }}>{tx('studio.admin.AdminOverview.29')}{p}{' '}{tx('studio.admin.AdminOverview.19')}</h2>
@@ -273,14 +298,17 @@ function Big({ label, value, add, href }: { label: string; value: string; add: n
   );
   return href ? <a href={href} style={style} aria-label={`${label}: ${value}`}>{body}</a> : <div style={style}>{body}</div>;
 }
-function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="st-kpi">
+export function Kpi({ label, value, sub, href }: { label: string; value: string; sub?: string; href?: string }) {
+  const body = (
+    <>
       <small>{label}</small>
       <b><bdi dir="ltr">{value}</bdi></b>
       {sub && <small>{sub}</small>}
-    </div>
+    </>
   );
+  return href
+    ? <a className="st-kpi link" href={href} aria-label={tx('studio.admin.AdminOverview.125', { v0: label, v1: value })}>{body}</a>
+    : <div className="st-kpi">{body}</div>;
 }
 function Mini({ value, label }: { value: string; label: string }) {
   return (

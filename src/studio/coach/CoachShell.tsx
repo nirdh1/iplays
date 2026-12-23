@@ -25,6 +25,8 @@ import { CoachMessages, SessionRemind } from './Messages';
 import { CoachRun, CoachTraining, SessionPlan } from './Plans';
 import { sessionPlanLinks, type SessionPlanLink } from '../data';
 import { joinVenue, linkError, splitVenue, VenueFields, venueText, WazeButton } from '../venue';
+import { siteBase } from '../../lib/native';
+import { CoachAssistant } from './Assistant';
 import { intlLocale } from '../../i18n/format';
 import { tx } from '../../i18n';
 
@@ -74,7 +76,12 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     window.location.replace(`#studio/club/${clubs[0].id}/calendar`);
     return <Flow><Loading /></Flow>;
   }
-  if (!business) return <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} />;
+  if (!business) return (
+    <>
+      <CoachSetup onCreated={(b) => { setBiz([b]); window.location.hash = 'studio/coach/share'; }} onMenu={() => setMenu(true)} />
+      {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
+    </>
+  );
   if (business.closed_at) return (
     <>
       <Flow>
@@ -144,6 +151,7 @@ export function CoachShell({ tab, param, sub = '' }: { tab: string; param: strin
     >
       {trialNote}
       {body}
+      <CoachAssistant business={business} />
       {menu && <WorkspaceMenu current="coach" onClose={() => setMenu(false)} />}
     </Shell>
   );
@@ -160,7 +168,7 @@ function nextWeekday(day: number, time: string) {
   return addDays(d, add);
 }
 
-function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
+function CoachSetup({ onCreated, onMenu }: { onCreated: (b: Business) => void; onMenu: () => void }) {
   const { profile, session } = useAuth();
   const [step, setStep] = useState(1);
   // the sport picked at sign-up, if any; otherwise the coach picks one here (required)
@@ -224,7 +232,8 @@ function CoachSetup({ onCreated }: { onCreated: (b: Business) => void }) {
 
   if (step === 1)
     return (
-      <Flow back="#studio" label={tx('studio.coach.CoachShell.35')}>
+      // never a dead end: back to the role choice (not #studio, which would land here again) and the menu
+      <Flow back="#studio/start" label={tx('studio.coach.CoachShell.35')} right={<button type="button" className="st-btn plain" onClick={onMenu}>{tx('studio.coach.CoachShell.12')}</button>}>
         <div className="st-steps"><i style={{ width: '50%' }} /></div>
         {isClubOnly(profile?.account_types) && (
           <div className="st-card" role="note" style={{ display: 'grid', gap: 8 }}>
@@ -310,7 +319,7 @@ function CoachShare({ business }: { business: Business }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     createInvite(business.id)
-      .then((t) => setLink(`${window.location.origin}${window.location.pathname}#private-coach/join/${t}`))
+      .then((t) => setLink(`${siteBase()}#private-coach/join/${t}`))
       .catch(() => setError(tx('studio.coach.CoachShell.73')));
     sessionsBetween(business.id, new Date(), addDays(new Date(), 30)).then((s) => setNext(s.find((x) => x.status === 'scheduled') ?? null)).catch(() => undefined);
   }, [business.id]);
@@ -530,7 +539,7 @@ function CoachCalendar({ business, openNew, initial }: { business: Business; ope
               const n = booked(s.id);
               return (
                 <div key={s.id}>
-                  <button type="button" className="st-row" style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'start' }}
+                  <button type="button" className="st-row" style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'right' }}
                     onClick={() => setOpen(open === s.id ? null : s.id)} aria-expanded={open === s.id}>
                     <b className="st-num" style={{ fontSize: 20 }}>{fmtTime(s.starts_at)}</b>
                     <span className="grow" style={{ display: 'grid' }}>

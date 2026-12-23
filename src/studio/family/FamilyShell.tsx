@@ -3,6 +3,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
 import { Shell, Loading, ErrorLine, Empty, Flow, type NavItem } from '../ui';
 import { WorkspaceMenu, initials } from '../StudioApp';
+import { rememberWorkspace } from '../access';
 import {
   book, devFor, myWaitlist, setWaitlist, familyFixed, familyRides, familySessions, startOfWeek, familyTeamEvents, fmtDay, fmtTime, friendly, measurementSeries, myChildren, REPORT_PREFIX, sameDay,
   addDays, familyEvents, kindLabel, toneOf, type PlayerEvent, setTeamAttendance, tasksFor,
@@ -70,11 +71,19 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   if (!kids) return <Flow><Loading /></Flow>;
   if (!kids.length || tab === 'add-child')
     return (
-      <Flow back={kids.length ? '#studio/family/home' : '#studio'} label={tx('studio.family.FamilyShell.6')}>
-        <h1>{kids.length ? tx('studio.family.FamilyShell.7') : tx('studio.family.FamilyShell.8')}</h1>
-        <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>{tx('studio.family.FamilyShell.9')}</p>
-        <QuickChild onAdded={(c) => { saveChild(c.player_id); setChildId(c.player_id); reload(); window.location.hash = 'studio/family/home'; }} />
-      </Flow>
+      <>
+        {/* never a dead end: the menu (switch to the coach side, own details, sign out) and the way back to the role choice */}
+        <Flow back={kids.length ? '#studio/family/home' : '#studio/start'} label={tx('studio.family.FamilyShell.6')}
+          right={<button type="button" className="st-btn plain" onClick={() => setMenu(true)}>{tx('studio.family.FamilyShell.95')}</button>}>
+          <h1>{kids.length ? tx('studio.family.FamilyShell.7') : tx('studio.family.FamilyShell.8')}</h1>
+          <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>{tx('studio.family.FamilyShell.9')}</p>
+          <QuickChild onAdded={(c) => { saveChild(c.player_id); setChildId(c.player_id); reload(); window.location.hash = 'studio/family/home'; }} />
+          {!kids.length && (
+            <a className="st-btn plain" href="#studio/coach" onClick={() => rememberWorkspace('coach')}>{tx('studio.family.FamilyShell.96')}</a>
+          )}
+        </Flow>
+        {menu && <WorkspaceMenu current="family" onClose={() => setMenu(false)} />}
+      </>
     );
 
   const chips = (

@@ -9,6 +9,8 @@ import { TeamScreen } from './screens/TeamScreen';
 import { MatchCenterScreen } from './screens/MatchCenterScreen';
 import { BrandScreen } from './screens/BrandScreen';
 import { AuthScreen, ResetPasswordScreen } from './screens/AuthScreen';
+import { GoogleFinishSignup } from './screens/GoogleFinishSignup';
+import { needsGoogleSignupFinish } from './auth/google';
 import { LegalPage, legalHash } from './screens/LegalPage';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { MyTeamScreen } from './screens/MyTeamScreen';
@@ -251,6 +253,8 @@ function AppGate() {
     if (!auth.session) return <AuthScreen />;
     // opened from a password-reset link or code: set the new password first
     if (auth.recovery) return <ResetPasswordScreen />;
+    // new account from "Sign up with Google": the sign-up questions (role, phone, terms) once
+    if (needsGoogleSignupFinish(auth.session.user)) return <GoogleFinishSignup />;
     if (privateCoachRoute && coachInvite && !needsName && studioAccess === 'checking') {
       return (
         <div className="ip-splash" aria-busy="true">

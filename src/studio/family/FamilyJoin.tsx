@@ -3,13 +3,18 @@ import { Icon } from '../../components/Icon';
 import { clearPendingCoachInvite } from '../../lib/coachInvite';
 import { rememberWorkspace } from '../access';
 import { Flow, Loading, ErrorLine, Empty } from '../ui';
-import { acceptInvite, addChild, book, claimTrainee, familySessions, fmtDay, fmtTime, friendly, inviteName, inviteTrainee, myChildren, type Child, type InviteTrainee, type OpenSession } from '../data';
+import { myBusinesses, acceptInvite, addChild, book, claimTrainee, familySessions, fmtDay, fmtTime, friendly, inviteName, inviteTrainee, myChildren, type Child, type InviteTrainee, type OpenSession } from '../data';
 import { initials } from '../StudioApp';
+import { useAuth } from '../../auth/AuthContext';
 import { venueText } from '../venue';
 import { tx } from '../../i18n';
 
 /** A parent opens the coach's link: pick the child, join, book a first session. Three taps. */
 export function FamilyJoin({ token }: { token: string }) {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  // the coach opened his own link (to check it): not a family join; say so and offer the way back
+  const [own, setOwn] = useState(false);
   const [biz, setBiz] = useState<string | null | undefined>(undefined);
   const [kids, setKids] = useState<Child[] | null>(null);
   const [kid, setKid] = useState('');
@@ -24,6 +29,9 @@ export function FamilyJoin({ token }: { token: string }) {
   const [claimName, setClaimName] = useState('');
 
   useEffect(() => {
+    // the link has done its job by opening this screen (the token stays in the address): the app no
+    // longer jumps back here on every launch, so leaving without joining is never a trap
+    clearPendingCoachInvite();
     inviteTrainee(token).then((c) => setClaim(c ?? null)).catch(() => setClaim(null));
     inviteName(token)
       .then((n) => {
@@ -96,7 +104,28 @@ export function FamilyJoin({ token }: { token: string }) {
     }
   };
 
+  useEffect(() => {
+    if (!userId || !biz) return;
+    let live = true;
+    myBusinesses(userId).then((b) => live && setOwn(b.some((x) => x.name === biz))).catch(() => undefined);
+    return () => { live = false; };
+  }, [userId, biz]);
+  // leave without joining: the account's own landing (coach area for a coach), nothing remembered
+  const leave = () => { window.location.hash = 'studio'; };
+
   if (biz === undefined || !kids) return <Flow><Loading /></Flow>;
+  if (own && !joined)
+    return (
+      <Flow back="#studio/coach" label={tx('studio.family.FamilyJoin.39')}>
+        <h1>{tx('studio.family.FamilyJoin.40')}</h1>
+        <p className="st-mut" style={{ fontSize: 16 }}>
+          {tx('studio.family.FamilyJoin.41')}{biz}{tx('studio.family.FamilyJoin.42')}
+        </p>
+        <span className="fill" />
+        <a className="st-btn big" href="#studio/coach">{tx('studio.family.FamilyJoin.43')}</a>
+        <a className="st-btn line" href="#studio/coach/share">{tx('studio.family.FamilyJoin.44')}</a>
+      </Flow>
+    );
   if (biz === null)
     return (
       <Flow label={tx('studio.family.FamilyJoin.4')}>
@@ -139,6 +168,7 @@ export function FamilyJoin({ token }: { token: string }) {
             ) : (
               <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(false)}>{busy ? tx('studio.family.FamilyJoin.14') : tx('studio.family.FamilyJoin.16', { v0: claim.first_name })}</button>
             )}
+            <button type="button" className="st-btn plain" disabled={busy} onClick={leave}>{tx('studio.family.FamilyJoin.45')}</button>
             {!claim.relation && <button type="button" className="st-btn plain" disabled={busy} onClick={() => void takeOver(true)}>{tx('studio.family.FamilyJoin.17')}</button>}
           </>
         ) : !joined ? (
@@ -164,6 +194,7 @@ export function FamilyJoin({ token }: { token: string }) {
             <ErrorLine text={error} />
             <span className="fill" />
             <button type="button" className="st-btn big" disabled={!kid || busy} onClick={() => void join()}>{busy ? tx('studio.family.FamilyJoin.21') : kid ? tx('studio.family.FamilyJoin.22', { v0: child?.is_self ? tx('studio.family.FamilyJoin.38') : child?.first_name }) : tx('studio.family.FamilyJoin.23')}</button>
+            <button type="button" className="st-btn plain" disabled={busy} onClick={leave}>{tx('studio.family.FamilyJoin.45')}</button>
           </>
         ) : (
           <>

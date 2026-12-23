@@ -165,7 +165,7 @@ function InviteSheet({
           <p>
             {tx('screens.FamilySection.8')}{kinship.trim() || (relation === 'parent' ? tx('screens.FamilySection.9') : tx('screens.FamilySection.10'))}.
           </p>
-          <InviteLinkBox code={code} phone={phone} text={tx('screens.FamilySection.11', { v0: names.length ? tx('screens.FamilySection.66', { v0: names.join(' ול') }) : '' })} />
+          <InviteLinkBox code={code} phone={phone} text={tx('screens.FamilySection.11', { v0: names.length ? tx('screens.FamilySection.66', { v0: names.join(tx('screens.FamilySection.67')) }) : '' })} />
           <Button variant="secondary" onClick={onClose}>
             {tx('screens.FamilySection.12')}
           </Button>

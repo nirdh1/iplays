@@ -5,6 +5,7 @@
  * supabase/migrations/20261101200000_clubs_and_assignments.sql.
  */
 import { supabase } from './supabase';
+import { siteBase } from './native';
 import { tx } from '../i18n';
 
 export type ClubStatus = 'catalog' | 'draft' | 'pending_verification' | 'verified' | 'suspended';
@@ -346,7 +347,7 @@ export async function acceptClubInvite(code: string): Promise<string> {
 }
 
 export function staffInviteLink(code: string) {
-  return `${window.location.origin}${window.location.pathname}#staff/${code}`;
+  return `${siteBase()}#staff/${code}`;
 }
 
 /* ------------------------------------------------- sign-up (spec section 3) */

@@ -3,6 +3,7 @@
  * Server side: supabase/migrations/20261101400000_search_and_join_requests.sql
  */
 import { supabase } from './supabase';
+import { siteBase } from './native';
 import { tx } from '../i18n';
 
 function db() {
@@ -472,7 +473,7 @@ export async function setKit(playerId: string, k: Kit) {
 
 /** Link to a team's page, for sharing with other parents. */
 export function teamLink(teamId: string) {
-  return `${window.location.origin}${window.location.pathname}#t/${teamId}`;
+  return `${siteBase()}#t/${teamId}`;
 }
 
 /** Set once the user has finished (or skipped) the first-run team step. */

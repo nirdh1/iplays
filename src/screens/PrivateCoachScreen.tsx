@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { PrivateCoachSchedule } from './PrivateCoachSchedule';
+import { siteBase } from '../lib/native';
 import { tx } from '../i18n';
 
 type Business = { id: string; name: string };
@@ -88,7 +89,7 @@ function CoachingRoster({ businessId }: { businessId: string }) {
    try {
      const {data,error}=await supabase.rpc('create_coaching_invite',{p_business:businessId});
      if(error || !data) throw error;
-     setLink(window.location.origin+window.location.pathname+'#private-coach/join/'+data);
+     setLink(siteBase()+'#private-coach/join/'+data);
    } catch {setError(tx('screens.PrivateCoachScreen.11'));} finally {setBusy(false);}
  }
  return <div>

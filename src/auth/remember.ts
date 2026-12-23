@@ -10,6 +10,7 @@
  */
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { isNativeApp, siteBase } from '../lib/native';
 import { tx } from '../i18n';
 
 const EMAIL_KEY = 'iplays.lastEmail';
@@ -50,6 +51,7 @@ export function requestPersistentStorage() {
 /** Running as an installed home-screen app (its storage is separate from the browser's on iPhone). */
 export function isStandaloneApp(): boolean {
   return (
+    isNativeApp() ||
     window.matchMedia?.('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
@@ -57,7 +59,7 @@ export function isStandaloneApp(): boolean {
 
 /** Where the email link should bring the parent back to (this site, whichever host it runs on). */
 export function emailRedirectUrl(): string {
-  return `${window.location.origin}${window.location.pathname}`;
+  return siteBase();
 }
 
 const LINK_TYPES: EmailOtpType[] = ['email', 'magiclink', 'signup', 'invite', 'recovery'];

@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
+import { isNativeApp } from '../lib/native';
 import { tx } from '../i18n';
 
 interface InstallPromptEvent extends Event {
@@ -46,6 +47,7 @@ if (typeof window !== 'undefined') {
 
 function isStandalone() {
   return (
+    isNativeApp() ||
     window.matchMedia?.('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
@@ -86,7 +88,7 @@ export function InstallHint() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     // not inside the iPlays 2.0 Club OS preview (#os/...)
-    if (isStandalone() || isSnoozed() || window.location.hash.startsWith('#os') || window.location.hash.startsWith('#studio')) return;
+    if (isStandalone() || isSnoozed() || window.location.hash.startsWith('#os') || window.location.hash.startsWith('#studio') || /^#(terms|privacy|delete-account)$/.test(window.location.hash)) return;
     const l = () => force((n) => n + 1);
     listeners.add(l);
     const t = window.setTimeout(() => setOpen(true), SHOW_DELAY_MS);

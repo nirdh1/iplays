@@ -75,7 +75,7 @@ export function AttendanceSheet({ kind, eventId, title, onClose }: { kind: Event
                     </span>
                     <span className="ip-list-row-sub">
                       {r.expected !== 'coming'
-                        ? tx('screens.AttendanceSheet.7', { v0: r.expected === 'late' ? tx('screens.AttendanceSheet.12', { v0: r.reported_minutes_late ? ` ${r.reported_minutes_late} דק׳` : '' }) : tx('screens.AttendanceSheet.13'), v1: r.reason ? ` · ${reasonLabel[r.reason as AbsenceReason] ?? r.reason}` : '' })
+                        ? tx('screens.AttendanceSheet.7', { v0: r.expected === 'late' ? tx('screens.AttendanceSheet.12', { v0: r.reported_minutes_late ? tx('screens.AttendanceSheet.14', { v0: r.reported_minutes_late }) : '' }) : tx('screens.AttendanceSheet.13'), v1: r.reason ? ` · ${reasonLabel[r.reason as AbsenceReason] ?? r.reason}` : '' })
                         : r.status
                           ? tx('screens.AttendanceSheet.8')
                           : tx('screens.AttendanceSheet.9')}

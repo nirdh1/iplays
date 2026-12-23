@@ -20,6 +20,10 @@ reseed; node crawl.cjs
 reseed; node flows.cjs
 reseed; node flows2.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/auth node flows-auth.cjs
+# Google sign-in: a second build with VITE_GOOGLE_LOGIN=1, and the normal build must not show the button
+(cd "$ROOT" && VITE_SUPABASE_URL=http://stg.local VITE_SUPABASE_ANON_KEY=anon VITE_GOOGLE_LOGIN=1 npx vite build --base=./ --outDir /var/tmp/studio-qa/dist-google --emptyOutDir > /dev/null)
+reseed; QA_DIST=/var/tmp/studio-qa/dist-google QA_SHOTS=$ROOT/docs/studio-screens/google node flows-google.cjs
+reseed; QA_NOFLAG=1 node flows-google.cjs
 reseed; node flows-pay.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/games node flows-games.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/updates node flows-updates.cjs
@@ -40,4 +44,5 @@ reseed; QA_SHOTS=$ROOT/docs/studio-screens/pilot-qa node flows-series-coach.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/pilot-qa node flows-coach-book.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/pilot-qa node flows-prices.cjs
 reseed; QA_SHOTS=$ROOT/docs/studio-screens/rhythm node flows-rhythm.cjs
+reseed; node flows-no-dead-end.cjs
 reseed; node overflow.cjs

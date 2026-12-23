@@ -4,6 +4,7 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { DEMO_STORAGE_KEY, DEMO_URL, demoBackend, type DemoMode } from '../studio/demo/backend';
+import { takeOAuthReturnError } from '../auth/oauthReturn';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -62,6 +63,9 @@ function demoClient(mode: DemoMode): SupabaseClient {
     global: { fetch: b.fetch },
   });
 }
+
+/** Google sign-in came back with an error (read before the client starts, then cleared from the address). */
+export const oauthReturnError: string | null = !studioDemo && url && anonKey ? takeOAuthReturnError() : null;
 
 export const supabase: SupabaseClient | null = studioDemo
   ? demoClient(studioDemo)

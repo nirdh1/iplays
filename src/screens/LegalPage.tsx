@@ -6,9 +6,9 @@
 import { Logo } from '../components/Logo';
 import { tx } from '../i18n';
 
-export type LegalKind = 'terms' | 'privacy';
+export type LegalKind = 'terms' | 'privacy' | 'delete-account';
 export const legalHash = (): LegalKind | null =>
-  window.location.hash === '#terms' ? 'terms' : window.location.hash === '#privacy' ? 'privacy' : null;
+  window.location.hash === '#terms' ? 'terms' : window.location.hash === '#privacy' ? 'privacy' : window.location.hash === '#delete-account' ? 'delete-account' : null;
 
 const UPDATED = tx('screens.LegalPage.0');
 
@@ -44,7 +44,7 @@ const terms: [string, string[]][] = [
     tx('screens.LegalPage.23'),
   ]],
   [tx('screens.LegalPage.24'), [
-    tx('screens.LegalPage.25'),
+    tx('screens.LegalPage.57'),
     tx('screens.LegalPage.26'),
   ]],
   [tx('screens.LegalPage.27'), [tx('screens.LegalPage.28')]],
@@ -76,14 +76,32 @@ const privacy: [string, string[]][] = [
     tx('screens.LegalPage.47'),
   ]],
   [tx('screens.LegalPage.48'), [
-    tx('screens.LegalPage.49'),
+    tx('screens.LegalPage.58'), tx('screens.LegalPage.59'),
   ]],
   [tx('screens.LegalPage.27'), [tx('screens.LegalPage.50')]],
 ];
 
+// Public page for Google Play's "account deletion URL": how to delete without the app.
+const deletion: [string, string[]][] = [
+  [tx('screens.LegalPage.60'), [
+    tx('screens.LegalPage.61'),
+  ]],
+  [tx('screens.LegalPage.62'), [
+    tx('screens.LegalPage.63'),
+  ]],
+  [tx('screens.LegalPage.64'), [
+    tx('screens.LegalPage.65'),
+    tx('screens.LegalPage.66'),
+  ]],
+  [tx('screens.LegalPage.67'), [
+    tx('screens.LegalPage.68'),
+    tx('screens.LegalPage.69'),
+  ]],
+];
+
 export function LegalPage({ kind }: { kind: LegalKind }) {
-  const sections = kind === 'terms' ? terms : privacy;
-  const title = kind === 'terms' ? tx('screens.LegalPage.51') : tx('screens.LegalPage.52');
+  const sections = kind === 'terms' ? terms : kind === 'privacy' ? privacy : deletion;
+  const title = kind === 'terms' ? tx('screens.LegalPage.51') : kind === 'privacy' ? tx('screens.LegalPage.52') : tx('screens.LegalPage.70');
   const back = () => (window.history.length > 1 ? window.history.back() : (window.location.hash = ''));
   return (
     <div className="ip-auth ip-legal" dir="rtl">

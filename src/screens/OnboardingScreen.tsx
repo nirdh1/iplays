@@ -11,6 +11,7 @@ import { Button, Card } from '../components/ui';
 import { addMyChild, claimPlayer, createTeam, friendlyError, getRoster, joinTeam, sportLabel, updateMyAccountTypes, updateMyName, type AccountType, type Player, type Sport } from '../lib/api';
 import { clearPendingInvite, readFamilyInvite, readPendingInvite, useAuth } from '../auth/AuthContext';
 import { pendingCoachInvite } from '../lib/coachInvite';
+import { rememberWorkspaceFor } from '../studio/access';
 import { InviteShare } from './MyTeamScreen';
 import { joinError, markOnboarded, PARENT_DECLARATION, setShirtNumber } from '../lib/joinApi';
 import { tx } from '../i18n';
@@ -101,7 +102,7 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
       if (askRole && role) {
         if (role !== 'coach') await updateMyAccountTypes(userId, role === 'club' ? ['club'] : ['parent']).catch(() => undefined);
         // a club is not a coach workspace: never remember 'coach' for it (the bare address would open the coach setup)
-        try { if (role === 'club') localStorage.removeItem('iplays.studio.workspace'); else localStorage.setItem('iplays.studio.workspace', role); } catch { /* storage blocked */ }
+        rememberWorkspaceFor(userId, role === 'club' ? null : role);
         markOnboarded();
         await refresh();
         window.location.hash = role === 'coach' ? 'studio/coach' : role === 'family' ? 'studio/family' : 'club';

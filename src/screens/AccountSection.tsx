@@ -25,7 +25,7 @@ import {
 } from '../lib/joinApi';
 import { isPlatformAdmin } from '../lib/ifaApi';
 import '../theme/coach.css';
-import { PasswordCard } from '../components/PasswordSetup';
+import { GoogleLinkCard, PasswordCard } from '../components/PasswordSetup';
 import { disablePush, enablePush, getPrefs, pushState, savePrefs, type NotificationPrefs, type PushState } from '../lib/push';
 import { tx } from '../i18n';
 
@@ -359,6 +359,7 @@ export function AccountSection() {
         </Card>
       </section>
       <PasswordCard />
+      <GoogleLinkCard />
       <RequestsSection />
       <SelfClaimsSection />
       <NotificationsSection />

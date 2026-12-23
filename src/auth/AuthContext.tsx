@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { backendEnabled, supabase } from '../lib/supabase';
+import { backendEnabled, oauthReturnError, supabase } from '../lib/supabase';
 import { getMyProfile, getMyTeams, type MyTeam, type Profile } from '../lib/api';
 import { consumeEmailLink, rememberEmail, requestPersistentStorage } from './remember';
 import { applySignupChoices } from './signup';
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [teams, setTeams] = useState<MyTeam[]>([]);
   const [loading, setLoading] = useState(backendEnabled);
   const [demo, setDemo] = useState(false);
-  const [linkError, setLinkError] = useState<string | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(oauthReturnError);
   const [recovery, setRecovery] = useState(false);
 
   const load = useCallback(async (s: Session | null) => {
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Opened from the login email: sign in with its token first.
       const link = await consumeEmailLink().catch(() => ({ error: null, recovery: false }));
       if (!alive) return;
-      setLinkError(link.error);
+      if (link.error) setLinkError(link.error);
       if (link.recovery) setRecovery(true);
       const { data } = await client.auth.getSession();
       if (!alive) return;
