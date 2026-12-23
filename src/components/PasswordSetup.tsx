@@ -23,7 +23,7 @@ function usePasswordForm(onDone: () => void) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!passwordOk(pw)) return setError(tx('components.PasswordSetup.0'));
+    if (!passwordOk(pw)) return setError(tx('components.PasswordSetup.22'));
     if (pw !== pw2) return setError(tx('components.PasswordSetup.1'));
     setBusy(true);
     const { error: err } = await supabase!.auth.updateUser({ password: pw, data: { has_password: true } });

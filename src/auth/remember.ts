@@ -94,9 +94,9 @@ export async function consumeEmailLink(): Promise<{ error: string | null; recove
   return { error: null, recovery: type === 'recovery' };
 }
 
-/** Password rules shown at sign-up and reset (the server minimum is lower; this is the app's rule). */
+/** Password rules shown at sign-up and reset. 6 is the lowest Supabase Auth accepts (it raises any lower setting to 6). */
 export const passwordRules: { label: string; ok: (pw: string) => boolean }[] = [
-  { label: tx('auth.remember.2'), ok: (pw) => pw.length >= 8 },
+  { label: tx('auth.remember.17'), ok: (pw) => pw.length >= 6 },
   { label: tx('auth.remember.3'), ok: (pw) => /[A-Za-z]/.test(pw) },
   { label: tx('auth.remember.4'), ok: (pw) => /\d/.test(pw) },
 ];
@@ -129,7 +129,7 @@ export function passwordError(e: unknown): string {
     return tx('auth.remember.5');
   if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return tx('auth.remember.6');
   if (code === 'same_password' || msg.includes('different from the old')) return tx('auth.remember.7');
-  if (code === 'weak_password' || msg.includes('password should') || msg.includes('weak')) return tx('auth.remember.8');
+  if (code === 'weak_password' || msg.includes('password should') || msg.includes('weak')) return tx('auth.remember.18');
   if (code === 'user_already_exists' || msg.includes('already registered')) return tx('auth.remember.9');
   if (code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid') && msg.includes('token')) return tx('auth.remember.10');
   if (code === 'signup_disabled' || msg.includes('signups not allowed')) return tx('auth.remember.11');
