@@ -3011,6 +3011,8 @@ select.ip-input {
 .ip-initials::before,
 .st-av-txt::before {
   content: attr(data-t);
+}
+
 /* ---------- Language picker ---------- */
 .ip-lang-picker {
   display: flex;

@@ -65,7 +65,6 @@ figure {
   outline: 3px solid #5b2ef0;
 }
 /* in the demo the skip link sits in the demo bar, above the screen (the screen's own one would hide under the bar) */
-.st-demobar ~ * .ip-skip,
 body:has(.st-demobar) .st .ip-skip {
   display: none;
 }

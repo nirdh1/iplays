@@ -1,7 +1,7 @@
 // Accessibility audit (IS 5568 / WCAG 2.2 AA, automated part): runs axe-core on every main screen
 // as visitor, demo coach, demo player, coach, family and admin, at phone and desktop width.
 // Prints one line per rule violation and writes the full results to $QA_A11Y (default /var/tmp/a11y).
-// Needs `npm install --no-save axe-core` next to pg (see run.sh). Exit code 1 when anything fails.
+// Needs `npm install --no-save axe-core` next to pg (see run.sh). Build with VITE_GOOGLE_LOGIN=1 to check the Google button. Exit code 1 when anything fails.
 // Automated checks find only part of the problems: the manual check (keyboard, screen reader,
 // zoom) is still required, see docs/accessibility/.
 const { chromium } = require('playwright');
@@ -34,9 +34,10 @@ async function axe(p) {
   const coachScreens = ['studio/coach/dash', 'studio/coach/today', 'studio/coach/calendar', 'studio/coach/players', 'studio/coach/plans', 'studio/coach/library', 'studio/coach/money', 'studio/coach/settings', 'studio/coach/messages', 'studio/coach/share'];
   const familyScreens = ['studio/family/home', 'studio/family/calendar', 'studio/family/card', 'studio/family/file', 'studio/family/profile', 'studio/family/messages'];
   const routes = {
-    visitor: ['', 'c/qa-coach', 'private-coach/join/' + tok],
+    visitor: ['', 'login', 'signup', 'terms', 'privacy', 'c/qa-coach', 'private-coach/join/' + tok],
     'demo-coach': coachScreens,
     'demo-player': familyScreens,
+    'demo-parent': familyScreens,
     newbie: ['studio', 'studio/coach', 'studio/family'],
     coach: [...coachScreens, 'studio/coach/trainees/' + kid, 'studio/coach/run/c0000000-0000-4000-8000-000000000001', 'studio/coach/report/c0000000-0000-4000-8000-000000000003', 'me', 'feedback'],
     parent2: [...familyScreens, 'studio/family/add-child', 'me', 'feedback'],

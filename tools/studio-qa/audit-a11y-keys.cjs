@@ -15,7 +15,7 @@ const problems = [];
 const bad = (where, what) => { problems.push(`${where}: ${what}`); };
 const coach = ['studio/coach/dash', 'studio/coach/today', 'studio/coach/calendar', 'studio/coach/players', 'studio/coach/plans', 'studio/coach/library', 'studio/coach/money', 'studio/coach/settings', 'studio/coach/messages'];
 const family = ['studio/family/home', 'studio/family/calendar', 'studio/family/card', 'studio/family/profile', 'studio/family/messages'];
-const SETS = { visitor: [''], coach, parent2: family, 'demo-coach': ['studio/coach/dash', 'studio/coach/calendar'], 'demo-player': ['studio/family/home'] };
+const SETS = { visitor: ['', 'login', 'signup'], coach, parent2: family, 'demo-coach': ['studio/coach/dash', 'studio/coach/calendar'], 'demo-player': ['studio/family/home'], 'demo-parent': ['studio/family/home', 'studio/family/calendar'] };
 
 async function open(b, who, width, r) {
   const demo = who.startsWith('demo-') ? who.slice(5) : null;
