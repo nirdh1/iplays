@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon';
 import { Card, ProgressBar, SectionHeader, StatTile, Tag } from '../components/ui';
 import type { Child } from '../data/demo';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 export function CareerScreen({ child, onSwitchChild }: { child: Child; onSwitchChild: () => void }) {
   const c = child.career;
@@ -22,7 +23,7 @@ export function CareerScreen({ child, onSwitchChild }: { child: Child; onSwitchC
               {child.firstName} {child.lastName}
             </strong>
             <span className="ip-on-navy-muted">
-              #{child.number} · {child.position} · {child.team}
+              #{child.number} · {positionLabel(child.position)} · {child.team}
             </span>
           </span>
           <Icon name="chevronDown" size={18} />

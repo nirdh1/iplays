@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import { intlLocale } from '../i18n/format';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 const kinds={strength:tx('screens.PrivateCoachDevelopment.0'),improvement:tx('screens.PrivateCoachDevelopment.1'),goal:tx('screens.PrivateCoachDevelopment.2'),measurement:tx('screens.PrivateCoachDevelopment.3'),feedback:tx('screens.PrivateCoachDevelopment.4')};
 type Kind=keyof typeof kinds;
 type Entry={visibility?:string;id:string;kind:Kind;title:string;notes:string;measured_value:number|null;unit:string|null;recorded_at:string;player_id:string};
@@ -46,7 +47,7 @@ export function PrivateCoachDevelopment({businessId}:{businessId?:string}){
    setEntries(old=>[data,...old]);setTitle('');setNotes('');setValue('');setUnit('');
   }catch{setError(tx('screens.PrivateCoachDevelopment.8'));}finally{setBusy(false);}
  }
- return <section dir="rtl"><h2>{tx('screens.PrivateCoachDevelopment.9')}</h2>
+ return <section dir={textDir()}><h2>{tx('screens.PrivateCoachDevelopment.9')}</h2>
  <label>{tx('screens.PrivateCoachDevelopment.10')}{' '}<select disabled={busy} value={player} onChange={e=>{setPlayer(e.target.value);setError('');}}><option value="">{tx('screens.PrivateCoachDevelopment.11')}</option>{players.map(p=><option key={p.player_id} value={p.player_id}>{p.first_name} {p.last_name}</option>)}</select></label>
  {businessId&&player&&<form style={{display:'grid',gap:8}} onSubmit={e=>{e.preventDefault();void save();}}>
  <label>{tx('screens.PrivateCoachDevelopment.12')}{' '}<select value={kind} onChange={e=>setKind(e.target.value as Kind)}>{Object.entries(kinds).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>

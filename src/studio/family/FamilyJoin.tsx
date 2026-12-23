@@ -8,6 +8,7 @@ import { initials } from '../StudioApp';
 import { useAuth } from '../../auth/AuthContext';
 import { venueText } from '../venue';
 import { tx } from '../../i18n';
+import { textDir } from '../../i18n/format';
 
 /** A parent opens the coach's link: pick the child, join, book a first session. Three taps. */
 export function FamilyJoin({ token }: { token: string }) {
@@ -137,7 +138,7 @@ export function FamilyJoin({ token }: { token: string }) {
     );
 
   return (
-    <div className="st" dir="rtl">
+    <div className="st" dir={textDir()}>
       <div style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 18px) 18px 0', maxWidth: 520, margin: '0 auto', width: '100%' }}>
         <div className="st-hero vio" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span className="st-jersey lg" style={{ borderRadius: 18, background: 'linear-gradient(135deg, var(--st-vio), var(--st-sky))', border: 0, width: 58, height: 58, fontFamily: 'Rubik', fontSize: 20, fontWeight: 800 }}>{initials(biz)}</span>
@@ -205,7 +206,7 @@ export function FamilyJoin({ token }: { token: string }) {
               const on = pick === s.session_id;
               return (
                 <button key={s.session_id} type="button" disabled={full} aria-pressed={on} onClick={() => setPick(s.session_id)}
-                  className="st-card" style={{ display: 'flex', alignItems: 'center', gap: 12, borderColor: on ? 'var(--st-vio)' : undefined, background: on ? 'var(--st-vio-soft)' : undefined, cursor: full ? 'default' : 'pointer', textAlign: 'right', boxShadow: on ? '0 0 0 1px var(--st-vio), 0 10px 24px rgba(138,92,255,.25)' : 'none', color: 'inherit', opacity: full ? 0.5 : 1 }}>
+                  className="st-card" style={{ display: 'flex', alignItems: 'center', gap: 12, borderColor: on ? 'var(--st-vio)' : undefined, background: on ? 'var(--st-vio-soft)' : undefined, cursor: full ? 'default' : 'pointer', textAlign: 'start', boxShadow: on ? '0 0 0 1px var(--st-vio), 0 10px 24px rgba(138,92,255,.25)' : 'none', color: 'inherit', opacity: full ? 0.5 : 1 }}>
                   <span style={{ display: 'grid', flex: 1 }}>
                     <span className="st-k">{fmtDay(s.starts_at)}</span>
                     <b className="st-num" style={{ fontSize: 28 }}>{fmtTime(s.starts_at)}</b>

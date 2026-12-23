@@ -53,6 +53,7 @@ import { IfaUpdateIcon } from '../components/IfaSteps';
 import { FEDERATION } from '../lib/features';
 import { intlLocale } from '../i18n/format';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
@@ -610,7 +611,7 @@ function LineupView({ lineup, profile, names, mine }: { lineup: Lineup; profile:
       <ol className="ip-lineup">
         {starters.map((p) => (
           <li key={p.player_id} className={mine.has(p.player_id) ? 'is-mine' : ''}>
-            <span className="ip-lineup-slot">{p.position || slotLabel(profile, p.slot!)}</span>
+            <span className="ip-lineup-slot">{positionLabel(p.position) || slotLabel(profile, p.slot!)}</span>
             <strong>{name(p.player_id)}</strong>
             {mine.has(p.player_id) && <Tag tone="lime">{tx('screens.MatchesScreen.59')}</Tag>}
           </li>

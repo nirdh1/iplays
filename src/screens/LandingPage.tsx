@@ -18,6 +18,7 @@ import { startStudioDemo } from '../lib/supabase';
 import type { DemoMode } from '../studio/demo/backend';
 import '../theme/landing.css';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 
 type IconName = Parameters<typeof Icon>[0]['name'];
 
@@ -101,7 +102,7 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div className="lp" dir="rtl">
+    <div className="lp" dir={textDir()}>
       <a className="lp-skip" href="#lp-main" onClick={(e) => { e.preventDefault(); document.getElementById('lp-main')?.focus(); }}>{COPY.skip}</a>
       <header className="lp-top">
         <Logo height={34} tone="white" />

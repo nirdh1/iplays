@@ -5,6 +5,7 @@
  */
 import { Logo } from '../components/Logo';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 
 export type LegalKind = 'terms' | 'privacy' | 'delete-account';
 export const legalHash = (): LegalKind | null =>
@@ -104,7 +105,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   const title = kind === 'terms' ? tx('screens.LegalPage.51') : kind === 'privacy' ? tx('screens.LegalPage.52') : tx('screens.LegalPage.70');
   const back = () => (window.history.length > 1 ? window.history.back() : (window.location.hash = ''));
   return (
-    <div className="ip-auth ip-legal" dir="rtl">
+    <div className="ip-auth ip-legal" dir={textDir()}>
       <div className="ip-auth-hero" style={{ paddingBottom: 32 }}>
         <Logo height={36} tone="white" />
       </div>

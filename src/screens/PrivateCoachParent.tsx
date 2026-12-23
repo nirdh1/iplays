@@ -3,6 +3,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import { intlLocale } from '../i18n/format';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 type Item={session_id:string;player_id:string;player_name:string;business_name:string;title:string;starts_at:string;ends_at:string;venue:string;capacity:number;booked:number;is_booked:boolean};
 export function PrivateCoachParent(){
  const [items,setItems]=useState<Item[]>([]);
@@ -25,7 +26,7 @@ export function PrivateCoachParent(){
    await load();
   }catch{setError(tx('screens.PrivateCoachParent.1'));}finally{setBusy(false);}
  }
- return <main className="ip-app" dir="rtl" style={{padding:24}}>
+ return <main className="ip-app" dir={textDir()} style={{padding:24}}>
  <a href="#home">{tx('screens.PrivateCoachParent.2')}</a><h1>{tx('screens.PrivateCoachParent.3')}</h1>
  {error&&<p role="alert">{error}</p>}
  {!loaded&&!error&&<p>{tx('screens.PrivateCoachParent.4')}</p>}

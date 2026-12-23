@@ -7,6 +7,7 @@
 import { supabase } from './supabase';
 import type { Sport } from './api';
 import { tx } from '../i18n';
+import { POSITION_VALUES } from '../i18n/positions';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -101,8 +102,8 @@ export const footLabel: Record<StrongFoot, string> = { right: tx('lib.careerApi.
 
 /** Same lists as position_list() on the server. */
 export const positionsBySport: Record<string, string[]> = {
-  football: [tx('lib.careerApi.3'), tx('lib.careerApi.4'), tx('lib.careerApi.5'), tx('lib.careerApi.6'), tx('lib.careerApi.7'), tx('lib.careerApi.8'), tx('lib.careerApi.9'), tx('lib.careerApi.10'), tx('lib.careerApi.11'), tx('lib.careerApi.12')],
-  basketball: [tx('lib.careerApi.13'), tx('lib.careerApi.14'), tx('lib.careerApi.15'), tx('lib.careerApi.16'), tx('lib.careerApi.17')],
+  football: POSITION_VALUES.football,
+  basketball: POSITION_VALUES.basketball,
 };
 export const NO_POSITION = tx('lib.careerApi.18');
 

@@ -15,6 +15,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
 import { AdminPendingBanner } from '../components/AdminPendingBanner';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 
 export type NavItem = { id: string; label: string; icon: IconName; /** shorter label for the phone's bottom bar */ short?: string };
 
@@ -28,7 +29,7 @@ export function Shell({
   children: ReactNode;
 }) {
   return (
-    <div className={dark ? 'st dark' : 'st'} dir="rtl">
+    <div className={dark ? 'st dark' : 'st'} dir={textDir()}>
       <nav className="st-nav" aria-label={tx('studio.ui.0')}>
         <a className="brand" href={`#${base}`} aria-label={tx('studio.ui.1')}><Logo height={34} tone="white" /></a>
         {nav.map((n) => (
@@ -78,7 +79,7 @@ export function Shell({
 /** Full-screen step (setup, live check-in, report): no navigation, one job. */
 export function Flow({ back, label, right, dark, wide, children }: { back?: string; label?: string; right?: ReactNode; dark?: boolean; wide?: boolean; children: ReactNode }) {
   return (
-    <div className={dark ? 'st dark st-live' : 'st'} dir="rtl">
+    <div className={dark ? 'st dark st-live' : 'st'} dir={textDir()}>
       <div className={wide ? 'st-flow wide' : 'st-flow'}>
         <div className="bar">
           {back ? (

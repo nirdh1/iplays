@@ -47,7 +47,7 @@ export function TraineeDetailsCard({ business, playerId, firstName }: { business
               <div className="st-row">
                 <span className="grow" style={{ display: 'grid' }}>
                   <b>{x.contact_name || tx('studio.coach.TraineeDetails.3')}</b>
-                  {x.contact_phone && <span className="st-mut" dir="ltr" style={{ textAlign: 'right' }}>{x.contact_phone}</span>}
+                  {x.contact_phone && <span className="st-mut" dir="ltr" style={{ textAlign: 'start' }}>{x.contact_phone}</span>}
                 </span>
                 {x.contact_phone && <a className="st-btn line" style={{ minHeight: 36 }} href={`tel:${x.contact_phone}`} aria-label={tx('studio.coach.TraineeDetails.4')}><Icon name="phone" size={16} /></a>}
                 {x.contact_phone && <a className="st-btn line" style={{ minHeight: 36 }} href={`https://wa.me/${waPhone(x.contact_phone)}`} target="_blank" rel="noopener noreferrer" aria-label={tx('studio.coach.TraineeDetails.5')}><Icon name="whatsapp" size={16} /></a>}

@@ -3,6 +3,7 @@ import { friendlyError } from '../lib/api';
 import { getCareer, type Career } from '../lib/careerApi';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 /** Player card, read only, from player_career() (same rules as V1). */
 export function PlayerScreen({ playerId }: { playerId: string }) {
@@ -38,7 +39,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
           <h2>
             {p.first_name} {p.last_name}
           </h2>
-          <p className="os-muted">{[p.position, p.birth_year ? tx('os.PlayerScreen.2', { v0: p.birth_year }) : null, p.team_name].filter(Boolean).join(' · ')}</p>
+          <p className="os-muted">{[positionLabel(p.position), p.birth_year ? tx('os.PlayerScreen.2', { v0: p.birth_year }) : null, p.team_name].filter(Boolean).join(' · ')}</p>
         </div>
       </section>
 

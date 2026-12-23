@@ -12,6 +12,8 @@ findings are never listed in this repository (see `SECURITY.md`).
 ## [Unreleased]
 
 ### Added
+- English: the whole app is translated and offered in the language picker; screens switch to
+  left-to-right. Player positions stay stored in Hebrew and are shown translated.
 - Procedure files: `CLAUDE.md` (working rules), `RELEASE_CHECKLIST.md`, `SECURITY.md` and this
   change log.
 - Sign in with Google next to email + password (hidden until `VITE_GOOGLE_LOGIN=1`; setup in

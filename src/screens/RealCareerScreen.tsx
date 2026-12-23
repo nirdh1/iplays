@@ -39,6 +39,7 @@ import { IfaStatsSection } from './CareerIfaStats';
 import { PlayerContactsSection } from './ContactsSection';
 import { IfaTeamGamesLink } from './LeagueTable';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
@@ -171,7 +172,7 @@ function PlayerCareer({ playerId }: { playerId: string }) {
             <strong>
               {p.first_name} {p.last_name}
             </strong>
-            <span className="ip-on-navy-muted">{[p.shirt_number != null && `#${p.shirt_number}`, p.position, p.team_name].filter(Boolean).join(' · ')}</span>
+            <span className="ip-on-navy-muted">{[p.shirt_number != null && `#${p.shirt_number}`, positionLabel(p.position), p.team_name].filter(Boolean).join(' · ')}</span>
             {p.team_id && sport === 'football' && <IfaTeamGamesLink teamId={p.team_id} className="ip-career-ifa-link" />}
           </span>
         </div>
