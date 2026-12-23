@@ -7210,5 +7210,22 @@
       "5": "تمريرة حاسمة",
       "6": "تمريرة حاسمة"
     }
+  },
+  "a11y": {
+    "skip": "انتقل إلى المحتوى",
+    "runHeading": "تنفيذ الحصة",
+    "reportHeading": "تقرير الحصة: {{title}}",
+    "cancelled": "ملغاة"
+  },
+  "adminAttention": {
+    "title": "{{count}} عناصر بانتظارك",
+    "clubs": "أندية للموافقة: {{count}}",
+    "team_claims": "طلبات إدارة فريق: {{count}}",
+    "deletions": "طلبات حذف حسابات: {{count}}",
+    "feedback": "ملاحظات جديدة: {{count}}"
+  },
+  "inboxToast": {
+    "more": "و{{count}} أخرى في الجرس",
+    "close": "إغلاق الإشعار"
   }
 }
