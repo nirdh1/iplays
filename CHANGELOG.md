@@ -26,6 +26,7 @@ findings are never listed in this repository (see `SECURITY.md`).
 - Hindi: the whole app in Hindi, offered in the language picker. No SQL.
 - Indonesian: the whole app in Indonesian, offered in the language picker. No SQL.
 - Japanese: the whole app in Japanese, offered in the language picker. No SQL.
+- Turkish: the whole app in Turkish, offered in the language picker. No SQL.
 - Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
   when a new user signs up or a new coach opens a business; a banner lists everything waiting
   (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
