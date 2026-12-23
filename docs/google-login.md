@@ -27,7 +27,7 @@
 2. **Google Auth Platform → Branding** (או "OAuth consent screen"): שם האפליקציה `iPlays`, מייל תמיכה, ובשדה Authorized domains מוסיפים `iplays.io` ו-`supabase.co`. קישורים לתנאי השימוש ולמדיניות הפרטיות: `https://iplays.io/#terms` ו-`https://iplays.io/#privacy`.
 3. **Audience:** סוג משתמשים External, ואז "Publish app" כדי שכל אחד יוכל להיכנס (במצב Testing רק משתמשי בדיקה). ההרשאות שנדרשות הן רק `openid`, `email`, `profile`, ולכן לא נדרש אימות מיוחד של Google.
 4. **Clients → Create client:** סוג Web application, שם `iPlays web`.
-   - Authorized JavaScript origins: `https://iplays.io`
+   - Authorized JavaScript origins: `https://www.iplays.io` ו-`https://iplays.io` (האתר החי רץ על www; iplays.io מפנה אליו)
    - Authorized redirect URIs: כתובת ה-Callback שמופיעה ב-Supabase (שלב 2). לייצור: `https://niqgnexxkkiyxgccbrct.supabase.co/auth/v1/callback`. ל-Staging מוסיפים גם את כתובת ה-Callback של פרויקט ה-Staging.
 5. שומרים. Google מציג Client ID ו-Client secret. מעתיקים אותם ישר לשלב הבא.
 
@@ -35,7 +35,7 @@
 
 1. Authentication → Sign In / Providers → Google → Enable.
 2. מדביקים Client ID ו-Client secret. כאן מופיעה גם כתובת ה-Callback לשלב 1.4.
-3. Authentication → URL Configuration: לוודא שכתובות האתר (למשל `https://iplays.io/` וכתובת ה-Preview) נמצאות ב-Redirect URLs. הן כבר שם בשביל קישורי המייל.
+3. Authentication → URL Configuration: לוודא ש-`https://www.iplays.io/` נמצאת ב-Redirect URLs (וגם `https://iplays.io/`). ב-Staging: כתובת ה-Preview, למשל `https://*.vercel.app/**`. האפליקציה חוזרת בדיוק לכתובת שממנה יצאו, ולכן www חייבת להופיע.
 4. Authentication → Sign In / Providers → "Allow manual linking": להפעיל (בשביל "חיבור חשבון Google" כשהמייל שונה).
 5. Authentication → Sessions: לוודא ש-"Time-box user sessions" ו-"Inactivity timeout" כבויים, כדי שמשתמשים יישארו מחוברים.
 
