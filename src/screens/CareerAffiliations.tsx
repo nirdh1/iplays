@@ -22,6 +22,7 @@ import {
   type TeamAffiliation,
 } from '../lib/careerApi';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 
@@ -56,7 +57,7 @@ export function PositionsSection({ career, extra, onChanged }: { career: Career;
         <div className="ip-profile-facts">
           <div>
             <span>{tx('screens.CareerAffiliations.2')}</span>
-            <strong>{extra.position || NO_POSITION}</strong>
+            <strong>{positionLabel(extra.position) || NO_POSITION}</strong>
           </div>
           {showFoot && (
             <div>
@@ -70,7 +71,7 @@ export function PositionsSection({ career, extra, onChanged }: { career: Career;
             <span>{tx('screens.CareerAffiliations.5')}</span>
             <div>
               {extra.secondary_positions.map((x) => (
-                <Tag key={x}>{x}</Tag>
+                <Tag key={x}>{positionLabel(x)}</Tag>
               ))}
             </div>
           </div>
@@ -143,7 +144,7 @@ function PositionsSheet({
               <option value="">{NO_POSITION}</option>
               {options.map((o) => (
                 <option key={o} value={o}>
-                  {o}
+                  {positionLabel(o)}
                 </option>
               ))}
             </select>

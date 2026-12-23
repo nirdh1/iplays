@@ -4,6 +4,7 @@ import { fixDiagrams } from '../os/plans/api';
 import { siteBase } from '../lib/native';
 import { intlLocale } from '../i18n/format';
 import { tx } from '../i18n';
+import { POSITION_VALUES } from '../i18n/positions';
 
 function db() {
   if (!supabase) throw new Error('no backend');
@@ -310,8 +311,8 @@ export type Foot = 'right' | 'left' | 'both';
 export const footLabel: Record<Foot, string> = { right: tx('studio.data.25'), left: tx('studio.data.26'), both: tx('studio.data.27') };
 /** Same lists as position_list() in the database. Other sports: free text. */
 export const positionsFor = (sport: string | null | undefined): string[] =>
-  sport === 'basketball' ? [tx('studio.data.28'), tx('studio.data.29'), tx('studio.data.30'), tx('studio.data.31'), tx('studio.data.32')]
-    : sport === 'football' || !sport ? [tx('studio.data.33'), tx('studio.data.34'), tx('studio.data.35'), tx('studio.data.36'), tx('studio.data.37'), tx('studio.data.38'), tx('studio.data.39'), tx('studio.data.40'), tx('studio.data.41'), tx('studio.data.42')]
+  sport === 'basketball' ? POSITION_VALUES.basketball
+    : sport === 'football' || !sport ? POSITION_VALUES.football
     : [];
 /** Football lines for the coach's squad mix. */
 export function lineOf(position: string): 'gk' | 'def' | 'mid' | 'att' | null {

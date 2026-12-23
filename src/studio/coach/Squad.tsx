@@ -11,6 +11,7 @@ import { ImportTrainees } from './ImportTrainees';
 import { TrainingGroups } from './Groups';
 import { TrialInbox } from './PublicPage';
 import { tx } from '../../i18n';
+import { positionLabel } from '../../i18n/positions';
 
 const lines = [
   { id: 'gk', label: tx('studio.coach.Squad.0'), color: 'var(--st-gold)' },
@@ -100,7 +101,7 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
   const awayCut = Date.now() - 21 * 864e5;
   const shown = d.list
     .filter((t) => tab === 'active' ? view.active.has(t.player_id) : tab === 'inactive' ? !view.active.has(t.player_id) : true)
-    .filter((t) => !needle || `${t.first_name} ${t.last_name} ${t.shirt_number ?? ''} ${t.position} ${d.prof.get(t.player_id)?.team_names.join(' ') ?? ''}`.includes(needle))
+    .filter((t) => !needle || `${t.first_name} ${t.last_name} ${t.shirt_number ?? ''} ${t.position} ${positionLabel(t.position)} ${d.prof.get(t.player_id)?.team_names.join(' ') ?? ''}`.includes(needle))
     .filter((t) => line === 'all' || (line === 'none' ? !lineOf(t.position) : lineOf(t.position) === line))
     .filter((t) => !year || t.birth_year === year)
     .filter((t) => !foot || d.prof.get(t.player_id)?.strong_foot === foot)
@@ -197,7 +198,7 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
                       <Jersey number={t.shirt_number} name={`${t.first_name} ${t.last_name}`} />
                       <span className="grow" style={{ display: 'grid' }}>
                         <b>{t.first_name} {t.last_name}</b>
-                        <span className="st-mut">{[t.position, foot ? tx('studio.coach.Squad.25', { v0: footLabel[foot] }) : ''].filter(Boolean).join(' · ') || ' '}</span>
+                        <span className="st-mut">{[positionLabel(t.position), foot ? tx('studio.coach.Squad.25', { v0: footLabel[foot] }) : ''].filter(Boolean).join(' · ') || ' '}</span>
                       </span>
                       {g && <span className="st-tag gold" title={tx('studio.coach.Squad.26', { v0: g.team_name, v1: g.opponent })}>{tx('studio.coach.Squad.27')}{' '}{sameDay(new Date(g.starts_at), new Date(view.next!.starts_at)) ? tx('studio.coach.Squad.28') : new Date(g.starts_at) > new Date(view.next!.starts_at) ? tx('studio.coach.Squad.29') : tx('studio.coach.Squad.30')}</span>}
                     </a>
@@ -256,7 +257,7 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
                 <Jersey number={t.shirt_number} name={`${t.first_name} ${t.last_name}`} />
                 <span className="grow" style={{ display: 'grid' }}>
                   <b>{t.first_name} {t.last_name}</b>
-                  <span className="st-mut">{[t.position, view.football && p?.strong_foot ? tx('studio.coach.Squad.25', { v0: footLabel[p.strong_foot] }) : '', p?.team_names[0], t.birth_year].filter(Boolean).join(' · ') || ' '}</span>
+                  <span className="st-mut">{[positionLabel(t.position), view.football && p?.strong_foot ? tx('studio.coach.Squad.25', { v0: footLabel[p.strong_foot] }) : '', p?.team_names[0], t.birth_year].filter(Boolean).join(' · ') || ' '}</span>
                 </span>
                 {g && <span className="st-tag">{tx('studio.coach.Squad.27')}{' '}{fmtDay(g.starts_at)}</span>}
                 <span className="st-mut" style={{ fontSize: 12, minWidth: 44, textAlign: 'center' }} title={tx('studio.coach.Squad.54')}><b className="st-num" style={{ fontSize: 18, color: 'var(--st-ink)' }}>{d.came.get(t.player_id)?.n ?? 0}</b><br />{tx('studio.coach.Squad.55')}</span>

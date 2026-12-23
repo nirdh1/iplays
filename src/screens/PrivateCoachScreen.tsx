@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { PrivateCoachSchedule } from './PrivateCoachSchedule';
 import { siteBase } from '../lib/native';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 
 type Business = { id: string; name: string };
 export function PrivateCoachScreen() {
@@ -43,7 +44,7 @@ export function PrivateCoachScreen() {
     finally { setSaving(false); }
   }
   return (
-    <main dir="rtl" className="ip-app" style={{ padding: 24, maxWidth: 720, margin: '0 auto' }}>
+    <main dir={textDir()} className="ip-app" style={{ padding: 24, maxWidth: 720, margin: '0 auto' }}>
       <a href="#home">{tx('screens.PrivateCoachScreen.2')}</a>
       <h1>{tx('screens.PrivateCoachScreen.3')}</h1>
       <p>{tx('screens.PrivateCoachScreen.4')}</p>

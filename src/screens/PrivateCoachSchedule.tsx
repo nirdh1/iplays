@@ -2,6 +2,7 @@ import { useEffect,useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { intlLocale } from '../i18n/format';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 type Group={id:string;name:string};
 type Session={id:string;title:string;starts_at:string;ends_at:string;venue:string;capacity:number;status?:string};
 export function PrivateCoachSchedule({businessId}:{businessId:string}){
@@ -47,7 +48,7 @@ export function PrivateCoachSchedule({businessId}:{businessId:string}){
    setSessions(old=>[...old,data].sort((x,y)=>x.starts_at.localeCompare(y.starts_at)));setTitle('');
   }catch{setError(tx('screens.PrivateCoachSchedule.3'));}finally{setBusy(false);}
  }
- return <section dir="rtl">
+ return <section dir={textDir()}>
  <h3>{tx('screens.PrivateCoachSchedule.4')}</h3>
  {groups.map(g=><GroupMembers key={g.id} group={g} businessId={businessId}/>)}
  <form onSubmit={e=>{e.preventDefault();void addGroup();}}>

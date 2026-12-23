@@ -5,6 +5,7 @@ import { ErrorLine } from '../ui';
 import { cardLabel, fmtDay, fmtTime, friendly, money, publicCoach, sendTrialRequest, sportLabels, waLink, type PublicCoach } from '../data';
 import '../studio.css';
 import { tx } from '../../i18n';
+import { textDir } from '../../i18n/format';
 
 /** The iPlays mark, the same one the studio welcome screen uses. */
 function Brand({ small }: { small?: boolean }) {
@@ -26,7 +27,7 @@ export function CoachPage({ slug }: { slug: string }) {
   }, [slug]);
 
   return (
-    <div className="st" dir="rtl">
+    <div className="st" dir={textDir()}>
       <div style={{ maxWidth: 560, margin: '0 auto', padding: 'calc(env(safe-area-inset-top, 0px) + 16px) 16px 32px', display: 'grid', gap: 14 }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Brand />

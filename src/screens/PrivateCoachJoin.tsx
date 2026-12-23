@@ -2,6 +2,7 @@ import { useEffect,useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { clearPendingCoachInvite } from '../lib/coachInvite';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 type Child = {player_id:string;first_name:string;last_name:string;is_self:boolean};
 export function PrivateCoachJoin({token}:{token:string}) {
  const [children,setChildren]=useState<Child[]>([]);
@@ -30,7 +31,7 @@ export function PrivateCoachJoin({token}:{token:string}) {
   }catch{setStatus(tx('screens.PrivateCoachJoin.3'));}
   finally{setBusy(false);}
  }
- return <main dir="rtl" className="ip-app" style={{padding:24}}>
+ return <main dir={textDir()} className="ip-app" style={{padding:24}}>
  <a href="#home" onClick={()=>clearPendingCoachInvite()}>{tx('screens.PrivateCoachJoin.4')}</a><h1>{tx('screens.PrivateCoachJoin.5')}</h1>
  {business&&!done&&<><h2>{business}</h2><p>{tx('screens.PrivateCoachJoin.6')}</p>
  <label>{tx('screens.PrivateCoachJoin.7')}<select value={child} onChange={e=>setChild(e.target.value)}><option value="">{tx('screens.PrivateCoachJoin.8')}</option>{children.map(c=><option key={c.player_id} value={c.player_id}>{c.is_self?tx('screens.PrivateCoachJoin.9')+c.first_name+')':c.first_name+' '+c.last_name}</option>)}</select></label>

@@ -40,6 +40,7 @@ import { GallerySection } from './GallerySection';
 import { TeamDirectorySection } from './ContactsSection';
 import { FEDERATION } from '../lib/features';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 type TeamTab = 'team' | 'contacts' | 'gallery';
 const tabOf = (t?: string): TeamTab => (t === 'gallery' || t === 'contacts' ? t : 'team');
@@ -279,7 +280,7 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
                           <span className="ip-list-row-title">
                             {p.first_name} {p.last_name}
                           </span>
-                          <span className="ip-list-row-sub">{[p.position, p.birth_year && tx('screens.MyTeamScreen.16', { v0: p.birth_year })].filter(Boolean).join(' · ') || ' '}</span>
+                          <span className="ip-list-row-sub">{[positionLabel(p.position), p.birth_year && tx('screens.MyTeamScreen.16', { v0: p.birth_year })].filter(Boolean).join(' · ') || ' '}</span>
                         </span>
                       </>
                     )}
@@ -446,7 +447,7 @@ function MyChildOpen({ p }: { p: Player }) {
         <span className="ip-list-row-title">
           {p.first_name} {p.last_name}
         </span>
-        <span className="ip-list-row-sub">{[p.position, p.birth_year && tx('screens.MyTeamScreen.16', { v0: p.birth_year })].filter(Boolean).join(' · ') || ' '}</span>
+        <span className="ip-list-row-sub">{[positionLabel(p.position), p.birth_year && tx('screens.MyTeamScreen.16', { v0: p.birth_year })].filter(Boolean).join(' · ') || ' '}</span>
       </span>
       <Icon name="chevron" size={18} className="ip-roster-open-chev" />
     </button>

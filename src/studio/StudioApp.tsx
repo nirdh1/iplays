@@ -15,6 +15,7 @@ import { FeedbackScreen } from '../screens/FeedbackScreen';
 import { Logo } from '../components/Logo';
 import './studio.css';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 
 /**
  * iPlays Studio: one app, a workspace per role. #studio opens the last
@@ -95,7 +96,7 @@ export function StudioApp({ joinToken }: { joinToken?: string }) {
 /** A screen shared with the team app (own details, contact), shown in the studio palette. */
 function SharedPage({ children }: { children: ReactNode }) {
   return (
-    <div className="st-skin" dir="rtl">
+    <div className="st-skin" dir={textDir()}>
       <div className="ip-app" style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 12px) 16px 32px', background: 'transparent' }}>{children}</div>
     </div>
   );
@@ -109,7 +110,7 @@ function leaveSharedPage() {
 /** Shown on every studio screen while the demo runs: invented data, nothing saved. */
 function DemoBar() {
   return (
-    <div className="st-demobar" dir="rtl" role="status">
+    <div className="st-demobar" dir={textDir()} role="status">
       <span><b>{tx('studio.StudioApp.0')}</b> · {studioDemo === 'coach' ? tx('studio.StudioApp.1') : studioDemo === 'parent' ? tx('studio.StudioApp.32') : tx('studio.StudioApp.2')}{tx('studio.StudioApp.3')}</span>
       <button type="button" onClick={endStudioDemo}>{tx('studio.StudioApp.4')}</button>
     </div>
@@ -125,7 +126,7 @@ function Welcome() {
     window.location.hash = `studio/${w}`;
   };
   return (
-    <div className="st" dir="rtl">
+    <div className="st" dir={textDir()}>
       <div className="st-welcome">
         <svg className="field" viewBox="0 0 390 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
           <g stroke="#fff" strokeOpacity="0.07" strokeWidth="2" fill="none">

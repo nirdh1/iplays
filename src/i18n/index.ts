@@ -29,7 +29,12 @@ function pickInitial(): LangCode {
     }
     const saved = languageOf(localStorage.getItem(STORE_KEY));
     if (saved) return saved.code;
-    for (const tag of navigator.languages ?? [navigator.language]) {
+    // Most users are in Israel and many phones there are set to English, so a
+    // device that lists Hebrew anywhere, or is on Israel time, stays in Hebrew.
+    const tags = navigator.languages ?? [navigator.language];
+    const inIsrael = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jerusalem';
+    if (inIsrael || tags.some((t) => languageOf(t)?.code === 'he')) return DEFAULT_LANG;
+    for (const tag of tags) {
       const l = languageOf(tag);
       if (l && READY.includes(l.code)) return l.code;
     }
