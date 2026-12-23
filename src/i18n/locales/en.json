@@ -7210,5 +7210,11 @@
     "sf": "Small forward",
     "pf": "Power forward",
     "c": "Centre"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "runHeading": "Run the session",
+    "reportHeading": "Session report: {{title}}",
+    "cancelled": "Cancelled"
   }
 }

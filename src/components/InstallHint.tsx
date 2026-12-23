@@ -9,6 +9,7 @@
  * Hidden when the app already runs from the home screen. "Not now" snoozes it
  * for 3 days; installing hides it for good.
  */
+import { focusMain } from '../lib/a11y';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { isNativeApp } from '../lib/native';
@@ -125,6 +126,8 @@ export function InstallHint() {
   const snooze = () => {
     setFlag(String(Date.now()));
     setOpen(false);
+    // the hint leaves the page: keep the keyboard on the screen, not lost at the end of it (WCAG 2.4.3)
+    requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) focusMain(false); });
   };
 
   async function install() {

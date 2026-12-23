@@ -46,7 +46,7 @@ body:has(.lp) { background: #070b18; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1180px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 14px;
 }
-.lp-top-nav { display: flex; gap: 6px; align-items: center; }
+.lp-top-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center; min-width: 0; }
 
 /* hero */
 .lp-hero { display: grid; gap: 36px; max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; align-items: center; }
@@ -111,6 +111,12 @@ body:has(.lp) { background: #070b18; }
   .lp-shot { width: 180px; }
   .lp-shot.front { inset-inline-start: calc(50% - 150px); }
   .lp-shot.back { inset-inline-start: calc(50% - 30px); }
+}
+/* 320px wide (400% zoom): the two phone pictures fit without sideways scrolling (WCAG 1.4.10) */
+@media (max-width: 340px) {
+  .lp-shot { width: 160px; }
+  .lp-shot.front { inset-inline-start: calc(50% - 140px); }
+  .lp-shot.back { inset-inline-start: calc(50% - 25px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .lp * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }

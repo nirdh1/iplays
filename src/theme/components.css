@@ -3015,6 +3015,12 @@ body:has(.ip-a2hs--bottom, .ip-a2hs--none) .ip-auth {
   line-height: 1.5;
 }
 
+/* avatar initials drawn from data-t (see InitialsAvatar and the studio avatar button) */
+.ip-initials::before,
+.st-av-txt::before {
+  content: attr(data-t);
+}
+
 /* ---------- Language picker ---------- */
 .ip-lang-picker {
   display: flex;
