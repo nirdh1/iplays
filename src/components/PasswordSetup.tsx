@@ -22,7 +22,7 @@ function usePasswordForm(onDone: () => void) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!passwordOk(pw)) return setError('לפחות 8 תווים, עם אות באנגלית וספרה.');
+    if (!passwordOk(pw)) return setError('לפחות 6 תווים, עם אות באנגלית וספרה.');
     if (pw !== pw2) return setError('הסיסמאות לא זהות.');
     setBusy(true);
     const { error: err } = await supabase!.auth.updateUser({ password: pw, data: { has_password: true } });

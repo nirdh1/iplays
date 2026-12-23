@@ -93,9 +93,9 @@ export async function consumeEmailLink(): Promise<{ error: string | null; recove
   return { error: null, recovery: type === 'recovery' };
 }
 
-/** Password rules shown at sign-up and reset (the server minimum is lower; this is the app's rule). */
+/** Password rules shown at sign-up and reset. 6 is the lowest Supabase Auth accepts (it raises any lower setting to 6). */
 export const passwordRules: { label: string; ok: (pw: string) => boolean }[] = [
-  { label: 'לפחות 8 תווים', ok: (pw) => pw.length >= 8 },
+  { label: 'לפחות 6 תווים', ok: (pw) => pw.length >= 6 },
   { label: 'לפחות אות אחת באנגלית', ok: (pw) => /[A-Za-z]/.test(pw) },
   { label: 'לפחות ספרה אחת', ok: (pw) => /\d/.test(pw) },
 ];
@@ -128,7 +128,7 @@ export function passwordError(e: unknown): string {
     return 'המייל או הסיסמה לא נכונים.';
   if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return 'עוד לא אימתתם את המייל. הקלידו את הקוד ששלחנו, או בקשו קוד חדש.';
   if (code === 'same_password' || msg.includes('different from the old')) return 'זו כבר הסיסמה שלכם.';
-  if (code === 'weak_password' || msg.includes('password should') || msg.includes('weak')) return 'הסיסמה חלשה מדי. בחרו לפחות 8 תווים, עם אותיות ומספרים.';
+  if (code === 'weak_password' || msg.includes('password should') || msg.includes('weak')) return 'הסיסמה חלשה מדי. בחרו לפחות 6 תווים, עם אותיות ומספרים.';
   if (code === 'user_already_exists' || msg.includes('already registered')) return 'אם כבר יש לכם חשבון עם המייל הזה, היכנסו עם הסיסמה או לחצו על "שכחתי סיסמה".';
   if (code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid') && msg.includes('token')) return 'הקוד שגוי או שפג תוקפו. בקשו קוד חדש.';
   if (code === 'signup_disabled' || msg.includes('signups not allowed')) return 'ההרשמה סגורה כרגע. פנו לתמיכה.';
