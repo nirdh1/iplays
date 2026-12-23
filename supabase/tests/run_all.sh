@@ -261,4 +261,9 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_a
 run supabase/rollback/20261223130000_admin_attention_alerts.down.sql
 run supabase/migrations/20261223130000_admin_attention_alerts.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_attention_alerts.sql
+# coach invite preview before sign-in
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_invite_preview.sql
+run supabase/rollback/20261223210000_studio_invite_preview.down.sql
+run supabase/migrations/20261223210000_studio_invite_preview.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_studio_invite_preview.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

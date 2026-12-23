@@ -7227,5 +7227,32 @@
   "inboxToast": {
     "more": "and {{count}} more in the bell",
     "close": "Close notification"
+  },
+  "invite": {
+    "notValid": "Invite not valid",
+    "inactiveTitle": "{{coach}}'s invite is no longer active",
+    "notFoundTitle": "We couldn't find this invite",
+    "whyMissing": "The link is not valid. Make sure you copied all of it, or ask the coach for a new link.",
+    "whyExpired": "This link has expired. Ask the coach for a new link.",
+    "whyUsed": "This link was already used. If you already joined, sign in to the app. Otherwise ask the coach for a new link.",
+    "whyRevoked": "The coach cancelled this link. Ask them for a new one.",
+    "toApp": "Go to the app",
+    "invitedSelf": "You're invited to train with",
+    "invitedFamily": "You're invited to train with",
+    "personalTraining": "Personal training",
+    "personalLink": "Personal link",
+    "leadPersonalSelf": "The coach already opened a player card for you. After signing in you'll see your name and confirm it's you.",
+    "leadPersonalFamily": "The coach already opened a card for your child. After signing in you'll see the name and confirm you're the parents.",
+    "leadGeneral": "After signing in you'll choose who is training and can book the first session.",
+    "continue": "Continue to accept the invite",
+    "continueHint": "We'll ask you to sign in or sign up. Afterwards you'll come back here to accept.",
+    "getsTitle": "What you get after joining",
+    "gets1": "Booking sessions with {{coach}}, and a reminder before each one",
+    "gets2": "One schedule: team practices and personal sessions, each in its own color",
+    "gets3": "A player card with metrics, records and progress",
+    "gets4": "The coach only sees the name, bookings and attendance with them",
+    "gets5": "Free for parents and players",
+    "authBanner": "Sign in to accept {{coach}}'s invite. You'll come back to the invite afterwards.",
+    "backToInvite": "Back to the invite"
   }
 }

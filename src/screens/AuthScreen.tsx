@@ -34,7 +34,8 @@ type Mode = 'login' | 'signup' | 'verify' | 'forgot' | 'forgot-sent' | 'code' | 
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 export const phoneOk = (v: string) => { const d = v.replace(/\D/g, '').replace(/^972/, '0'); return /^05\d{8}$/.test(d) || /^0[2-9]\d{7}$/.test(d); };
 
-export function AuthScreen({ startMode = 'login' }: { startMode?: 'login' | 'signup' } = {}) {
+/** coachInvite: sign-in started from a coach's invite ("continue"); the app returns to that invite afterwards. */
+export function AuthScreen({ startMode = 'login', coachInvite }: { startMode?: 'login' | 'signup'; coachInvite?: { coach: string; onBack: () => void } } = {}) {
   const { linkError } = useAuth();
   const invited = !!readPendingInvite() || !!pendingCoachInvite() || !!readFamilyInvite();
   const [mode, setMode] = useState<Mode>(linkError && linkError === tx('auth.remember.0') ? 'forgot' : startMode);
@@ -62,14 +63,22 @@ export function AuthScreen({ startMode = 'login' }: { startMode?: 'login' | 'sig
         {showHomeLink && <a className="ip-auth-home" href="#"><span aria-hidden="true">→</span>{' '}{tx('screens.AuthScreen.97')}</a>}
         <Logo height={44} tone="white" />
         <p className="ip-auth-tagline">{tx('screens.AuthScreen.0')}</p>
-        {invited && (
+        {coachInvite ? (
+          <p className="ip-auth-invite">
+            <Icon name="whistle" size={18} />{' '}{tx('invite.authBanner', { coach: coachInvite.coach })}
+          </p>
+        ) : invited && (
           <p className="ip-auth-invite">
             <Icon name="team" size={18} />{' '}{tx('screens.AuthScreen.1')}
           </p>
         )}
       </div>
       <div className="ip-auth-card">{body}</div>
-      {(mode === 'login' || mode === 'signup') && (
+      {coachInvite ? (
+        <div className="ip-auth-demo-row">
+          <button type="button" onClick={coachInvite.onBack}>{tx('invite.backToInvite')}</button>
+        </div>
+      ) : (mode === 'login' || mode === 'signup') && (
         <div className="ip-auth-demo-row">
           <span>{tx('screens.AuthScreen.2')}</span>
           <div>

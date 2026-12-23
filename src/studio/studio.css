@@ -540,3 +540,33 @@ html:has(.st-top) { scroll-padding-block-start: 96px; }
   background: linear-gradient(135deg, var(--st-vio), var(--st-sky)); color: #fff; font-weight: 800; font-size: 15px;
   box-shadow: 0 10px 28px rgba(40, 20, 120, .45); }
 @media (min-width: 1024px) { .st-assist-fab { bottom: 24px; inset-inline-end: 24px; } }
+
+/* ------------------------------------------------------------ invite link before sign-in (InviteLanding) */
+.st-invite { gap: 16px; }
+.st-invite-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.st-invite-brand span { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--st-vio), var(--st-sky)); display: grid; place-items: center;
+  font-weight: 900; font-style: italic; font-size: 19px; color: #fff; }
+.st-invite-brand b { font-size: 19px; }
+.st-invite-grid { display: grid; gap: 14px; align-items: start; }
+.st-invite-card { display: grid; gap: 14px; padding: 20px; }
+.st-invite-card h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
+.st-invite-card .who { display: flex; align-items: center; gap: 14px; }
+.st-invite-card .who small { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.st-av.lg { width: 58px; height: 58px; border-radius: 18px; font-size: 20px; cursor: default; }
+.st-invite-card .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-invite-card .lead { margin: 0; font-size: 15px; color: var(--st-on-dark); }
+.st-invite-card .cta { display: grid; gap: 8px; }
+.st-invite-card .cta small { font-size: 13px; text-align: center; }
+.st-invite-card p { margin: 0; }
+.st-invite-card a.st-btn { color: var(--st-ink); text-decoration: none; }
+.st-invite-gets ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.st-invite-gets li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.st-invite-gets li svg { color: var(--st-sky); flex: none; margin-top: 1px; }
+@media (min-width: 900px) {
+  .st-flow.st-invite { max-width: 980px; }
+  /* the action sits inside the invite card, next to the details it confirms */
+  .st-invite-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+  .st-invite-card .cta { justify-items: start; }
+  .st-invite-card .cta .st-btn.big { width: auto; min-width: 280px; }
+  .st-invite-card .cta small { text-align: start; }
+}
