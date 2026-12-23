@@ -17,6 +17,10 @@ findings are never listed in this repository (see `SECURITY.md`).
 - Sign in with Google next to email + password (hidden until `VITE_GOOGLE_LOGIN=1`; setup in
   `docs/google-login.md`). Existing accounts with the same email keep their data and roles.
 
+### Changed
+- Passwords need at least 6 characters (was 8), still with a letter and a digit. 6 is the lowest
+  Supabase Auth accepts.
+
 ## History before versioning
 
 Until December 2026 changes went live one pull request at a time, without version numbers. This
