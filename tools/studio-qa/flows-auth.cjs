@@ -129,6 +129,11 @@ async function signUp(p, calls, f) {
       c = await signUp(p, calls, { name: 'דני מאמן', email, pw: 'abcdefgh', role: 'מאמן', sport: label });
       expect(!c && (await alertText(p)).includes('הסיסמה לא עומדת'), 'weak password not caught');
       await p.getByRole('button', { name: /כבר יש לכם חשבון/ }).click();
+      // 5 characters: too short (6 is the minimum, the lowest Supabase Auth accepts)
+      c = await signUp(p, calls, { name: 'דני מאמן', email, pw: 'abc12', role: 'מאמן', sport: label });
+      expect(!c && (await alertText(p)).includes('הסיסמה לא עומדת'), '5-character password not caught');
+      expect((await p.locator('.ip-pw-rules').innerText()).includes('לפחות 6 תווים'), 'rule text not 6');
+      await p.getByRole('button', { name: /כבר יש לכם חשבון/ }).click();
       // a coach without a sport
       c = await signUp(p, calls, { name: 'דני מאמן', email, pw: 'Abcdef12', role: 'מאמן' });
       expect(!c && (await alertText(p)).includes('בחרו ענף'), 'sport not required');
@@ -177,7 +182,7 @@ async function signUp(p, calls, f) {
       if (path === 'user') return [200, user(NEW3, email, meta)];
     });
     await go(p, '');
-    await signUp(p, [], { name: 'הורה חדש', email, pw: 'Parent123', role: 'הורה או שחקן' });
+    await signUp(p, [], { name: 'הורה חדש', email, pw: 'pass12', role: 'הורה או שחקן' });
     const t = await p.locator('body').innerText();
     expect(t.includes('אימות המייל') && t.includes('אם כבר נרשמתם בעבר'), 'verify page/neutral note');
     await p.locator('#auth-code').fill('111111'); await p.getByRole('button', { name: 'אימות וכניסה' }).click(); await p.waitForTimeout(3500);

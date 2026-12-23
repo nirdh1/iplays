@@ -10,6 +10,11 @@ import { TeamScreen } from './screens/TeamScreen';
 import { MatchCenterScreen } from './screens/MatchCenterScreen';
 import { BrandScreen } from './screens/BrandScreen';
 import { AuthScreen, ResetPasswordScreen } from './screens/AuthScreen';
+import { LandingPage } from './screens/LandingPage';
+import { rememberedEmail } from './auth/remember';
+import { isNativeApp } from './lib/native';
+import { GoogleFinishSignup } from './screens/GoogleFinishSignup';
+import { needsGoogleSignupFinish } from './auth/google';
 import { LegalPage, legalHash } from './screens/LegalPage';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { MyTeamScreen } from './screens/MyTeamScreen';
@@ -179,6 +184,16 @@ function AppGate() {
     if (needsOnboarding) setOnboarding(true);
   }, [needsOnboarding]);
 
+  // Signed in from the home page's #login / #signup: continue from the bare address, so the usual
+  // landing (studio, Club OS, the team app) takes over.
+  const signedIn = !!auth.session;
+  useEffect(() => {
+    if (signedIn && (window.location.hash === '#login' || window.location.hash === '#signup')) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
+  }, [signedIn]);
+
   // Staging builds with Club OS on: a signed-in user who lands on the bare
   // address (e.g. right after the email login link) opens Club OS. Once per load,
   // so "חזרה ל-iPlays הרגיל" still works. Production builds never get here.
@@ -248,9 +263,11 @@ function AppGate() {
         </div>
       );
     }
-    if (!auth.session) return <AuthScreen />;
+    if (!auth.session) return <SignedOutEntry />;
     // opened from a password-reset link or code: set the new password first
     if (auth.recovery) return <ResetPasswordScreen />;
+    // new account from "Sign up with Google": the sign-up questions (role, phone, terms) once
+    if (needsGoogleSignupFinish(auth.session.user)) return <GoogleFinishSignup />;
     if (privateCoachRoute && coachInvite && !needsName && studioAccess === 'checking') {
       return (
         <div className="ip-splash" aria-busy="true">
@@ -314,6 +331,28 @@ function AppGate() {
       <MainApp joinError={joinError} />
     </>
   );
+}
+
+/**
+ * Signed out: the marketing home page at the bare address, the sign-in screen everywhere else.
+ * Deep links (#studio/..., #myteam/...), invites, the installed app and a returning user (their email
+ * is remembered on this device) go straight to sign-in, as before. #login and #signup open it from the
+ * home page.
+ */
+const LANDING_HASHES = ['', '#', '#home', '#welcome'];
+function SignedOutEntry() {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const invited = !!readPendingInvite() || !!pendingCoachInvite() || !!readFamilyInvite();
+  // a sign-in error coming back from an email link or Google is shown on the sign-in screen
+  const { linkError } = useAuth();
+  const landing = LANDING_HASHES.includes(hash) && !invited && !linkError && !isNativeApp() && !rememberedEmail();
+  if (landing) return <LandingPage />;
+  return <AuthScreen key={hash === '#signup' ? 'signup' : 'login'} startMode={hash === '#signup' ? 'signup' : 'login'} />;
 }
 
 /** #os in a build where Club OS is off: say why instead of silently showing V1. */

@@ -11,6 +11,7 @@ import { useAuth } from '../auth/AuthContext';
 import { passwordError, passwordOk, preferPassword } from '../auth/remember';
 import { Button, Card, SectionHeader } from './ui';
 import { Icon } from './Icon';
+import { googleLoginAvailable, hasGoogle, linkGoogle } from '../auth/google';
 
 function usePasswordForm(onDone: () => void) {
   const [pw, setPw] = useState('');
@@ -21,7 +22,7 @@ function usePasswordForm(onDone: () => void) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!passwordOk(pw)) return setError('לפחות 8 תווים, עם אות באנגלית וספרה.');
+    if (!passwordOk(pw)) return setError('לפחות 6 תווים, עם אות באנגלית וספרה.');
     if (pw !== pw2) return setError('הסיסמאות לא זהות.');
     setBusy(true);
     const { error: err } = await supabase!.auth.updateUser({ password: pw, data: { has_password: true } });
@@ -100,6 +101,52 @@ export function PasswordCard() {
   );
 }
 
+/**
+ * "Sign in with Google" in the account screen: shows whether Google is connected, and lets an
+ * account whose Google address differs from its iPlays email connect it (so it doesn't end up
+ * with a second, empty account). Hidden until Google sign-in is turned on.
+ */
+export function GoogleLinkCard() {
+  const { session } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!googleLoginAvailable() || !session) return null;
+  const linked = hasGoogle(session.user);
+  return (
+    <section>
+      <SectionHeader title="כניסה עם Google" icon="shield" />
+      <Card>
+        {linked ? (
+          <p className="ip-muted">חשבון Google מחובר. אפשר להיכנס בלחיצה על "המשך עם Google".</p>
+        ) : (
+          <>
+            <p className="ip-muted">
+              אם המייל שלכם ב-Google זהה למייל כאן, אין צורך לעשות כלום: פשוט לוחצים "המשך עם Google" במסך הכניסה. אם הוא שונה, חברו אותו כאן כדי
+              שלא ייפתח חשבון חדש וריק.
+            </p>
+            {error && (
+              <p className="ip-error" role="alert">
+                {error}
+              </p>
+            )}
+            <Button variant="ghost" size="sm" disabled={busy} onClick={async () => {
+              setError(null);
+              setBusy(true);
+              const err = await linkGoogle();
+              if (err) {
+                setBusy(false);
+                setError(err);
+              }
+            }}>
+              {busy ? 'עוברים ל-Google…' : 'חיבור חשבון Google'}
+            </Button>
+          </>
+        )}
+      </Card>
+    </section>
+  );
+}
+
 const NUDGE_KEY = 'iplays.passwordNudge';
 
 /** One-time popup after sign-up is complete (has a team). Waits until the home-screen popup is gone. */
@@ -108,7 +155,8 @@ export function PasswordNudge() {
   const [open, setOpen] = useState(false);
   const userId = session?.user.id;
   // every account that signs in without a password (the older email code / link accounts): once per day until set
-  const eligible = !!session?.user.email && !!profile?.full_name && !recovery && !hasPassword(session?.user.user_metadata);
+  // Google accounts are not nagged: Google is their way in (they can still set a password in the account screen)
+  const eligible = !!session?.user.email && !!profile?.full_name && !recovery && !hasPassword(session?.user.user_metadata) && !hasGoogle(session?.user);
   const dismissedKey = `${NUDGE_KEY}.${userId}`;
 
   useEffect(() => {
