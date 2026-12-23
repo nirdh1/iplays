@@ -44,6 +44,9 @@ findings are never listed in this repository (see `SECURITY.md`).
 - Passwords need at least 6 characters (was 8), still with a letter and a digit. 6 is the lowest
   Supabase Auth accepts.
 
+### Fixed
+- The "save to home screen" popup no longer covers the sign-in screen: the screen makes room for it.
+
 ## History before versioning
 
 Until December 2026 changes went live one pull request at a time, without version numbers. This
