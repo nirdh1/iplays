@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon';
 import { Button, Card, SectionHeader } from '../components/ui';
 import { useAuth } from '../auth/AuthContext';
 import { MyCardEditor } from './ContactsSection';
-import { PasswordCard } from '../components/PasswordSetup';
+import { GoogleLinkCard, PasswordCard } from '../components/PasswordSetup';
 import { DeleteAccountCard } from '../components/DeleteAccountCard';
 import '../theme/contacts.css';
 
@@ -34,6 +34,7 @@ export function MyDetailsScreen({ onBack, studio = false }: { onBack: () => void
       {auth.session ? (
         <>
           <PasswordCard />
+          <GoogleLinkCard />
           <DeleteAccountCard />
         </>
       ) : (

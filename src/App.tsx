@@ -12,6 +12,8 @@ import { AuthScreen, ResetPasswordScreen } from './screens/AuthScreen';
 import { LandingPage } from './screens/LandingPage';
 import { rememberedEmail } from './auth/remember';
 import { isNativeApp } from './lib/native';
+import { GoogleFinishSignup } from './screens/GoogleFinishSignup';
+import { needsGoogleSignupFinish } from './auth/google';
 import { LegalPage, legalHash } from './screens/LegalPage';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { MyTeamScreen } from './screens/MyTeamScreen';
@@ -263,6 +265,8 @@ function AppGate() {
     if (!auth.session) return <SignedOutEntry />;
     // opened from a password-reset link or code: set the new password first
     if (auth.recovery) return <ResetPasswordScreen />;
+    // new account from "Sign up with Google": the sign-up questions (role, phone, terms) once
+    if (needsGoogleSignupFinish(auth.session.user)) return <GoogleFinishSignup />;
     if (privateCoachRoute && coachInvite && !needsName && studioAccess === 'checking') {
       return (
         <div className="ip-splash" aria-busy="true">
@@ -343,7 +347,9 @@ function SignedOutEntry() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const invited = !!readPendingInvite() || !!pendingCoachInvite() || !!readFamilyInvite();
-  const landing = LANDING_HASHES.includes(hash) && !invited && !isNativeApp() && !rememberedEmail();
+  // a sign-in error coming back from an email link or Google is shown on the sign-in screen
+  const { linkError } = useAuth();
+  const landing = LANDING_HASHES.includes(hash) && !invited && !linkError && !isNativeApp() && !rememberedEmail();
   if (landing) return <LandingPage />;
   return <AuthScreen key={hash === '#signup' ? 'signup' : 'login'} startMode={hash === '#signup' ? 'signup' : 'login'} />;
 }

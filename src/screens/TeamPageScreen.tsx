@@ -89,10 +89,18 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
   }, [load]);
 
   if (team === undefined) return <p className="ip-muted ip-pad">טוען…</p>;
-  // Who approves a parent's request: nobody while the child has no declared parent yet (the parent
-  // joins right away, user decision 2026-12-09); a child who already has one: the staff, else that parent.
+  // Who approves a parent's request (the server decides; same rule for the text, user decision
+  // 2026-12-23): the staff; on a team with no staff, a parent already in the team. Only the first
+  // parent of a team with no staff joins right away.
+  const teamHasParents = roster.some((p) => p.has_parent);
   const approverFor = (player?: RosterName): string | null =>
-    !player?.has_parent ? null : team?.has_staff ? 'מאמן הקבוצה או מנהל המועדון' : 'ההורה שכבר רשום לילד';
+    team?.has_staff
+      ? 'מאמן הקבוצה או מנהל המועדון'
+      : player?.has_parent
+      ? 'ההורה שכבר רשום לילד'
+      : teamHasParents
+      ? 'הורה שכבר בקבוצה'
+      : null;
   // Who approves "this is me" (the server decides; this is the same rule for the text):
   // under 18 the child's parent, else the team's staff, else the platform admin.
   const selfApprover = (p: RosterName): SelfApprover => {
@@ -158,7 +166,11 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
       {!team.has_staff && !team.is_member && (
         <Card className="ip-find-sent">
           <Tag tone="warning" icon="clock">עוד אין מאמן</Tag>
-          <p>אף מאמן או מועדון לא מנהלים את הקבוצה עדיין. הורה שמצהיר שהוא ההורה נכנס מיד, בלי לחכות לאישור.</p>
+          <p>
+            {teamHasParents
+              ? 'אף מאמן או מועדון לא מנהלים את הקבוצה עדיין. הורה שכבר בקבוצה מאשר הורים חדשים.'
+              : 'אף מאמן או מועדון לא מנהלים את הקבוצה עדיין. ההורה הראשון שמצהיר שהוא ההורה נכנס מיד.'}
+          </p>
         </Card>
       )}
       {error && <p className="ip-error" role="alert">{error}</p>}
@@ -200,7 +212,7 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
                     <span className="ip-list-row-text">
                       <span className="ip-list-row-title">{r.child_name}</span>
                       <span className="ip-list-row-sub">
-                        {r.relation === 'parent' ? `בקשת הורה · ממתינה לאישור ${team.has_staff ? 'מאמן הקבוצה או מנהל המועדון' : 'ההורה שכבר רשום לילד'}` : 'בקשת מעקב · ממתינה לאישור ההורה'}
+                        {r.relation === 'parent' ? `בקשת הורה · ממתינה לאישור ${team.has_staff ? 'מאמן הקבוצה או מנהל המועדון' : 'הורה שכבר בקבוצה'}` : 'בקשת מעקב · ממתינה לאישור ההורה'}
                       </span>
                     </span>
                     <Tag tone="warning">ממתין</Tag>
@@ -271,8 +283,8 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
             )}
             <p className="ip-footnote">
               {team.has_staff
-                ? 'הורה שמצהיר שהוא ההורה מתווסף מיד, בלי לחכות לאישור. אם לילד כבר רשום הורה, מאמן הקבוצה או מנהל המועדון מאשרים. '
-                : 'הורה שמצהיר שהוא ההורה מתווסף מיד, בלי לחכות לאישור. אם לילד כבר רשום הורה, ההורה הרשום מאשר. '}
+                ? 'הורה מצהיר שהוא ההורה, ומאמן הקבוצה או מנהל המועדון מאשרים. '
+                : 'לקבוצה אין עדיין מאמן: ההורה הראשון נכנס מיד, ואת ההורים הבאים מאשר הורה שכבר בקבוצה. '}
               בני משפחה אחרים (סבא, סבתא, דודים) מבקשים לעקוב, וההורה הרשום מאשר.
             </p>
           </section>
