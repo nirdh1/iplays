@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* eslint-disable */ // i18n-ignore-file (demo data)
 // @ts-nocheck
 /**
  * Studio demo backend: invented data only, served from memory. The demo client

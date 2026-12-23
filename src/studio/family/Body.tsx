@@ -6,6 +6,7 @@ import {
   type BodyKey, type BodyRow, type BodyView,
 } from '../data';
 import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 const fmt = (v: number) => (Math.round(v * 10) / 10).toLocaleString(intlLocale());
 const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale());
@@ -36,16 +37,16 @@ export function BodyCard({ playerId, isSelf, firstName }: { playerId: string; is
   const history = [...rows].reverse();
 
   return (
-    <section className="st-card" style={{ display: 'grid', gap: 12 }} aria-label="מדדי גוף">
+    <section className="st-card" style={{ display: 'grid', gap: 12 }} aria-label={tx('studio.family.Body.0')}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <b className="grow" style={{ fontSize: 16 }}>מדדי גוף</b>
-        {!adding && <button type="button" className="st-btn line" style={{ minHeight: 38 }} onClick={() => setAdding(true)}><Icon name="plus" size={16} /> מדידה חדשה</button>}
+        <b className="grow" style={{ fontSize: 16 }}>{tx('studio.family.Body.0')}</b>
+        {!adding && <button type="button" className="st-btn line" style={{ minHeight: 38 }} onClick={() => setAdding(true)}><Icon name="plus" size={16} />{' '}{tx('studio.family.Body.1')}</button>}
       </div>
 
       {adding && <AddBody playerId={playerId} last={rows[rows.length - 1]} onDone={(saved) => { setAdding(false); if (saved) load(); }} />}
 
       {rows.length === 0 && !adding ? (
-        <span className="st-mut">{isSelf ? 'עוד לא רשמת מדידה.' : `עוד לא נרשמה מדידה ל${firstName}.`} רושמים משקל, גובה והיקפים, ורואים איך הם משתנים לאורך הזמן.</span>
+        <span className="st-mut">{isSelf ? tx('studio.family.Body.2') : tx('studio.family.Body.3', { v0: firstName })}{' '}{tx('studio.family.Body.4')}</span>
       ) : rows.length > 0 && (
         <div className="st-body-grid">
           {BODY_FIELDS.map((f) => {
@@ -58,7 +59,7 @@ export function BodyCard({ playerId, isSelf, firstName }: { playerId: string; is
                     <b className="st-num"><bdi>{fmt(l.v)}</bdi> <small>{f.unit}</small></b>
                     {l.pts.length > 1 && <Spark pts={l.pts} label={f.label} />}
                     {l.diff != null && Math.abs(l.diff) >= 0.05 && (
-                      <small className="st-mut"><bdi dir="ltr">{l.diff > 0 ? '+' : '−'}{fmt(Math.abs(l.diff))}</bdi> מהקודמת</small>
+                      <small className="st-mut"><bdi dir="ltr">{l.diff > 0 ? '+' : '−'}{fmt(Math.abs(l.diff))}</bdi>{' '}{tx('studio.family.Body.5')}</small>
                     )}
                   </>
                 ) : <span className="st-mut">–</span>}
@@ -68,18 +69,18 @@ export function BodyCard({ playerId, isSelf, firstName }: { playerId: string; is
           <div className="st-body-cell">
             <small className="st-mut">BMI</small>
             {bmi != null ? <b className="st-num"><bdi>{fmt(bmi)}</bdi></b> : <span className="st-mut">–</span>}
-            <small className="st-mut">מחושב מגובה ומשקל</small>
+            <small className="st-mut">{tx('studio.family.Body.6')}</small>
           </div>
         </div>
       )}
 
       {history.length > 0 && (
         <div style={{ display: 'grid', gap: 6 }}>
-          <span className="st-mut" style={{ fontSize: 13 }}>היסטוריה</span>
+          <span className="st-mut" style={{ fontSize: 13 }}>{tx('studio.family.Body.7')}</span>
           {(all ? history : history.slice(0, 3)).map((r) => <HistoryRow key={r.id} r={r} onRemoved={load} />)}
           {history.length > 3 && (
             <button type="button" className="st-btn plain" style={{ justifySelf: 'start', minHeight: 34 }} onClick={() => setAll((a) => !a)}>
-              {all ? 'פחות' : `כל ${history.length} המדידות`}
+              {all ? tx('studio.family.Body.8') : tx('studio.family.Body.9', { v0: history.length })}
             </button>
           )}
         </div>
@@ -87,7 +88,7 @@ export function BodyCard({ playerId, isSelf, firstName }: { playerId: string; is
 
       {view.coaches.length > 0 && (
         <div style={{ display: 'grid', gap: 8, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
-          <span className="st-mut" style={{ fontSize: 13 }}>מי עוד רואה</span>
+          <span className="st-mut" style={{ fontSize: 13 }}>{tx('studio.family.Body.10')}</span>
           {view.coaches.map((c) => (
             <label key={c.business_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <input type="checkbox" checked={c.share_body} style={{ width: 20, height: 20 }}
@@ -96,14 +97,14 @@ export function BodyCard({ playerId, isSelf, firstName }: { playerId: string; is
                   setView((v) => v && { ...v, coaches: v.coaches.map((x) => (x.business_id === c.business_id ? { ...x, share_body: on } : x)) });
                   void setShareBody(c.business_id, playerId, on).catch(() => undefined).finally(load);
                 }} />
-              שיתוף עם {c.business_name}
+              {tx('studio.family.Body.11')}{' '}{c.business_name}
             </label>
           ))}
         </div>
       )}
       <small className="st-mut">
-        פרטי: רואים רק {isSelf ? 'אתה וההורים שלך' : `${firstName} וההורים`}
-        {view.coaches.some((c) => c.share_body) ? ', והמאמן שסימנתם' : ''}. המאמן לא רואה בלי שיתוף.
+        {tx('studio.family.Body.12')}{' '}{isSelf ? tx('studio.family.Body.13') : tx('studio.family.Body.14', { v0: firstName })}
+        {view.coaches.some((c) => c.share_body) ? tx('studio.family.Body.15') : ''}{tx('studio.family.Body.16')}
       </small>
     </section>
   );
@@ -115,7 +116,7 @@ function Spark({ pts, label }: { pts: number[]; label: string }) {
   const x = (i: number) => pad + (i / (pts.length - 1)) * (W - pad * 2);
   const y = (v: number) => pad + (1 - (v - min) / span) * (H - pad * 2);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${label}: ${pts.length} מדידות`} style={{ direction: 'ltr' }}>
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={tx('studio.family.Body.17', { v0: label, v1: pts.length })} style={{ direction: 'ltr' }}>
       <polyline fill="none" stroke="#a98bff" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" points={pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
       <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1])} r={3} fill="#ffc53d" />
     </svg>
@@ -134,11 +135,11 @@ function HistoryRow({ r, onRemoved }: { r: BodyRow; onRemoved: () => void }) {
       {ask ? (
         <span style={{ display: 'flex', gap: 6 }}>
           <button type="button" className="st-btn plain" style={{ minHeight: 34, color: 'var(--st-red)' }}
-            onClick={async () => { await removeBody(r.id).catch(() => undefined); onRemoved(); }}>מחיקה</button>
-          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => setAsk(false)}>ביטול</button>
+            onClick={async () => { await removeBody(r.id).catch(() => undefined); onRemoved(); }}>{tx('studio.family.Body.18')}</button>
+          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => setAsk(false)}>{tx('studio.family.Body.19')}</button>
         </span>
       ) : (
-        <button type="button" className="st-btn plain" style={{ minHeight: 34 }} aria-label={`מחיקת המדידה מ-${day(r.date)}`} onClick={() => setAsk(true)}>
+        <button type="button" className="st-btn plain" style={{ minHeight: 34 }} aria-label={tx('studio.family.Body.20', { v0: day(r.date) })} onClick={() => setAsk(true)}>
           <Icon name="close" size={16} />
         </button>
       )}
@@ -161,11 +162,11 @@ function AddBody({ playerId, last, onDone }: { playerId: string; last?: BodyRow;
       for (const f of BODY_FIELDS) {
         const n = num(vals[f.key]);
         if (n == null) continue;
-        if (!Number.isFinite(n) || n < f.min || n > f.max) return setError(`${f.label}: מספר בין ${f.min} ל-${f.max} ${f.unit}`);
+        if (!Number.isFinite(n) || n < f.min || n > f.max) return setError(tx('studio.family.Body.21', { v0: f.label, v1: f.min, v2: f.max, v3: f.unit }));
         out[f.key] = Math.round(n * 10) / 10;
       }
-      if (!Object.keys(out).length) return setError('מלאו לפחות ערך אחד');
-      if (!on || on > today()) return setError('בחרו תאריך עד היום');
+      if (!Object.keys(out).length) return setError(tx('studio.family.Body.22'));
+      if (!on || on > today()) return setError(tx('studio.family.Body.23'));
       setBusy(true);
       setError('');
       try {
@@ -177,7 +178,7 @@ function AddBody({ playerId, last, onDone }: { playerId: string; last?: BodyRow;
         setBusy(false);
       }
     }}>
-      <label>תאריך<input type="date" value={on} max={today()} onChange={(e) => setOn(e.target.value)} /></label>
+      <label>{tx('studio.family.Body.24')}<input type="date" value={on} max={today()} onChange={(e) => setOn(e.target.value)} /></label>
       <div className="st-grid2">
         {BODY_FIELDS.map((f) => (
           <label key={f.key}>{f.label} ({f.unit})
@@ -186,12 +187,12 @@ function AddBody({ playerId, last, onDone }: { playerId: string; last?: BodyRow;
           </label>
         ))}
       </div>
-      <span className="st-mut" style={{ fontSize: 13 }}>לא חייבים למלא הכל. היקפים מודדים בסרט מדידה, במקום הרחב ביותר.</span>
-      <label>הערה (לא חובה)<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="למשל: בבוקר, לפני ארוחה" /></label>
+      <span className="st-mut" style={{ fontSize: 13 }}>{tx('studio.family.Body.25')}</span>
+      <label>{tx('studio.family.Body.26')}<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx('studio.family.Body.27')} /></label>
       <ErrorLine text={error} />
       <div className="st-actions">
-        <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
-        <button type="button" className="st-btn plain" onClick={() => onDone(false)}>ביטול</button>
+        <button className="st-btn" disabled={busy}>{busy ? tx('studio.family.Body.28') : tx('studio.family.Body.29')}</button>
+        <button type="button" className="st-btn plain" onClick={() => onDone(false)}>{tx('studio.family.Body.19')}</button>
       </div>
     </form>
   );
@@ -204,12 +205,12 @@ export function CoachBodyCard({ business, playerId, firstName }: { business: str
   if (rows === undefined) return <section className="st-card"><Loading /></section>;
   const bmi = rows ? bodyBmi(rows) : null;
   return (
-    <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label="מדדי גוף">
-      <h2 style={{ margin: 0 }}>מדדי גוף</h2>
+    <section className="st-card" style={{ display: 'grid', gap: 10 }} aria-label={tx('studio.family.Body.0')}>
+      <h2 style={{ margin: 0 }}>{tx('studio.family.Body.0')}</h2>
       {rows === null ? (
-        <span className="st-mut"><Icon name="lock" size={14} /> פרטי. {firstName} והמשפחה ממלאים את המדדים, ותראו אותם רק אם הם יבחרו לשתף איתכם.</span>
+        <span className="st-mut"><Icon name="lock" size={14} />{' '}{tx('studio.family.Body.30')}{' '}{firstName}{' '}{tx('studio.family.Body.31')}</span>
       ) : rows.length === 0 ? (
-        <span className="st-mut">המשפחה משתפת, אבל עוד לא נרשמה מדידה.</span>
+        <span className="st-mut">{tx('studio.family.Body.32')}</span>
       ) : (
         <>
           <div className="st-body-grid">
@@ -227,7 +228,7 @@ export function CoachBodyCard({ business, playerId, firstName }: { business: str
             })}
             <div className="st-body-cell"><small className="st-mut">BMI</small>{bmi != null ? <b className="st-num"><bdi>{fmt(bmi)}</bdi></b> : <span className="st-mut">–</span>}</div>
           </div>
-          <small className="st-mut">המשפחה שיתפה איתכם, ויכולה להפסיק את השיתוף בכל רגע. לא להעביר הלאה.</small>
+          <small className="st-mut">{tx('studio.family.Body.33')}</small>
         </>
       )}
     </section>

@@ -1,5 +1,6 @@
 import { Icon } from '../components/Icon';
 import { cleanLink, navHref } from '../lib/venueLink';
+import { tx } from '../i18n';
 
 export { cleanLink, isNavLink, joinVenue, linkError, navHref, splitVenue, venueText } from '../lib/venueLink';
 
@@ -8,11 +9,11 @@ export function WazeButton({ venue, compact }: { venue: string | null | undefine
   const href = navHref(venue);
   if (!href) return null;
   return compact ? (
-    <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label="ניווט ב-Waze"
+    <a className="st-btn line" style={{ minHeight: 44, width: 44, padding: 0, flex: 'none' }} aria-label={tx('studio.venue.0')}
       href={href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}><Icon name="navigate" size={20} /></a>
   ) : (
     <a className="st-btn line" style={{ justifySelf: 'start', minHeight: 40 }} href={href} target="_blank" rel="noopener noreferrer"
-      onClick={(e) => e.stopPropagation()}><Icon name="navigate" size={18} /> ניווט ב-Waze</a>
+      onClick={(e) => e.stopPropagation()}><Icon name="navigate" size={18} />{' '}{tx('studio.venue.0')}</a>
   );
 }
 
@@ -27,15 +28,15 @@ export function VenueFields({ text, link, onText, onLink, placeholder, row }: {
   const textInput = <input maxLength={200} placeholder={placeholder} value={text} onChange={(e) => onText(e.target.value)} />;
   return row ? (
     <>
-      <label className="r"><span>מקום</span>{textInput}</label>
-      <label className="r"><span>קישור Waze</span>{linkInput}</label>
+      <label className="r"><span>{tx('studio.venue.1')}</span>{textInput}</label>
+      <label className="r"><span>{tx('studio.venue.2')}</span>{linkInput}</label>
     </>
   ) : (
     <>
-      <label>מקום{textInput}</label>
-      <label>קישור Waze (לא חובה)
+      <label>{tx('studio.venue.1')}{textInput}</label>
+      <label>{tx('studio.venue.3')}
         {linkInput}
-        <small className="st-mut">ב-Waze: מחפשים את המקום, לוחצים "שיתוף" ומעתיקים את הקישור. בלי קישור, הכפתור יחפש את שם המקום.</small>
+        <small className="st-mut">{tx('studio.venue.4')}</small>
       </label>
     </>
   );

@@ -13,8 +13,9 @@ import { LiveCheckin, TrainingReport } from './Live';
 import { RunLoader, SessionNote } from './CoachShell';
 import { SessionPlan } from './Plans';
 import { venueText, WazeButton } from '../venue';
+import { tx } from '../../i18n';
 
-const nav: NavItem[] = [{ id: 'calendar', label: 'האימונים שלי', icon: 'calendar' }];
+const nav: NavItem[] = [{ id: 'calendar', label: tx('studio.coach.ClubShell.0'), icon: 'calendar' }];
 
 /**
  * A club where the coach is on the staff (#studio/club/<id>/...). Only the sessions the club
@@ -31,9 +32,9 @@ export function ClubShell({ clubId, tab, param }: { clubId: string; tab: string;
   const club = clubs.find((c) => c.id === clubId);
   if (!club)
     return (
-      <Flow back="#studio/coach" label="מועדון">
-        <h1>אין גישה למועדון הזה</h1>
-        <p className="st-mut">ייתכן שבעל המועדון הסיר אותך מהצוות. אפשר לבקש ממנו קישור הצטרפות חדש.</p>
+      <Flow back="#studio/coach" label={tx('studio.coach.ClubShell.1')}>
+        <h1>{tx('studio.coach.ClubShell.2')}</h1>
+        <p className="st-mut">{tx('studio.coach.ClubShell.3')}</p>
       </Flow>
     );
   // the screens shared with the coach's own business take a Business; a club has no prices here
@@ -44,7 +45,7 @@ export function ClubShell({ clubId, tab, param }: { clubId: string; tab: string;
   else if (tab === 'run' && param) page = <RunLoader business={business} sessionId={param} />;
   else
     page = (
-      <Shell title="האימונים שלי במועדון" subtitle={club.name} avatar={initials(profile?.full_name)} onAvatar={() => setMenu(true)} nav={nav} active="calendar" base={base}>
+      <Shell title={tx('studio.coach.ClubShell.4')} subtitle={club.name} avatar={initials(profile?.full_name)} onAvatar={() => setMenu(true)} nav={nav} active="calendar" base={base}>
         <ClubCalendar club={club} />
         {menu && <WorkspaceMenu current="club" clubId={club.id} onClose={() => setMenu(false)} />}
       </Shell>
@@ -69,8 +70,8 @@ function ClubCalendar({ club }: { club: Club }) {
   const picked = rows.find((s) => s.id === open);
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <span className="st-mut">כאן מופיעים רק האימונים שבעל המועדון שיבץ אותך אליהם.</span>
-      <TimeGrid start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={setOpen} emptyText="אין לך אימונים במועדון בשבוע הזה"
+      <span className="st-mut">{tx('studio.coach.ClubShell.5')}</span>
+      <TimeGrid start={start} onStart={(d) => { setStart(d); setOpen(null); }} onPick={setOpen} emptyText={tx('studio.coach.ClubShell.6')}
         items={rows.map((s) => ({ id: s.id, at: s.starts_at, end: s.ends_at, title: s.title, kind: 'solo' as const, cancelled: s.status === 'cancelled', fixed: !!s.series_id, sub: `${s.booked}/${s.capacity} · ${venueText(s.venue)}` }))} />
       {picked && (
         <Sheet title={`${fmtDay(picked.starts_at)} · ${fmtTime(picked.starts_at)} · ${picked.title}`} onClose={() => setOpen(null)}>
@@ -85,19 +86,19 @@ function ClubSessionPanel({ club, s, onChanged }: { club: Club; s: StaffSession;
   const [rows, setRows] = useState<{ player_id: string; player_name: string }[] | null>(null);
   useEffect(() => { attendance(s.id).then(setRows).catch(() => setRows([])); }, [s.id]);
   const started = new Date(s.starts_at) <= new Date();
-  if (s.status === 'cancelled') return <span className="st-tag red" style={{ justifySelf: 'start' }}>האימון בוטל</span>;
+  if (s.status === 'cancelled') return <span className="st-tag red" style={{ justifySelf: 'start' }}>{tx('studio.coach.ClubShell.7')}</span>;
   return (
     <div style={{ display: 'grid', gap: 10 }}>
       <span className="st-mut"><Icon name="pin" size={14} /> {venueText(s.venue)}</span>
       <WazeButton venue={s.venue} />
-      {!rows ? <Loading /> : rows.length ? <span>{rows.map((r) => r.player_name.split(' ')[0]).join(', ')}</span> : <Empty>אין נרשמים עדיין</Empty>}
+      {!rows ? <Loading /> : rows.length ? <span>{rows.map((r) => r.player_name.split(' ')[0]).join(', ')}</span> : <Empty>{tx('studio.coach.ClubShell.8')}</Empty>}
       <SessionNote session={s} onSaved={onChanged} />
       <SessionPlan businessId={club.id} s={s} />
       <div className="st-actions">
-        <a className="st-btn" href={`#studio/club/${club.id}/live/${s.id}`}>נוכחות</a>
-        {started && <a className="st-btn ghost" href={`#studio/club/${club.id}/report/${s.id}`}>דוח אימון</a>}
+        <a className="st-btn" href={`#studio/club/${club.id}/live/${s.id}`}>{tx('studio.coach.ClubShell.9')}</a>
+        {started && <a className="st-btn ghost" href={`#studio/club/${club.id}/report/${s.id}`}>{tx('studio.coach.ClubShell.10')}</a>}
       </div>
-      <small className="st-mut">שינוי שעה, ביטול או מחיקה של אימון: דרך בעל המועדון.</small>
+      <small className="st-mut">{tx('studio.coach.ClubShell.11')}</small>
     </div>
   );
 }
@@ -111,17 +112,16 @@ export function StaffJoin({ token }: { token: string }) {
   if (name === undefined) return <Flow><Loading /></Flow>;
   if (!name)
     return (
-      <Flow back="#studio" label="הצטרפות לצוות">
-        <h1>הקישור כבר לא בתוקף</h1>
-        <p className="st-mut">אפשר לבקש מבעל המועדון קישור חדש.</p>
+      <Flow back="#studio" label={tx('studio.coach.ClubShell.12')}>
+        <h1>{tx('studio.coach.ClubShell.13')}</h1>
+        <p className="st-mut">{tx('studio.coach.ClubShell.14')}</p>
       </Flow>
     );
   return (
-    <Flow back="#studio" label="הצטרפות לצוות">
-      <h1>הצטרפות לצוות של {name}</h1>
+    <Flow back="#studio" label={tx('studio.coach.ClubShell.12')}>
+      <h1>{tx('studio.coach.ClubShell.15')}{' '}{name}</h1>
       <p className="st-mut" style={{ fontSize: 16 }}>
-        תראה את האימונים שבעל המועדון משבץ אותך אליהם ואת השחקנים שנרשמו אליהם: נוכחות, הערה למשתתפים, מערך אימון ודוח.
-        מחירים ותשלומים של המועדון לא מוצגים לך. העסק הפרטי שלך נשאר נפרד.
+        {tx('studio.coach.ClubShell.16')}
       </p>
       <button type="button" className="st-btn big" disabled={busy} onClick={async () => {
         setBusy(true);
@@ -133,7 +133,7 @@ export function StaffJoin({ token }: { token: string }) {
           setError(friendly(e));
           setBusy(false);
         }
-      }}>{busy ? 'מצטרף…' : 'הצטרפות לצוות'}</button>
+      }}>{busy ? tx('studio.coach.ClubShell.17') : tx('studio.coach.ClubShell.12')}</button>
       <ErrorLine text={error} />
     </Flow>
   );

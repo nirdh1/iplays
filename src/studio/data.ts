@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import { fromJson, toSaveJson, type Plan } from '../os/plans/model';
 import { fixDiagrams } from '../os/plans/api';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('no backend');
@@ -17,7 +18,7 @@ async function must<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Prom
 export type Sport = 'football' | 'basketball' | 'tennis' | 'swimming' | 'athletics' | 'other';
 /** Labels for every value the database may hold (older businesses can still have tennis, swimming, ...). */
 export const sportLabels: [Sport, string][] = [
-  ['football', 'כדורגל'], ['basketball', 'כדורסל'], ['tennis', 'טניס'], ['swimming', 'שחייה'], ['athletics', 'אתלטיקה'], ['other', 'אחר'],
+  ['football', tx('studio.data.0')], ['basketball', tx('studio.data.1')], ['tennis', tx('studio.data.2')], ['swimming', tx('studio.data.3')], ['athletics', tx('studio.data.4')], ['other', tx('studio.data.5')],
 ];
 /** The sports a coach can choose: football and basketball only. */
 export const sports: [Sport, string][] = sportLabels.filter(([k]) => k === 'football' || k === 'basketball');
@@ -131,7 +132,7 @@ export type DevEntry = {
   measured_value: number | null; unit: string | null; recorded_at: string; visibility: 'family' | 'staff'; achieved_at: string | null;
 };
 export const devKinds: Record<DevKind, string> = {
-  measurement: 'מדידה', goal: 'יעד', strength: 'חוזקה', improvement: 'לשיפור', feedback: 'משוב',
+  measurement: tx('studio.data.6'), goal: tx('studio.data.7'), strength: tx('studio.data.8'), improvement: tx('studio.data.9'), feedback: tx('studio.data.10'),
 };
 const devCols = 'id,business_id,player_id,kind,title,notes,measured_value,unit,recorded_at,visibility,achieved_at';
 export const devFor = (player: string, business?: string) => {
@@ -217,15 +218,15 @@ export const setGoalAchieved = (entry: string, on: boolean) => must<null>(db().r
 export type LedgerKind = 'income' | 'expense';
 export type LedgerCategory = 'lesson' | 'package' | 'other_income' | 'coach' | 'equipment' | 'venue' | 'transport' | 'other_expense';
 export const ledgerCategories: { id: LedgerCategory; kind: LedgerKind; label: string }[] = [
-  { id: 'lesson', kind: 'income', label: 'תשלום על אימון' }, { id: 'package', kind: 'income', label: 'חבילה / מנוי' },
-  { id: 'other_income', kind: 'income', label: 'הכנסה אחרת' },
-  { id: 'coach', kind: 'expense', label: 'מאמנים' }, { id: 'venue', kind: 'expense', label: 'השכרת מגרש' },
-  { id: 'equipment', kind: 'expense', label: 'ציוד' }, { id: 'transport', kind: 'expense', label: 'נסיעות' },
-  { id: 'other_expense', kind: 'expense', label: 'הוצאה אחרת' },
+  { id: 'lesson', kind: 'income', label: tx('studio.data.11') }, { id: 'package', kind: 'income', label: tx('studio.data.12') },
+  { id: 'other_income', kind: 'income', label: tx('studio.data.13') },
+  { id: 'coach', kind: 'expense', label: tx('studio.data.14') }, { id: 'venue', kind: 'expense', label: tx('studio.data.15') },
+  { id: 'equipment', kind: 'expense', label: tx('studio.data.16') }, { id: 'transport', kind: 'expense', label: tx('studio.data.17') },
+  { id: 'other_expense', kind: 'expense', label: tx('studio.data.18') },
 ];
 export type PayMethod = 'cash' | 'bit' | 'paybox' | 'transfer' | 'card' | 'check' | 'other';
 export const payMethods: [PayMethod, string][] = [
-  ['cash', 'מזומן'], ['bit', 'ביט'], ['paybox', 'פייבוקס'], ['transfer', 'העברה'], ['card', 'אשראי'], ['check', 'צ׳ק'], ['other', 'אחר'],
+  ['cash', tx('studio.data.19')], ['bit', tx('studio.data.20')], ['paybox', tx('studio.data.21')], ['transfer', tx('studio.data.22')], ['card', tx('studio.data.23')], ['check', tx('studio.data.24')], ['other', tx('studio.data.5')],
 ];
 export const payMethodLabel = (m: PayMethod | null | undefined) => payMethods.find((x) => x[0] === m)?.[1] ?? '';
 export type LedgerEntry = {
@@ -305,11 +306,11 @@ export const book = (session: string, player: string, on: boolean) =>
 
 /* ------------------------------------------------------------ player profile, team, rides */
 export type Foot = 'right' | 'left' | 'both';
-export const footLabel: Record<Foot, string> = { right: 'ימין', left: 'שמאל', both: 'שתי הרגליים' };
+export const footLabel: Record<Foot, string> = { right: tx('studio.data.25'), left: tx('studio.data.26'), both: tx('studio.data.27') };
 /** Same lists as position_list() in the database. Other sports: free text. */
 export const positionsFor = (sport: string | null | undefined): string[] =>
-  sport === 'basketball' ? ['רכז', 'קלע', 'סמול פורוורד', 'פאוור פורוורד', 'סנטר']
-    : sport === 'football' || !sport ? ['שוער', 'בלם', 'מגן ימני', 'מגן שמאלי', 'קשר אחורי', 'קשר מרכזי', 'קשר התקפי', 'כנף ימין', 'כנף שמאל', 'חלוץ']
+  sport === 'basketball' ? [tx('studio.data.28'), tx('studio.data.29'), tx('studio.data.30'), tx('studio.data.31'), tx('studio.data.32')]
+    : sport === 'football' || !sport ? [tx('studio.data.33'), tx('studio.data.34'), tx('studio.data.35'), tx('studio.data.36'), tx('studio.data.37'), tx('studio.data.38'), tx('studio.data.39'), tx('studio.data.40'), tx('studio.data.41'), tx('studio.data.42')]
     : [];
 /** Football lines for the coach's squad mix. */
 export function lineOf(position: string): 'gk' | 'def' | 'mid' | 'att' | null {
@@ -355,12 +356,12 @@ export const removeSessionAlbum = (album: string) => must<null>(db().rpc('studio
 /* ------------------------------------------------------------ training report */
 /** Coach-recorded objective tests. Lower is better for times. Never body measurements. */
 export const measures: { title: string; unit: string }[] = [
-  { title: 'ספרינט 10 מ׳', unit: 'שנ׳' }, { title: 'ספרינט 20 מ׳', unit: 'שנ׳' }, { title: 'ספרינט 30 מ׳', unit: 'שנ׳' },
-  { title: 'זריזות 5-10-5', unit: 'שנ׳' }, { title: 'קפיצה לרוחק', unit: 'ס״מ' }, { title: 'ג׳אגלינג', unit: 'נגיעות' },
-  { title: 'קליעות מ-10', unit: 'קליעות' },
+  { title: tx('studio.data.43'), unit: tx('studio.data.44') }, { title: tx('studio.data.45'), unit: tx('studio.data.44') }, { title: tx('studio.data.46'), unit: tx('studio.data.44') },
+  { title: tx('studio.data.47'), unit: tx('studio.data.44') }, { title: tx('studio.data.48'), unit: tx('studio.data.49') }, { title: tx('studio.data.50'), unit: tx('studio.data.51') },
+  { title: tx('studio.data.52'), unit: tx('studio.data.53') },
 ];
-export const focusTags = ['קבלה בסיבוב', 'רגל חלשה', 'סיום מול שוער', 'מסירה לעומק', 'לחץ על הכדור', 'משחק ראש', 'החלטה מהירה', 'כדרור במהירות', 'עמידה הגנתית'];
-export const REPORT_PREFIX = 'דוח אימון';
+export const focusTags = [tx('studio.data.54'), tx('studio.data.55'), tx('studio.data.56'), tx('studio.data.57'), tx('studio.data.58'), tx('studio.data.59'), tx('studio.data.60'), tx('studio.data.61'), tx('studio.data.62')];
+export const REPORT_PREFIX = tx('studio.data.63');
 export const lowerIsBetter = (unit: string | null | undefined) => /^(s|sec|שנ)/i.test((unit ?? '').trim());
 
 /* ------------------------------------------------------------ helpers */
@@ -376,52 +377,52 @@ export function startOfWeek(d = new Date()) {
 export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86400000);
 export function friendly(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? '');
-  if (m.includes('session full')) return 'האימון מלא';
-  if (m.includes('too many cards')) return 'אפשר עד 10 כרטיסיות במחירון';
-  if (m.includes('bad validity')) return 'תוקף בין שבוע לשנתיים';
-  if (m.includes('coupon not valid')) return 'קוד הקופון לא תקין';
-  if (m.includes('coupon used up')) return 'הקופון כבר נוצל עד הסוף';
-  if (m.includes('session unavailable')) return 'האימון כבר לא פתוח להרשמה';
-  if (m.includes('not linked')) return 'הילד לא משויך למאמן הזה';
-  if (m.includes('not in group')) return 'האימון מיועד לקבוצה אחרת';
-  if (m.includes('capacity below')) return 'יש יותר נרשמים מהמספר החדש';
-  if (m.includes('not authorized')) return 'אין הרשאה לפעולה הזו';
-  if (m.includes('slot unavailable')) return 'השעה הזו כבר נתפסה. בחרו שעה אחרת';
-  if (m.includes('too many bookings')) return 'יש כבר הרבה אימונים קבועים מראש. בטלו אחד או דברו עם המאמן';
-  if (m.includes('not full')) return 'יש עוד מקום, אפשר להירשם';
-  if (m.includes('already booked')) return 'כבר רשומים לאימון הזה';
-  if (m.includes('ride taken')) return 'מישהו אחר כבר לקח את הטרמפ';
-  if (m.includes('not booked')) return 'צריך להירשם לאימון קודם';
-  if (m.includes('series ended')) return 'האימון הקבוע כבר הסתיים';
-  if (m.includes('start in the past')) return 'התאריך כבר עבר';
-  if (m.includes('card full')) return 'הכרטיסייה מלאה';
-  if (m.includes('no manual punch')) return 'אין ניקוב ידני לביטול';
-  if (m.includes('too many messages')) return 'נשלחו היום הרבה הודעות. נסו שוב מחר';
-  if (m.includes('no recipients')) return 'אין למי לשלוח: אין מתאמנים בקבוצה הזו';
-  if (m.includes('reminder sent')) return 'כבר נשלחה תזכורת לאימון הזה בחצי השעה האחרונה';
-  if (m.includes('bad message')) return 'ההודעה ריקה או ארוכה מדי';
-  if (m.includes('invite')) return 'ההזמנה אינה זמינה או שפג תוקפה';
-  if (m.includes('date in the future')) return 'התאריך עוד לא הגיע';
-  if (m.includes('exercise not found')) return 'אחד התרגילים כבר לא זמין. בחרו תרגיל אחר';
-  if (m.includes('more rounds than stations')) return 'יותר סבבים מתחנות';
-  if (m.includes('2 to 8 stations')) return 'בבלוק תחנות צריך 2 עד 8 תחנות';
-  if (m.includes('needs an exercise or a title')) return 'לכל שלב צריך תרגיל או כותרת';
-  if (m.includes('plan not found')) return 'המערך לא נמצא';
-  if (m.includes('not on staff')) return 'המאמן כבר לא בצוות';
-  if (m.includes('own club')) return 'זה המועדון שלך, אין צורך להצטרף';
-  if (m.includes('too many invites')) return 'נוצרו היום הרבה קישורים. נסו שוב מחר';
-  if (m.includes('session in use')) return 'כבר נרשמו לאימון הזה, אז אפשר רק לבטל אותו. הנרשמים יקבלו הודעה';
-  if (m.includes('bad time')) return 'השעה או המשך לא תקינים';
-  if (m.includes('slug taken')) return 'הכתובת הזו כבר תפוסה. נסו אחרת';
-  if (m.includes('bad slug')) return 'כתובת הדף: 3 עד 40 אותיות באנגלית, מספרים או מקף';
-  if (m.includes('page off')) return 'המאמן לא מקבל כרגע בקשות דרך הדף';
-  if (m.includes('bad phone')) return 'מספר הטלפון לא תקין. למשל 050-1234567';
-  if (m.includes('not adult')) return 'צריך לאשר שאתם ההורה או מעל גיל 18';
-  if (m.includes('too many requests')) return 'כבר נשלחו היום בקשות מהמספר הזה. המאמן יחזור אליכם';
-  if (m.includes('missing name')) return 'חסר שם';
-  if (m.includes('bad answers')) return 'צריך לענות כן או לא על כל השאלות';
-  if (m.includes('check constraint') || m.includes('some_value')) return 'אחד הערכים לא הגיוני. בדקו את המספרים';
-  return 'משהו השתבש. נסו שוב.';
+  if (m.includes('session full')) return tx('studio.data.64');
+  if (m.includes('too many cards')) return tx('studio.data.65');
+  if (m.includes('bad validity')) return tx('studio.data.66');
+  if (m.includes('coupon not valid')) return tx('studio.data.67');
+  if (m.includes('coupon used up')) return tx('studio.data.68');
+  if (m.includes('session unavailable')) return tx('studio.data.69');
+  if (m.includes('not linked')) return tx('studio.data.70');
+  if (m.includes('not in group')) return tx('studio.data.71');
+  if (m.includes('capacity below')) return tx('studio.data.72');
+  if (m.includes('not authorized')) return tx('studio.data.73');
+  if (m.includes('slot unavailable')) return tx('studio.data.74');
+  if (m.includes('too many bookings')) return tx('studio.data.75');
+  if (m.includes('not full')) return tx('studio.data.76');
+  if (m.includes('already booked')) return tx('studio.data.77');
+  if (m.includes('ride taken')) return tx('studio.data.78');
+  if (m.includes('not booked')) return tx('studio.data.79');
+  if (m.includes('series ended')) return tx('studio.data.80');
+  if (m.includes('start in the past')) return tx('studio.data.81');
+  if (m.includes('card full')) return tx('studio.data.82');
+  if (m.includes('no manual punch')) return tx('studio.data.83');
+  if (m.includes('too many messages')) return tx('studio.data.84');
+  if (m.includes('no recipients')) return tx('studio.data.85');
+  if (m.includes('reminder sent')) return tx('studio.data.86');
+  if (m.includes('bad message')) return tx('studio.data.87');
+  if (m.includes('invite')) return tx('studio.data.88');
+  if (m.includes('date in the future')) return tx('studio.data.89');
+  if (m.includes('exercise not found')) return tx('studio.data.90');
+  if (m.includes('more rounds than stations')) return tx('studio.data.91');
+  if (m.includes('2 to 8 stations')) return tx('studio.data.92');
+  if (m.includes('needs an exercise or a title')) return tx('studio.data.93');
+  if (m.includes('plan not found')) return tx('studio.data.94');
+  if (m.includes('not on staff')) return tx('studio.data.95');
+  if (m.includes('own club')) return tx('studio.data.96');
+  if (m.includes('too many invites')) return tx('studio.data.97');
+  if (m.includes('session in use')) return tx('studio.data.98');
+  if (m.includes('bad time')) return tx('studio.data.99');
+  if (m.includes('slug taken')) return tx('studio.data.100');
+  if (m.includes('bad slug')) return tx('studio.data.101');
+  if (m.includes('page off')) return tx('studio.data.102');
+  if (m.includes('bad phone')) return tx('studio.data.103');
+  if (m.includes('not adult')) return tx('studio.data.104');
+  if (m.includes('too many requests')) return tx('studio.data.105');
+  if (m.includes('missing name')) return tx('studio.data.106');
+  if (m.includes('bad answers')) return tx('studio.data.107');
+  if (m.includes('check constraint') || m.includes('some_value')) return tx('studio.data.108');
+  return tx('studio.data.109');
 }
 
 /** A trainee's bookings in one business, with the session each belongs to. */
@@ -544,11 +545,11 @@ export const familyPrices = async (player: string): Promise<FamilyPrices[]> => {
 };
 /** "10 אימונים · ₪1,300 · תוקף 4 חודשים" */
 export const cardLabel = (c: PriceCard) => [
-  c.title || `${c.sessions} אימונים`, c.title ? `${c.sessions} אימונים` : '', money(c.price),
-  c.valid_days ? `תוקף ${validLabel(c.valid_days)}` : '',
+  c.title || tx('studio.data.110', { v0: c.sessions }), c.title ? tx('studio.data.110', { v0: c.sessions }) : '', money(c.price),
+  c.valid_days ? tx('studio.data.111', { v0: validLabel(c.valid_days) }) : '',
 ].filter(Boolean).join(' · ');
 export const validLabel = (days: number) =>
-  days % 30 === 0 ? (days === 30 ? 'חודש' : days === 60 ? 'חודשיים' : `${days / 30} חודשים`) : days % 7 === 0 ? (days === 7 ? 'שבוע' : `${days / 7} שבועות`) : `${days} ימים`;
+  days % 30 === 0 ? (days === 30 ? tx('studio.data.112') : days === 60 ? tx('studio.data.113') : tx('studio.data.114', { v0: days / 30 })) : days % 7 === 0 ? (days === 7 ? tx('studio.data.115') : tx('studio.data.116', { v0: days / 7 })) : tx('studio.data.117', { v0: days });
 /** Per-session price of a card, rounded: "₪130 לאימון". */
 export const perSession = (c: PriceCard) => money(Math.round(c.price / c.sessions));
 
@@ -568,7 +569,7 @@ export const familyFixed = () => must<{ session_id: string; player_id: string; s
 
 /* ------------------------------------------------------------ rides to a coach's session */
 export type RideDir = 'to' | 'from' | 'both';
-export const rideDirLabel: Record<RideDir, string> = { to: 'הלוך', from: 'חזור', both: 'הלוך וחזור' };
+export const rideDirLabel: Record<RideDir, string> = { to: tx('studio.data.118'), from: tx('studio.data.119'), both: tx('studio.data.120') };
 export type RideNeed = {
   id: string; player_id: string; first_name: string; direction: RideDir; area: string; note: string;
   mine: boolean; taken: boolean; taken_by_me: boolean; driver_name: string | null; driver_phone: string | null;
@@ -626,12 +627,12 @@ export const coachMessages = (business: string) => must<SentMessage[]>(db().rpc(
 export const familyMessages = () => must<FamilyMessage[]>(db().rpc('studio_family_messages', { p_limit: 50 }));
 export function ago(iso: string) {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (m < 1) return 'עכשיו';
-  if (m < 60) return `לפני ${m} דק׳`;
+  if (m < 1) return tx('studio.data.121');
+  if (m < 60) return tx('studio.data.122', { v0: m });
   const h = Math.round(m / 60);
-  if (h < 24) return h === 1 ? 'לפני שעה' : `לפני ${h} שעות`;
+  if (h < 24) return h === 1 ? tx('studio.data.123') : tx('studio.data.124', { v0: h });
   const d = Math.round(h / 24);
-  if (d < 7) return d === 1 ? 'אתמול' : `לפני ${d} ימים`;
+  if (d < 7) return d === 1 ? tx('studio.data.125') : tx('studio.data.126', { v0: d });
   return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 }
 
@@ -671,11 +672,11 @@ export const traineeGames = (business: string, from: Date, to: Date) =>
 /* ------------------------------------------------------------ body metrics (player + parent; coach only if shared) */
 export type BodyKey = 'height_cm' | 'weight_kg' | 'arm_cm' | 'chest_cm' | 'thigh_cm';
 export const BODY_FIELDS: { key: BodyKey; label: string; unit: string; min: number; max: number }[] = [
-  { key: 'weight_kg', label: 'משקל', unit: 'ק"ג', min: 10, max: 200 },
-  { key: 'height_cm', label: 'גובה', unit: 'ס"מ', min: 50, max: 250 },
-  { key: 'arm_cm', label: 'היקף זרוע', unit: 'ס"מ', min: 5, max: 60 },
-  { key: 'chest_cm', label: 'היקף חזה', unit: 'ס"מ', min: 30, max: 200 },
-  { key: 'thigh_cm', label: 'היקף ירך', unit: 'ס"מ', min: 10, max: 120 },
+  { key: 'weight_kg', label: tx('studio.data.127'), unit: tx('studio.data.128'), min: 10, max: 200 },
+  { key: 'height_cm', label: tx('studio.data.129'), unit: tx('studio.data.130'), min: 50, max: 250 },
+  { key: 'arm_cm', label: tx('studio.data.131'), unit: tx('studio.data.130'), min: 5, max: 60 },
+  { key: 'chest_cm', label: tx('studio.data.132'), unit: tx('studio.data.130'), min: 30, max: 200 },
+  { key: 'thigh_cm', label: tx('studio.data.133'), unit: tx('studio.data.130'), min: 10, max: 120 },
 ];
 export type BodyRow = { id: string; date: string; note?: string; mine?: boolean } & Partial<Record<BodyKey, number | null>>;
 export type BodyView = { measurements: BodyRow[]; coaches: { business_id: string; business_name: string; share_body: boolean }[] };
@@ -731,7 +732,7 @@ export const familyPlanSummaries = () =>
 /** 'training' and 'fitness' are older kinds: shown as אימון אישי and אחר, never offered. */
 export type EventKind = 'team' | 'private' | 'game' | 'other' | 'training' | 'fitness';
 export const EVENT_KINDS: { id: EventKind; label: string }[] = [
-  { id: 'team', label: 'אימון קבוצה' }, { id: 'private', label: 'אימון אישי' }, { id: 'game', label: 'משחק' }, { id: 'other', label: 'אחר' },
+  { id: 'team', label: tx('studio.data.134') }, { id: 'private', label: tx('studio.data.135') }, { id: 'game', label: tx('studio.data.136') }, { id: 'other', label: tx('studio.data.5') },
 ];
 /** The colour and icon family of a calendar item, the same across the app. */
 export type Tone = 'team' | 'solo' | 'game' | 'other';
@@ -832,14 +833,14 @@ export function waLink(phone: string, text = ''): string {
 
 /* ------------------------------------------------------------ health declaration */
 export const HEALTH_QUESTIONS: { id: string; text: string }[] = [
-  { id: 'heart', text: 'האם רופא אמר אי פעם שיש מחלת לב או לחץ דם גבוה?' },
-  { id: 'chest_pain', text: 'האם יש כאבים בחזה במנוחה או במאמץ?' },
-  { id: 'dizzy', text: 'האם היו סחרחורות, איבוד שיווי משקל או התעלפות בשנה האחרונה?' },
-  { id: 'lungs', text: 'האם יש אסתמה, מחלת ריאות או קוצר נשימה במאמץ?' },
-  { id: 'family_heart', text: 'האם במשפחה הקרובה היה מוות פתאומי או מחלת לב תורשתית לפני גיל 50?' },
-  { id: 'supervision', text: 'האם רופא אמר לעשות פעילות גופנית רק בהשגחה רפואית?' },
-  { id: 'chronic', text: 'האם יש מחלה כרונית או תרופה שנלקחת באופן קבוע?' },
-  { id: 'injury', text: 'האם יש פציעה או מגבלה שמונעת חלק מהתרגילים?' },
+  { id: 'heart', text: tx('studio.data.137') },
+  { id: 'chest_pain', text: tx('studio.data.138') },
+  { id: 'dizzy', text: tx('studio.data.139') },
+  { id: 'lungs', text: tx('studio.data.140') },
+  { id: 'family_heart', text: tx('studio.data.141') },
+  { id: 'supervision', text: tx('studio.data.142') },
+  { id: 'chronic', text: tx('studio.data.143') },
+  { id: 'injury', text: tx('studio.data.144') },
 ];
 export type HealthDeclaration = {
   id: string; answers: Record<string, boolean>; any_yes: boolean; details: string;

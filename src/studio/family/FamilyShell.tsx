@@ -24,6 +24,7 @@ import { GamesCard } from './Games';
 import { FamilyTask, answered } from '../coach/Homework';
 import { venueText, WazeButton } from '../venue';
 import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 const CHILD_KEY = 'iplays.studio.child';
 function readChild() {
@@ -52,16 +53,16 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   const [rev, setRev] = useState(0);
   const reload = useCallback(() => setRev((r) => r + 1), []);
   useEffect(() => {
-    myChildren().then(setKids).catch(() => setError('טעינת הפרופילים נכשלה'));
-    familySessions().then(setSessions).catch(() => setError('טעינת האימונים נכשלה'));
+    myChildren().then(setKids).catch(() => setError(tx('studio.family.FamilyShell.0')));
+    familySessions().then(setSessions).catch(() => setError(tx('studio.family.FamilyShell.1')));
     familyTeamEvents(28).then(setTeam).catch(() => setTeam([]));
   }, [rev]);
   const child = kids?.find((k) => k.player_id === childId) ?? kids?.[0] ?? null;
   const nav: NavItem[] = [
-    { id: 'home', label: 'בית', icon: 'home' },
-    { id: 'calendar', label: 'יומן', icon: 'calendar' },
-    { id: 'card', label: 'כרטיס שחקן', icon: 'card' },
-    { id: 'profile', label: 'פרופיל', icon: 'user' },
+    { id: 'home', label: tx('studio.family.FamilyShell.2'), icon: 'home' },
+    { id: 'calendar', label: tx('studio.family.FamilyShell.3'), icon: 'calendar' },
+    { id: 'card', label: tx('studio.family.FamilyShell.4'), icon: 'card' },
+    { id: 'profile', label: tx('studio.family.FamilyShell.5'), icon: 'user' },
   ];
   const active = nav.some((n) => n.id === tab) || tab === 'messages' ? tab : tab === 'file' ? 'card' : 'home';
 
@@ -69,32 +70,32 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
   if (!kids) return <Flow><Loading /></Flow>;
   if (!kids.length || tab === 'add-child')
     return (
-      <Flow back={kids.length ? '#studio/family/home' : '#studio'} label="פרופיל שחקן">
-        <h1>{kids.length ? 'שחקן נוסף' : 'נתחיל בפרופיל של השחקן'}</h1>
-        <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>הפרופיל שייך למשפחה ונשמר לאורך השנים, גם כשמחליפים מאמן או קבוצה.</p>
+      <Flow back={kids.length ? '#studio/family/home' : '#studio'} label={tx('studio.family.FamilyShell.6')}>
+        <h1>{kids.length ? tx('studio.family.FamilyShell.7') : tx('studio.family.FamilyShell.8')}</h1>
+        <p className="st-mut" style={{ margin: 0, fontSize: 16 }}>{tx('studio.family.FamilyShell.9')}</p>
         <QuickChild onAdded={(c) => { saveChild(c.player_id); setChildId(c.player_id); reload(); window.location.hash = 'studio/family/home'; }} />
       </Flow>
     );
 
   const chips = (
-    <div className="st-chips" role="tablist" aria-label="בחירת שחקן">
+    <div className="st-chips" role="tablist" aria-label={tx('studio.family.FamilyShell.10')}>
       {kids.map((k) => (
         <button key={k.player_id} type="button" role="tab" aria-selected={child?.player_id === k.player_id}
           className={child?.player_id === k.player_id ? 'st-chip on' : 'st-chip'}
           onClick={() => { setChildId(k.player_id); saveChild(k.player_id); }}>
           {k.shirt_number != null && <b className="st-num" style={{ fontSize: 18 }}>{k.shirt_number}</b>}
-          {k.is_self ? 'אני' : k.first_name}
+          {k.is_self ? tx('studio.family.FamilyShell.11') : k.first_name}
         </button>
       ))}
-      <a className="st-chip add" href="#studio/family/add-child">+ שחקן</a>
+      <a className="st-chip add" href="#studio/family/add-child">{tx('studio.family.FamilyShell.12')}</a>
     </div>
   );
 
   const first = profile?.full_name?.split(' ')[0];
   return (
     <Shell
-      title={active === 'home' ? (child && !child.is_self ? `השבוע של ${child.first_name}` : `שלום${first ? ` ${first}` : ''}`) : active === 'card' ? (child?.is_self ? 'הכרטיס שלי' : 'כרטיס שחקן') : active === 'profile' ? 'פרופיל וקבוצה' : active === 'messages' ? 'הודעות מהמאמן' : 'יומן'}
-      subtitle={active === 'home' && first ? `שלום ${first}` : undefined}
+      title={active === 'home' ? (child && !child.is_self ? tx('studio.family.FamilyShell.13', { v0: child.first_name }) : tx('studio.family.FamilyShell.14', { v0: first ? ` ${first}` : '' })) : active === 'card' ? (child?.is_self ? tx('studio.family.FamilyShell.15') : tx('studio.family.FamilyShell.4')) : active === 'profile' ? tx('studio.family.FamilyShell.16') : active === 'messages' ? tx('studio.family.FamilyShell.17') : tx('studio.family.FamilyShell.3')}
+      subtitle={active === 'home' && first ? tx('studio.family.FamilyShell.18', { v0: first }) : undefined}
       avatar={initials(profile?.full_name)}
       onAvatar={() => setMenu(true)}
       nav={nav}
@@ -105,7 +106,7 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ flex: 1, minWidth: 0 }}>{(kids.length > 1 || active === 'home') && chips}</div>
           {active !== 'profile' && <a className="st-chip" style={{ flex: 'none' }} href={active === 'card' ? '#studio/family/home' : '#studio/family/card'}>
-            <Icon name="sync" size={15} /> {active === 'card' ? 'תצוגת הורה' : 'תצוגת שחקן'}
+            <Icon name="sync" size={15} /> {active === 'card' ? tx('studio.family.FamilyShell.19') : tx('studio.family.FamilyShell.20')}
           </a>}
         </div>
       )}
@@ -144,7 +145,7 @@ function BookButton({ s, onChanged, label, className, waitPlace }: { s: OpenSess
       <>
         <button type="button" className={waitPlace ? 'st-btn ghost' : 'st-btn line'} disabled={busy}
           onClick={() => run(() => setWaitlist(s.session_id, s.player_id, !waitPlace))}>
-          {waitPlace ? `ברשימת המתנה (מקום ${waitPlace}) · יציאה` : 'מלא · לרשימת המתנה'}
+          {waitPlace ? tx('studio.family.FamilyShell.21', { v0: waitPlace }) : tx('studio.family.FamilyShell.22')}
         </button>
         <ErrorLine text={error} />
       </>
@@ -155,8 +156,8 @@ function BookButton({ s, onChanged, label, className, waitPlace }: { s: OpenSess
       <div style={{ display: 'grid', gap: 6, flexBasis: '100%' }}>
         <span className="st-mut" style={{ color: 'var(--st-gold)' }}>{late}</span>
         <div className="st-actions">
-          <button type="button" className="st-btn line" disabled={busy} onClick={() => run(() => book(s.session_id, s.player_id, false))}>לבטל בכל זאת</button>
-          <button type="button" className="st-btn plain" onClick={() => setAsk(false)}>חזרה</button>
+          <button type="button" className="st-btn line" disabled={busy} onClick={() => run(() => book(s.session_id, s.player_id, false))}>{tx('studio.family.FamilyShell.23')}</button>
+          <button type="button" className="st-btn plain" onClick={() => setAsk(false)}>{tx('studio.family.FamilyShell.24')}</button>
         </div>
         <ErrorLine text={error} />
       </div>
@@ -166,7 +167,7 @@ function BookButton({ s, onChanged, label, className, waitPlace }: { s: OpenSess
     <>
       <button type="button" className={className ?? (s.is_booked ? 'st-btn ghost' : 'st-btn')} disabled={busy}
         onClick={() => (late ? setAsk(true) : run(() => book(s.session_id, s.player_id, !s.is_booked)))}>
-        {label ?? (s.is_booked ? 'ביטול הרשמה' : 'הרשמה')}
+        {label ?? (s.is_booked ? tx('studio.family.FamilyShell.25') : tx('studio.family.FamilyShell.26'))}
       </button>
       <ErrorLine text={error} />
     </>
@@ -191,9 +192,9 @@ function Attend({ s, onChanged }: { s: OpenSession; onChanged: () => void }) {
   };
   return (
     <>
-      <div className="st-seg" role="group" aria-label="הגעה לאימון">
-        <button type="button" className="yes" aria-pressed="true"><Icon name="check" size={17} /> מגיע</button>
-        <button type="button" aria-pressed="false" disabled={busy} onClick={() => (late && !ask ? setAsk(true) : cancel())}>{busy ? 'מעדכן…' : ask ? 'לבטל בכל זאת' : 'לא מגיע'}</button>
+      <div className="st-seg" role="group" aria-label={tx('studio.family.FamilyShell.27')}>
+        <button type="button" className="yes" aria-pressed="true"><Icon name="check" size={17} />{' '}{tx('studio.family.FamilyShell.28')}</button>
+        <button type="button" aria-pressed="false" disabled={busy} onClick={() => (late && !ask ? setAsk(true) : cancel())}>{busy ? tx('studio.family.FamilyShell.29') : ask ? tx('studio.family.FamilyShell.23') : tx('studio.family.FamilyShell.30')}</button>
       </div>
       {ask && late && <span className="st-mut" style={{ color: 'var(--st-gold)' }}>{late}</span>}
       <ErrorLine text={error} />
@@ -204,7 +205,7 @@ function Attend({ s, onChanged }: { s: OpenSession; onChanged: () => void }) {
 function whenLabel(iso: string) {
   const d = new Date(iso);
   const min = Math.round((d.getTime() - Date.now()) / 60000);
-  if (sameDay(d, new Date())) return min <= 0 ? 'עכשיו' : min < 60 ? `היום · בעוד ${min} דק׳` : `היום · בעוד ${Math.round(min / 60)} שע׳`;
+  if (sameDay(d, new Date())) return min <= 0 ? tx('studio.family.FamilyShell.31') : min < 60 ? tx('studio.family.FamilyShell.32', { v0: min }) : tx('studio.family.FamilyShell.33', { v0: Math.round(min / 60) });
   return fmtDay(iso);
 }
 
@@ -230,7 +231,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
   const latest = (dev ?? []).find((d) => d.kind === 'measurement');
   const series = latest ? measurementSeries(dev ?? []).find((s) => s.title === latest.title) : undefined;
   const pb = series && series.pts.length > 1 && latest && latest.measured_value === series.best ? series : undefined;
-  const who = child.is_self ? '' : ` של ${child.first_name}`;
+  const who = child.is_self ? '' : tx('studio.family.FamilyShell.34', { v0: child.first_name });
 
   if (!sessions) return <Loading />;
   return (
@@ -246,9 +247,9 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
           ].sort((x, y) => (x.at ?? '9') < (y.at ?? '9') ? -1 : 1).map(({ k }) => k === 'team' ? (
             nextTeam ? <TeamHero key="team" e={nextTeam} onChanged={onChanged} /> : (
               <section key="team" className="st-card st-ev team" style={{ display: 'grid', gap: 6 }}>
-                <span className="st-kind team" style={{ justifySelf: 'start' }}><Icon name="shield" size={13} /> קבוצה</span>
-                <b>אין אימון או משחק קבוצתי קרוב{who}</b>
-                <a href="#studio/family/profile" style={{ fontSize: 14, fontWeight: 700 }}>{child.team_names.length ? 'לפרטי הקבוצה' : 'חיבור לקבוצה ←'}</a>
+                <span className="st-kind team" style={{ justifySelf: 'start' }}><Icon name="shield" size={13} />{' '}{tx('studio.family.FamilyShell.35')}</span>
+                <b>{tx('studio.family.FamilyShell.36')}{who}</b>
+                <a href="#studio/family/profile" style={{ fontSize: 14, fontWeight: 700 }}>{child.team_names.length ? tx('studio.family.FamilyShell.37') : tx('studio.family.FamilyShell.38')}</a>
               </section>
             )
           ) : next ? (
@@ -256,13 +257,13 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                 <div style={{ display: 'grid', gap: 6 }}>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <span className="st-kind solo" style={{ background: 'rgba(0,0,0,.3)', color: '#d9ccff' }}><Icon name="whistle" size={13} /> אימון אישי</span>
+                    <span className="st-kind solo" style={{ background: 'rgba(0,0,0,.3)', color: '#d9ccff' }}><Icon name="whistle" size={13} />{' '}{tx('studio.family.FamilyShell.39')}</span>
                     <span className="st-tag sky">{whenLabel(next.starts_at)}</span>
                   </div>
                   <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(next.starts_at)}</span> · {next.title}</b>
                   <span className="st-mut" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="pin" size={15} />{venueText(next.venue)} · {next.business_name}</span>
-                  {next.note && <span className="st-note"><b>מהמאמן:</b> {next.note}</span>}
-{next.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {next.topic}</span>}
+                  {next.note && <span className="st-note"><b>{tx('studio.family.FamilyShell.40')}</b> {next.note}</span>}
+{next.topic && <span className="st-mut st-topic"><b>{tx('studio.family.FamilyShell.41')}</b> {next.topic}</span>}
                 </div>
                 <WazeButton compact venue={next.venue} />
               </div>
@@ -270,15 +271,15 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
             </section>
           ) : (
             <section key="solo" className="st-card st-ev solo" style={{ display: 'grid', gap: 6 }}>
-              <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} /> אימון אישי</span>
-              <b>אין אימון אישי קרוב{who}</b>
-              <span className="st-mut">{mine.length ? 'אפשר להירשם לאחד האימונים כאן למטה.' : 'כשהמאמן ישלח קישור, האימונים שלו יופיעו כאן.'}</span>
+              <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} />{' '}{tx('studio.family.FamilyShell.39')}</span>
+              <b>{tx('studio.family.FamilyShell.42')}{who}</b>
+              <span className="st-mut">{mine.length ? tx('studio.family.FamilyShell.43') : tx('studio.family.FamilyShell.44')}</span>
             </section>
           ))}
         </div>
         {open.length > 0 && (
           <section className="st-sec" id="open-sessions" style={{ scrollMarginTop: 12 }}>
-            <h2>אימונים אישיים פתוחים להרשמה</h2>
+            <h2>{tx('studio.family.FamilyShell.45')}</h2>
             {open.map((s) => {
               const left = s.capacity - s.booked;
               return (
@@ -286,10 +287,10 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                   <span style={{ display: 'grid', flex: 1, minWidth: 140 }}>
                     <b style={{ fontSize: 16 }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</b>
                     <span className="st-mut">{s.title} · {s.business_name}</span>
-                    {s.note && <span className="st-note"><b>מהמאמן:</b> {s.note}</span>}
-{s.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {s.topic}</span>}
+                    {s.note && <span className="st-note"><b>{tx('studio.family.FamilyShell.40')}</b> {s.note}</span>}
+{s.topic && <span className="st-mut st-topic"><b>{tx('studio.family.FamilyShell.41')}</b> {s.topic}</span>}
                   </span>
-                  <span className={left <= 0 ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{left <= 0 ? 'מלא' : `נשארו ${left}`}</span>
+                  <span className={left <= 0 ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag'}>{left <= 0 ? tx('studio.family.FamilyShell.46') : tx('studio.family.FamilyShell.47', { v0: left })}</span>
                   <BookButton s={s} onChanged={onChanged} waitPlace={waits.get(s.session_id + s.player_id)} />
                 </div>
               );
@@ -302,7 +303,7 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
         {(report || pb) && (
           <a className="st-card" href="#studio/family/card" style={{ display: 'grid', gap: 10, textDecoration: 'none', color: 'inherit' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <b style={{ fontSize: 16 }}>מהמאמן</b>
+              <b style={{ fontSize: 16 }}>{tx('studio.family.FamilyShell.48')}</b>
               {report && <span className="st-mut">{new Date(report.recorded_at).toLocaleDateString(intlLocale())}</span>}
             </div>
             {pb && latest && (
@@ -310,19 +311,19 @@ function FamilyHome({ child, sessions, team, onChanged }: { child: Child; sessio
                 <span className="st-mut">{latest.title}</span>
                 <b className="st-num" style={{ fontSize: 30 }}>{latest.measured_value}</b>
                 <span className="st-mut">{latest.unit}</span>
-                <span className="st-pb" style={{ marginInlineStart: 'auto' }}><Icon name="trophy" size={15} /> שיא אישי</span>
+                <span className="st-pb" style={{ marginInlineStart: 'auto' }}><Icon name="trophy" size={15} />{' '}{tx('studio.family.FamilyShell.49')}</span>
               </div>
             )}
             {report && <ReportNotes notes={report.notes} />}
-            {todo[0] && <div style={{ fontSize: 15 }}><b>לשבוע הבא:</b> {todo[0].title}</div>}
-            <b style={{ color: 'var(--st-vio-ink)', fontSize: 14 }}>לכרטיס השחקן ←</b>
+            {todo[0] && <div style={{ fontSize: 15 }}><b>{tx('studio.family.FamilyShell.50')}</b> {todo[0].title}</div>}
+            <b style={{ color: 'var(--st-vio-ink)', fontSize: 14 }}>{tx('studio.family.FamilyShell.51')}</b>
           </a>
         )}
         <MessagesCard />
         <FamilyCards playerId={child.player_id} />
         <section className="st-card">
-          <h2>תרגול בבית</h2>
-          {!tasks ? <Loading /> : todo.concat(answered(tasks)).length === 0 ? <Empty>אין משימות פתוחות</Empty> : todo.concat(answered(tasks)).map((t) => (
+          <h2>{tx('studio.family.FamilyShell.52')}</h2>
+          {!tasks ? <Loading /> : todo.concat(answered(tasks)).length === 0 ? <Empty>{tx('studio.family.FamilyShell.53')}</Empty> : todo.concat(answered(tasks)).map((t) => (
             <FamilyTask key={t.id} t={t} onDone={() => tasksFor(child.player_id).then(setTasks).catch(() => undefined)} />
           ))}
         </section>
@@ -381,9 +382,9 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
   const rideTag = (id: string) => {
     const r = rides.get(id);
     if (!r) return null;
-    if (r.my_status === 'taken') return <span className="st-tag sky">יש טרמפ</span>;
-    if (r.my_status === 'waiting') return <span className="st-tag amber">מחכה לטרמפ</span>;
-    return r.open_needs > 0 ? <span className="st-tag amber">{r.open_needs === 1 ? 'מישהו צריך טרמפ' : `${r.open_needs} צריכים טרמפ`}</span> : null;
+    if (r.my_status === 'taken') return <span className="st-tag sky">{tx('studio.family.FamilyShell.54')}</span>;
+    if (r.my_status === 'waiting') return <span className="st-tag amber">{tx('studio.family.FamilyShell.55')}</span>;
+    return r.open_needs > 0 ? <span className="st-tag amber">{r.open_needs === 1 ? tx('studio.family.FamilyShell.56') : tx('studio.family.FamilyShell.57', { v0: r.open_needs })}</span> : null;
   };
   const picked = ridesOpen ? sessions.find((x) => x.session_id === ridesOpen) : undefined;
   const pickedTeam = pick ? team.find((e) => 't' + e.kind + e.id + e.player_id === pick) : undefined;
@@ -402,27 +403,27 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
   return (
     <div style={{ display: 'grid', gap: 12, maxWidth: 820 }}>
       <GamesCard onChanged={onChanged} />
-      <div className="st-seg" role="tablist" aria-label="סוג אימון">
-        {([['all', 'הכל'], ['team', `קבוצה · ${counts.team}`], ['solo', `אישי · ${counts.solo}`], ['own', `שלי · ${counts.own}`]] as [Filter, string][]).map(([k, l]) => (
+      <div className="st-seg" role="tablist" aria-label={tx('studio.family.FamilyShell.58')}>
+        {([['all', tx('studio.family.FamilyShell.59')], ['team', tx('studio.family.FamilyShell.60', { v0: counts.team })], ['solo', tx('studio.family.FamilyShell.61', { v0: counts.solo })], ['own', tx('studio.family.FamilyShell.62', { v0: counts.own })]] as [Filter, string][]).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
         ))}
       </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} aria-label="מקרא צבעים">
-        <span className="st-kind team"><Icon name="shield" size={13} /> אימון קבוצה</span>
-        <span className="st-kind solo"><Icon name="whistle" size={13} /> אימון אישי</span>
-        <span className="st-kind game"><Icon name="sports" size={13} /> משחק</span>
-        <span className="st-kind other"><Icon name="star" size={13} /> אחר</span>
-        <span className="st-kind mine">מסגרת מקווקוות: הוספתם בעצמכם</span>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} aria-label={tx('studio.family.FamilyShell.63')}>
+        <span className="st-kind team"><Icon name="shield" size={13} />{' '}{tx('studio.family.FamilyShell.64')}</span>
+        <span className="st-kind solo"><Icon name="whistle" size={13} />{' '}{tx('studio.family.FamilyShell.39')}</span>
+        <span className="st-kind game"><Icon name="sports" size={13} />{' '}{tx('studio.family.FamilyShell.65')}</span>
+        <span className="st-kind other"><Icon name="star" size={13} />{' '}{tx('studio.family.FamilyShell.66')}</span>
+        <span className="st-kind mine">{tx('studio.family.FamilyShell.67')}</span>
       </div>
-      <button type="button" className="st-btn line" style={{ justifySelf: 'start' }} onClick={() => setSlot(nextHour())}><Icon name="plus" size={18} /> הוספה ליומן</button>
-      <div className="st-seg" role="tablist" aria-label="תצוגה">
-        {([['week', 'שבוע'], ['list', 'רשימה']] as const).map(([k, l]) => (
+      <button type="button" className="st-btn line" style={{ justifySelf: 'start' }} onClick={() => setSlot(nextHour())}><Icon name="plus" size={18} />{' '}{tx('studio.family.FamilyShell.68')}</button>
+      <div className="st-seg" role="tablist" aria-label={tx('studio.family.FamilyShell.69')}>
+        {([['week', tx('studio.family.FamilyShell.70')], ['list', tx('studio.family.FamilyShell.71')]] as const).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>
         ))}
       </div>
       {view === 'week' ? (
         <>
-        <TimeGrid start={start} onStart={(d) => { setStart(d); setRidesOpen(null); setPick(null); }} emptyText="אין אימונים בשבוע הזה"
+        <TimeGrid start={start} onStart={(d) => { setStart(d); setRidesOpen(null); setPick(null); }} emptyText={tx('studio.family.FamilyShell.72')}
           onSlot={setSlot} allowPast
           onPick={(id) => {
             if (id.startsWith('s')) setRidesOpen(sessions.find((x) => 's' + x.session_id + x.player_id === id)?.session_id ?? null);
@@ -430,34 +431,34 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
           }}
           items={items.map((x) => x.type === 'team'
             ? { id: 't' + x.e.kind + x.e.id + x.e.player_id, at: x.at, end: new Date(new Date(x.at).getTime() + (x.e.minutes || 60) * 60000).toISOString(),
-                title: x.e.title, kind: x.e.kind === 'match' ? 'game' as const : 'team' as const, cancelled: x.e.canceled, sub: `${x.e.first_name} · ${x.e.team_name}`, badge: x.e.absent ? 'לא מגיע' : undefined }
+                title: x.e.title, kind: x.e.kind === 'match' ? 'game' as const : 'team' as const, cancelled: x.e.canceled, sub: `${x.e.first_name} · ${x.e.team_name}`, badge: x.e.absent ? tx('studio.family.FamilyShell.30') : undefined }
             : x.type === 'own'
             ? { id: 'o' + x.o.id, at: x.at, end: x.o.ends_at, title: x.o.title, kind: toneOf(x.o.kind), mine: true, sub: [x.o.first_name, venueText(x.o.venue)].filter(Boolean).join(' · ') }
             : { id: 's' + x.s.session_id + x.s.player_id, at: x.at, end: x.s.ends_at, title: x.s.title, kind: 'solo' as const,
                 fixed: fixed.has(x.s.session_id + x.s.player_id), sub: `${x.s.player_name.split(' ')[0]} · ${x.s.business_name}`,
-                badge: rides.get(x.s.session_id)?.my_status === 'taken' ? 'יש טרמפ' : rides.get(x.s.session_id)?.my_status === 'waiting' ? 'מחכה לטרמפ' : undefined })} />
+                badge: rides.get(x.s.session_id)?.my_status === 'taken' ? tx('studio.family.FamilyShell.54') : rides.get(x.s.session_id)?.my_status === 'waiting' ? tx('studio.family.FamilyShell.55') : undefined })} />
         {picked && (
           <Sheet title={`${fmtDay(picked.starts_at)} · ${fmtTime(picked.starts_at)} · ${picked.title}`} onClose={() => setRidesOpen(null)}>
             <span className="st-mut">{venueText(picked.venue)} · {picked.business_name}</span>
             <WazeButton venue={picked.venue} />
-            {picked.note && <span className="st-note"><b>מהמאמן:</b> {picked.note}</span>}
-            {picked.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {picked.topic}</span>}
-            <b style={{ fontSize: 15 }}>טרמפים</b>
+            {picked.note && <span className="st-note"><b>{tx('studio.family.FamilyShell.40')}</b> {picked.note}</span>}
+            {picked.topic && <span className="st-mut st-topic"><b>{tx('studio.family.FamilyShell.41')}</b> {picked.topic}</span>}
+            <b style={{ fontSize: 15 }}>{tx('studio.family.FamilyShell.73')}</b>
             <SessionRides sessionId={picked.session_id} kids={kidsOf(picked.session_id)} />
-            <BookButton s={picked} onChanged={() => { setRidesOpen(null); onChanged(); }} label="ביטול ההרשמה" className="st-btn line" />
+            <BookButton s={picked} onChanged={() => { setRidesOpen(null); onChanged(); }} label={tx('studio.family.FamilyShell.74')} className="st-btn line" />
           </Sheet>
         )}
         </>
       ) : items.length === 0 ? (
-        <section className="st-card"><Empty>{filter === 'team' ? 'אין אימונים או משחקים של הקבוצה בארבעת השבועות הקרובים. מחברים קבוצה בלשונית פרופיל.' : filter === 'solo' ? 'אין הרשמות קרובות לאימונים אישיים' : 'אין אימונים קרובים'}</Empty></section>
+        <section className="st-card"><Empty>{filter === 'team' ? tx('studio.family.FamilyShell.75') : filter === 'solo' ? tx('studio.family.FamilyShell.76') : tx('studio.family.FamilyShell.77')}</Empty></section>
       ) : [...days.entries()].map(([k, list]) => (
         <section key={k} className="st-sec" style={{ display: 'grid', gap: 8 }}>
-          <h2 style={{ margin: 0 }}>{sameDay(new Date(list[0].at), new Date()) ? 'היום' : fmtDay(list[0].at)}</h2>
+          <h2 style={{ margin: 0 }}>{sameDay(new Date(list[0].at), new Date()) ? tx('studio.family.FamilyShell.78') : fmtDay(list[0].at)}</h2>
           {list.map((x) => x.type === 'team' ? <TeamRow key={'t' + x.e.kind + x.e.id + x.e.player_id} e={x.e} onChanged={onChanged} /> : x.type === 'own' ? (
             <button key={'o' + x.o.id} type="button" className={`st-card st-ev ${toneOf(x.o.kind)} mine`} style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'start', color: 'inherit', font: 'inherit', cursor: 'pointer' }} onClick={() => setPick('o' + x.o.id)}>
               <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(x.o.starts_at)}</b>
               <span style={{ flex: 1, display: 'grid', gap: 3 }}>
-                <span className={`st-kind ${toneOf(x.o.kind)}`} style={{ justifySelf: 'start' }}><Icon name={({ team: 'shield', solo: 'whistle', game: 'sports', other: 'star' } as const)[toneOf(x.o.kind)]} size={13} /> {kindLabel(x.o.kind)} · שלי</span>
+                <span className={`st-kind ${toneOf(x.o.kind)}`} style={{ justifySelf: 'start' }}><Icon name={({ team: 'shield', solo: 'whistle', game: 'sports', other: 'star' } as const)[toneOf(x.o.kind)]} size={13} /> {kindLabel(x.o.kind)}{' '}{tx('studio.family.FamilyShell.79')}</span>
                 <b>{x.o.title}</b>
                 <span className="st-mut">{[x.o.first_name, venueText(x.o.venue)].filter(Boolean).join(' · ')}</span>
               </span>
@@ -467,17 +468,17 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
             <div key={'s' + x.s.session_id + x.s.player_id} className="st-card st-ev solo" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(x.s.starts_at)}</b>
               <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
-                <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} /> אישי · {x.s.business_name}</span>
-                <b>{x.s.title}{fixed.has(x.s.session_id + x.s.player_id) && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>קבוע</span>}</b>
+                <span className="st-kind solo" style={{ justifySelf: 'start' }}><Icon name="whistle" size={13} />{' '}{tx('studio.family.FamilyShell.80')}{' '}{x.s.business_name}</span>
+                <b>{x.s.title}{fixed.has(x.s.session_id + x.s.player_id) && <span className="st-tag gold" style={{ marginInlineStart: 6 }}>{tx('studio.family.FamilyShell.81')}</span>}</b>
                 <span className="st-mut">{x.s.player_name.split(' ')[0]} · {venueText(x.s.venue)}</span>
-                {x.s.note && <span className="st-note"><b>מהמאמן:</b> {x.s.note}</span>}
-{x.s.topic && <span className="st-mut st-topic"><b>נושא האימון:</b> {x.s.topic}</span>}
+                {x.s.note && <span className="st-note"><b>{tx('studio.family.FamilyShell.40')}</b> {x.s.note}</span>}
+{x.s.topic && <span className="st-mut st-topic"><b>{tx('studio.family.FamilyShell.41')}</b> {x.s.topic}</span>}
               </span>
               <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 {rideTag(x.s.session_id)}
                 <WazeButton compact venue={x.s.venue} />
-                <button type="button" className="st-btn line" aria-expanded={ridesOpen === x.s.session_id} onClick={() => setRidesOpen(ridesOpen === x.s.session_id ? null : x.s.session_id)}><Icon name="car" size={16} /> טרמפ</button>
-                <BookButton s={x.s} onChanged={onChanged} label="ביטול" className="st-btn line" />
+                <button type="button" className="st-btn line" aria-expanded={ridesOpen === x.s.session_id} onClick={() => setRidesOpen(ridesOpen === x.s.session_id ? null : x.s.session_id)}><Icon name="car" size={16} />{' '}{tx('studio.family.FamilyShell.82')}</button>
+                <BookButton s={x.s} onChanged={onChanged} label={tx('studio.family.FamilyShell.83')} className="st-btn line" />
               </span>
               {ridesOpen === x.s.session_id && <div style={{ flexBasis: '100%' }}><SessionRides sessionId={x.s.session_id} kids={kidsOf(x.s.session_id)} /></div>}
             </div>
@@ -485,12 +486,12 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
         </section>
       ))}
       {slot && (
-        <Sheet title="הוספה ליומן" onClose={() => setSlot(null)}>
+        <Sheet title={tx('studio.family.FamilyShell.68')} onClose={() => setSlot(null)}>
           <EventForm kids={kids} child={child} at={slot} onDone={ownDone} />
         </Sheet>
       )}
       {pickedOwn && (
-        <Sheet title="עריכה" onClose={() => setPick(null)}>
+        <Sheet title={tx('studio.family.FamilyShell.84')} onClose={() => setPick(null)}>
           <EventForm key={pickedOwn.id} kids={kids} child={child} ev={pickedOwn} onDone={ownDone} />
         </Sheet>
       )}
@@ -498,8 +499,8 @@ function FamilyCalendar({ sessions, team, kids, child, onChanged }: {
         <Sheet title={`${fmtDay(pickedTeam.starts_at)} · ${fmtTime(pickedTeam.starts_at)} · ${pickedTeam.title}`} onClose={() => setPick(null)}>
           <span className="st-mut">{[pickedTeam.first_name, pickedTeam.team_name, venueText(pickedTeam.venue)].filter(Boolean).join(' · ')}</span>
           <WazeButton venue={pickedTeam.venue} />
-          {pickedTeam.canceled ? <span className="st-tag red" style={{ justifySelf: 'start' }}>בוטל</span> : <TeamAttend e={pickedTeam} onChanged={onChanged} />}
-          <small className="st-mut">אימונים ומשחקים של הקבוצה משנים באפליקציית הקבוצה.</small>
+          {pickedTeam.canceled ? <span className="st-tag red" style={{ justifySelf: 'start' }}>{tx('studio.family.FamilyShell.85')}</span> : <TeamAttend e={pickedTeam} onChanged={onChanged} />}
+          <small className="st-mut">{tx('studio.family.FamilyShell.86')}</small>
         </Sheet>
       )}
     </div>
@@ -518,11 +519,11 @@ function TeamRow({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
     <div className={`st-card st-ev ${e.kind === 'match' ? 'game' : 'team'}${e.canceled ? ' off' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
       <b className="st-num" style={{ fontSize: 22, minWidth: 54 }}>{fmtTime(e.starts_at)}</b>
       <span style={{ flex: 1, minWidth: 150, display: 'grid', gap: 3 }}>
-        <span className={`st-kind ${e.kind === 'match' ? 'game' : 'team'}`} style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'sports' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'} · {e.team_name}</span>
+        <span className={`st-kind ${e.kind === 'match' ? 'game' : 'team'}`} style={{ justifySelf: 'start' }}><Icon name={e.kind === 'match' ? 'sports' : 'shield'} size={13} /> {e.kind === 'match' ? tx('studio.family.FamilyShell.65') : tx('studio.family.FamilyShell.64')} · {e.team_name}</span>
         <b>{e.title}</b>
-        <span className="st-mut">{[e.first_name, venueText(e.venue), e.drivers ? `${e.drivers} טרמפים` : e.needs ? `${e.needs} מחפשים טרמפ` : ''].filter(Boolean).join(' · ')}</span>
+        <span className="st-mut">{[e.first_name, venueText(e.venue), e.drivers ? tx('studio.family.FamilyShell.87', { v0: e.drivers }) : e.needs ? tx('studio.family.FamilyShell.88', { v0: e.needs }) : ''].filter(Boolean).join(' · ')}</span>
       </span>
-      {e.canceled ? <span className="st-tag red">בוטל</span> : <TeamAttend e={e} onChanged={onChanged} compact />}
+      {e.canceled ? <span className="st-tag red">{tx('studio.family.FamilyShell.85')}</span> : <TeamAttend e={e} onChanged={onChanged} compact />}
     </div>
   );
 }
@@ -536,7 +537,7 @@ function TeamAttend({ e, onChanged, compact }: { e: TeamItem; onChanged: () => v
     setError('');
     try {
       const r = await setTeamAttendance(e.player_id, e.kind, e.id, coming);
-      if (r === 'range') setError('יש דיווח היעדרות לכמה ימים (למשל חופשה). אפשר לשנות אותו באפליקציית הקבוצה.');
+      if (r === 'range') setError(tx('studio.family.FamilyShell.89'));
       onChanged();
     } catch (x) {
       setError(friendly(x));
@@ -546,9 +547,9 @@ function TeamAttend({ e, onChanged, compact }: { e: TeamItem; onChanged: () => v
   };
   return (
     <div style={{ display: 'grid', gap: 4, minWidth: compact ? 200 : undefined, flex: compact ? 'none' : undefined }}>
-      <div className="st-seg" role="group" aria-label="הגעה">
-        <button type="button" className={!e.absent ? 'yes' : ''} aria-pressed={!e.absent} disabled={busy} onClick={() => e.absent && set(true)}><Icon name="check" size={16} /> מגיע</button>
-        <button type="button" className={e.absent ? 'no' : ''} aria-pressed={e.absent} disabled={busy} onClick={() => !e.absent && set(false)}>{busy ? 'מעדכן…' : 'לא מגיע'}</button>
+      <div className="st-seg" role="group" aria-label={tx('studio.family.FamilyShell.90')}>
+        <button type="button" className={!e.absent ? 'yes' : ''} aria-pressed={!e.absent} disabled={busy} onClick={() => e.absent && set(true)}><Icon name="check" size={16} />{' '}{tx('studio.family.FamilyShell.28')}</button>
+        <button type="button" className={e.absent ? 'no' : ''} aria-pressed={e.absent} disabled={busy} onClick={() => !e.absent && set(false)}>{busy ? tx('studio.family.FamilyShell.29') : tx('studio.family.FamilyShell.30')}</button>
       </div>
       <ErrorLine text={error} />
     </div>
@@ -561,7 +562,7 @@ function TeamHero({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
         <div style={{ display: 'grid', gap: 6 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <span className="st-kind team" style={{ background: 'rgba(0,0,0,.3)', color: '#9fe3ff' }}><Icon name={e.kind === 'match' ? 'sports' : 'shield'} size={13} /> {e.kind === 'match' ? 'משחק' : 'אימון קבוצה'}</span>
+            <span className="st-kind team" style={{ background: 'rgba(0,0,0,.3)', color: '#9fe3ff' }}><Icon name={e.kind === 'match' ? 'sports' : 'shield'} size={13} /> {e.kind === 'match' ? tx('studio.family.FamilyShell.65') : tx('studio.family.FamilyShell.64')}</span>
             <span className="st-tag sky">{whenLabel(e.starts_at)}</span>
           </div>
           <b style={{ fontSize: 19, fontWeight: 800 }}><span className="st-num" style={{ fontSize: 26 }}>{fmtTime(e.starts_at)}</span> · {e.title}</b>
@@ -571,7 +572,7 @@ function TeamHero({ e, onChanged }: { e: TeamItem; onChanged: () => void }) {
       </div>
       <TeamAttend e={e} onChanged={onChanged} />
       <a href="#studio/family/profile" style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#9fe3ff', fontWeight: 700, fontSize: 14 }}>
-        <Icon name="car" size={16} /> {e.seated ? 'יש לכם טרמפ' : e.drivers ? `${e.drivers} הורים נוסעים · ${e.free_seats} מקומות פנויים` : e.needs_ride ? 'ביקשתם טרמפ' : 'טרמפים עם חברי הקבוצה'}
+        <Icon name="car" size={16} /> {e.seated ? tx('studio.family.FamilyShell.91') : e.drivers ? tx('studio.family.FamilyShell.92', { v0: e.drivers, v1: e.free_seats }) : e.needs_ride ? tx('studio.family.FamilyShell.93') : tx('studio.family.FamilyShell.94')}
       </a>
     </section>
   );

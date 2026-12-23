@@ -1,11 +1,12 @@
 import { measurementSeries, devKinds, type DevEntry } from './data';
 import { Empty } from './ui';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 /** One small line chart per measurement: the child compared only with themself. */
 export function MeasurementCharts({ entries }: { entries: DevEntry[] }) {
   const series = measurementSeries(entries);
-  if (!series.length) return <Empty>עדיין אין מדידות</Empty>;
+  if (!series.length) return <Empty>{tx('studio.Progress.0')}</Empty>;
   return (
     <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
       {series.map((s) => {
@@ -23,16 +24,16 @@ export function MeasurementCharts({ entries }: { entries: DevEntry[] }) {
           <div key={s.title} className="st-card" style={{ padding: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
               <b>{s.title}</b>
-              {s.improved && <span className="st-tag green">השתפר</span>}
+              {s.improved && <span className="st-tag green">{tx('studio.Progress.1')}</span>}
             </div>
-            <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`${s.title}: מ-${s.first} ל-${s.last} ${s.unit}`} style={{ direction: 'ltr' }}>
+            <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={tx('studio.Progress.2', { v0: s.title, v1: s.first, v2: s.last, v3: s.unit })} style={{ direction: 'ltr' }}>
               <polyline fill="none" stroke="var(--st-vio)" strokeWidth={3} strokeLinejoin="round" points={d} />
               {vals.map((v, i) => (
                 <circle key={i} cx={x(i)} cy={y(v)} r={v === s.best ? 5 : 3.5} fill={v === s.best ? 'var(--st-navy)' : 'var(--st-vio)'} />
               ))}
             </svg>
             <div className="st-mut">
-              אחרון {s.last} {s.unit} · שיא אישי {s.best} {s.unit} · {s.pts.length} מדידות
+              {tx('studio.Progress.3')}{' '}{s.last} {s.unit}{' '}{tx('studio.Progress.4')}{' '}{s.best} {s.unit} · {s.pts.length}{' '}{tx('studio.Progress.5')}
             </div>
           </div>
         );
@@ -43,7 +44,7 @@ export function MeasurementCharts({ entries }: { entries: DevEntry[] }) {
 
 export function DevList({ entries, kinds, onAchieve }: { entries: DevEntry[]; kinds: DevEntry['kind'][]; onAchieve?: (e: DevEntry) => void }) {
   const list = entries.filter((e) => kinds.includes(e.kind));
-  if (!list.length) return <Empty>אין עדיין רשומות</Empty>;
+  if (!list.length) return <Empty>{tx('studio.Progress.6')}</Empty>;
   return (
     <>
       {list.map((e) => (
@@ -51,13 +52,13 @@ export function DevList({ entries, kinds, onAchieve }: { entries: DevEntry[]; ki
           <span className="st-tag">{devKinds[e.kind]}</span>
           <span className="grow">
             <b>{e.title}</b>
-            {e.visibility === 'staff' && <span className="st-tag amber" style={{ marginInlineStart: 6 }}>פנימי</span>}
+            {e.visibility === 'staff' && <span className="st-tag amber" style={{ marginInlineStart: 6 }}>{tx('studio.Progress.7')}</span>}
             {e.notes && <div className="st-mut" style={{ whiteSpace: 'pre-wrap' }}>{e.notes}</div>}
           </span>
           {e.kind === 'goal' && e.achieved_at ? (
-            <button type="button" className="st-tag gold" style={{ border: 0, cursor: onAchieve ? 'pointer' : 'default' }} disabled={!onAchieve} onClick={() => onAchieve?.(e)} title={onAchieve ? 'ביטול הסימון' : undefined}>הושג ✓</button>
+            <button type="button" className="st-tag gold" style={{ border: 0, cursor: onAchieve ? 'pointer' : 'default' }} disabled={!onAchieve} onClick={() => onAchieve?.(e)} title={onAchieve ? tx('studio.Progress.8') : undefined}>{tx('studio.Progress.9')}</button>
           ) : e.kind === 'goal' && onAchieve ? (
-            <button type="button" className="st-toggle" style={{ minHeight: 32 }} onClick={() => onAchieve(e)}>סמן שהושג</button>
+            <button type="button" className="st-toggle" style={{ minHeight: 32 }} onClick={() => onAchieve(e)}>{tx('studio.Progress.10')}</button>
           ) : (
             <span className="st-mut" style={{ whiteSpace: 'nowrap' }}>{new Date(e.recorded_at).toLocaleDateString(intlLocale())}</span>
           )}

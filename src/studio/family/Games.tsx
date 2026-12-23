@@ -12,6 +12,7 @@ import { getMatches } from '../../lib/matchApi';
 import {
   ACCEPT, applyGameUpdates, changeLabel, importGames, markDuplicates, readScheduleFile, ScheduleReadError, type DraftGame,
 } from '../../lib/scheduleImport';
+import { tx } from '../../i18n';
 
 export function GamesCard({ onChanged }: { onChanged: () => void }) {
   const [setup, setSetup] = useState<GameSetup | null>(null);
@@ -22,25 +23,25 @@ export function GamesCard({ onChanged }: { onChanged: () => void }) {
   const team = setup.teams.find((t) => t.team_id === open);
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-      <h2 style={{ margin: 0 }}>לוח משחקים</h2>
+      <h2 style={{ margin: 0 }}>{tx('studio.family.Games.0')}</h2>
       {setup.teams.length === 0 ? (
-        <span className="st-mut">כדי לטעון לוח משחקים, מחברים קודם קבוצה בלשונית פרופיל.</span>
+        <span className="st-mut">{tx('studio.family.Games.1')}</span>
       ) : setup.teams.map((t) => (
         <div key={t.team_id} className="st-row" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="grow" style={{ display: 'grid', minWidth: 150 }}>
             <b>{t.team_name}</b>
-            <span className="st-mut">{t.first_names.join(', ')} · {t.games_ahead === 0 ? 'אין משחקים קרובים בלוח' : t.games_ahead === 1 ? 'משחק אחד קרוב' : `${t.games_ahead} משחקים קרובים`}</span>
+            <span className="st-mut">{t.first_names.join(', ')} · {t.games_ahead === 0 ? tx('studio.family.Games.2') : t.games_ahead === 1 ? tx('studio.family.Games.3') : tx('studio.family.Games.4', { v0: t.games_ahead })}</span>
           </span>
           <button type="button" className="st-btn line" style={{ minHeight: 36 }} aria-expanded={open === t.team_id}
             onClick={() => setOpen(open === t.team_id ? null : t.team_id)}>
-            <Icon name="calendar" size={16} /> טעינת לוח משחקים
+            <Icon name="calendar" size={16} />{' '}{tx('studio.family.Games.5')}
           </button>
         </div>
       ))}
       {team && <ImportGames key={team.team_id} teamId={team.team_id} teamName={team.team_name} onClose={() => setOpen(null)} onSaved={() => { load(); onChanged(); }} />}
       {setup.coaches.length > 0 && (
         <div style={{ display: 'grid', gap: 6, marginTop: 4 }}>
-          <b>המאמן האישי</b>
+          <b>{tx('studio.family.Games.6')}</b>
           {setup.coaches.map((c) => (
             <label key={c.business_id + c.player_id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <input type="checkbox" checked={c.share_games} style={{ width: 20, height: 20 }}
@@ -49,10 +50,10 @@ export function GamesCard({ onChanged }: { onChanged: () => void }) {
                   setSetup((s) => s && { ...s, coaches: s.coaches.map((x) => (x === c ? { ...x, share_games: on } : x)) });
                   void setShareGames(c.business_id, c.player_id, on).catch(() => undefined).finally(load);
                 }} />
-              {c.business_name} רואה את מועדי המשחקים של {c.first_name}
+              {c.business_name}{' '}{tx('studio.family.Games.7')}{' '}{c.first_name}
             </label>
           ))}
-          <small className="st-mut">כך המאמן יודע מתי יש משחק ולא קובע אימון קשה יום לפני. הוא רואה רק תאריך, שעה, יריבה ומגרש.</small>
+          <small className="st-mut">{tx('studio.family.Games.8')}</small>
         </div>
       )}
     </section>
@@ -80,7 +81,7 @@ function ImportGames({ teamId, teamName, onClose, onSaved }: { teamId: string; t
       const [r, existing] = await Promise.all([readScheduleFile(file, teamName, setProgress), getMatches(teamId).catch(() => [])]);
       setGames(markDuplicates(r.games, existing));
       setWarning(r.warning);
-      if (!r.games.length) setError(`לא מצאנו בקובץ משחקים של ${teamName}. אפשר לנסות צילום מסך ברור יותר, או PDF.`);
+      if (!r.games.length) setError(tx('studio.family.Games.9', { v0: teamName }));
     } catch (e) {
       setError(e instanceof ScheduleReadError ? e.message : friendly(e));
     } finally {
@@ -101,11 +102,11 @@ function ImportGames({ teamId, teamName, onClose, onSaved }: { teamId: string; t
       const u = updates.length ? await applyGameUpdates(updates) : { updated: 0, failed: 0 };
       const r = chosen.length ? await importGames(teamId, chosen) : { added: 0, skipped: 0 };
       setDone([
-        r.added ? `נוספו ${r.added} משחקים ליומן.` : '',
-        u.updated ? `עודכנו ${u.updated} משחקים.` : '',
-        r.skipped ? `${r.skipped} כבר היו בלוח.` : '',
-        u.failed ? `${u.failed} עדכונים לא נשמרו.` : '',
-      ].filter(Boolean).join(' ') || 'אין שינוי.');
+        r.added ? tx('studio.family.Games.10', { v0: r.added }) : '',
+        u.updated ? tx('studio.family.Games.11', { v0: u.updated }) : '',
+        r.skipped ? tx('studio.family.Games.12', { v0: r.skipped }) : '',
+        u.failed ? tx('studio.family.Games.13', { v0: u.failed }) : '',
+      ].filter(Boolean).join(' ') || tx('studio.family.Games.14'));
       setGames(null);
       onSaved();
     } catch (e) {
@@ -117,29 +118,29 @@ function ImportGames({ teamId, teamName, onClose, onSaved }: { teamId: string; t
 
   return (
     <div className="st-form" style={{ borderTop: '1px solid var(--st-line, rgba(255,255,255,.08))', paddingTop: 10 }}>
-      <input ref={fileRef} type="file" accept={ACCEPT} hidden aria-label="קובץ לוח משחקים" onChange={(e) => void pick(e.target.files?.[0])} />
+      <input ref={fileRef} type="file" accept={ACCEPT} hidden aria-label={tx('studio.family.Games.15')} onChange={(e) => void pick(e.target.files?.[0])} />
       {done && <span className="st-tag sky" role="status" style={{ justifySelf: 'start' }}><Icon name="check" size={14} /> {done}</span>}
       {!games && (
         <>
-          <span className="st-mut">צלמו מסך של לוח המשחקים (מאתר הליגה, מהקבוצה או מהוואטסאפ), או בחרו PDF, אקסל או CSV. הקובץ נקרא בטלפון, בחינם. לפני השמירה תראו כל משחק ותוכלו לתקן.</span>
+          <span className="st-mut">{tx('studio.family.Games.16')}</span>
           <div className="st-actions">
             <button type="button" className="st-btn" disabled={!!busy} onClick={() => fileRef.current?.click()}>
-              {busy === 'reading' ? (progress || 'קורא את הקובץ…') : done ? 'קובץ נוסף' : 'בחירת קובץ'}
+              {busy === 'reading' ? (progress || tx('studio.family.Games.17')) : done ? tx('studio.family.Games.18') : tx('studio.family.Games.19')}
             </button>
-            <button type="button" className="st-btn plain" disabled={!!busy} onClick={onClose}>סגירה</button>
+            <button type="button" className="st-btn plain" disabled={!!busy} onClick={onClose}>{tx('studio.family.Games.20')}</button>
           </div>
         </>
       )}
       {games && (
         <>
-          <span className="st-mut">מצאנו {games.length} משחקים{fileName ? ` ב-${fileName}` : ''}. בדקו תאריך, שעה ויריבה.</span>
+          <span className="st-mut">{tx('studio.family.Games.21')}{' '}{games.length}{' '}{tx('studio.family.Games.22')}{fileName ? tx('studio.family.Games.23', { v0: fileName }) : ''}{tx('studio.family.Games.24')}</span>
           {warning && <span className="st-mut">{warning}</span>}
           {games.map((g) => g.duplicate ? <KnownRow key={g.key} g={g} onChange={(p) => edit(g.key, p)} /> : <NewRow key={g.key} g={g} onChange={(p) => edit(g.key, p)} />)}
           <div className="st-actions">
             <button type="button" className="st-btn" disabled={!!busy || chosen.length + updates.length === 0} onClick={() => void save()}>
-              {busy === 'saving' ? 'שומר…' : saveLabel(chosen.length, updates.length)}
+              {busy === 'saving' ? tx('studio.family.Games.25') : saveLabel(chosen.length, updates.length)}
             </button>
-            <button type="button" className="st-btn plain" disabled={!!busy} onClick={() => { setGames(null); setError(''); }}>קובץ אחר</button>
+            <button type="button" className="st-btn plain" disabled={!!busy} onClick={() => { setGames(null); setError(''); }}>{tx('studio.family.Games.26')}</button>
           </div>
         </>
       )}
@@ -149,10 +150,10 @@ function ImportGames({ teamId, teamName, onClose, onSaved }: { teamId: string; t
 }
 
 function saveLabel(add: number, upd: number) {
-  if (add && upd) return `הוספת ${add} ועדכון ${upd}`;
-  if (upd) return upd === 1 ? 'עדכון משחק אחד' : `עדכון ${upd} משחקים`;
-  if (!add) return 'אין מה לשמור';
-  return add === 1 ? 'הוספת משחק אחד ליומן' : `הוספת ${add} משחקים ליומן`;
+  if (add && upd) return tx('studio.family.Games.27', { v0: add, v1: upd });
+  if (upd) return upd === 1 ? tx('studio.family.Games.28') : tx('studio.family.Games.29', { v0: upd });
+  if (!add) return tx('studio.family.Games.30');
+  return add === 1 ? tx('studio.family.Games.31') : tx('studio.family.Games.32', { v0: add });
 }
 
 const dayLabel = (d: string) => d.split('-').reverse().slice(0, 2).map(Number).join('.');
@@ -162,24 +163,24 @@ function NewRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<DraftGame
     <div className="st-row" style={{ display: 'grid', gap: 6, opacity: g.include ? 1 : 0.6 }}>
       <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <input type="checkbox" checked={g.include} style={{ width: 20, height: 20 }} onChange={(e) => onChange({ include: e.target.checked })} />
-        <b className="grow">{g.opponent || 'יריבה'}</b>
-        <span className="st-tag sky">חדש</span>
+        <b className="grow">{g.opponent || tx('studio.family.Games.33')}</b>
+        <span className="st-tag sky">{tx('studio.family.Games.34')}</span>
       </label>
       {g.include && (
         <>
           <div className="st-grid2">
-            <input type="date" dir="ltr" aria-label="תאריך" value={g.date} onChange={(e) => onChange({ date: e.target.value })} />
-            <input type="time" dir="ltr" aria-label="שעה" value={g.time} onChange={(e) => onChange({ time: e.target.value })} />
+            <input type="date" dir="ltr" aria-label={tx('studio.family.Games.35')} value={g.date} onChange={(e) => onChange({ date: e.target.value })} />
+            <input type="time" dir="ltr" aria-label={tx('studio.family.Games.36')} value={g.time} onChange={(e) => onChange({ time: e.target.value })} />
           </div>
           <div className="st-grid2">
-            <input aria-label="יריבה" placeholder="יריבה" value={g.opponent} onChange={(e) => onChange({ opponent: e.target.value.slice(0, 60) })} />
-            <select aria-label="בית או חוץ" value={g.home ? 'home' : 'away'} onChange={(e) => onChange({ home: e.target.value === 'home' })}>
-              <option value="home">בית</option>
-              <option value="away">חוץ</option>
+            <input aria-label={tx('studio.family.Games.33')} placeholder={tx('studio.family.Games.33')} value={g.opponent} onChange={(e) => onChange({ opponent: e.target.value.slice(0, 60) })} />
+            <select aria-label={tx('studio.family.Games.37')} value={g.home ? 'home' : 'away'} onChange={(e) => onChange({ home: e.target.value === 'home' })}>
+              <option value="home">{tx('studio.family.Games.38')}</option>
+              <option value="away">{tx('studio.family.Games.39')}</option>
             </select>
           </div>
-          <input aria-label="מגרש" placeholder="מגרש (לא חובה)" value={g.venue} onChange={(e) => onChange({ venue: e.target.value.slice(0, 80) })} />
-          {!g.time && <small className="st-mut">בלי שעה המשחק יופיע כ"שעה טרם נקבעה".</small>}
+          <input aria-label={tx('studio.family.Games.40')} placeholder={tx('studio.family.Games.41')} value={g.venue} onChange={(e) => onChange({ venue: e.target.value.slice(0, 80) })} />
+          {!g.time && <small className="st-mut">{tx('studio.family.Games.42')}</small>}
         </>
       )}
     </div>
@@ -191,11 +192,11 @@ function KnownRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<DraftGa
   return (
     <div className="st-row" style={{ display: 'grid', gap: 6, opacity: changes.length && g.update ? 1 : 0.75 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <b className="grow">{g.opponent || 'יריבה'}</b>
-        {changes.length ? <span className="st-tag amber">יש עדכון</span> : <span className="st-tag">כבר בלוח</span>}
+        <b className="grow">{g.opponent || tx('studio.family.Games.33')}</b>
+        {changes.length ? <span className="st-tag amber">{tx('studio.family.Games.43')}</span> : <span className="st-tag">{tx('studio.family.Games.44')}</span>}
       </div>
       {changes.length === 0 ? (
-        <span className="st-mut">{dayLabel(g.date)}{g.time ? ` · ${g.time}` : ''}: כמו בלוח.</span>
+        <span className="st-mut">{dayLabel(g.date)}{g.time ? ` · ${g.time}` : ''}{tx('studio.family.Games.45')}</span>
       ) : (
         <>
           {changes.map((c) => (
@@ -203,7 +204,7 @@ function KnownRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<DraftGa
           ))}
           <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <input type="checkbox" checked={!!g.update} style={{ width: 20, height: 20 }} onChange={(e) => onChange({ update: e.target.checked })} />
-            לעדכן את המשחק בלוח
+            {tx('studio.family.Games.46')}
           </label>
         </>
       )}

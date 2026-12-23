@@ -51,29 +51,45 @@ export function currentLanguage(): Language {
   return languageOf(i18n.language) ?? LANGUAGES[0];
 }
 
-/** Switch language, save it on this device and flip the page direction. */
-export async function setLanguage(code: LangCode) {
+async function activate(code: LangCode) {
   // fallbacks first, so a half-translated screen shows English, not keys
-  await Promise.all([ensureLoaded('en'), ensureLoaded(code)]);
+  await Promise.all([code === 'he' ? null : ensureLoaded('en'), ensureLoaded(code)]);
+  await i18n.changeLanguage(code);
+}
+
+/**
+ * Switch language: save it on this device and reload, so every screen (and
+ * text kept in module constants) is built again in the new language.
+ */
+export function setLanguage(code: LangCode) {
   try {
     localStorage.setItem(STORE_KEY, code);
   } catch {
     /* ignore */
   }
-  await i18n.changeLanguage(code);
+  const url = new URL(window.location.href);
+  url.searchParams.delete('lang');
+  window.location.replace(url.toString());
+}
+
+/** Translate outside React components (and inside them: the app reloads on change). */
+export function tx(key: string, params?: Record<string, unknown>): string {
+  return String(i18n.t(key, params as never));
 }
 
 i18n.on('languageChanged', (code) => applyToDocument(languageOf(code) ?? LANGUAGES[0]));
 
 const initial = pickInitial();
+/** Resolves once the chosen language is loaded. main.tsx waits for it before loading the app. */
 void i18n.use(initReactI18next).init({
   resources: { he: { translation: he } },
   lng: DEFAULT_LANG,
+  initAsync: false,
   fallbackLng: (code) => (code === 'he' ? ['he'] : ['en', 'he']),
   interpolation: { escapeValue: false }, // React escapes already
   returnNull: false,
 });
 applyToDocument(languageOf(DEFAULT_LANG)!);
-if (initial !== DEFAULT_LANG) void setLanguage(initial);
+export const i18nReady: Promise<void> = initial === DEFAULT_LANG ? Promise.resolve() : activate(initial).catch(() => undefined);
 
 export { i18n };

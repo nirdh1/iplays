@@ -7,9 +7,10 @@ import {
   type Account, type BusinessCard, type Business, type LedgerCategory, type LedgerEntry, type LedgerKind, type PayMethod, type PayReport, type Trainee,
 } from '../data';
 import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 type PayTab = 'overview' | 'debts' | 'cards' | 'history' | 'report';
-const payTabs: [PayTab, string][] = [['overview', 'סקירה'], ['debts', 'חובות'], ['cards', 'כרטיסיות'], ['history', 'היסטוריה'], ['report', 'דוח עסקי']];
+const payTabs: [PayTab, string][] = [['overview', tx('studio.coach.Money.0')], ['debts', tx('studio.coach.Money.1')], ['cards', tx('studio.coach.Money.2')], ['history', tx('studio.coach.Money.3')], ['report', tx('studio.coach.Money.4')]];
 
 /** Payments: the coach's own books, debts and punch cards. Nothing is charged through iPlays. */
 export function CoachMoney({ business, openNew, focus = '' }: { business: Business; openNew: boolean; focus?: string }) {
@@ -23,7 +24,7 @@ export function CoachMoney({ business, openNew, focus = '' }: { business: Busine
   const [accs, setAccs] = useState<Account[] | null>(null);
   useEffect(() => {
     accounts(business.id).then(setAccs).catch(() => setAccs([]));
-    ledgerBetween(business.id, addDays(new Date(), -365), addDays(new Date(), 1)).then(setList).catch(() => setError('טעינת הרישומים נכשלה'));
+    ledgerBetween(business.id, addDays(new Date(), -365), addDays(new Date(), 1)).then(setList).catch(() => setError(tx('studio.coach.Money.5')));
     roster(business.id).then(setPlayers).catch(() => undefined);
   }, [business.id, rev]);
   const name = (id: string | null) => {
@@ -37,7 +38,7 @@ export function CoachMoney({ business, openNew, focus = '' }: { business: Busine
   const exp = thisMonth.filter((e) => e.kind === 'expense').reduce((n, e) => n + e.amount, 0);
 
   const tabBar = (
-    <div className="st-chips" role="tablist" aria-label="תשלומים" style={{ marginBottom: 12 }}>
+    <div className="st-chips" role="tablist" aria-label={tx('studio.coach.Money.6')} style={{ marginBottom: 12 }}>
       {payTabs.map(([k, l]) => (
         <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'st-chip on' : 'st-chip'}
           onClick={() => { setTab(k); window.history.replaceState(null, '', `#studio/coach/payments${k === 'overview' ? '' : '/' + k}`); }}>{l}</button>
@@ -54,21 +55,21 @@ export function CoachMoney({ business, openNew, focus = '' }: { business: Busine
     <div className="st-cols">
       <div>
         <div className="st-kpis">
-          <div className="st-kpi"><small>הכנסות החודש</small><b style={{ color: 'var(--st-sky)' }}>{money(inc)}</b></div>
-          <div className="st-kpi"><small>הוצאות החודש</small><b style={{ color: '#ff8f9a' }}>{money(exp)}</b></div>
-          <div className="st-kpi"><small>נטו</small><b>{money(inc - exp)}</b></div>
+          <div className="st-kpi"><small>{tx('studio.coach.Money.7')}</small><b style={{ color: 'var(--st-sky)' }}>{money(inc)}</b></div>
+          <div className="st-kpi"><small>{tx('studio.coach.Money.8')}</small><b style={{ color: '#ff8f9a' }}>{money(exp)}</b></div>
+          <div className="st-kpi"><small>{tx('studio.coach.Money.9')}</small><b>{money(inc - exp)}</b></div>
         </div>
         {adding ? (
           <NewEntry business={business} players={players} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); setRev((r) => r + 1); }} />
         ) : (
-          <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} /> רישום הכנסה או הוצאה</button>
+          <button type="button" className="st-btn big" onClick={() => setAdding(true)}><Icon name="plus" size={20} />{' '}{tx('studio.coach.Money.10')}</button>
         )}
         <ErrorLine text={error} />
         <Reports business={business} onDecided={() => setRev((r) => r + 1)} />
         <Owes accs={accs} name={name} />
         <section className="st-card">
-          <h2>רישומים אחרונים</h2>
-          {!list ? <Loading /> : list.length === 0 ? <Empty>עוד אין רישומים. רשום תשלום שקיבלת או הוצאה על מגרש, ציוד או מאמן.</Empty> : list.slice(0, 60).map((e) => (
+          <h2>{tx('studio.coach.Money.11')}</h2>
+          {!list ? <Loading /> : list.length === 0 ? <Empty>{tx('studio.coach.Money.12')}</Empty> : list.slice(0, 60).map((e) => (
             editing === e.id ? (
               <NewEntry key={e.id} business={business} players={players} initial={e} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setRev((r) => r + 1); }} />
             ) : (
@@ -80,7 +81,7 @@ export function CoachMoney({ business, openNew, focus = '' }: { business: Busine
       <div>
         <section className="st-card" style={{ display: 'grid', gap: 6 }}>
           <b style={{ fontSize: 16 }}>{business.name}</b>
-          <span className="st-mut">הרישומים גלויים רק לך. ההורים לא רואים אותם, ושום דבר לא נגבה דרך iPlays.</span>
+          <span className="st-mut">{tx('studio.coach.Money.13')}</span>
         </section>
       </div>
     </div>
@@ -105,26 +106,26 @@ function History({ list, error, label, name, players, business, onChanged }: {
   const exp = rows.filter((e) => e.kind === 'expense').reduce((n, e) => n + e.amount, 0);
   return (
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>
-      <h2 style={{ margin: 0 }}>היסטוריית תשלומים</h2>
+      <h2 style={{ margin: 0 }}>{tx('studio.coach.Money.14')}</h2>
       <div className="st-form st-grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))' }}>
-        <label>מתאמן<select value={who} onChange={(e) => setWho(e.target.value)}>
-          <option value="">כולם</option>
+        <label>{tx('studio.coach.Money.15')}<select value={who} onChange={(e) => setWho(e.target.value)}>
+          <option value="">{tx('studio.coach.Money.16')}</option>
           {players.map((p) => <option key={p.player_id} value={p.player_id}>{p.first_name} {p.last_name}</option>)}
         </select></label>
-        <label>סוג<select value={kind} onChange={(e) => setKind(e.target.value as '' | LedgerKind)}>
-          <option value="">הכל</option><option value="income">הכנסות</option><option value="expense">הוצאות</option>
+        <label>{tx('studio.coach.Money.17')}<select value={kind} onChange={(e) => setKind(e.target.value as '' | LedgerKind)}>
+          <option value="">{tx('studio.coach.Money.18')}</option><option value="income">{tx('studio.coach.Money.19')}</option><option value="expense">{tx('studio.coach.Money.20')}</option>
         </select></label>
-        <label>תקופה<select value={days} onChange={(e) => setDays(Number(e.target.value))}>
-          <option value={30}>30 יום</option><option value={90}>3 חודשים</option><option value={365}>שנה</option>
+        <label>{tx('studio.coach.Money.21')}<select value={days} onChange={(e) => setDays(Number(e.target.value))}>
+          <option value={30}>{tx('studio.coach.Money.22')}</option><option value={90}>{tx('studio.coach.Money.23')}</option><option value={365}>{tx('studio.coach.Money.24')}</option>
         </select></label>
-        <label>אמצעי<select value={method} onChange={(e) => setMethod(e.target.value)}>
-          <option value="">הכל</option>
+        <label>{tx('studio.coach.Money.25')}<select value={method} onChange={(e) => setMethod(e.target.value)}>
+          <option value="">{tx('studio.coach.Money.18')}</option>
           {payMethods.map(([m, l]) => <option key={m} value={m}>{l}</option>)}
         </select></label>
       </div>
-      <span className="st-mut">הכנסות <b className="st-num" style={{ color: 'var(--st-sky)' }}><bdi dir="ltr">{money(inc)}</bdi></b> · הוצאות <b className="st-num" style={{ color: '#ff8f9a' }}><bdi dir="ltr">{money(exp)}</bdi></b> · {rows.length} רישומים</span>
+      <span className="st-mut">{tx('studio.coach.Money.19')}{' '}<b className="st-num" style={{ color: 'var(--st-sky)' }}><bdi dir="ltr">{money(inc)}</bdi></b>{' '}{tx('studio.coach.Money.26')}{' '}<b className="st-num" style={{ color: '#ff8f9a' }}><bdi dir="ltr">{money(exp)}</bdi></b> · {rows.length}{' '}{tx('studio.coach.Money.27')}</span>
       <ErrorLine text={error} />
-      {!list ? <Loading /> : rows.length === 0 ? <Empty>אין רישומים בסינון הזה.</Empty> : rows.map((e) => (
+      {!list ? <Loading /> : rows.length === 0 ? <Empty>{tx('studio.coach.Money.28')}</Empty> : rows.map((e) => (
         editing === e.id ? (
           <NewEntry key={e.id} business={business} players={players} initial={e} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
         ) : (
@@ -141,7 +142,7 @@ function Cards({ business, name }: { business: Business; name: (id: string | nul
   const [f, setF] = useState<'active' | 'ending' | 'done'>('active');
   useEffect(() => { businessCards(business.id).then(setCards); }, [business.id]);
   if (cards === undefined) return <section className="st-card"><Loading /></section>;
-  if (cards === null) return <section className="st-card"><span className="st-mut">רשימת הכרטיסיות תופיע אחרי עדכון השרת. בינתיים הכרטיסיות מופיעות בכרטיס של כל מתאמן.</span></section>;
+  if (cards === null) return <section className="st-card"><span className="st-mut">{tx('studio.coach.Money.29')}</span></section>;
   const soon = Date.now() + 14 * 864e5;
   const finished = (c: BusinessCard) => c.closed || c.used >= c.sessions_total || (!!c.expires_on && new Date(`${c.expires_on}T23:59:59`).getTime() < Date.now());
   const ending = (c: BusinessCard) => !finished(c) && (c.sessions_total - c.used <= 1 || (!!c.expires_on && new Date(`${c.expires_on}T23:59:59`).getTime() < soon));
@@ -149,22 +150,22 @@ function Cards({ business, name }: { business: Business; name: (id: string | nul
   const shown = groups[f];
   return (
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>
-      <h2 style={{ margin: 0 }}>כרטיסיות</h2>
-      <div className="st-chips" role="group" aria-label="סינון כרטיסיות">
-        {([['active', 'פעילות'], ['ending', 'מסתיימות'], ['done', 'הסתיימו']] as const).map(([k, l]) => (
+      <h2 style={{ margin: 0 }}>{tx('studio.coach.Money.2')}</h2>
+      <div className="st-chips" role="group" aria-label={tx('studio.coach.Money.30')}>
+        {([['active', tx('studio.coach.Money.31')], ['ending', tx('studio.coach.Money.32')], ['done', tx('studio.coach.Money.33')]] as const).map(([k, l]) => (
           <button key={k} type="button" className={f === k ? 'st-chip on' : 'st-chip'} aria-pressed={f === k} onClick={() => setF(k)}>{l} {groups[k].length}</button>
         ))}
       </div>
-      <span className="st-mut">כרטיסייה חדשה נוצרת מכרטיס המתאמן (מתאמנים ← מתאמן ← כרטיסייה). ניקוב קורה אוטומטית כשמסמנים נוכחות.</span>
-      {shown.length === 0 ? <Empty>אין כרטיסיות כאן.</Empty> : shown.map((c) => {
+      <span className="st-mut">{tx('studio.coach.Money.34')}</span>
+      {shown.length === 0 ? <Empty>{tx('studio.coach.Money.35')}</Empty> : shown.map((c) => {
         const left = Math.max(0, c.sessions_total - c.used);
         return (
           <a key={c.id} className="st-row" href={`#studio/coach/trainees/${c.player_id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
             <span className="grow" style={{ display: 'grid' }}>
-              <b>{name(c.player_id) || 'מתאמן'}</b>
-              <span className="st-mut">{c.sessions_total} אימונים · <bdi dir="ltr">{money(c.price)}</bdi> · מ-{new Date(`${c.started_on}T12:00:00`).toLocaleDateString(intlLocale())}{c.expires_on ? ` עד ${new Date(`${c.expires_on}T12:00:00`).toLocaleDateString(intlLocale())}` : ''}</span>
+              <b>{name(c.player_id) || tx('studio.coach.Money.15')}</b>
+              <span className="st-mut">{c.sessions_total}{' '}{tx('studio.coach.Money.36')}{' '}<bdi dir="ltr">{money(c.price)}</bdi>{' '}{tx('studio.coach.Money.37')}{new Date(`${c.started_on}T12:00:00`).toLocaleDateString(intlLocale())}{c.expires_on ? tx('studio.coach.Money.38', { v0: new Date(`${c.expires_on}T12:00:00`).toLocaleDateString(intlLocale()) }) : ''}</span>
             </span>
-            <span className={f === 'ending' ? 'st-tag amber' : f === 'done' ? 'st-tag muted' : 'st-tag sky'}>{c.closed ? 'נסגרה' : `נשארו ${left}`}</span>
+            <span className={f === 'ending' ? 'st-tag amber' : f === 'done' ? 'st-tag muted' : 'st-tag sky'}>{c.closed ? tx('studio.coach.Money.39') : tx('studio.coach.Money.40', { v0: left })}</span>
           </a>
         );
       })}
@@ -186,12 +187,12 @@ function Row({ e, title, who, onEdit, onDeleted }: { e: LedgerEntry; title: stri
         <span className="st-mut">{new Date(`${e.occurred_on}T12:00:00`).toLocaleDateString(intlLocale())}{e.method ? ` · ${payMethodLabel(e.method)}` : ''}{e.note ? ` · ${e.note}` : ''}</span>
       </span>
       <b className="st-num" style={{ fontSize: 20, color: inc ? 'var(--st-sky)' : '#ff8f9a' }}><bdi dir="ltr">{inc ? '+' : '−'}{money(e.amount)}</bdi></b>
-      <button type="button" aria-label="תיקון רישום" onClick={onEdit} style={{ background: 'none', border: 0, color: 'var(--st-mut)', cursor: 'pointer', padding: 6 }}><Icon name="edit" size={16} /></button>
+      <button type="button" aria-label={tx('studio.coach.Money.41')} onClick={onEdit} style={{ background: 'none', border: 0, color: 'var(--st-mut)', cursor: 'pointer', padding: 6 }}><Icon name="edit" size={16} /></button>
       {ask ? (
         <button type="button" className="st-btn line" style={{ minHeight: 36, padding: '0 10px' }} disabled={busy}
-          onClick={async () => { setBusy(true); try { await deleteLedger(e.id); onDeleted(); } finally { setBusy(false); } }}>מחק</button>
+          onClick={async () => { setBusy(true); try { await deleteLedger(e.id); onDeleted(); } finally { setBusy(false); } }}>{tx('studio.coach.Money.42')}</button>
       ) : (
-        <button type="button" aria-label="מחיקת רישום" onClick={() => setAsk(true)} style={{ background: 'none', border: 0, color: 'var(--st-mut)', cursor: 'pointer', padding: 6 }}><Icon name="close" size={16} /></button>
+        <button type="button" aria-label={tx('studio.coach.Money.43')} onClick={() => setAsk(true)} style={{ background: 'none', border: 0, color: 'var(--st-mut)', cursor: 'pointer', padding: 6 }}><Icon name="close" size={16} /></button>
       )}
     </div>
   );
@@ -217,7 +218,7 @@ function NewEntry({ business, players, initial, onClose, onSaved }: { business: 
         ev.preventDefault();
         const n = Number(amount.replace(',', '.'));
         if (!Number.isFinite(n) || n <= 0 || n > 1000000) {
-          setError('סכום לא תקין');
+          setError(tx('studio.coach.Money.44'));
           return;
         }
         setBusy(true);
@@ -232,10 +233,10 @@ function NewEntry({ business, players, initial, onClose, onSaved }: { business: 
           setBusy(false);
         }
       }}>
-        {initial && <b>תיקון רישום</b>}
+        {initial && <b>{tx('studio.coach.Money.41')}</b>}
         <div className="st-seg">
-          <button type="button" className={kind === 'income' ? 'yes' : ''} onClick={() => pick('income')}>הכנסה</button>
-          <button type="button" className={kind === 'expense' ? 'no' : ''} onClick={() => pick('expense')}>הוצאה</button>
+          <button type="button" className={kind === 'income' ? 'yes' : ''} onClick={() => pick('income')}>{tx('studio.coach.Money.45')}</button>
+          <button type="button" className={kind === 'expense' ? 'no' : ''} onClick={() => pick('expense')}>{tx('studio.coach.Money.46')}</button>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {ledgerCategories.filter((c) => c.kind === kind).map((c) => (
@@ -243,27 +244,27 @@ function NewEntry({ business, players, initial, onClose, onSaved }: { business: 
           ))}
         </div>
         <div className="st-grid2">
-          <label>סכום (₪)<input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} style={{ fontFamily: 'var(--st-fig)', fontSize: 24, fontWeight: 700 }} /></label>
-          <label>תאריך<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+          <label>{tx('studio.coach.Money.47')}<input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} style={{ fontFamily: 'var(--st-fig)', fontSize: 24, fontWeight: 700 }} /></label>
+          <label>{tx('studio.coach.Money.48')}<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
         {kind === 'income' && players.length > 0 && (
-          <label>ממי (לא חובה)<select value={player} onChange={(e) => setPlayer(e.target.value)}>
+          <label>{tx('studio.coach.Money.49')}<select value={player} onChange={(e) => setPlayer(e.target.value)}>
             <option value="">—</option>
             {players.map((p) => <option key={p.player_id} value={p.player_id}>{p.first_name} {p.last_name}</option>)}
           </select></label>
         )}
         {kind === 'income' && (
-          <div role="radiogroup" aria-label="אמצעי תשלום" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <div role="radiogroup" aria-label={tx('studio.coach.Money.50')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {payMethods.map(([id, label]) => (
               <button key={id} type="button" role="radio" aria-checked={method === id} className={method === id ? 'st-toggle on' : 'st-toggle'} onClick={() => setMethod(method === id ? null : id)}>{label}</button>
             ))}
           </div>
         )}
-        <label>הערה (לא חובה)<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        <label>{tx('studio.coach.Money.51')}<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <ErrorLine text={error} />
         <div className="st-actions">
-          <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
-          <button type="button" className="st-btn plain" onClick={onClose}>ביטול</button>
+          <button className="st-btn" disabled={busy}>{busy ? tx('studio.coach.Money.52') : tx('studio.coach.Money.53')}</button>
+          <button type="button" className="st-btn plain" onClick={onClose}>{tx('studio.coach.Money.54')}</button>
         </div>
       </form>
     </section>
@@ -279,22 +280,22 @@ function Owes({ accs, name }: { accs: Account[] | null; name: (id: string | null
   return (
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <h2 style={{ margin: 0, flex: 1 }}>מתאמנים בחובה</h2>
-        {owe.length > 0 && <span className="st-mut">סה״כ טרם שולם <b className="st-num" style={{ color: '#ff8f9a', fontSize: 18 }}><bdi dir="ltr">{money(total)}</bdi></b></span>}
+        <h2 style={{ margin: 0, flex: 1 }}>{tx('studio.coach.Money.55')}</h2>
+        {owe.length > 0 && <span className="st-mut">{tx('studio.coach.Money.56')}{' '}<b className="st-num" style={{ color: '#ff8f9a', fontSize: 18 }}><bdi dir="ltr">{money(total)}</bdi></b></span>}
       </div>
-      {owe.length === 0 ? <span className="st-mut">אין מתאמנים בחובה כרגע.</span> : owe.map((a) => (
+      {owe.length === 0 ? <span className="st-mut">{tx('studio.coach.Money.57')}</span> : owe.map((a) => (
         <a key={a.player_id} className="st-row" href={`#studio/coach/trainees/${a.player_id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-          <span className="grow"><b>{name(a.player_id) || 'מתאמן'}</b>{a.uncovered > 0 && <><br /><span className="st-mut">{a.uncovered === 1 ? "אימון אחד" : `${a.uncovered} אימונים`} מחוץ לכרטיסייה</span></>}</span>
-          <span className="st-tag red">טרם שולם <bdi dir="ltr">{money(a.balance)}</bdi></span>
+          <span className="grow"><b>{name(a.player_id) || tx('studio.coach.Money.15')}</b>{a.uncovered > 0 && <><br /><span className="st-mut">{a.uncovered === 1 ? tx('studio.coach.Money.58') : tx('studio.coach.Money.59', { v0: a.uncovered })}{' '}{tx('studio.coach.Money.60')}</span></>}</span>
+          <span className="st-tag red">{tx('studio.coach.Money.61')}{' '}<bdi dir="ltr">{money(a.balance)}</bdi></span>
         </a>
       ))}
       {low.length > 0 && (
         <>
-          <b style={{ marginTop: 6 }}>כרטיסייה נגמרת</b>
+          <b style={{ marginTop: 6 }}>{tx('studio.coach.Money.62')}</b>
           {low.map((a) => (
             <a key={a.player_id} className="st-row" href={`#studio/coach/trainees/${a.player_id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-              <span className="grow">{name(a.player_id) || 'מתאמן'}</span>
-              <span className="st-tag amber">{a.sessions_left === 0 ? 'נגמרה' : 'נשאר אימון אחד'}</span>
+              <span className="grow">{name(a.player_id) || tx('studio.coach.Money.15')}</span>
+              <span className="st-tag amber">{a.sessions_left === 0 ? tx('studio.coach.Money.63') : tx('studio.coach.Money.64')}</span>
             </a>
           ))}
         </>
@@ -314,21 +315,21 @@ function Reports({ business, onDecided }: { business: Business; onDecided: () =>
   return (
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <h2 style={{ margin: 0, flex: 1 }}>דיווחי תשלום</h2>
-        {pending.length > 0 && <span className="st-tag amber">{pending.length === 1 ? 'אחד מחכה לך' : `${pending.length} מחכים לך`}</span>}
+        <h2 style={{ margin: 0, flex: 1 }}>{tx('studio.coach.Money.65')}</h2>
+        {pending.length > 0 && <span className="st-tag amber">{pending.length === 1 ? tx('studio.coach.Money.66') : tx('studio.coach.Money.67', { v0: pending.length })}</span>}
       </div>
-      {pending.length === 0 ? <span className="st-mut">אין דיווחים שמחכים לאישור.</span> : (
-        <span className="st-mut">בדוק שהכסף הגיע (בביט, ב-PayBox או ביד) ואשר. רק אישור רושם את התשלום ומעדכן את היתרה.</span>
+      {pending.length === 0 ? <span className="st-mut">{tx('studio.coach.Money.68')}</span> : (
+        <span className="st-mut">{tx('studio.coach.Money.69')}</span>
       )}
       {pending.map((r) => <PendingReport key={r.id} r={r} onDone={() => { setRev((x) => x + 1); onDecided(); }} />)}
-      {done.length > 0 && <b style={{ marginTop: 6 }}>טופלו לאחרונה</b>}
+      {done.length > 0 && <b style={{ marginTop: 6 }}>{tx('studio.coach.Money.70')}</b>}
       {done.map((r) => (
         <div key={r.id} className="st-row">
           <span className="grow" style={{ display: 'grid' }}>
             <b>{r.first_name} {r.last_name} · <bdi dir="ltr">{money(r.amount)}</bdi></b>
             <span className="st-mut">{payMethodLabel(r.method)} · {ago(r.decided_at ?? r.reported_at)}</span>
           </span>
-          <span className={r.status === 'confirmed' ? 'st-tag sky' : 'st-tag'}>{r.status === 'confirmed' ? 'אושר' : 'לא אושר'}</span>
+          <span className={r.status === 'confirmed' ? 'st-tag sky' : 'st-tag'}>{r.status === 'confirmed' ? tx('studio.coach.Money.71') : tx('studio.coach.Money.72')}</span>
         </div>
       ))}
     </section>
@@ -342,7 +343,7 @@ function PendingReport({ r, onDone }: { r: PayReport; onDone: () => void }) {
   const [error, setError] = useState('');
   const decide = async (ok: boolean) => {
     const n = Number(amount.replace(',', '.'));
-    if (ok && (!Number.isFinite(n) || n <= 0 || n > 10000)) return setError('סכום לא תקין');
+    if (ok && (!Number.isFinite(n) || n <= 0 || n > 10000)) return setError(tx('studio.coach.Money.44'));
     setBusy(true);
     setError('');
     try {
@@ -356,20 +357,20 @@ function PendingReport({ r, onDone }: { r: PayReport; onDone: () => void }) {
   return (
     <div className="st-row" style={{ flexWrap: 'wrap' }}>
       <span className="grow" style={{ display: 'grid', minWidth: 160 }}>
-        <b>{r.first_name} {r.last_name} · <bdi dir="ltr">{money(r.amount)}</bdi> ב{payMethodLabel(r.method)}</b>
-        <span className="st-mut">{r.reporter ? `דיווח: ${r.reporter} · ` : ''}{ago(r.reported_at)}{r.note ? ` · ${r.note}` : ''}</span>
+        <b>{r.first_name} {r.last_name} · <bdi dir="ltr">{money(r.amount)}</bdi>{' '}{tx('studio.coach.Money.73')}{payMethodLabel(r.method)}</b>
+        <span className="st-mut">{r.reporter ? tx('studio.coach.Money.74', { v0: r.reporter }) : ''}{ago(r.reported_at)}{r.note ? ` · ${r.note}` : ''}</span>
       </span>
       {fix && (
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>התקבל בפועל ₪
-          <input inputMode="decimal" aria-label="הסכום שהתקבל" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ width: 90 }} />
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{tx('studio.coach.Money.75')}
+          <input inputMode="decimal" aria-label={tx('studio.coach.Money.76')} value={amount} onChange={(e) => setAmount(e.target.value)} style={{ width: 90 }} />
         </label>
       )}
       <div className="st-actions" style={{ margin: 0 }}>
         <button type="button" className="st-btn" style={{ minHeight: 36 }} disabled={busy} onClick={() => decide(true)}>
-          <Icon name="check" size={16} /> {fix ? 'אישור הסכום' : 'אישור'}
+          <Icon name="check" size={16} /> {fix ? tx('studio.coach.Money.77') : tx('studio.coach.Money.78')}
         </button>
-        {!fix && <button type="button" className="st-btn plain" style={{ minHeight: 36 }} disabled={busy} onClick={() => setFix(true)}>סכום אחר</button>}
-        <button type="button" className="st-btn line" style={{ minHeight: 36 }} disabled={busy} onClick={() => decide(false)}>לא קיבלתי</button>
+        {!fix && <button type="button" className="st-btn plain" style={{ minHeight: 36 }} disabled={busy} onClick={() => setFix(true)}>{tx('studio.coach.Money.79')}</button>}
+        <button type="button" className="st-btn line" style={{ minHeight: 36 }} disabled={busy} onClick={() => decide(false)}>{tx('studio.coach.Money.80')}</button>
       </div>
       <ErrorLine text={error} />
     </div>

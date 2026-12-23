@@ -13,6 +13,7 @@ import { clearPendingInvite, readFamilyInvite, readPendingInvite, useAuth } from
 import { pendingCoachInvite } from '../lib/coachInvite';
 import { InviteShare } from './MyTeamScreen';
 import { joinError, markOnboarded, PARENT_DECLARATION, setShirtNumber } from '../lib/joinApi';
+import { tx } from '../i18n';
 
 type Step = 'name' | 'choose' | 'join' | 'create' | 'created' | 'child' | 'done';
 
@@ -87,12 +88,12 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
     e.preventDefault();
     // say what is missing instead of a button that silently does nothing
     if (name.trim().length < 2) {
-      setError('כתבו שם מלא (לפחות 2 אותיות)');
+      setError(tx('screens.OnboardingScreen.0'));
       document.getElementById('ob-name')?.focus();
       return;
     }
     if (askRole && !role) {
-      setError('בחרו איך אתם משתמשים ב-iPlays');
+      setError(tx('screens.OnboardingScreen.1'));
       return;
     }
     run(async () => {
@@ -193,37 +194,37 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
       <header className="ip-onboard-head">
         <Logo height={30} />
         <button type="button" className="ip-link" onClick={() => void signOut()}>
-          יציאה
+          {tx('screens.OnboardingScreen.2')}
         </button>
       </header>
 
       {step === 'name' && (
         <form className="ip-form" onSubmit={submitName}>
-          <h1>נעים להכיר!</h1>
-          <p className="ip-muted">{studio ? 'איך לקרוא לך? השם יופיע למאמן ולמשפחות.' : 'איך לקרוא לך? השם יופיע להורים ולמאמנים בקבוצה.'}</p>
-          <Field label="שם מלא">
-            <input id="ob-name" className="ip-input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="לדוגמה: רונית לוי" />
+          <h1>{tx('screens.OnboardingScreen.3')}</h1>
+          <p className="ip-muted">{studio ? tx('screens.OnboardingScreen.4') : tx('screens.OnboardingScreen.5')}</p>
+          <Field label={tx('screens.OnboardingScreen.6')}>
+            <input id="ob-name" className="ip-input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={tx('screens.OnboardingScreen.7')} />
           </Field>
           {showKinds && <AccountTypePicker value={kinds} onToggle={toggleKind} />}
           {askRole && <StudioRolePicker value={role} onPick={(r) => { setRole(r); setError(null); }} />}
           <Err error={error} />
           <Button type="submit" variant="primary" block disabled={busy}>
-            המשך
+            {tx('screens.OnboardingScreen.8')}
           </Button>
         </form>
       )}
 
       {step === 'choose' && (
         <div className="ip-form">
-          <h1>איך מתחילים?</h1>
-          <p className="ip-muted">הצטרפו לקבוצה של הילד שלכם, או פתחו קבוצה חדשה אם אתם המאמן או מנהל הקבוצה.</p>
+          <h1>{tx('screens.OnboardingScreen.9')}</h1>
+          <p className="ip-muted">{tx('screens.OnboardingScreen.10')}</p>
           <button type="button" className="ip-choice-card" onClick={() => setStep('join')}>
             <span className="ip-icon-tile ip-icon-tile--lime ip-icon-tile--lg">
               <Icon name="family" size={26} />
             </span>
             <span>
-              <strong>אני הורה</strong>
-              <span className="ip-muted">יש לי קוד הזמנה מהמאמן</span>
+              <strong>{tx('screens.OnboardingScreen.11')}</strong>
+              <span className="ip-muted">{tx('screens.OnboardingScreen.12')}</span>
             </span>
             <Icon name="chevron" size={20} />
           </button>
@@ -232,8 +233,8 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
               <Icon name="eye" size={26} />
             </span>
             <span>
-              <strong>אני הורה, ואין לי קוד</strong>
-              <span className="ip-muted">חיפוש הילד לפי שם ושנתון, או חיפוש המועדון</span>
+              <strong>{tx('screens.OnboardingScreen.13')}</strong>
+              <span className="ip-muted">{tx('screens.OnboardingScreen.14')}</span>
             </span>
             <Icon name="chevron" size={20} />
           </button>
@@ -242,8 +243,8 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
               <Icon name="user" size={26} />
             </span>
             <span>
-              <strong>אני שחקן/ית</strong>
-              <span className="ip-muted">מוצאים את עצמי ברשימת הקבוצה ולוחצים "זה אני"</span>
+              <strong>{tx('screens.OnboardingScreen.15')}</strong>
+              <span className="ip-muted">{tx('screens.OnboardingScreen.16')}</span>
             </span>
             <Icon name="chevron" size={20} />
           </button>
@@ -252,8 +253,8 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
               <Icon name="whistle" size={26} />
             </span>
             <span>
-              <strong>אני מאמן או מנהל קבוצה</strong>
-              <span className="ip-muted">פתיחת קבוצה חדשה והזמנת הורים</span>
+              <strong>{tx('screens.OnboardingScreen.17')}</strong>
+              <span className="ip-muted">{tx('screens.OnboardingScreen.18')}</span>
             </span>
             <Icon name="chevron" size={20} />
           </button>
@@ -262,9 +263,9 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
 
       {step === 'join' && (
         <form className="ip-form" onSubmit={submitJoin}>
-          <h1>הצטרפות לקבוצה</h1>
-          <p className="ip-muted">הקלידו את הקוד בן 6 התווים שקיבלתם מהמאמן, או פתחו את קישור ההזמנה.</p>
-          <Field label="קוד הזמנה">
+          <h1>{tx('screens.OnboardingScreen.19')}</h1>
+          <p className="ip-muted">{tx('screens.OnboardingScreen.20')}</p>
+          <Field label={tx('screens.OnboardingScreen.21')}>
             <input
               id="ob-code"
               className="ip-input ip-input--otp"
@@ -278,11 +279,11 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
           </Field>
           <Err error={error} />
           <Button type="submit" variant="primary" block disabled={busy || code.length !== 6}>
-            הצטרפות
+            {tx('screens.OnboardingScreen.22')}
           </Button>
           {!teams.length && (
             <button type="button" className="ip-link ip-center-self" onClick={() => setStep('choose')}>
-              חזרה
+              {tx('screens.OnboardingScreen.23')}
             </button>
           )}
         </form>
@@ -290,15 +291,15 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
 
       {step === 'create' && (
         <form className="ip-form" onSubmit={submitCreate}>
-          <h1>פתיחת קבוצה</h1>
-          <Field label="שם הקבוצה">
-            <input id="ob-team" className="ip-input" value={team.name} onChange={(e) => setTeam({ ...team, name: e.target.value })} placeholder="לדוגמה: ילדים א׳" required />
+          <h1>{tx('screens.OnboardingScreen.24')}</h1>
+          <Field label={tx('screens.OnboardingScreen.25')}>
+            <input id="ob-team" className="ip-input" value={team.name} onChange={(e) => setTeam({ ...team, name: e.target.value })} placeholder={tx('screens.OnboardingScreen.26')} required />
           </Field>
-          <Field label="מועדון">
-            <input id="ob-club" className="ip-input" value={team.club} onChange={(e) => setTeam({ ...team, club: e.target.value })} placeholder="לדוגמה: הכוכבים כפר סבא" />
+          <Field label={tx('screens.OnboardingScreen.27')}>
+            <input id="ob-club" className="ip-input" value={team.club} onChange={(e) => setTeam({ ...team, club: e.target.value })} placeholder={tx('screens.OnboardingScreen.28')} />
           </Field>
           <div className="ip-field-row">
-            <Field label="ענף">
+            <Field label={tx('screens.OnboardingScreen.29')}>
               <select id="ob-sport" className="ip-input" value={team.sport} onChange={(e) => setTeam({ ...team, sport: e.target.value as Sport })}>
                 {(Object.keys(sportLabel) as Sport[]).map((s) => (
                   <option key={s} value={s}>
@@ -307,52 +308,52 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
                 ))}
               </select>
             </Field>
-            <Field label="עונה">
+            <Field label={tx('screens.OnboardingScreen.30')}>
               <input id="ob-season" className="ip-input" dir="ltr" value={team.season} onChange={(e) => setTeam({ ...team, season: e.target.value })} />
             </Field>
           </div>
           <Err error={error} />
           <Button type="submit" variant="primary" block disabled={busy || !team.name.trim()}>
-            פתיחת הקבוצה
+            {tx('screens.OnboardingScreen.31')}
           </Button>
           <button type="button" className="ip-link ip-center-self" onClick={() => setStep('choose')}>
-            חזרה
+            {tx('screens.OnboardingScreen.23')}
           </button>
         </form>
       )}
 
       {step === 'created' && invite && (
         <div className="ip-form">
-          <h1>הקבוצה נפתחה 🎉</h1>
-          <p className="ip-muted">שלחו להורים את הקישור או את הקוד. מי שמצטרף רואה את הקבוצה ומוסיף את הילד שלו.</p>
+          <h1>{tx('screens.OnboardingScreen.32')}</h1>
+          <p className="ip-muted">{tx('screens.OnboardingScreen.33')}</p>
           <InviteShare code={invite} teamName={team.name} />
           <Button variant="primary" block onClick={() => setStep('child')}>
-            גם הילד שלי בקבוצה
+            {tx('screens.OnboardingScreen.34')}
           </Button>
           <Button variant="ghost" block onClick={finish} disabled={busy}>
-            סיום, אוסיף שחקנים אחר כך
+            {tx('screens.OnboardingScreen.35')}
           </Button>
         </div>
       )}
 
       {step === 'child' && (
         <form className="ip-form" onSubmit={submitChild}>
-          <h1>הוספת הילד שלך</h1>
+          <h1>{tx('screens.OnboardingScreen.36')}</h1>
           <p className="ip-muted">
-            {childTeam ? `בקבוצה ${childTeam.name}. ` : ''}אפשר להוסיף עוד ילדים אחר כך, ולשנות את הפרטים בכל זמן.
+            {childTeam ? tx('screens.OnboardingScreen.37', { v0: childTeam.name }) : ''}{tx('screens.OnboardingScreen.38')}
           </p>
           {mine.length > 0 && (
             <Card>
               <p>
-                <strong>כבר מקושר אליך:</strong> {mine.map((p) => `${p.first_name} ${p.last_name}`.trim()).join(', ')}
+                <strong>{tx('screens.OnboardingScreen.39')}</strong> {mine.map((p) => `${p.first_name} ${p.last_name}`.trim()).join(', ')}
               </p>
               <Button variant="primary" block onClick={finish} disabled={busy}>
-                כניסה לאפליקציה
+                {tx('screens.OnboardingScreen.40')}
               </Button>
             </Card>
           )}
           {unclaimed.length > 0 && (
-            <Field label="הילד כבר ברשימת הקבוצה? בחרו אותו">
+            <Field label={tx('screens.OnboardingScreen.41')}>
               <div className="ip-pick-list">
                 {unclaimed.map((p) => (
                   <button
@@ -370,30 +371,30 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
             </Field>
           )}
           {picked ? (
-            <Field label="מספר חולצה">
-              <input id="ob-child-number" className="ip-input" inputMode="numeric" dir="ltr" value={child.number} onChange={(e) => setChild({ ...child, number: e.target.value.replace(/\D/g, '').slice(0, 2) })} placeholder="לא חובה" />
+            <Field label={tx('screens.OnboardingScreen.42')}>
+              <input id="ob-child-number" className="ip-input" inputMode="numeric" dir="ltr" value={child.number} onChange={(e) => setChild({ ...child, number: e.target.value.replace(/\D/g, '').slice(0, 2) })} placeholder={tx('screens.OnboardingScreen.43')} />
             </Field>
           ) : (
           <>
-          {unclaimed.length > 0 && <p className="ip-footnote">לא ברשימה? מלאו את הפרטים:</p>}
+          {unclaimed.length > 0 && <p className="ip-footnote">{tx('screens.OnboardingScreen.44')}</p>}
           <div className="ip-field-row">
-            <Field label="שם פרטי">
+            <Field label={tx('screens.OnboardingScreen.45')}>
               <input id="ob-child-first" className="ip-input" value={child.first} onChange={(e) => setChild({ ...child, first: e.target.value })} required />
             </Field>
-            <Field label="שם משפחה">
+            <Field label={tx('screens.OnboardingScreen.46')}>
               <input id="ob-child-last" className="ip-input" value={child.last} onChange={(e) => setChild({ ...child, last: e.target.value })} />
             </Field>
           </div>
           <div className="ip-field-row">
-            <Field label="מספר חולצה">
-              <input id="ob-child-number" className="ip-input" inputMode="numeric" dir="ltr" value={child.number} onChange={(e) => setChild({ ...child, number: e.target.value.replace(/\D/g, '').slice(0, 2) })} placeholder="לא חובה" />
+            <Field label={tx('screens.OnboardingScreen.42')}>
+              <input id="ob-child-number" className="ip-input" inputMode="numeric" dir="ltr" value={child.number} onChange={(e) => setChild({ ...child, number: e.target.value.replace(/\D/g, '').slice(0, 2) })} placeholder={tx('screens.OnboardingScreen.43')} />
             </Field>
-            <Field label="שנת לידה">
-              <input id="ob-child-year" className="ip-input" inputMode="numeric" dir="ltr" value={child.birthYear} onChange={(e) => setChild({ ...child, birthYear: e.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder="לדוגמה: 2015" />
+            <Field label={tx('screens.OnboardingScreen.47')}>
+              <input id="ob-child-year" className="ip-input" inputMode="numeric" dir="ltr" value={child.birthYear} onChange={(e) => setChild({ ...child, birthYear: e.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder={tx('screens.OnboardingScreen.48')} />
             </Field>
           </div>
-          <Field label="תפקיד במגרש">
-            <input id="ob-child-pos" className="ip-input" value={child.position} onChange={(e) => setChild({ ...child, position: e.target.value })} placeholder="לא חובה" />
+          <Field label={tx('screens.OnboardingScreen.49')}>
+            <input id="ob-child-pos" className="ip-input" value={child.position} onChange={(e) => setChild({ ...child, position: e.target.value })} placeholder={tx('screens.OnboardingScreen.43')} />
           </Field>
           </>
           )}
@@ -403,18 +404,18 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
           </label>
           <Err error={error} />
           <Button type="submit" variant="primary" block disabled={busy || (!picked && !child.first.trim()) || !teamId || !declared}>
-            {picked ? `זה הילד שלי: ${picked.first_name}` : 'שמירה וכניסה לאפליקציה'}
+            {picked ? tx('screens.OnboardingScreen.50', { v0: picked.first_name }) : tx('screens.OnboardingScreen.51')}
           </Button>
           <button type="button" className="ip-link ip-center-self" onClick={finish} disabled={busy}>
-            אוסיף אחר כך
+            {tx('screens.OnboardingScreen.52')}
           </button>
         </form>
       )}
 
-      {busy && <p className="ip-footnote ip-center">רגע…</p>}
+      {busy && <p className="ip-footnote ip-center">{tx('screens.OnboardingScreen.53')}</p>}
       {!studio && <Card className="ip-onboard-note" padded>
         <p className="ip-footnote">
-          iPlays שומרת רק את מה שצריך כדי לנהל את הקבוצה. בחיפוש מופיעים רק שם, שנתון, קבוצה ומועדון. כל השאר גלוי לאנשי הקבוצה בלבד.
+          {tx('screens.OnboardingScreen.54')}
         </p>
       </Card>}
     </div>
@@ -424,13 +425,13 @@ export function OnboardingScreen({ onDone, skipTeamStep = false, studio = false 
 /** The studio's one role choice: a private coach, a family (parent or player), or a club. */
 function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick: (r: StudioRole) => void }) {
   const opts: { id: StudioRole; title: string; sub: string }[] = [
-    { id: 'coach', title: 'מאמן/ת או עסק אימונים', sub: 'האימונים והקבוצות שלך, גם אם יש לך 5 קבוצות ויותר: הרשמה, נוכחות, תשלומים והתקדמות' },
-    { id: 'family', title: 'הורה או שחקן/ית', sub: 'הלוח, ההרשמה לאימונים, ההודעות מהמאמן וכרטיס השחקן. הורה מנהל את הילדים, ושחקן רואה את הכרטיס שלו' },
-    { id: 'club', title: 'מועדון ספורט או אקדמיה פרטית', sub: 'ארגון עם כמה קבוצות, צוות מאמנים ובעלי תפקידים (גם בית ספר לכדורגל). נפתח אחרי אישור של iPlays. מאמן שמנהל כמה קבוצות בעצמו בוחר "מאמן"' },
+    { id: 'coach', title: tx('screens.OnboardingScreen.55'), sub: tx('screens.OnboardingScreen.56') },
+    { id: 'family', title: tx('screens.OnboardingScreen.57'), sub: tx('screens.OnboardingScreen.58') },
+    { id: 'club', title: tx('screens.OnboardingScreen.59'), sub: tx('screens.OnboardingScreen.60') },
   ];
   return (
-    <fieldset className="ip-kind-picker" role="radiogroup" aria-label="איך אתם משתמשים ב-iPlays">
-      <legend>אני כאן בתור</legend>
+    <fieldset className="ip-kind-picker" role="radiogroup" aria-label={tx('screens.OnboardingScreen.61')}>
+      <legend>{tx('screens.OnboardingScreen.62')}</legend>
       {opts.map((o) => (
         <label key={o.id} className={`ip-declare ${value === o.id ? '' : 'is-off'}`}>
           <input type="radio" name="ob-role" checked={value === o.id} onChange={() => onPick(o.id)} />
@@ -441,7 +442,7 @@ function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick:
           </span>
         </label>
       ))}
-      {value === 'club' && <p className="ip-notice" role="note">רישום מועדון או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.</p>}
+      {value === 'club' && <p className="ip-notice" role="note">{tx('screens.OnboardingScreen.63')}</p>}
     </fieldset>
   );
 }
@@ -449,13 +450,13 @@ function StudioRolePicker({ value, onPick }: { value: StudioRole | null; onPick:
 /** "I'm here as": parent of a player, the player themselves, and / or club (multi-select, at least one). */
 export function AccountTypePicker({ value, onToggle }: { value: AccountType[]; onToggle: (k: AccountType) => void }) {
   const opts: { id: AccountType; title: string; sub: string }[] = [
-    { id: 'parent', title: 'הורה לשחקן', sub: 'הילד שלי, אימונים, משחקים והודעות' },
-    { id: 'player', title: 'שחקן/ית', sub: 'הפרופיל שלי, הקבוצה, הלוח והקריירה שלי' },
-    { id: 'club', title: 'מועדון', sub: 'ניהול מועדון, קבוצות וצוות' },
+    { id: 'parent', title: tx('screens.OnboardingScreen.64'), sub: tx('screens.OnboardingScreen.65') },
+    { id: 'player', title: tx('screens.OnboardingScreen.66'), sub: tx('screens.OnboardingScreen.67') },
+    { id: 'club', title: tx('screens.OnboardingScreen.27'), sub: tx('screens.OnboardingScreen.68') },
   ];
   return (
     <fieldset className="ip-kind-picker">
-      <legend>אני משתמש/ת באפליקציה בתור (אפשר לבחור יותר מאחד)</legend>
+      <legend>{tx('screens.OnboardingScreen.69')}</legend>
       {opts.map((o) => (
         <label key={o.id} className={`ip-declare ${value.includes(o.id) ? '' : 'is-off'}`}>
           <input type="checkbox" checked={value.includes(o.id)} onChange={() => onToggle(o.id)} />

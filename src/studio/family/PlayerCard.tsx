@@ -9,8 +9,9 @@ import { ReportNotes } from './FamilyShell';
 import { FamilyTask, answered } from '../coach/Homework';
 import { BodyCard } from './Body';
 import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
-const bandText: Record<Band['band'], string> = { top10: '10% העליונים', top25: 'רבע עליון', top50: 'חצי עליון', progress: '' };
+const bandText: Record<Band['band'], string> = { top10: tx('studio.family.PlayerCard.0'), top25: tx('studio.family.PlayerCard.1'), top50: tx('studio.family.PlayerCard.2'), progress: '' };
 const bandCells: Record<Band['band'], number> = { top10: 3, top25: 3, top50: 2, progress: -1 };
 
 /** The player's own screen: a pro player card. Only the player's own figures, plus anonymous bands. */
@@ -43,7 +44,7 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
   const open = (tasks ?? []).filter((t) => !t.done).slice(0, 3);
   const pct = sum && sum.past_sessions ? Math.round((sum.attended / sum.past_sessions) * 100) : null;
   const headline = series[0];
-  const meta = [child.position, child.birth_year ? `שנתון ${child.birth_year}` : '', child.team_names[0]].filter(Boolean).join(' · ');
+  const meta = [child.position, child.birth_year ? tx('studio.family.PlayerCard.3', { v0: child.birth_year }) : '', child.team_names[0]].filter(Boolean).join(' · ');
 
   return (
     <div className="st-cols">
@@ -51,24 +52,24 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
         <section className="st-pcard st-stripes" style={{ alignItems: 'flex-end' }}>
           <span className="no">{child.shirt_number ?? '·'}</span>
           <div className="who">
-            <b>{child.is_self ? 'אני' : `${child.first_name} ${child.last_name}`}</b>
-            <span>{meta || 'הוסיפו עמדה ומספר חולצה'}</span>
+            <b>{child.is_self ? tx('studio.family.PlayerCard.4') : `${child.first_name} ${child.last_name}`}</b>
+            <span>{meta || tx('studio.family.PlayerCard.5')}</span>
             <span style={{ flex: 1 }} />
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-              {pbs > 0 && <span className="st-tag gold">{pbs === 1 ? 'שיא אישי' : `${pbs} שיאים אישיים`}</span>}
-              {sum && sum.streak > 1 && <span className="st-tag" style={{ background: 'rgba(11,20,48,.4)', color: '#fff' }}>רצף {sum.streak}</span>}
+              {pbs > 0 && <span className="st-tag gold">{pbs === 1 ? tx('studio.family.PlayerCard.6') : tx('studio.family.PlayerCard.7', { v0: pbs })}</span>}
+              {sum && sum.streak > 1 && <span className="st-tag" style={{ background: 'rgba(11,20,48,.4)', color: '#fff' }}>{tx('studio.family.PlayerCard.8')}{' '}{sum.streak}</span>}
             </div>
           </div>
-          <button type="button" onClick={() => setEdit((e) => !e)} aria-label="עריכת כרטיס" style={{ position: 'absolute', top: 12, left: 12, width: 40, height: 40, borderRadius: 12, border: 0, background: 'rgba(11,20,48,.3)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
+          <button type="button" onClick={() => setEdit((e) => !e)} aria-label={tx('studio.family.PlayerCard.9')} style={{ position: 'absolute', top: 12, left: 12, width: 40, height: 40, borderRadius: 12, border: 0, background: 'rgba(11,20,48,.3)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
             <Icon name="edit" size={18} />
           </button>
         </section>
         {edit && <EditCard child={child} onSaved={() => { setEdit(false); onChanged(); }} />}
 
         <div className="st-stats">
-          <div className="st-stat"><b>{sum ? sum.attended : '–'}</b><small>אימונים</small></div>
-          <div className="st-stat"><b>{pct != null ? `${pct}%` : '–'}</b><small>נוכחות</small></div>
-          <div className="st-stat"><b>{headline ? headline.best : '–'}</b><small>{headline ? `שיא · ${headline.title}` : 'שיא אישי'}</small></div>
+          <div className="st-stat"><b>{sum ? sum.attended : '–'}</b><small>{tx('studio.family.PlayerCard.10')}</small></div>
+          <div className="st-stat"><b>{pct != null ? `${pct}%` : '–'}</b><small>{tx('studio.family.PlayerCard.11')}</small></div>
+          <div className="st-stat"><b>{headline ? headline.best : '–'}</b><small>{headline ? tx('studio.family.PlayerCard.12', { v0: headline.title }) : tx('studio.family.PlayerCard.6')}</small></div>
         </div>
 
         {/* the coach's test results (sprint, juggling...) only when there are some; body metrics are the player's own */}
@@ -79,38 +80,38 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
       <div>
         {(bands.some((b) => b.band !== 'progress') || mates != null) && (
           <section className="st-card" style={{ display: 'grid', gap: 12 }}>
-            <b style={{ fontSize: 16 }}>איפה {child.is_self ? 'אתה' : child.first_name} {child.birth_year ? `בשנתון ${child.birth_year}` : ''}</b>
+            <b style={{ fontSize: 16 }}>{tx('studio.family.PlayerCard.13')}{' '}{child.is_self ? tx('studio.family.PlayerCard.14') : child.first_name} {child.birth_year ? tx('studio.family.PlayerCard.15', { v0: child.birth_year }) : ''}</b>
             {bands.filter((b) => b.band !== 'progress').map((b) => (
               <div key={b.title} style={{ display: 'grid', gap: 6 }}>
                 <div className="st-band" aria-hidden="true">
                   {[0, 1, 2, 3].map((k) => <i key={k} className={k === bandCells[b.band] ? 'on' : ''} />)}
                 </div>
-                <span><b style={{ color: 'var(--st-gold)' }}>{bandText[b.band]}</b> ב{b.title}, מתוך {b.cohort} שחקנים שנמדדו.</span>
+                <span><b style={{ color: 'var(--st-gold)' }}>{bandText[b.band]}</b>{' '}{tx('studio.family.PlayerCard.16')}{b.title}{tx('studio.family.PlayerCard.17')}{' '}{b.cohort}{' '}{tx('studio.family.PlayerCard.18')}</span>
               </div>
             ))}
             {mates != null && (
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
                 <Icon name="team" size={18} />
-                <span className="st-mut">עוד {mates} שחקנים מהקבוצה שלך התאמנו אימון אישי בשבועיים האחרונים</span>
+                <span className="st-mut">{tx('studio.family.PlayerCard.19')}{' '}{mates}{' '}{tx('studio.family.PlayerCard.20')}</span>
               </div>
             )}
-            <small className="st-mut">בלי שמות ובלי דירוג. רק אתם רואים את זה.</small>
+            <small className="st-mut">{tx('studio.family.PlayerCard.21')}</small>
           </section>
         )}
 
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-          <b style={{ fontSize: 16 }}>משימות מהמאמן</b>
-          {!tasks ? <Loading /> : open.concat(answered(tasks)).length === 0 ? <span className="st-mut">אין משימות פתוחות</span> : open.concat(answered(tasks)).map((t) => (
+          <b style={{ fontSize: 16 }}>{tx('studio.family.PlayerCard.22')}</b>
+          {!tasks ? <Loading /> : open.concat(answered(tasks)).length === 0 ? <span className="st-mut">{tx('studio.family.PlayerCard.23')}</span> : open.concat(answered(tasks)).map((t) => (
             <FamilyTask key={t.id} t={t} onDone={() => tasksFor(child.player_id).then(setTasks).catch(() => undefined)} />
           ))}
         </section>
 
         {reports.length > 0 && (
           <section className="st-card" style={{ display: 'grid', gap: 12 }}>
-            <b style={{ fontSize: 16 }}>מהמאמן</b>
+            <b style={{ fontSize: 16 }}>{tx('studio.family.PlayerCard.24')}</b>
             {reports.map((r) => (
               <div key={r.id} style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--st-line)', paddingTop: 10 }}>
-                <span className="st-mut">{r.title.startsWith(REPORT_PREFIX) ? r.title.slice(REPORT_PREFIX.length + 3) || 'דוח אימון' : r.title} · {new Date(r.recorded_at).toLocaleDateString(intlLocale())}</span>
+                <span className="st-mut">{r.title.startsWith(REPORT_PREFIX) ? r.title.slice(REPORT_PREFIX.length + 3) || tx('studio.family.PlayerCard.25') : r.title} · {new Date(r.recorded_at).toLocaleDateString(intlLocale())}</span>
                 <ReportNotes notes={r.notes} dark />
               </div>
             ))}
@@ -137,9 +138,9 @@ function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) 
     <section className="st-card" style={{ display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <b style={{ fontSize: 16 }}>{s.title}</b>
-        {s.improved ? <span className="st-tag gold">השתפר</span> : <span className="st-mut">{s.pts.length} מדידות</span>}
+        {s.improved ? <span className="st-tag gold">{tx('studio.family.PlayerCard.26')}</span> : <span className="st-mut">{s.pts.length}{' '}{tx('studio.family.PlayerCard.27')}</span>}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`${s.title}: מ-${s.first} ל-${s.last} ${s.unit}. ${s.lowerBetter ? 'פחות זה טוב יותר' : 'יותר זה טוב יותר'}`} style={{ direction: 'ltr' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={tx('studio.family.PlayerCard.28', { v0: s.title, v1: s.first, v2: s.last, v3: s.unit, v4: s.lowerBetter ? tx('studio.family.PlayerCard.38') : tx('studio.family.PlayerCard.39') })} style={{ direction: 'ltr' }}>
         <defs><linearGradient id={`g-${gid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a5cff" stopOpacity=".45" /><stop offset="1" stopColor="#8a5cff" stopOpacity="0" /></linearGradient></defs>
         {vals.length > 1 && <path d={`M${x(0)},${H} ${vals.map((v, i) => `L${x(i)},${y(v)}`).join(' ')} L${x(vals.length - 1)},${H} Z`} fill={`url(#g-${gid})`} />}
         <polyline fill="none" stroke="#a98bff" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" points={vals.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
@@ -147,7 +148,7 @@ function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) 
       </svg>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, direction: 'ltr' }} className="st-mut">
         <span dir="rtl">{date(first.recorded_at)}: {s.first}</span>
-        <span dir="rtl">שיא {s.best} {s.unit}</span>
+        <span dir="rtl">{tx('studio.family.PlayerCard.29')}{' '}{s.best} {s.unit}</span>
         <span dir="rtl" style={{ color: 'var(--st-gold)', fontWeight: 700 }}>{date(last.recorded_at)}: {s.last}</span>
       </div>
     </section>
@@ -165,7 +166,7 @@ function EditCard({ child, onSaved }: { child: Child; onSaved: () => void }) {
       e.preventDefault();
       const n = num.trim() === '' ? null : Number(num);
       if (n !== null && (!Number.isInteger(n) || n < 0 || n > 99)) {
-        setError('מספר חולצה בין 0 ל-99');
+        setError(tx('studio.family.PlayerCard.30'));
         return;
       }
       setBusy(true);
@@ -174,16 +175,16 @@ function EditCard({ child, onSaved }: { child: Child; onSaved: () => void }) {
         await setPlayerCard(child.player_id, n, pos.trim());
         onSaved();
       } catch {
-        setError('השמירה נכשלה');
+        setError(tx('studio.family.PlayerCard.31'));
         setBusy(false);
       }
     }}>
       <div className="st-grid2">
-        <label>עמדה<input maxLength={30} placeholder="חלוץ, רכז, שוער" value={pos} onChange={(e) => setPos(e.target.value)} /></label>
-        <label>מספר חולצה<input inputMode="numeric" maxLength={2} disabled={hasTeam} value={num} onChange={(e) => setNum(e.target.value)} /></label>
+        <label>{tx('studio.family.PlayerCard.32')}<input maxLength={30} placeholder={tx('studio.family.PlayerCard.33')} value={pos} onChange={(e) => setPos(e.target.value)} /></label>
+        <label>{tx('studio.family.PlayerCard.34')}<input inputMode="numeric" maxLength={2} disabled={hasTeam} value={num} onChange={(e) => setNum(e.target.value)} /></label>
       </div>
-      {hasTeam && <small className="st-mut">מספר החולצה מגיע מהקבוצה.</small>}
-      <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
+      {hasTeam && <small className="st-mut">{tx('studio.family.PlayerCard.35')}</small>}
+      <button className="st-btn" disabled={busy}>{busy ? tx('studio.family.PlayerCard.36') : tx('studio.family.PlayerCard.37')}</button>
       <ErrorLine text={error} />
     </form>
   );
