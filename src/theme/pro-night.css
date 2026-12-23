@@ -149,3 +149,8 @@ body:has(.st), body:has(.st-skin), body:has(.ip-auth), body:has(.ip-splash) { ba
 .st-skin .ip-segmented::-webkit-scrollbar { display: none; }
 .st-skin .ip-segmented button { flex: 1 0 auto; white-space: nowrap; }
 .st-skin .ip-stat--accent :is(.ip-stat-value, .ip-stat-label) { color: #fff; }
+
+/* sign-in opened from the marketing home page: the way back there */
+.ip-auth-home { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: -40px; color: #c9d0ec; font-weight: 600; text-decoration: none; }
+.ip-auth-home:hover { color: #fff; text-decoration: underline; }
+.ip-auth-home:focus-visible { outline: 3px solid #3ec5ff; outline-offset: 2px; border-radius: 8px; }

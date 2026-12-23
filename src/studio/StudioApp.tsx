@@ -110,7 +110,7 @@ function leaveSharedPage() {
 function DemoBar() {
   return (
     <div className="st-demobar" dir="rtl" role="status">
-      <span><b>{tx('studio.StudioApp.0')}</b> · {studioDemo === 'coach' ? tx('studio.StudioApp.1') : tx('studio.StudioApp.2')}{tx('studio.StudioApp.3')}</span>
+      <span><b>{tx('studio.StudioApp.0')}</b> · {studioDemo === 'coach' ? tx('studio.StudioApp.1') : studioDemo === 'parent' ? tx('studio.StudioApp.32') : tx('studio.StudioApp.2')}{tx('studio.StudioApp.3')}</span>
       <button type="button" onClick={endStudioDemo}>{tx('studio.StudioApp.4')}</button>
     </div>
   );

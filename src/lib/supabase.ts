@@ -23,7 +23,7 @@ const DEMO_FLAG = 'iplays.studioDemo';
 function readDemo(): DemoMode | null {
   try {
     const v = sessionStorage.getItem(DEMO_FLAG);
-    return v === 'coach' || v === 'player' ? v : null;
+    return v === 'coach' || v === 'player' || v === 'parent' ? v : null;
   } catch {
     return null;
   }

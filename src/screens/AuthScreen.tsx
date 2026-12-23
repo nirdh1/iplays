@@ -17,6 +17,7 @@ import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
 import { Button } from '../components/ui';
 import { startStudioDemo, supabase } from '../lib/supabase';
+import { isNativeApp } from '../lib/native';
 import { readPendingInvite, readFamilyInvite, useAuth } from '../auth/AuthContext';
 import { pendingCoachInvite } from '../lib/coachInvite';
 import { emailRedirectUrl, forgetEmail, isStandaloneApp, passwordError, passwordOk, passwordRules, preferPassword, rememberEmail, rememberedEmail } from '../auth/remember';
@@ -33,14 +34,16 @@ type Mode = 'login' | 'signup' | 'verify' | 'forgot' | 'forgot-sent' | 'code' | 
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 export const phoneOk = (v: string) => { const d = v.replace(/\D/g, '').replace(/^972/, '0'); return /^05\d{8}$/.test(d) || /^0[2-9]\d{7}$/.test(d); };
 
-export function AuthScreen() {
+export function AuthScreen({ startMode = 'login' }: { startMode?: 'login' | 'signup' } = {}) {
   const { linkError } = useAuth();
   const invited = !!readPendingInvite() || !!pendingCoachInvite() || !!readFamilyInvite();
-  const [mode, setMode] = useState<Mode>(linkError && linkError === tx('auth.remember.0') ? 'forgot' : 'login');
+  const [mode, setMode] = useState<Mode>(linkError && linkError === tx('auth.remember.0') ? 'forgot' : startMode);
   const [email, setEmail] = useState(rememberedEmail() ?? '');
   const [error, setError] = useState<string | null>(linkError);
   const [info, setInfo] = useState<string | null>(null);
   const go = (m: Mode) => { setMode(m); setError(null); setInfo(null); };
+  // opened from the marketing home page: a way back there
+  const showHomeLink = !invited && !isNativeApp() && (window.location.hash === '#login' || window.location.hash === '#signup');
 
   let body: ReactNode;
   if (mode === 'signup') body = <SignupForm email={email} setEmail={setEmail} invited={invited} onSent={() => go('verify')} onLogin={() => go('login')} />;
@@ -56,6 +59,7 @@ export function AuthScreen() {
   return (
     <div className="ip-auth">
       <div className="ip-auth-hero">
+        {showHomeLink && <a className="ip-auth-home" href="#"><span aria-hidden="true">→</span>{' '}{tx('screens.AuthScreen.97')}</a>}
         <Logo height={44} tone="white" />
         <p className="ip-auth-tagline">{tx('screens.AuthScreen.0')}</p>
         {invited && (
@@ -70,6 +74,7 @@ export function AuthScreen() {
           <span>{tx('screens.AuthScreen.2')}</span>
           <div>
             <button type="button" onClick={() => startStudioDemo('coach')}>{tx('screens.AuthScreen.3')}</button>
+            <button type="button" onClick={() => startStudioDemo('parent')}>{tx('screens.AuthScreen.98')}</button>
             <button type="button" onClick={() => startStudioDemo('player')}>{tx('screens.AuthScreen.4')}</button>
           </div>
         </div>
