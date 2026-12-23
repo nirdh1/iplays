@@ -89,3 +89,117 @@ body:has(.st-demobar) .st .ip-skip {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Accessibility menu (src/components/A11yMenu.tsx, settings in src/lib/a11y.ts) ---------- */
+.a11y-fab {
+  position: fixed;
+  z-index: 9000;
+  inset-inline-end: max(12px, env(safe-area-inset-left, 0px));
+  /* above the phone's bottom bar, which grows with the text size */
+  inset-block-end: calc(env(safe-area-inset-bottom, 0px) + 84px * var(--a11y-zoom, 1));
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #1f5fd1;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+}
+.a11y-fab.on { background: #5b2ef0; }
+.a11y-fab:focus-visible { outline: 3px solid #ffc53d; outline-offset: 3px; }
+@media (min-width: 1024px) { .a11y-fab { inset-block-end: 20px; } }
+@media print { .a11y-fab { display: none; } }
+.a11y-menu-back {
+  position: fixed;
+  inset: 0;
+  z-index: 9001;
+  background: rgba(2, 4, 12, .55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 12px;
+}
+.a11y-menu {
+  width: min(360px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin-block-end: calc(env(safe-area-inset-bottom, 0px) + 72px * var(--a11y-zoom, 1));
+  background: #fff;
+  color: #0b1f3b;
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  font: 500 16px/1.4 Rubik, Heebo, system-ui, sans-serif;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+}
+@media (min-width: 1024px) { .a11y-menu { margin-block-end: 76px; } }
+.a11y-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.a11y-menu h2 { margin: 0; font-size: 19px; }
+.a11y-menu button { font: inherit; cursor: pointer; }
+.a11y-menu button:focus-visible, .a11y-menu a:focus-visible { outline: 3px solid #1f5fd1; outline-offset: 2px; }
+.a11y-x { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; border: 1px solid #c3cbd8; border-radius: 12px; background: #fff; color: #0b1f3b; font-size: 26px; line-height: 1; }
+.a11y-label { margin: 0 0 6px; font-weight: 700; }
+.a11y-sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.a11y-sizes button, .a11y-row, .a11y-reset {
+  min-height: 44px;
+  border: 1.5px solid #8a96a8;
+  border-radius: 12px;
+  background: #fff;
+  color: #0b1f3b;
+  padding: 0 10px;
+  text-align: center;
+}
+.a11y-sizes button.on, .a11y-row[aria-pressed='true'] { background: #0b1f3b; border-color: #0b1f3b; color: #fff; }
+.a11y-sizes button, .a11y-sizes button.on, .a11y-reset, .a11y-reset:disabled { padding: 0 10px; text-align: center; }
+.a11y-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; text-align: start; }
+.a11y-row i { font-style: normal; font-weight: 700; }
+.a11y-reset { font-weight: 700; }
+.a11y-reset:disabled { opacity: .55; cursor: default; }
+.a11y-note { margin: 0; font-size: 14px; color: #3a4a63; }
+.a11y-statement { color: #1f5fd1; font-weight: 700; }
+
+/* text size: the app is zoomed like the browser's zoom (most text is set in px) */
+html.a11y-zoom #root { zoom: var(--a11y-zoom, 1); }
+/* screen size rules don't see the zoom: the home page's decorative phone pictures stay inside the page */
+html.a11y-zoom .lp-hero-shots { overflow: hidden; }
+/* long words (German, Russian...) at 150% on a phone: wrap inside the word instead of scrolling sideways */
+html.a11y-zoom .lp { overflow-wrap: anywhere; }
+html.a11y-zoom .lp-top { overflow-wrap: normal; }
+html.a11y-zoom .lp-hero > *, html.a11y-zoom .lp-feat-grid > * { min-width: 0; }
+
+/* stop motion */
+html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* underlined links */
+html.a11y-links a[href] { text-decoration: underline !important; text-underline-offset: 3px; }
+
+/* high contrast: stronger muted text and borders in every theme */
+html.a11y-contrast {
+  --ip-text-2: #1a2a42;
+  --ip-text-3: #24344d;
+  --ip-border: #56657c;
+}
+html.a11y-contrast .st,
+html.a11y-contrast .st-skin,
+html.a11y-contrast .ip-auth,
+html.a11y-contrast .ip-splash {
+  --st-mut: #e2e6f6;
+  --st-on-dark: #ffffff;
+  --st-line: rgba(255, 255, 255, .4);
+  --st-line-2: rgba(255, 255, 255, .6);
+  --st-vio-ink: #e4daff;
+  --ip-text-2: #eef1ff;
+  --ip-text-3: #dde2f4;
+  --ip-border: rgba(255, 255, 255, .45);
+}
+html.a11y-contrast .lp { --lp-text-2: #eef1ff; --lp-line: rgba(255, 255, 255, .45); }
+html.a11y-contrast .os { --os-text-2: #f0f4f0; --os-outline: #c9d6c9; --os-outline-2: #8fa391; }
+html.a11y-contrast :focus-visible { outline-width: 4px; }

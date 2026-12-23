@@ -21,7 +21,7 @@ const SETS = process.env.QA_ONLY ? Object.fromEntries(Object.entries(SETS0).filt
 async function open(b, who, width, r) {
   const demo = who.startsWith('demo-') ? who.slice(5) : null;
   const p = await page(b, demo || who === 'visitor' ? null : who, width);
-  if (demo) await p.context().addInitScript((m) => sessionStorage.setItem('iplays.studioDemo', m), demo);
+  if (demo) await p.context().addInitScript((m) => { try { sessionStorage.setItem('iplays.studioDemo', m); } catch { /* about:blank */ } }, demo);
   await p.goto((process.env.QA_LANG ? 'http://localhost:4201/?lang=' + process.env.QA_LANG + '#' : 'http://localhost:4201/#') + r); await p.waitForTimeout(1800);
   const later = p.getByRole('button', { name: /^לא עכשיו|^Not now/ }); if (await later.count()) { await later.first().click().catch(() => undefined); await p.waitForTimeout(300); }
   return p;

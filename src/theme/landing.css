@@ -92,7 +92,7 @@ body:has(.lp) { background: #070b18; }
 .lp-final .lp-sub { margin-inline: auto; }
 
 .lp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; max-width: 1180px; margin: 0 auto; padding: 28px 20px calc(env(safe-area-inset-bottom, 0px) + 28px); border-top: 1px solid var(--lp-line); color: var(--lp-text-2); }
-.lp-foot nav { display: flex; gap: 18px; }
+.lp-foot nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .lp-foot a { color: var(--lp-text); text-underline-offset: 3px; padding: 10px 0; }
 
 @media (min-width: 720px) {

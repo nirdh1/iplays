@@ -38,7 +38,28 @@ cd tools/studio-qa
 node audit-a11y.cjs            # axe-core, WCAG 2.0-2.2 A/AA, phone + desktop width
 node audit-a11y-keys.cjs       # keyboard walk, focus marks, dialogs, 320 px, text spacing
 QA_LANG=en node audit-a11y.cjs # the same in English, left to right
+node audit-a11y-menu.cjs       # the accessibility button and menu on 40 screen states
 ```
+
+## Accessibility button and menu
+
+`src/components/A11yMenu.tsx` puts a fixed round button in the bottom corner of every screen
+(above the bottom bar on phones). It opens a menu with: text size (100, 115, 130, 150%), high
+contrast, stop motion, underline links, and reset. The choices are saved on the device
+(`localStorage` key `iplays.a11y`, see `src/lib/a11y.ts`) and applied before the first screen
+draws, as classes on `<html>`: `a11y-zoom`, `a11y-contrast`, `a11y-still`, `a11y-links`.
+
+- It is our own code, not an overlay plugin; it adds to the accessible screens, it does not
+  replace them.
+- New animations check `reducedMotion()` from `src/lib/a11y.ts` (system setting or the menu).
+- New colours that carry text need a high-contrast value under `html.a11y-contrast` in
+  `src/theme/base.css` when they are close to the 4.5:1 limit.
+- Text size uses CSS `zoom` on `#root`; media queries do not see it, so a new wide element needs
+  a check at 150% on a 390 px phone (`audit-a11y-menu.cjs` does this).
+- The link to the accessibility statement appears once `ACCESSIBILITY_STATEMENT_URL` in
+  `A11yMenu.tsx` is set, after the statement is published.
+
+Screens: `docs/accessibility-screens/menu-*.png`.
 
 `QA_A11Y_BP=1` adds axe best-practice rules (landmarks, headings). Both scripts exit with 1 when
 they find anything.

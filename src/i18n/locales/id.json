@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "dan {{count}} lagi di lonceng",
     "close": "Tutup notifikasi"
+  },
+  "a11yMenu": {
+    "open": "Menu aksesibilitas",
+    "title": "Aksesibilitas",
+    "close": "Tutup menu aksesibilitas",
+    "size": "Ukuran teks",
+    "contrast": "Kontras tinggi",
+    "still": "Hentikan animasi",
+    "links": "Garis bawahi tautan",
+    "on": "Aktif",
+    "off": "Nonaktif",
+    "reset": "Atur ulang pengaturan",
+    "saved": "Pengaturan disimpan di perangkat ini.",
+    "statement": "Pernyataan aksesibilitas"
   }
 }

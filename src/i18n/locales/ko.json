@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "종에 {{count}}개 더 있어요",
     "close": "알림 닫기"
+  },
+  "a11yMenu": {
+    "open": "접근성 메뉴",
+    "title": "접근성",
+    "close": "접근성 메뉴 닫기",
+    "size": "글자 크기",
+    "contrast": "고대비",
+    "still": "애니메이션 멈추기",
+    "links": "링크에 밑줄",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "reset": "설정 초기화",
+    "saved": "설정은 이 기기에 저장돼요.",
+    "statement": "접근성 정책"
   }
 }

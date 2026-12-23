@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "Jeszcze {{count}} w dzwonku",
     "close": "Zamknij powiadomienie"
+  },
+  "a11yMenu": {
+    "open": "Menu dostępności",
+    "title": "Dostępność",
+    "close": "Zamknij menu dostępności",
+    "size": "Rozmiar tekstu",
+    "contrast": "Wysoki kontrast",
+    "still": "Zatrzymaj animacje",
+    "links": "Podkreślaj linki",
+    "on": "Wł.",
+    "off": "Wył.",
+    "reset": "Przywróć ustawienia",
+    "saved": "Ustawienia są zapisywane na tym urządzeniu.",
+    "statement": "Deklaracja dostępności"
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { reducedMotion } from '../../lib/a11y';
 import { frameAt, planAnimation, stepLabel } from './animate';
 import { areaOf, type Diagram, type PitchPreset } from './model';
 import { Pitch } from './Pitch';
@@ -22,7 +23,7 @@ export function AnimatedPitch({ preset, areaW, areaL, diagram, className, sport 
   const [playing, setPlaying] = useState(false);
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
-  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reducedMotion();
 
   useEffect(() => {
     if (!playing) return;

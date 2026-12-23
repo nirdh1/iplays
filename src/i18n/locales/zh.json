@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "铃铛中还有 {{count}} 条",
     "close": "关闭通知"
+  },
+  "a11yMenu": {
+    "open": "无障碍菜单",
+    "title": "无障碍",
+    "close": "关闭无障碍菜单",
+    "size": "文字大小",
+    "contrast": "高对比度",
+    "still": "停止动画",
+    "links": "链接加下划线",
+    "on": "开",
+    "off": "关",
+    "reset": "重置设置",
+    "saved": "设置保存在此设备上。",
+    "statement": "无障碍声明"
   }
 }

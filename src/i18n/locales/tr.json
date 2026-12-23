@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "Zilde {{count}} tane daha",
     "close": "Bildirimi kapat"
+  },
+  "a11yMenu": {
+    "open": "Erişilebilirlik menüsü",
+    "title": "Erişilebilirlik",
+    "close": "Erişilebilirlik menüsünü kapat",
+    "size": "Metin boyutu",
+    "contrast": "Yüksek kontrast",
+    "still": "Hareketi durdur",
+    "links": "Bağlantıların altını çiz",
+    "on": "Açık",
+    "off": "Kapalı",
+    "reset": "Ayarları sıfırla",
+    "saved": "Ayarlar bu cihazda kaydedilir.",
+    "statement": "Erişilebilirlik beyanı"
   }
 }

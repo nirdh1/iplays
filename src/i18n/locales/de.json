@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "und {{count}} weitere in der Glocke",
     "close": "Benachrichtigung schließen"
+  },
+  "a11yMenu": {
+    "open": "Barrierefreiheit-Menü",
+    "title": "Barrierefreiheit",
+    "close": "Barrierefreiheit-Menü schließen",
+    "size": "Textgröße",
+    "contrast": "Hoher Kontrast",
+    "still": "Bewegung stoppen",
+    "links": "Links unterstreichen",
+    "on": "An",
+    "off": "Aus",
+    "reset": "Einstellungen zurücksetzen",
+    "saved": "Die Einstellungen werden auf diesem Gerät gespeichert.",
+    "statement": "Erklärung zur Barrierefreiheit"
   }
 }

@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "e mais {{count}} no sino",
     "close": "Fechar notificação"
+  },
+  "a11yMenu": {
+    "open": "Menu de acessibilidade",
+    "title": "Acessibilidade",
+    "close": "Fechar o menu de acessibilidade",
+    "size": "Tamanho do texto",
+    "contrast": "Alto contraste",
+    "still": "Parar animações",
+    "links": "Sublinhar links",
+    "on": "Ligado",
+    "off": "Desligado",
+    "reset": "Redefinir ajustes",
+    "saved": "Os ajustes ficam salvos neste aparelho.",
+    "statement": "Declaração de acessibilidade"
   }
 }

@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "en nog {{count}} bij de bel",
     "close": "Melding sluiten"
+  },
+  "a11yMenu": {
+    "open": "Toegankelijkheidsmenu",
+    "title": "Toegankelijkheid",
+    "close": "Toegankelijkheidsmenu sluiten",
+    "size": "Tekstgrootte",
+    "contrast": "Hoog contrast",
+    "still": "Beweging stoppen",
+    "links": "Links onderstrepen",
+    "on": "Aan",
+    "off": "Uit",
+    "reset": "Instellingen herstellen",
+    "saved": "De instellingen worden op dit apparaat bewaard.",
+    "statement": "Toegankelijkheidsverklaring"
   }
 }
