@@ -33,6 +33,7 @@ export function CoachPage({ slug }: { slug: string }) {
           <Brand />
           <span className="st-tag muted">{tx('studio.public.CoachPage.0')}</span>
         </header>
+        <div role="main" style={{ display: 'grid', gap: 14 }}>
         {c === undefined ? (
           <div className="st-empty" aria-busy="true">{tx('studio.public.CoachPage.1')}</div>
         ) : c === null ? (
@@ -41,6 +42,7 @@ export function CoachPage({ slug }: { slug: string }) {
             <span className="st-mut">{tx('studio.public.CoachPage.3')}</span>
           </section>
         ) : <Content c={c} />}
+        </div>
         <footer style={{ display: 'grid', justifyItems: 'center', gap: 6, marginTop: 10 }}>
           <a href="#studio" style={{ color: 'inherit', textDecoration: 'none', display: 'grid', justifyItems: 'center', gap: 4 }}>
             <small className="st-mut">{tx('studio.public.CoachPage.4')}</small>

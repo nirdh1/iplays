@@ -68,9 +68,8 @@ export function InitialsAvatar({ name, size = 40, tone = 'navy' }: { name: strin
     .slice(0, 2)
     .map((p) => p[0])
     .join('');
+  // the letters are drawn by CSS (::before), so a button around the avatar is named by its label alone
   return (
-    <span className={`ip-initials ip-initials--${tone}`} style={{ width: size, height: size, fontSize: size * 0.38 }} aria-label={name} role="img">
-      {initials}
-    </span>
+    <span className={`ip-initials ip-initials--${tone}`} style={{ width: size, height: size, fontSize: size * 0.38 }} aria-label={name} role="img" data-t={initials} />
   );
 }

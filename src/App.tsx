@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { SkipLink } from './components/SkipLink';
 import { AppHeader, BottomNav, ChildSwitcherSheet, type TabId } from './components/shell';
 import { NotificationsSheet, useUnread } from './components/NotificationsSheet';
 import { children, parent } from './data/demo';
@@ -449,6 +450,7 @@ function MainApp({ joinError }: { joinError: string | null }) {
   const proSkin = STUDIO_OPEN;
   return (
     <div className={proSkin ? 'ip-app st-skin' : 'ip-app'}>
+      <SkipLink />
       <AppHeader
         parentName={parentName}
         unread={demoMode ? parent.unread : unread}
@@ -458,7 +460,7 @@ function MainApp({ joinError }: { joinError: string | null }) {
         onOpenBell={() => setBellOpen(true)}
         onOpenMenu={() => setMenuOpen(true)}
       />
-      <main className="ip-main">
+      <main className="ip-main" id="main-content">
         <AdminPendingBanner />
         {joinError && (
           <p className="ip-error" role="alert">
