@@ -57,7 +57,7 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
 
   await step('login + sign-up screens show "Continue with Google" above the email form, keyboard reachable', async () => {
     const { p } = await visitor(b, () => ({ user: user(GNEW, 'x', {}, ['google']) }));
-    await go(p, '');
+    await go(p, 'login');
     expect(await googleBtn(p).count() === 1, 'no Google button on login');
     const t = await p.locator('.ip-auth-card').innerText();
     expect(t.indexOf('Google') < t.indexOf('כתובת מייל'), 'Google button should come before the email field');
@@ -74,7 +74,7 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
   await step('button goes to Supabase /authorize with provider=google, redirect back to the site, account picker', async () => {
     const st = { user: user(OLD, 'coach@qa.invalid', { has_password: true }, ['email', 'google']) };
     const { p, calls } = await visitor(b, () => st);
-    await go(p, '');
+    await go(p, 'login');
     await googleBtn(p).click(); await p.waitForTimeout(2500);
     const a = calls.find((c) => c.path === 'authorize');
     expect(a, 'no authorize call');
@@ -88,7 +88,7 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
   await step('existing account (same email): linked, same user id, roles untouched, no sign-up step, token gone from the address', async () => {
     const st = { user: user(OLD, 'coach@qa.invalid', { has_password: true }, ['email', 'google']) };
     const { p, calls } = await visitor(b, () => st);
-    await go(p, '');
+    await go(p, 'login');
     await googleBtn(p).click(); await p.waitForTimeout(3500);
     expect(!p.url().includes('access_token'), 'token left in the address: ' + p.url());
     expect(await p.getByText('עוד רגע מסיימים').count() === 0, 'existing account was asked the sign-up questions');
@@ -106,7 +106,7 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
   await step('new Google account: sign-up questions once (name prefilled, phone, role, terms), then into the app as a family', async () => {
     const st = { user: user(GNEW, 'kid.parent@gmail.invalid', { full_name: 'אורית גוגל', name: 'אורית גוגל', email: 'kid.parent@gmail.invalid' }, ['google']) };
     const { p, calls } = await visitor(b, () => st);
-    await go(p, '');
+    await go(p, 'login');
     await googleBtn(p).click(); await p.waitForTimeout(3500);
     expect(await p.getByText('עוד רגע מסיימים').count() === 1, 'no finish step');
     expect(await p.getByLabel('שם מלא').inputValue() === 'אורית גוגל', 'name not prefilled');
@@ -153,7 +153,7 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
 
   await step('cancelled at Google: back on the login screen with a Hebrew message, error gone from the address', async () => {
     const { p } = await visitor(b, () => ({ cancel: true, user: user(GNEW, 'x', {}, ['google']) }));
-    await go(p, '');
+    await go(p, 'login');
     await googleBtn(p).click(); await p.waitForTimeout(3000);
     expect(!p.url().includes('error'), 'error left in address: ' + p.url());
     const alert = await p.getByRole('alert').first().innerText();
@@ -166,7 +166,7 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
     const st = { user: user(OLD, 'coach@qa.invalid', { has_password: true }, ['email']) };
     const { p, calls } = await visitor(b, () => st);
     await p.evaluate((s) => localStorage.setItem('sb-stg-auth-token', JSON.stringify(s)), { access_token: jwt(OLD), refresh_token: 'x', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: st.user }).catch(() => undefined);
-    await go(p, '');
+    await go(p, 'login');
     await p.evaluate((s) => localStorage.setItem('sb-stg-auth-token', JSON.stringify(s)), { access_token: jwt(OLD), refresh_token: 'x', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: st.user });
     await go(p, 'studio/me'); await p.waitForTimeout(800);
     let body = await p.evaluate(() => document.body.innerText);
@@ -184,7 +184,7 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
   if (process.env.QA_NOFLAG) {
     await step('without VITE_GOOGLE_LOGIN=1: no Google button anywhere, login unchanged', async () => {
       const { p } = await visitor(b, () => ({ user: user(GNEW, 'x', {}, ['google']) }));
-      await go(p, '');
+      await go(p, 'login');
       expect(await googleBtn(p).count() === 0, 'Google button shown with the flag off');
       expect(await p.getByLabel('כתובת מייל').count() === 1, 'email field missing');
       await p.context().close();
