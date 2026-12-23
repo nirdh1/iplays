@@ -46,7 +46,7 @@ export const LANGUAGES: Language[] = [
 ];
 
 /** Languages offered in the picker. Grows as translations are finished. */
-export const READY: LangCode[] = ['he', 'en', 'ar', 'es', 'fr', 'de', 'pt', 'ru'];
+export const READY: LangCode[] = ['he', 'en', 'ar', 'es', 'fr', 'de', 'pt', 'ru', 'nl'];
 
 export const DEFAULT_LANG: LangCode = 'he';
 
