@@ -60,6 +60,9 @@ findings are never listed in this repository (see `SECURITY.md`).
   Supabase Auth accepts.
 
 ### Fixed
+- Signing in on a new device or browser (for example with Google) no longer asks an existing account
+  "coach or parent" again: the choice is kept on the account, the role picked at sign-up counts, and an
+  account that is both a coach and a parent opens the side it last used (the coach side if none). No SQL.
 - The "save to home screen" popup no longer covers the sign-in screen: the screen makes room for it.
 
 ## History before versioning

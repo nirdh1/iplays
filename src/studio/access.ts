@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { studioDemo, supabase } from '../lib/supabase';
 
 export type StudioAccess = 'yes' | 'no' | 'checking';
@@ -71,6 +72,23 @@ export function rememberWorkspace(w: Workspace) {
   } catch {
     /* storage unavailable */
   }
+}
+
+/**
+ * The workspace the account already chose, for a device that has no choice of its own yet
+ * (a new phone or browser, a Google sign-in): the choice kept on the account, else the role
+ * picked at sign-up. null: nothing known. (account_types is no help here: every account has
+ * 'parent' by default, coaches included.)
+ */
+export function declaredWorkspace(session: Session | null | undefined): 'coach' | 'family' | null {
+  const meta = session?.user.user_metadata ?? {};
+  for (const v of [meta.studio_workspace, meta.signup_role]) if (v === 'coach' || v === 'family') return v;
+  return null;
+}
+/** Keep the chosen workspace on the account too, so other devices open it without asking again. */
+export function keepWorkspaceOnAccount(session: Session | null | undefined, w: 'coach' | 'family') {
+  if (studioDemo || !supabase || !session || session.user.user_metadata?.studio_workspace === w) return;
+  void supabase.auth.updateUser({ data: { studio_workspace: w } }).catch(() => undefined);
 }
 
 export const isStudioHash = (h: string) => /^#studio(\/|$)/.test(h);
