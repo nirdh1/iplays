@@ -10,7 +10,7 @@
  * for 3 days; installing hides it for good.
  */
 import { focusMain } from '../lib/a11y';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { isNativeApp } from '../lib/native';
 import { tx } from '../i18n';
@@ -87,6 +87,22 @@ function ShareGlyph() {
 export function InstallHint() {
   const [, force] = useState(0);
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  // Publish the popup's height so the sign-in screen can make room for it instead of being
+  // covered (theme: body:has(.ip-a2hs) .ip-auth gets this much extra padding).
+  useLayoutEffect(() => {
+    const el = root.current;
+    const doc = document.documentElement;
+    if (!el) return;
+    const set = () => doc.style.setProperty('--ip-a2hs-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      doc.style.removeProperty('--ip-a2hs-h');
+    };
+  });
   useEffect(() => {
     // not inside the iPlays 2.0 Club OS preview (#os/...)
     if (isStandalone() || isSnoozed() || window.location.hash.startsWith('#os') || window.location.hash.startsWith('#studio') || /^#(terms|privacy|delete-account)$/.test(window.location.hash)) return;
@@ -124,7 +140,7 @@ export function InstallHint() {
   }
 
   return (
-    <div className={`ip-a2hs ip-a2hs--${where}`} role="dialog" aria-modal="false" aria-labelledby="ip-a2hs-title">
+    <div ref={root} className={`ip-a2hs ip-a2hs--${where}`} role="dialog" aria-modal="false" aria-labelledby="ip-a2hs-title">
       {where !== 'none' && (
         <div className="ip-a2hs-arrow" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="40" height="40">

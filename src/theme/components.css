@@ -2358,6 +2358,14 @@ select.ip-input {
 .ip-a2hs--top {
   top: calc(env(safe-area-inset-top, 0px) + 6px);
 }
+/* On the sign-in screens the popup makes room instead of covering the title, the Google
+   button or the sign-in button: the screen gets extra padding on the popup's side. */
+body:has(.ip-a2hs--top) .ip-auth {
+  padding-top: calc(var(--ip-a2hs-h, 0px) + 12px);
+}
+body:has(.ip-a2hs--bottom, .ip-a2hs--none) .ip-auth {
+  padding-bottom: calc(var(--ip-a2hs-h, 0px) + 16px);
+}
 .ip-a2hs-card {
   position: relative;
   width: 100%;
