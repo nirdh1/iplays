@@ -11,6 +11,7 @@
  * football association; football and basketball get the full features, other sports the shared
  * core. All visible text is in COPY, so it can be translated in one place.
  */
+import { reducedMotion } from '../lib/a11y';
 import { useEffect } from 'react';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
@@ -119,7 +120,7 @@ export function LandingPage() {
             <h1 id="lp-title">{COPY.hero.title}</h1>
             <p className="lp-lead">{COPY.hero.lead}</p>
             <div className="lp-cta">
-              <a className="lp-btn primary" href="#lp-demos" onClick={(e) => { e.preventDefault(); const el = document.getElementById('lp-demos'); el?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el?.focus({ preventScroll: true }); }}>
+              <a className="lp-btn primary" href="#lp-demos" onClick={(e) => { e.preventDefault(); const el = document.getElementById('lp-demos'); el?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); el?.focus({ preventScroll: true }); }}>
                 {COPY.hero.tryDemo}
               </a>
               <button type="button" className="lp-btn outline" onClick={() => goAuth('signup')}>{COPY.hero.signup}</button>

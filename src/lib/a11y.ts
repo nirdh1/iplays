@@ -55,8 +55,51 @@ let started = false;
 export function startA11y() {
   if (started || typeof document === 'undefined') return;
   started = true;
+  applyPrefs(readPrefs(), false);
   document.addEventListener('keydown', onTabKeys);
   window.addEventListener('hashchange', syncTitle);
   new MutationObserver(syncTitle).observe(document.body, { childList: true, subtree: true, characterData: true });
   syncTitle();
+}
+
+/* ---------- Display settings from the accessibility menu (src/components/A11yMenu.tsx) ---------- */
+export type A11yPrefs = { size: number; contrast: boolean; still: boolean; links: boolean };
+export const A11Y_SIZES = [100, 115, 130, 150] as const;
+const PREFS_KEY = 'iplays.a11y';
+export const DEFAULT_PREFS: A11yPrefs = { size: 100, contrast: false, still: false, links: false };
+
+export function readPrefs(): A11yPrefs {
+  try {
+    const v = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null') as Partial<A11yPrefs> | null;
+    if (!v) return { ...DEFAULT_PREFS };
+    return {
+      size: (A11Y_SIZES as readonly number[]).includes(Number(v.size)) ? Number(v.size) : 100,
+      contrast: !!v.contrast, still: !!v.still, links: !!v.links,
+    };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+/** Applies the settings to the page (classes on <html>, zoom on the app) and saves them on this device. */
+export function applyPrefs(p: A11yPrefs, save = true) {
+  const html = document.documentElement;
+  html.classList.toggle('a11y-contrast', p.contrast);
+  html.classList.toggle('a11y-still', p.still);
+  html.classList.toggle('a11y-links', p.links);
+  // the app sets most text in px, so the whole app is zoomed (like the browser's zoom), not the root font size
+  html.style.setProperty('--a11y-zoom', String(p.size / 100));
+  html.classList.toggle('a11y-zoom', p.size !== 100);
+  if (!save) return;
+  try {
+    const isDefault = p.size === 100 && !p.contrast && !p.still && !p.links;
+    if (isDefault) localStorage.removeItem(PREFS_KEY);
+    else localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+  } catch { /* private mode: the settings last until the page closes */ }
+}
+
+/** True when animations should not play: the device asks for less motion, or the user stopped motion in the menu. */
+export function reducedMotion() {
+  if (typeof window === 'undefined') return false;
+  return document.documentElement.classList.contains('a11y-still') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }

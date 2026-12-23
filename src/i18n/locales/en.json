@@ -7227,5 +7227,19 @@
   "inboxToast": {
     "more": "and {{count}} more in the bell",
     "close": "Close notification"
+  },
+  "a11yMenu": {
+    "open": "Accessibility menu",
+    "title": "Accessibility",
+    "close": "Close the accessibility menu",
+    "size": "Text size",
+    "contrast": "High contrast",
+    "still": "Stop motion",
+    "links": "Underline links",
+    "on": "On",
+    "off": "Off",
+    "reset": "Reset settings",
+    "saved": "Settings are saved on this device.",
+    "statement": "Accessibility statement"
   }
 }

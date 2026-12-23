@@ -12,6 +12,8 @@ findings are never listed in this repository (see `SECURITY.md`).
 ## [Unreleased]
 
 ### Added
+- Accessibility button on every screen: text size up to 150%, high contrast, stop motion,
+  underlined links and reset, saved on the device (own code, no plugin).
 - Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
   when a new user signs up or a new coach opens a business; a banner lists everything waiting
   (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the

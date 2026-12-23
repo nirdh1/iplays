@@ -47,7 +47,7 @@ async function axe(p) {
   for (const width of WIDTHS) for (const [who, list] of Object.entries(routes)) {
     const demo = who.startsWith('demo-') ? who.slice(5) : null;
     const p = await page(b, demo || who === 'visitor' ? null : who, width);
-    if (demo) await p.context().addInitScript((m) => sessionStorage.setItem('iplays.studioDemo', m), demo);
+    if (demo) await p.context().addInitScript((m) => { try { sessionStorage.setItem('iplays.studioDemo', m); } catch { /* about:blank */ } }, demo);
     for (const r of list) {
       const name = `${width}-${who}-${r.replace(/[/]/g, '_').replace(/[0-9a-f-]{36}/, 'id').slice(0, 50) || 'root'}`;
       if (ONLY && !name.includes(ONLY)) continue;
