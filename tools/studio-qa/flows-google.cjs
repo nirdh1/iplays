@@ -93,7 +93,8 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
     expect(!p.url().includes('access_token'), 'token left in the address: ' + p.url());
     expect(await p.getByText('עוד רגע מסיימים').count() === 0, 'existing account was asked the sign-up questions');
     expect(await p.locator('.ip-auth-card').getByLabel('כתובת מייל').count() === 0, 'still on the login screen');
-    expect(!calls.some((c) => c.path === 'user' && c.method === 'PUT'), 'existing account metadata was changed');
+    // the only change allowed on an existing account: which side of the app it last opened
+    expect(!calls.some((c) => c.path === 'user' && c.method === 'PUT' && Object.keys(c.body?.data || {}).some((k) => k !== 'studio_workspace')), 'existing account metadata was changed');
     const after = await q(`select account_types from profiles where id = $1`, [OLD]);
     expect(JSON.stringify(after) === JSON.stringify(before), 'account types changed');
     const stored = await p.evaluate(() => JSON.parse(localStorage.getItem('sb-stg-auth-token') || 'null')?.user?.id);
@@ -137,6 +138,34 @@ const googleBtn = (p) => p.getByRole('button', { name: /(המשך|הרשמה) ע
     await p.waitForTimeout(3500);
     expect(await p.getByText('הגדירו סיסמה לחשבון').count() === 0, 'password nudge shown to a Google account');
     await p.context().close();
+  });
+
+  await step('existing coach + parent on a new device: no role question after Google sign-in; the choice follows the account', async () => {
+    const st = { user: user(OLD, 'coach@qa.invalid', { has_password: true }, ['email', 'google']) };
+    // the coach is also a parent: their own child (sample data) in the family side
+    await q(`insert into player_guardians (player_id, user_id, relation) select player_id, $1, 'parent' from player_guardians where user_id = $2 limit 1 on conflict do nothing`, [OLD, USERS.parent1]);
+    const welcome = (p) => p.getByRole('button', { name: 'אני מאמן, בוא נתחיל' }).count();
+    // device 1: nothing remembered here, nothing kept on the account: the coach side, no question
+    const one = await visitor(b, () => st);
+    await go(one.p, 'login');
+    await googleBtn(one.p).click(); await one.p.waitForTimeout(2500);
+    await go(one.p, 'studio'); await one.p.waitForTimeout(1500);
+    expect(await welcome(one.p) === 0, 'asked "coach or parent" again');
+    expect(one.p.url().endsWith('#studio/coach'), 'did not open the coach side: ' + one.p.url());
+    // switch to the family side: kept on the account
+    await go(one.p, 'studio/family'); await one.p.waitForTimeout(1500);
+    expect(st.user.user_metadata.studio_workspace === 'family', 'choice not kept on the account: ' + JSON.stringify(st.user.user_metadata));
+    await one.p.context().close();
+    // device 2 (fresh browser): opens the family side straight away
+    const two = await visitor(b, () => st);
+    await go(two.p, 'login');
+    await googleBtn(two.p).click(); await two.p.waitForTimeout(2500);
+    await go(two.p, 'studio'); await two.p.waitForTimeout(1500);
+    expect(await welcome(two.p) === 0, 'asked again on the second device');
+    expect(two.p.url().endsWith('#studio/family'), 'second device did not open the chosen side: ' + two.p.url());
+    await shot(two.p, 'google-second-device-family-390');
+    await two.p.context().close();
+    await q(`delete from player_guardians where user_id = $1`, [OLD]);
   });
 
   await step('join code opened before Google sign-in is used right after the round trip', async () => {
