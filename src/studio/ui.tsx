@@ -14,6 +14,7 @@ function goBack(home: string) {
 import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
 import { AdminPendingBanner } from '../components/AdminPendingBanner';
+import { InboxToast } from '../components/InboxToast';
 import { tx } from '../i18n';
 import { textDir } from '../i18n/format';
 
@@ -69,6 +70,7 @@ export function Shell({
         </header>
         <main className="st-main">
           <AdminPendingBanner dark />
+          <InboxToast />
           {children}
         </main>
       </div>

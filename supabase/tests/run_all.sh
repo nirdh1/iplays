@@ -256,4 +256,9 @@ psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_join_ap
 run supabase/rollback/20261223120000_join_approval_by_team.down.sql
 run supabase/migrations/20261223120000_join_approval_by_team.sql
 psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_join_approval_by_team.sql
+# admin alerts: new users / coaching businesses, admin_attention()
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_attention_alerts.sql
+run supabase/rollback/20261223130000_admin_attention_alerts.down.sql
+run supabase/migrations/20261223130000_admin_attention_alerts.sql
+psql -q -X -v ON_ERROR_STOP=1 -o /dev/null -d $DB -f supabase/tests/test_admin_attention_alerts.sql
 echo "ALL MIGRATIONS AND COACHING TESTS PASSED"

@@ -51,6 +51,7 @@ import { PrivateCoachJoin } from './screens/PrivateCoachJoin';
 import { PrivateCoachParent } from './screens/PrivateCoachParent';
 import { isStudioHash, STUDIO_OPEN, useStudioAccess } from './studio/access';
 import { AdminPendingBanner } from './components/AdminPendingBanner';
+import { InboxToast } from './components/InboxToast';
 import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
 import { FEDERATION } from './lib/features';
 import { tx } from './i18n';
@@ -460,6 +461,7 @@ function MainApp({ joinError }: { joinError: string | null }) {
       />
       <main className="ip-main">
         <AdminPendingBanner />
+        {!demoMode && <InboxToast />}
         {joinError && (
           <p className="ip-error" role="alert">
             {joinError}

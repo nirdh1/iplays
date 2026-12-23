@@ -18,6 +18,7 @@ function iconOf(kind: string): IconName {
   if (kind === 'coaching_reminder') return 'clock';
   if (kind === 'coaching_message' || kind === 'announcement') return 'chat';
   if (kind === 'payment' || kind === 'payment_reminder') return 'wallet';
+  if (kind === 'admin_alert' || kind === 'team_claim') return 'user';
   return 'calendar';
 }
 
@@ -36,9 +37,12 @@ export function Bell() {
     const t = window.setInterval(() => document.visibilityState === 'visible' && refresh(), POLL_MS);
     const onVisible = () => document.visibilityState === 'visible' && refresh();
     document.addEventListener('visibilitychange', onVisible);
+    // a new notification popped up (InboxToast): refresh the badge now
+    window.addEventListener('iplays:inbox', refresh);
     return () => {
       window.clearInterval(t);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('iplays:inbox', refresh);
     };
   }, [refresh]);
 

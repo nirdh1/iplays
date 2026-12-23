@@ -12,6 +12,10 @@ findings are never listed in this repository (see `SECURITY.md`).
 ## [Unreleased]
 
 ### Added
+- Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
+  when a new user signs up or a new coach opens a business; a banner lists everything waiting
+  (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
+  app for every new notification, for all users. SQL: `iplays-admin-attention-alerts.sql`.
 - English: the whole app is translated and offered in the language picker; screens switch to
   left-to-right. Player positions stay stored in Hebrew and are shown translated.
 - Procedure files: `CLAUDE.md` (working rules), `RELEASE_CHECKLIST.md`, `SECURITY.md` and this

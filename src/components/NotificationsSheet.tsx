@@ -27,9 +27,12 @@ export function useUnread(enabled: boolean) {
     const t = window.setInterval(() => document.visibilityState === 'visible' && refresh(), POLL_MS);
     const onVisible = () => document.visibilityState === 'visible' && refresh();
     document.addEventListener('visibilitychange', onVisible);
+    // a new notification popped up (InboxToast): refresh the badge now
+    window.addEventListener('iplays:inbox', refresh);
     return () => {
       window.clearInterval(t);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('iplays:inbox', refresh);
     };
   }, [enabled, refresh]);
   return { unread, setUnread, refresh };
