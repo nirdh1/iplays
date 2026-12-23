@@ -111,6 +111,9 @@ body:has(.st-demobar) .st .ip-skip {
 .a11y-fab.on { background: #5b2ef0; }
 .a11y-fab:focus-visible { outline: 3px solid #ffc53d; outline-offset: 3px; }
 @media (min-width: 1024px) { .a11y-fab { inset-block-end: 20px; } }
+/* the coach assistant's button sits in the same corner: stack ours above it */
+body:has(.st-assist-fab) .a11y-fab { inset-block-end: calc(env(safe-area-inset-bottom, 0px) + 132px * var(--a11y-zoom, 1) + 12px); }
+@media (min-width: 1024px) { body:has(.st-assist-fab) .a11y-fab { inset-block-end: calc(72px * var(--a11y-zoom, 1) + 12px); } }
 @media print { .a11y-fab { display: none; } }
 .a11y-menu-back {
   position: fixed;
