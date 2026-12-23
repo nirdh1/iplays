@@ -12,6 +12,7 @@ import {
 } from '../data';
 import { intlLocale } from '../../i18n/format';
 import { tx } from '../../i18n';
+import { textDir } from '../../i18n/format';
 
 const minutes = [30, 45, 60, 75, 90, 120];
 
@@ -225,7 +226,7 @@ function PlanPrice({ plan, title }: { plan: MyPlan; title: string }) {
 export function CoachLocked({ business, plan, onPlan, onMenu }: { business: Business; plan: MyPlan; onPlan: (p: MyPlan) => void; onMenu: () => void }) {
   const ended = plan.status === 'expired';
   return (
-    <div className="st" dir="rtl" role="main">
+    <div className="st" dir={textDir()} role="main">
       <div className="st-flow" style={{ gap: 14, paddingTop: 'calc(env(safe-area-inset-top, 0px) + 24px)' }}>
         <h1 style={{ margin: 0 }}>{ended ? tx('studio.coach.Settings.61') : tx('studio.coach.Settings.62')}</h1>
         <p className="st-mut" style={{ margin: 0 }}>{ended

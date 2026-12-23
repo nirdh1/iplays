@@ -539,7 +539,7 @@ function CoachCalendar({ business, openNew, initial }: { business: Business; ope
               const n = booked(s.id);
               return (
                 <div key={s.id}>
-                  <button type="button" className="st-row" style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'right' }}
+                  <button type="button" className="st-row" style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'start' }}
                     onClick={() => setOpen(open === s.id ? null : s.id)} aria-expanded={open === s.id}>
                     <b className="st-num" style={{ fontSize: 20 }}>{fmtTime(s.starts_at)}</b>
                     <span className="grow" style={{ display: 'grid' }}>

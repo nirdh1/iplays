@@ -15,6 +15,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
 import { AdminPendingBanner } from '../components/AdminPendingBanner';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 import { SkipLink } from '../components/SkipLink';
 
 export type NavItem = { id: string; label: string; icon: IconName; /** shorter label for the phone's bottom bar */ short?: string };
@@ -29,7 +30,7 @@ export function Shell({
   children: ReactNode;
 }) {
   return (
-    <div className={dark ? 'st dark' : 'st'} dir="rtl">
+    <div className={dark ? 'st dark' : 'st'} dir={textDir()}>
       <SkipLink />
       <nav className="st-nav" aria-label={tx('studio.ui.0')}>
         <a className="brand" href={`#${base}`} aria-label={tx('studio.ui.1')}><Logo height={34} tone="white" /></a>
@@ -81,7 +82,7 @@ export function Shell({
 export function Flow({ back, label, right, dark, wide, heading, children }: { back?: string; label?: string; right?: ReactNode; dark?: boolean; wide?: boolean;
   /** the screen's name for screen readers, when the screen shows no heading of its own */ heading?: string; children: ReactNode }) {
   return (
-    <div className={dark ? 'st dark st-live' : 'st'} dir="rtl">
+    <div className={dark ? 'st dark st-live' : 'st'} dir={textDir()}>
       <div className={wide ? 'st-flow wide' : 'st-flow'} role="main" id="main-content">
         <div className="bar">
           {back ? (

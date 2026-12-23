@@ -14,6 +14,7 @@ import {
 import { providerLabel } from '../../lib/galleryApi';
 import { venueText } from '../venue';
 import { tx } from '../../i18n';
+import { positionLabel } from '../../i18n/positions';
 
 /** The player's profile: strong foot, position, number, team, rides with teammates, training photos. */
 export function PlayerProfile({ child, onChanged }: { child: Child; onChanged: () => void }) {
@@ -130,7 +131,7 @@ function ProfileForm({ child, foot, sport, onSaved }: { child: Child; foot: Foot
         <span className="st-num" style={{ fontSize: 44, lineHeight: 1, color: 'var(--st-vio)', minWidth: 52, textAlign: 'center' }}>{num || '·'}</span>
         <span style={{ display: 'grid' }}>
           <b style={{ fontSize: 18 }}>{child.is_self ? tx('studio.family.Profile.20') : `${child.first_name} ${child.last_name}`}</b>
-          <span className="st-mut">{[pos, f && showFoot ? tx('studio.family.Profile.21', { v0: footLabel[f] }) : '', child.team_names[0]].filter(Boolean).join(' · ') || tx('studio.family.Profile.22')}</span>
+          <span className="st-mut">{[positionLabel(pos), f && showFoot ? tx('studio.family.Profile.21', { v0: footLabel[f] }) : '', child.team_names[0]].filter(Boolean).join(' · ') || tx('studio.family.Profile.22')}</span>
         </span>
       </div>
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 6 }}>
@@ -138,7 +139,7 @@ function ProfileForm({ child, foot, sport, onSaved }: { child: Child; foot: Foot
         {list.length ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {list.map((x) => (
-              <button key={x} type="button" className={pos === x ? 'st-toggle on' : 'st-toggle'} aria-pressed={pos === x} onClick={() => setPos(pos === x ? '' : x)}>{x}</button>
+              <button key={x} type="button" className={pos === x ? 'st-toggle on' : 'st-toggle'} aria-pressed={pos === x} onClick={() => setPos(pos === x ? '' : x)}>{positionLabel(x)}</button>
             ))}
           </div>
         ) : <input aria-label={tx('studio.family.Profile.24')} maxLength={30} value={pos} onChange={(e) => setPos(e.target.value)} />}

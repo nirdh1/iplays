@@ -12,6 +12,7 @@ import { teams, type Fixture, type TrainingEvent } from '../data/team';
 import type { Child } from '../data/demo';
 import { intlLocale } from '../i18n/format';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 type Section = 'overview' | 'matches' | 'training' | 'fund' | 'roster';
 const sections: { id: Section; label: string }[] = [
@@ -436,7 +437,7 @@ function Roster({ child }: { child: Child }) {
                   )}
                   <span className="ip-list-row-text">
                     <span className="ip-list-row-title">{p.name}</span>
-                    <span className="ip-list-row-sub">{p.position}</span>
+                    <span className="ip-list-row-sub">{positionLabel(p.position)}</span>
                   </span>
                   {mine && <Tag tone="lime">{child.gender === 'f' ? tx('screens.TeamScreen.66') : tx('screens.TeamScreen.67')}</Tag>}
                 </li>

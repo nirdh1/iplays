@@ -12,6 +12,8 @@ findings are never listed in this repository (see `SECURITY.md`).
 ## [Unreleased]
 
 ### Added
+- English: the whole app is translated and offered in the language picker; screens switch to
+  left-to-right. Player positions stay stored in Hebrew and are shown translated.
 - Procedure files: `CLAUDE.md` (working rules), `RELEASE_CHECKLIST.md`, `SECURITY.md` and this
   change log.
 - Sign in with Google next to email + password (hidden until `VITE_GOOGLE_LOGIN=1`; setup in
@@ -23,6 +25,10 @@ findings are never listed in this repository (see `SECURITY.md`).
   Only Hebrew is offered until a translation is complete; nothing changes for Hebrew users.
 
 ### Changed
+- Joining a team: a coach approves new parents; on a team with no coach, a parent already in the
+  team approves. Only the first parent of a team with no coach joins right away.
+- Security hardening: security headers on the website (content security policy, no framing,
+  no type sniffing), build-tool dependency updates, and tighter database access checks.
 - Passwords need at least 6 characters (was 8), still with a letter and a digit. 6 is the lowest
   Supabase Auth accepts.
 

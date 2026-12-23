@@ -19,6 +19,7 @@ import { DashboardScreen } from './DashboardScreen';
 import { InterventionsScreen } from './InterventionsScreen';
 import './obsidian.css';
 import { tx } from '../i18n';
+import { textDir } from '../i18n/format';
 
 function readOsHash() {
   const [, section, param, sub] = window.location.hash.replace('#', '').split('/');
@@ -130,7 +131,7 @@ export function OsApp() {
   };
 
   return (
-    <div className="os" dir="rtl" data-theme={theme}>
+    <div className="os" dir={textDir()} data-theme={theme}>
       {envLabel && (
         <div className="os-envbar" role="note">
           {tx('os.OsApp.0')}{' '}{envLabel}{' '}{tx('os.OsApp.1')}

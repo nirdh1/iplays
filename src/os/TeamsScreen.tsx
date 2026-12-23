@@ -3,6 +3,7 @@ import { friendlyError, getRoster, type MyTeam, type Player } from '../lib/api';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
 import { envLabel } from './env';
 import { tx } from '../i18n';
+import { positionLabel } from '../i18n/positions';
 
 /** Day 1: the team and its active roster, straight from player_assignments. */
 export function TeamsScreen({ team }: { team: MyTeam; playerId?: string }) {
@@ -70,7 +71,7 @@ export function TeamsScreen({ team }: { team: MyTeam; playerId?: string }) {
                 <span className="os-roster__name">
                   {p.first_name} {p.last_name}
                 </span>
-                <span className="os-muted">{p.position || tx('os.TeamsScreen.6')}</span>
+                <span className="os-muted">{positionLabel(p.position) || tx('os.TeamsScreen.6')}</span>
                 <span className="os-muted">{p.birth_year ?? ''}</span>
                 </a>
               </li>

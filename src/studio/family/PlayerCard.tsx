@@ -10,6 +10,8 @@ import { FamilyTask, answered } from '../coach/Homework';
 import { BodyCard } from './Body';
 import { intlLocale } from '../../i18n/format';
 import { tx } from '../../i18n';
+import { positionLabel } from '../../i18n/positions';
+import { textDir } from '../../i18n/format';
 
 const bandText: Record<Band['band'], string> = { top10: tx('studio.family.PlayerCard.0'), top25: tx('studio.family.PlayerCard.1'), top50: tx('studio.family.PlayerCard.2'), progress: '' };
 const bandCells: Record<Band['band'], number> = { top10: 3, top25: 3, top50: 2, progress: -1 };
@@ -44,7 +46,7 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
   const open = (tasks ?? []).filter((t) => !t.done).slice(0, 3);
   const pct = sum && sum.past_sessions ? Math.round((sum.attended / sum.past_sessions) * 100) : null;
   const headline = series[0];
-  const meta = [child.position, child.birth_year ? tx('studio.family.PlayerCard.3', { v0: child.birth_year }) : '', child.team_names[0]].filter(Boolean).join(' · ');
+  const meta = [positionLabel(child.position), child.birth_year ? tx('studio.family.PlayerCard.3', { v0: child.birth_year }) : '', child.team_names[0]].filter(Boolean).join(' · ');
 
   return (
     <div className="st-cols">
@@ -60,7 +62,7 @@ export function PlayerCard({ child, onChanged }: { child: Child; onChanged: () =
               {sum && sum.streak > 1 && <span className="st-tag" style={{ background: 'rgba(11,20,48,.4)', color: '#fff' }}>{tx('studio.family.PlayerCard.8')}{' '}{sum.streak}</span>}
             </div>
           </div>
-          <button type="button" onClick={() => setEdit((e) => !e)} aria-label={tx('studio.family.PlayerCard.9')} style={{ position: 'absolute', top: 12, left: 12, width: 40, height: 40, borderRadius: 12, border: 0, background: 'rgba(11,20,48,.3)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
+          <button type="button" onClick={() => setEdit((e) => !e)} aria-label={tx('studio.family.PlayerCard.9')} style={{ position: 'absolute', top: 12, insetInlineEnd: 12, width: 40, height: 40, borderRadius: 12, border: 0, background: 'rgba(11,20,48,.3)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
             <Icon name="edit" size={18} />
           </button>
         </section>
@@ -147,9 +149,9 @@ function SeriesCard({ s }: { s: ReturnType<typeof measurementSeries>[number] }) 
         {vals.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={v === s.best ? 6 : 4} fill={v === s.best ? '#ffc53d' : '#a98bff'} />)}
       </svg>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, direction: 'ltr' }} className="st-mut">
-        <span dir="rtl">{date(first.recorded_at)}: {s.first}</span>
-        <span dir="rtl">{tx('studio.family.PlayerCard.29')}{' '}{s.best} {s.unit}</span>
-        <span dir="rtl" style={{ color: 'var(--st-gold)', fontWeight: 700 }}>{date(last.recorded_at)}: {s.last}</span>
+        <span dir={textDir()}>{date(first.recorded_at)}: {s.first}</span>
+        <span dir={textDir()}>{tx('studio.family.PlayerCard.29')}{' '}{s.best} {s.unit}</span>
+        <span dir={textDir()} style={{ color: 'var(--st-gold)', fontWeight: 700 }}>{date(last.recorded_at)}: {s.last}</span>
       </div>
     </section>
   );
