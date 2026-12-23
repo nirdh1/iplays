@@ -135,6 +135,29 @@ body:has(.st), body:has(.st-skin), body:has(.ip-auth), body:has(.ip-splash) { ba
   border-radius: 14px; background: #f5b83d; color: #1a1300; text-decoration: none; font-size: 15px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
 .ip-admin-alert span { font-weight: 700; white-space: nowrap; }
 .ip-admin-alert--dark { margin: 0 0 12px; }
+.ip-admin-alert--many { flex-direction: column; align-items: stretch; gap: 6px; }
+.ip-admin-alert--many ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ip-admin-alert--many a { display: inline-block; padding: 6px 10px; border-radius: 999px; background: rgba(26, 19, 0, .12);
+  color: #1a1300; font-weight: 700; text-decoration: none; }
+.ip-admin-alert a:focus-visible, a.ip-admin-alert:focus-visible { outline: 3px solid #1a1300; outline-offset: 2px; }
+
+/* New-notification pop-up (InboxToast), same look on light and dark screens */
+.ip-toast { position: fixed; z-index: 1000; inset-inline: 12px; inset-block-start: calc(12px + env(safe-area-inset-top, 0px));
+  max-inline-size: 440px; margin-inline: auto; display: flex; align-items: flex-start; gap: 4px; padding: 6px;
+  border-radius: 16px; background: #10162e; color: #fff; border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35); animation: ip-toast-in .2s ease-out; }
+.ip-toast button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 12px; }
+.ip-toast button:focus-visible { outline: 3px solid #f5b83d; outline-offset: 1px; }
+.ip-toast-main { flex: 1; display: flex; gap: 10px; align-items: flex-start; padding: 8px; text-align: start; }
+.ip-toast-ic { flex: none; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%;
+  background: #f5b83d; color: #1a1300; }
+.ip-toast-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.ip-toast-text b { font-size: 15px; color: #fff; }
+.ip-toast-text span { font-size: 14px; color: #d4d9f0; overflow-wrap: anywhere; }
+.ip-toast-text small { font-size: 13px; color: #b9c0e0; }
+.ip-toast-x { flex: none; padding: 8px; color: #d4d9f0; }
+@keyframes ip-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ip-toast { animation: none; } }
 
 /* Team-app header and bottom nav inside the skin (club and Super Admin screens, 2026-12-09) */
 .st-skin .ip-header { background: rgba(7, 11, 24, .9); border-bottom: 1px solid rgba(255, 255, 255, .07); }

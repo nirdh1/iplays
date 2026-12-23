@@ -61,6 +61,7 @@ export function inboxIcon(kind: string): IconName {
       return 'clock';
     case 'join_request':
     case 'join_decision':
+    case 'admin_alert':
       return 'user';
     case 'team_claim':
     case 'team_claim_decision':

@@ -49,6 +49,7 @@ select step, file, ok from (values
   (46, 'iplays-coach-new-trainee-notify.sql',      exists (select 1 from pg_trigger where tgname = 'studio_new_trainee_to_coach')),
   (47, 'iplays-security-finance-lookups.sql',      not has_function_privilege('anon', 'public.charge_row(uuid)', 'execute')),
   (48, 'iplays-security-anon-helpers.sql',         not has_function_privilege('anon', 'public.team_ifa_link(uuid)', 'execute')),
-  (49, 'iplays-security-join-approval.sql',        exists (select 1 from pg_proc where proname = 'is_team_parent_member'))
+  (49, 'iplays-security-join-approval.sql',        exists (select 1 from pg_proc where proname = 'is_team_parent_member')),
+  (50, 'iplays-admin-attention-alerts.sql',        exists (select 1 from pg_proc where proname = 'admin_attention'))
 ) t(step, file, ok)
 order by ok, step;
