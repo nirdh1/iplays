@@ -22,6 +22,7 @@ findings are never listed in this repository (see `SECURITY.md`).
 - Russian: the whole app in Russian, offered in the language picker. No SQL.
 - Dutch: the whole app in Dutch, offered in the language picker. Long tab rows in the Training center now scroll sideways instead of overlapping, and long screen titles wrap instead of running under the bell. No SQL.
 - Italian: the whole app in Italian, offered in the language picker. No SQL.
+- Chinese (Simplified): the whole app in Simplified Chinese, offered in the language picker. No SQL.
 - Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
   when a new user signs up or a new coach opens a business; a banner lists everything waiting
   (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
