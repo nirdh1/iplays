@@ -14,6 +14,9 @@ findings are never listed in this repository (see `SECURITY.md`).
 ### Added
 - Accessibility button on every screen: text size up to 150%, high contrast, stop motion,
   underlined links and reset, saved on the device (own code, no plugin).
+- Coach invite links: a signed-out parent first sees the invite (coach, sport, what the family gets) and
+  signs in only after pressing continue; after sign-in, also from the email link or Google, the app
+  returns to the invite once. The demo no longer picks up a saved invite. Needs `iplays-studio-invite-preview.sql`.
 - Arabic: the whole app in Arabic, right to left, offered in the language picker. The picker now
   lists the languages in a scrollable list ordered by number of speakers; a language appears only once
   its translation is complete. No SQL.
