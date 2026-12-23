@@ -21,6 +21,7 @@ import { readPendingInvite, readFamilyInvite, useAuth } from '../auth/AuthContex
 import { pendingCoachInvite } from '../lib/coachInvite';
 import { emailRedirectUrl, forgetEmail, isStandaloneApp, passwordError, passwordOk, passwordRules, preferPassword, rememberEmail, rememberedEmail } from '../auth/remember';
 import type { SignupMeta, SignupRole } from '../auth/signup';
+import { googleLoginAvailable, signInWithGoogle } from '../auth/google';
 import { SportCards } from '../components/SportCards';
 import type { CoachSport } from '../lib/coachSports';
 
@@ -29,7 +30,7 @@ export const EMAIL_CODE_LOGIN = true;
 
 type Mode = 'login' | 'signup' | 'verify' | 'forgot' | 'forgot-sent' | 'code' | 'code-sent';
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-const phoneOk = (v: string) => { const d = v.replace(/\D/g, '').replace(/^972/, '0'); return /^05\d{8}$/.test(d) || /^0[2-9]\d{7}$/.test(d); };
+export const phoneOk = (v: string) => { const d = v.replace(/\D/g, '').replace(/^972/, '0'); return /^05\d{8}$/.test(d) || /^0[2-9]\d{7}$/.test(d); };
 
 export function AuthScreen() {
   const { linkError } = useAuth();
@@ -119,6 +120,44 @@ function EmailField({ value, onChange, autoFocus }: { value: string; onChange: (
 const Err = ({ text }: { text: string | null }) => (text ? <p className="ip-error" role="alert">{text}</p> : null);
 const Note = ({ text }: { text: string | null }) => (text ? <p className="ip-auth-note" role="status">{text}</p> : null);
 
+
+/* ------------------------------------------------------------ Google */
+/** Google's own "G" mark, as their brand guidelines ask for on the button. */
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
+}
+
+/** "Continue with Google" plus an "or" divider. Renders nothing until Google sign-in is turned on. */
+function GoogleSignIn({ label }: { label: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!googleLoginAvailable()) return null;
+  return (
+    <>
+      <button type="button" className="ip-google-btn" disabled={busy} aria-busy={busy}
+        onClick={async () => {
+          setError(null);
+          setBusy(true);
+          const err = await signInWithGoogle();
+          // on success the page moves to Google; we only get here on an error
+          if (err) { setBusy(false); setError(err); }
+        }}>
+        <GoogleMark />
+        <span>{busy ? 'עוברים ל-Google…' : label}</span>
+      </button>
+      <Err text={error} />
+      <div className="ip-auth-or" role="separator"><span>או עם מייל</span></div>
+    </>
+  );
+}
+
 /* ------------------------------------------------------------ sign in */
 function LoginForm({ email, setEmail, error: first, info, onForgot, onSignup, onCode, onUnconfirmed }: {
   email: string; setEmail: (v: string) => void; error: string | null; info: string | null;
@@ -154,6 +193,7 @@ function LoginForm({ email, setEmail, error: first, info, onForgot, onSignup, on
     <form onSubmit={submit} className="ip-form" noValidate>
       <h1>{known ? 'ברוכים השבים' : 'כניסה ל-iPlays'}</h1>
       <p className="ip-muted">נכנסים עם המייל והסיסמה. המכשיר זוכר אתכם, ולא צריך להתחבר בכל פתיחה.</p>
+      <GoogleSignIn label="המשך עם Google" />
       <EmailField value={email} onChange={setEmail} />
       <PasswordField id="auth-password" label="סיסמה" value={password} onChange={setPassword} autoComplete="current-password" />
       <Err text={error} />
@@ -187,7 +227,7 @@ function LoginForm({ email, setEmail, error: first, info, onForgot, onSignup, on
 }
 
 /* ------------------------------------------------------------ sign up */
-const roles: { id: SignupRole; label: string; sub: string; icon: 'whistle' | 'family' | 'shield' }[] = [
+export const signupRoles: { id: SignupRole; label: string; sub: string; icon: 'whistle' | 'family' | 'shield' }[] = [
   { id: 'coach', label: 'מאמן/ת פרטי/ת', sub: 'אימונים אישיים או קבוצות, גם עסק עם כמה מאמנים', icon: 'whistle' },
   { id: 'family', label: 'הורה או שחקן/ית', sub: 'נרשמים לאימונים, רואים לוח, תשלומים והתקדמות', icon: 'family' },
   { id: 'club', label: 'מועדון או אקדמיה', sub: 'מועדון ספורט או אקדמיה פרטית (באישור iPlays)', icon: 'shield' },
@@ -239,6 +279,7 @@ function SignupForm({ email, setEmail, invited, onSent, onLogin }: {
     <form onSubmit={submit} className="ip-form" noValidate>
       <h1>הרשמה ל-iPlays</h1>
       <p className="ip-muted">המייל הוא שם המשתמש. מאמתים אותו פעם אחת, ומאז נכנסים עם מייל וסיסמה.</p>
+      <GoogleSignIn label="הרשמה עם Google" />
       <label className="ip-field" htmlFor="su-name">
         <span>שם מלא</span>
         <input id="su-name" className="ip-input" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
@@ -253,7 +294,7 @@ function SignupForm({ email, setEmail, invited, onSent, onLogin }: {
       </label>
       <fieldset className="ip-roles">
         <legend>איך תשתמשו ב-iPlays?</legend>
-        {roles.map((r) => (
+        {signupRoles.map((r) => (
           <label key={r.id} className={role === r.id ? 'ip-role on' : 'ip-role'}>
             <input type="radio" name="su-role" checked={role === r.id} onChange={() => setRole(r.id)} />
             <Icon name={r.icon} size={22} />
