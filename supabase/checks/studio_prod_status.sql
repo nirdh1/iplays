@@ -46,6 +46,9 @@ select step, file, ok from (values
   (43, 'iplays-parent-join-no-approval.sql',       position('user decision 2026-12-09' in pg_get_functiondef('public.request_join_with_child(uuid,uuid,text)'::regprocedure)) > 0),
   (44, 'iplays-unverified-club-not-team-staff.sql', position('verified' in pg_get_functiondef('public.team_staff_ids(uuid)'::regprocedure)) > 0),
   (45, 'iplays-admin-business-edit-close.sql',     exists (select 1 from pg_proc where proname = 'studio_admin_close_business')),
-  (46, 'iplays-coach-new-trainee-notify.sql',      exists (select 1 from pg_trigger where tgname = 'studio_new_trainee_to_coach'))
+  (46, 'iplays-coach-new-trainee-notify.sql',      exists (select 1 from pg_trigger where tgname = 'studio_new_trainee_to_coach')),
+  (47, 'iplays-security-finance-lookups.sql',      not has_function_privilege('anon', 'public.charge_row(uuid)', 'execute')),
+  (48, 'iplays-security-anon-helpers.sql',         not has_function_privilege('anon', 'public.team_ifa_link(uuid)', 'execute')),
+  (49, 'iplays-security-join-approval.sql',        exists (select 1 from pg_proc where proname = 'is_team_parent_member'))
 ) t(step, file, ok)
 order by ok, step;
