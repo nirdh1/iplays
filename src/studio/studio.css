@@ -34,7 +34,7 @@
 /* ---------- frame */
 .st-top { position: sticky; top: 0; z-index: 5; background: rgba(7, 11, 24, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 10px; display: flex; align-items: center; gap: 12px; }
-.st-top h1 { font-size: 24px; margin: 0; font-weight: 800; flex: 1; line-height: 1.15; }
+.st-top h1 { font-size: 24px; margin: 0; font-weight: 800; flex: 1; min-width: 0; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
 .st-top small { display: block; color: var(--st-mut); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
 .st-av { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--st-vio), var(--st-sky)); color: #fff; display: grid; place-items: center;
   font-weight: 800; font-size: 14px; border: 0; cursor: pointer; flex: none; }
@@ -384,6 +384,10 @@
 .os.os-thumb svg { display: block; width: 100%; height: auto; }
 .st-seg a { flex: 1; display: grid; place-items: center; border-radius: 10px; min-height: 42px; font-size: 14px; font-weight: 600; color: var(--st-on-dark); text-decoration: none; }
 .st-seg a.on { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 700; }
+/* Tabs that can be wider than the screen (long words in some languages) scroll sideways instead of overlapping. */
+.st-seg--scroll { overflow-x: auto; scrollbar-width: none; }
+.st-seg--scroll::-webkit-scrollbar { display: none; }
+.st-seg--scroll a, .st-seg--scroll button { flex: 1 0 auto; white-space: nowrap; padding-inline: 12px; }
 
 /* ------------------------------------------------------------ calendar board (TimeGrid) */
 .st-tg-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
