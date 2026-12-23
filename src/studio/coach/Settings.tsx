@@ -258,7 +258,7 @@ function FreeHours({ business }: { business: Business }) {
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
       <h2 style={{ margin: 0 }}>{tx('studio.coach.Settings.77')}</h2>
-      {!business.self_booking && <span className="st-tag amber" style={{ justifySelf: 'start' }}>{tx('studio.coach.Settings.78')}</span>}
+      {!business.self_booking && <span className="st-tag amber" style={{ justifySelf: 'start', whiteSpace: 'normal' }}>{tx('studio.coach.Settings.78')}</span>}
       {!list ? null : list.length === 0 ? <span className="st-mut">{tx('studio.coach.Settings.79')}</span> : list.map((a) => (
         <div key={a.id} className="st-row">
           <span className="grow" style={{ display: 'grid' }}>

@@ -82,7 +82,7 @@ export function Flow({ back, label, right, dark, wide, heading, children }: { ba
   /** the screen's name for screen readers, when the screen shows no heading of its own */ heading?: string; children: ReactNode }) {
   return (
     <div className={dark ? 'st dark st-live' : 'st'} dir="rtl">
-      <div className={wide ? 'st-flow wide' : 'st-flow'} role="main">
+      <div className={wide ? 'st-flow wide' : 'st-flow'} role="main" id="main-content">
         <div className="bar">
           {back ? (
             <a className="back" href={back} aria-label={tx('studio.ui.4')}><Icon name="back" size={22} /></a>

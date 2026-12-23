@@ -43,12 +43,12 @@ function syncTitle() {
 }
 
 /** Moves keyboard focus to the screen's main content (the skip link's target). */
-export function focusMain() {
+export function focusMain(scroll = true) {
   const main = document.querySelector<HTMLElement>('#main-content, main, [role="main"]');
   if (!main) return;
   if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-  main.focus();
-  main.scrollIntoView({ block: 'start' });
+  main.focus({ preventScroll: true });
+  if (scroll) main.scrollIntoView({ block: 'start' });
 }
 
 let started = false;
