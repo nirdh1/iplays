@@ -7,6 +7,7 @@
  */
 import { supabase } from './supabase';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -25,47 +26,47 @@ export type ActivityStatus = 'draft' | 'open' | 'closed' | 'cancelled';
 export type RegStatus = 'registered' | 'waitlist' | 'cancelled';
 
 export const planKindLabel: Record<PlanKind, string> = {
-  membership: 'דמי חבר לעונה',
-  monthly: 'תשלום חודשי',
-  periodic: 'תשלום תקופתי',
-  one_time: 'תשלום חד־פעמי',
+  membership: tx('lib.clubFinanceApi.0'),
+  monthly: tx('lib.clubFinanceApi.1'),
+  periodic: tx('lib.clubFinanceApi.2'),
+  one_time: tx('lib.clubFinanceApi.3'),
 };
 export const chargeStateLabel: Record<ChargeState, string> = {
-  open: 'פתוח',
-  overdue: 'באיחור',
-  partial: 'שולם חלקית',
-  paid: 'שולם',
-  waived: 'פטור',
-  cancelled: 'בוטל',
+  open: tx('lib.clubFinanceApi.4'),
+  overdue: tx('lib.clubFinanceApi.5'),
+  partial: tx('lib.clubFinanceApi.6'),
+  paid: tx('lib.clubFinanceApi.7'),
+  waived: tx('lib.clubFinanceApi.8'),
+  cancelled: tx('lib.clubFinanceApi.9'),
 };
 export const clubMethodLabel: Record<ClubPayMethod, string> = {
-  cash: 'מזומן',
-  transfer: 'העברה בנקאית',
-  bit: 'ביט',
-  paybox: 'פייבוקס',
-  check: 'צ׳ק',
-  card_external: 'אשראי (מחוץ לאפליקציה)',
-  provider: 'ספק סליקה',
-  other: 'אחר',
+  cash: tx('lib.clubFinanceApi.10'),
+  transfer: tx('lib.clubFinanceApi.11'),
+  bit: tx('lib.clubFinanceApi.12'),
+  paybox: tx('lib.clubFinanceApi.13'),
+  check: tx('lib.clubFinanceApi.14'),
+  card_external: tx('lib.clubFinanceApi.15'),
+  provider: tx('lib.clubFinanceApi.16'),
+  other: tx('lib.clubFinanceApi.17'),
 };
 export const activityKindLabel: Record<ActivityKind, string> = {
-  summer_camp: 'מחנה קיץ',
-  day_camp: 'קייטנת כדורגל',
-  gk_camp: 'מחנה שוערים',
-  special_training: 'אימון מיוחד',
-  workshop: 'סדנה',
-  other: 'פעילות אחרת',
+  summer_camp: tx('lib.clubFinanceApi.18'),
+  day_camp: tx('lib.clubFinanceApi.19'),
+  gk_camp: tx('lib.clubFinanceApi.20'),
+  special_training: tx('lib.clubFinanceApi.21'),
+  workshop: tx('lib.clubFinanceApi.22'),
+  other: tx('lib.clubFinanceApi.23'),
 };
 export const activityStatusLabel: Record<ActivityStatus, string> = {
-  draft: 'טיוטה',
-  open: 'ההרשמה פתוחה',
-  closed: 'ההרשמה סגורה',
-  cancelled: 'בוטלה',
+  draft: tx('lib.clubFinanceApi.24'),
+  open: tx('lib.clubFinanceApi.25'),
+  closed: tx('lib.clubFinanceApi.26'),
+  cancelled: tx('lib.clubFinanceApi.27'),
 };
 export const regStatusLabel: Record<RegStatus, string> = {
-  registered: 'רשום/ה',
-  waitlist: 'ברשימת המתנה',
-  cancelled: 'בוטל',
+  registered: tx('lib.clubFinanceApi.28'),
+  waitlist: tx('lib.clubFinanceApi.29'),
+  cancelled: tx('lib.clubFinanceApi.9'),
 };
 
 export interface FeePlan {
@@ -348,21 +349,21 @@ export async function register(activityId: string, playerId: string, note: strin
 
 export function clubFinanceError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('not_allowed') || msg.includes('row-level security')) return 'אין לך הרשאה לפעולה הזו.';
-  if (/Could not find the (table|function)|does not exist|PGRST202|PGRST205|42P01/.test(msg)) return 'מודול הכספים והמחנות עוד לא הופעל בשרת. צריך להריץ את קובץ ה-SQL שלו ב-Supabase.';
-  if (msg.includes('registration_closed')) return 'ההרשמה לפעילות הזו סגורה.';
-  if (msg.includes('wrong_age')) return 'הפעילות לא מיועדת לשנתון של הילד.';
-  if (msg.includes('already_registered')) return 'הילד כבר רשום לפעילות הזו.';
-  if (msg.includes('not_your_child')) return 'אפשר לפעול רק עבור הילדים שלך.';
-  if (msg.includes('not_in_club')) return 'הילד לא משויך למועדון.';
-  if (msg.includes('charge_closed')) return 'החיוב הזה כבר סגור.';
-  if (msg.includes('nothing_to_pay')) return 'אין יתרה לתשלום בחיוב הזה.';
+  if (msg.includes('not_allowed') || msg.includes('row-level security')) return tx('lib.clubFinanceApi.30');
+  if (/Could not find the (table|function)|does not exist|PGRST202|PGRST205|42P01/.test(msg)) return tx('lib.clubFinanceApi.31');
+  if (msg.includes('registration_closed')) return tx('lib.clubFinanceApi.32');
+  if (msg.includes('wrong_age')) return tx('lib.clubFinanceApi.33');
+  if (msg.includes('already_registered')) return tx('lib.clubFinanceApi.34');
+  if (msg.includes('not_your_child')) return tx('lib.clubFinanceApi.35');
+  if (msg.includes('not_in_club')) return tx('lib.clubFinanceApi.36');
+  if (msg.includes('charge_closed')) return tx('lib.clubFinanceApi.37');
+  if (msg.includes('nothing_to_pay')) return tx('lib.clubFinanceApi.38');
   return null;
 }
 
 export const ils = (n: number) => `₪${n.toLocaleString(intlLocale(), { maximumFractionDigits: 2 })}`;
 export const dmy = (ymd: string) => new Date(`${ymd.slice(0, 10)}T12:00:00`).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
-export const personName = (p?: Person) => (p ? `${p.first_name} ${p.last_name}`.trim() : 'ילד/ה');
+export const personName = (p?: Person) => (p ? `${p.first_name} ${p.last_name}`.trim() : tx('lib.clubFinanceApi.39'));
 
 /** CSV for the treasurer (Excel opens it; BOM keeps Hebrew readable). */
 export function downloadCsv(name: string, rows: (string | number)[][]) {

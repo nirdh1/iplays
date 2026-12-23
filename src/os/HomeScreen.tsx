@@ -4,6 +4,7 @@ import { friendlyError, type MyTeam } from '../lib/api';
 import { addDays, reasonLabel, supabaseCoach, todayYmd, type Absence, type TrainingSession } from '../lib/coachApi';
 import { dayLabel, pastAttendance, sessionsBetween, timeLabel, weekStart, type PastAttendance } from './data';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
+import { tx } from '../i18n';
 
 interface HomeData {
   week: TrainingSession[];
@@ -60,7 +61,7 @@ export function HomeScreen({ team }: { team: MyTeam }) {
     <div className="os-grid">
       <section className="os-card os-card--hero">
         <div className="os-card__head">
-          <h2>האימון הבא</h2>
+          <h2>{tx('os.HomeScreen.0')}</h2>
           <SourceTag source="db" />
         </div>
         {data.next ? (
@@ -69,35 +70,35 @@ export function HomeScreen({ team }: { team: MyTeam }) {
               {dayLabel(data.next.starts_at)} · {timeLabel(data.next.starts_at)}
             </p>
             <p className="os-muted">
-              {data.next.title} · {data.next.duration_min} דק׳{data.next.location ? ` · ${venueText(data.next.location)}` : ''}
+              {data.next.title} · {data.next.duration_min}{' '}{tx('os.HomeScreen.1')}{data.next.location ? ` · ${venueText(data.next.location)}` : ''}
             </p>
             <a className="os-btn" href={`#os/calendar/${data.next.id}`}>
-              פתיחה ונוכחות
+              {tx('os.HomeScreen.2')}
             </a>
           </>
         ) : (
-          <NoData>אין אימון מתוכנן ב-30 הימים הקרובים</NoData>
+          <NoData>{tx('os.HomeScreen.3')}</NoData>
         )}
       </section>
 
       <section className="os-card">
         <div className="os-card__head">
-          <h2>השבוע</h2>
+          <h2>{tx('os.HomeScreen.4')}</h2>
           <SourceTag source="db" />
         </div>
         <div className="os-kpis">
           <div className="os-kpi">
             <strong>{planned}</strong>
-            <span>אימונים מתוכננים</span>
+            <span>{tx('os.HomeScreen.5')}</span>
           </div>
           <div className="os-kpi">
             <strong>{held}</strong>
-            <span>כבר התקיימו</span>
+            <span>{tx('os.HomeScreen.6')}</span>
           </div>
           {canceled > 0 && (
             <div className="os-kpi">
               <strong>{canceled}</strong>
-              <span>בוטלו</span>
+              <span>{tx('os.HomeScreen.7')}</span>
             </div>
           )}
         </div>
@@ -105,20 +106,20 @@ export function HomeScreen({ team }: { team: MyTeam }) {
 
       <section className="os-card">
         <div className="os-card__head">
-          <h2>נוכחות ב-14 הימים האחרונים</h2>
+          <h2>{tx('os.HomeScreen.8')}</h2>
           <SourceTag source="coach" />
         </div>
         {data.past.rate === null ? (
-          <NoData>אין מספיק נתונים: לא סומנה נוכחות באף אימון</NoData>
+          <NoData>{tx('os.HomeScreen.9')}</NoData>
         ) : (
           <div className="os-kpis">
             <div className="os-kpi">
               <strong>{data.past.rate}%</strong>
-              <span>הגיעו (מתוך {data.past.markedCells} סימונים)</span>
+              <span>{tx('os.HomeScreen.10')}{' '}{data.past.markedCells}{' '}{tx('os.HomeScreen.11')}</span>
             </div>
             <div className="os-kpi">
               <strong>{data.past.held.length}</strong>
-              <span>אימונים שהתקיימו</span>
+              <span>{tx('os.HomeScreen.12')}</span>
             </div>
           </div>
         )}
@@ -126,11 +127,11 @@ export function HomeScreen({ team }: { team: MyTeam }) {
 
       <section className="os-card">
         <div className="os-card__head">
-          <h2>אימונים בלי נוכחות</h2>
-          <span className="os-muted">14 ימים</span>
+          <h2>{tx('os.HomeScreen.13')}</h2>
+          <span className="os-muted">{tx('os.HomeScreen.14')}</span>
         </div>
         {data.past.unmarked.length === 0 ? (
-          <NoData>{data.past.held.length ? 'בכל האימונים סומנה נוכחות' : 'לא התקיימו אימונים'}</NoData>
+          <NoData>{data.past.held.length ? tx('os.HomeScreen.15') : tx('os.HomeScreen.16')}</NoData>
         ) : (
           <ul className="os-list">
             {data.past.unmarked.map((id) => {
@@ -138,8 +139,8 @@ export function HomeScreen({ team }: { team: MyTeam }) {
               return (
                 <li key={id}>
                   <a href={`#os/calendar/${id}`}>
-                    <span>{s ? `${dayLabel(s.starts_at)} · ${timeLabel(s.starts_at)}` : 'אימון'}</span>
-                    <span className="os-chip os-chip--warn">חסרה נוכחות</span>
+                    <span>{s ? `${dayLabel(s.starts_at)} · ${timeLabel(s.starts_at)}` : tx('os.HomeScreen.17')}</span>
+                    <span className="os-chip os-chip--warn">{tx('os.HomeScreen.18')}</span>
                   </a>
                 </li>
               );
@@ -150,24 +151,24 @@ export function HomeScreen({ team }: { team: MyTeam }) {
 
       <section className="os-card">
         <div className="os-card__head">
-          <h2>היעדרויות מדווחות</h2>
-          <span className="os-muted">7 הימים הקרובים</span>
+          <h2>{tx('os.HomeScreen.19')}</h2>
+          <span className="os-muted">{tx('os.HomeScreen.20')}</span>
         </div>
         {data.absences.length === 0 ? (
-          <NoData>אין היעדרויות מדווחות</NoData>
+          <NoData>{tx('os.HomeScreen.21')}</NoData>
         ) : (
           <ul className="os-list">
             {data.absences.map((a) => (
               <li key={a.id}>
                 <span>
-                  <strong>{a.player_name}</strong> · {a.kind === 'late' ? 'יאחר' : 'לא יגיע'} · {reasonLabel[a.reason]}
+                  <strong>{a.player_name}</strong> · {a.kind === 'late' ? tx('os.HomeScreen.22') : tx('os.HomeScreen.23')} · {reasonLabel[a.reason]}
                 </span>
                 <span className="os-muted">{a.from_date === a.to_date ? a.from_date.slice(5).split('-').reverse().join('.') : `${a.from_date.slice(5).split('-').reverse().join('.')}–${a.to_date.slice(5).split('-').reverse().join('.')}`}</span>
               </li>
             ))}
           </ul>
         )}
-        <p className="os-muted os-small">דיווחי הורים. סיבת "חולה" או "פציעה" מוצגת בלי ההערה החופשית.</p>
+        <p className="os-muted os-small">{tx('os.HomeScreen.24')}</p>
       </section>
     </div>
   );

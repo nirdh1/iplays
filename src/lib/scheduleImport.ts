@@ -1,3 +1,4 @@
+// i18n-ignore-file (parser or demo data: Hebrew here is data)
 /**
  * Load a team's game schedule from a file: image (screenshot / photo), PDF,
  * Excel (.xlsx) or CSV. Everything is read for free, in the browser:

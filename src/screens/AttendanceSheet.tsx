@@ -8,6 +8,7 @@ import { Tag } from '../components/ui';
 import { friendlyError } from '../lib/api';
 import { reasonLabel, type AbsenceReason } from '../lib/coachApi';
 import { eventAttendance, markAttendance, markLabel, matchError, type AttendanceRow, type EventKind, type MarkStatus } from '../lib/matchApi';
+import { tx } from '../i18n';
 
 const marks: MarkStatus[] = ['present', 'late', 'absent', 'excused'];
 
@@ -34,7 +35,7 @@ export function AttendanceSheet({ kind, eventId, title, onClose }: { kind: Event
     if (!eventId) return;
     let minutes: number | null = null;
     if (status === 'late') {
-      const v = prompt('כמה דקות איחור?', String(r.reported_minutes_late ?? 10));
+      const v = prompt(tx('screens.AttendanceSheet.0'), String(r.reported_minutes_late ?? 10));
       if (v === null) return;
       minutes = Math.max(1, Math.min(180, Number(v) || 10));
     }
@@ -53,15 +54,15 @@ export function AttendanceSheet({ kind, eventId, title, onClose }: { kind: Event
       <div className="ip-form ip-form--sheet">
         {rows && (
           <p className="ip-muted">
-            {count('coming') + count('present')} מגיעים · {count('late')} באיחור · {count('absent') + count('excused')} חסרים
+            {count('coming') + count('present')}{' '}{tx('screens.AttendanceSheet.1')}{' '}{count('late')}{' '}{tx('screens.AttendanceSheet.2')}{' '}{count('absent') + count('excused')}{' '}{tx('screens.AttendanceSheet.3')}
           </p>
         )}
-        <p className="ip-footnote">ברירת המחדל: כולם מגיעים, אלא אם הורה דיווח אחרת. מסמנים רק חריגים, או "נוכח/ת" לאישור.</p>
+        <p className="ip-footnote">{tx('screens.AttendanceSheet.4')}</p>
         {error && <p className="ip-error" role="alert">{error}</p>}
         {rows === null ? (
-          <p className="ip-muted">טוען…</p>
+          <p className="ip-muted">{tx('screens.AttendanceSheet.5')}</p>
         ) : rows.length === 0 ? (
-          <p className="ip-muted">אין שחקנים, או שאין לך הרשאה לנוכחות בקבוצה הזו.</p>
+          <p className="ip-muted">{tx('screens.AttendanceSheet.6')}</p>
         ) : (
           <ul className="ip-att-list">
             {rows.map((r) => (
@@ -74,18 +75,18 @@ export function AttendanceSheet({ kind, eventId, title, onClose }: { kind: Event
                     </span>
                     <span className="ip-list-row-sub">
                       {r.expected !== 'coming'
-                        ? `דיווח הורה: ${r.expected === 'late' ? `איחור${r.reported_minutes_late ? ` ${r.reported_minutes_late} דק׳` : ''}` : 'לא מגיע/ה'}${r.reason ? ` · ${reasonLabel[r.reason as AbsenceReason] ?? r.reason}` : ''}`
+                        ? tx('screens.AttendanceSheet.7', { v0: r.expected === 'late' ? tx('screens.AttendanceSheet.12', { v0: r.reported_minutes_late ? ` ${r.reported_minutes_late} דק׳` : '' }) : tx('screens.AttendanceSheet.13'), v1: r.reason ? ` · ${reasonLabel[r.reason as AbsenceReason] ?? r.reason}` : '' })
                         : r.status
-                          ? 'סומן ע״י הצוות'
-                          : 'ברירת מחדל'}
+                          ? tx('screens.AttendanceSheet.8')
+                          : tx('screens.AttendanceSheet.9')}
                     </span>
                   </span>
                   <Tag tone={r.effective === 'absent' ? 'live' : r.effective === 'late' || r.effective === 'excused' ? 'warning' : 'lime'}>
                     {markLabel[r.effective]}
-                    {r.effective === 'late' && r.minutes_late ? ` ${r.minutes_late}׳` : ''}
+                    {r.effective === 'late' && r.minutes_late ? tx('screens.AttendanceSheet.10', { v0: r.minutes_late }) : ''}
                   </Tag>
                 </div>
-                <div className="ip-att-marks" role="group" aria-label={`נוכחות ${r.first_name}`}>
+                <div className="ip-att-marks" role="group" aria-label={tx('screens.AttendanceSheet.11', { v0: r.first_name })}>
                   {marks.map((m) => (
                     <button key={m} type="button" className={r.status === m ? 'is-on' : ''} onClick={() => void mark(r, m)}>
                       {markLabel[m]}

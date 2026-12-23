@@ -8,6 +8,7 @@ import { isVideoUrl } from './pitch/video';
 import { Pitch } from './pitch/Pitch';
 import { areaOf, MAX_ITEMS, presetLabel, presetsFor, type Diagram, type DiagramSport, type DiagramElement, type ElementType, type LineType, type PitchPreset, type Team } from './pitch/model';
 import { ErrorNote, Loading, NoData } from './StateView';
+import { tx } from '../i18n';
 
 /**
  * Basic pitch editor. Tap a tool, then tap the pitch to place it; lines take
@@ -20,21 +21,21 @@ type Tool =
   | { key: string; label: string; kind: 'line'; type: LineType; full?: boolean; only?: DiagramSport };
 
 const tools: Tool[] = [
-  { key: 'select', label: 'בחירה והזזה', kind: 'select' },
-  { key: 'pa', label: 'שחקן קבוצה א', kind: 'el', type: 'player', team: 'a' },
-  { key: 'pb', label: 'שחקן קבוצה ב', kind: 'el', type: 'player', team: 'b' },
-  { key: 'gk', label: 'שוער', kind: 'el', type: 'gk', team: 'n', only: 'football' },
-  { key: 'ball', label: 'כדור', kind: 'el', type: 'ball' },
-  { key: 'cone', label: 'קונוס', kind: 'el', type: 'cone' },
-  { key: 'minigoal', label: 'שער קטן', kind: 'el', type: 'minigoal', only: 'football' },
-  { key: 'goal', label: 'שער גדול', kind: 'el', type: 'goal', full: true, only: 'football' },
-  { key: 'hoop', label: 'סל', kind: 'el', type: 'hoop', only: 'basketball' },
-  { key: 'mannequin', label: 'בובה', kind: 'el', type: 'mannequin', full: true },
-  { key: 'pass', label: 'מסירה', kind: 'line', type: 'pass' },
-  { key: 'run', label: 'ריצה', kind: 'line', type: 'run' },
-  { key: 'dribble', label: 'כדרור', kind: 'line', type: 'dribble', full: true },
-  { key: 'shot', label: 'בעיטה', kind: 'line', type: 'shot', full: true, only: 'football' },
-  { key: 'shotb', label: 'זריקה לסל', kind: 'line', type: 'shot', full: true, only: 'basketball' },
+  { key: 'select', label: tx('os.ExerciseEditor.0'), kind: 'select' },
+  { key: 'pa', label: tx('os.ExerciseEditor.1'), kind: 'el', type: 'player', team: 'a' },
+  { key: 'pb', label: tx('os.ExerciseEditor.2'), kind: 'el', type: 'player', team: 'b' },
+  { key: 'gk', label: tx('os.ExerciseEditor.3'), kind: 'el', type: 'gk', team: 'n', only: 'football' },
+  { key: 'ball', label: tx('os.ExerciseEditor.4'), kind: 'el', type: 'ball' },
+  { key: 'cone', label: tx('os.ExerciseEditor.5'), kind: 'el', type: 'cone' },
+  { key: 'minigoal', label: tx('os.ExerciseEditor.6'), kind: 'el', type: 'minigoal', only: 'football' },
+  { key: 'goal', label: tx('os.ExerciseEditor.7'), kind: 'el', type: 'goal', full: true, only: 'football' },
+  { key: 'hoop', label: tx('os.ExerciseEditor.8'), kind: 'el', type: 'hoop', only: 'basketball' },
+  { key: 'mannequin', label: tx('os.ExerciseEditor.9'), kind: 'el', type: 'mannequin', full: true },
+  { key: 'pass', label: tx('os.ExerciseEditor.10'), kind: 'line', type: 'pass' },
+  { key: 'run', label: tx('os.ExerciseEditor.11'), kind: 'line', type: 'run' },
+  { key: 'dribble', label: tx('os.ExerciseEditor.12'), kind: 'line', type: 'dribble', full: true },
+  { key: 'shot', label: tx('os.ExerciseEditor.13'), kind: 'line', type: 'shot', full: true, only: 'football' },
+  { key: 'shotb', label: tx('os.ExerciseEditor.14'), kind: 'line', type: 'shot', full: true, only: 'basketball' },
 ];
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -81,9 +82,9 @@ export function ExerciseEditor({ id, cats, clubs }: { id: string | null; cats: C
 
   if (loadError) return <ErrorNote message={loadError} />;
   if (loaded === undefined) return <Loading />;
-  if (id && !loaded) return <NoData>התרגיל לא נמצא, או שאין לך הרשאה לראות אותו</NoData>;
+  if (id && !loaded) return <NoData>{tx('os.ExerciseEditor.15')}</NoData>;
   if (loaded && !(loaded.scope === 'personal' ? loaded.owner_id === me : loaded.scope === 'club' && writeClubs.some((c) => c.club_id === loaded.club_id))) {
-    return <NoData>אין לך הרשאה לערוך את התרגיל הזה. אפשר להעתיק אותו לספרייה שלך ולערוך את העותק.</NoData>;
+    return <NoData>{tx('os.ExerciseEditor.16')}</NoData>;
   }
 
   return <EditorBody key={id ?? 'new'} id={id} loaded={loaded} form={form} setForm={setForm} cats={cats} writeClubs={writeClubs} target={target} setTarget={setTarget} />;
@@ -177,7 +178,7 @@ function EditorBody({
       return;
     }
     if (items >= MAX_ITEMS) {
-      setError(`אפשר עד ${MAX_ITEMS} פריטים בשרטוט`);
+      setError(tx('os.ExerciseEditor.17', { v0: MAX_ITEMS }));
       return;
     }
     if (tool.kind === 'el') {
@@ -224,10 +225,10 @@ function EditorBody({
   const save = async () => {
     setError(null);
     const title = form.title.trim();
-    if (title.length < 2) return setError('צריך שם לתרגיל (לפחות 2 תווים)');
-    if (form.age_from > form.age_to) return setError('גיל "מ" גדול מגיל "עד"');
-    if (form.players_min > form.players_max) return setError('מינימום שחקנים גדול מהמקסימום');
-    if (!isVideoUrl(form.video_url ?? '')) return setError('קישור הסרטון צריך להתחיל ב־https:// ולהיות מ־YouTube, Vimeo או Google Drive');
+    if (title.length < 2) return setError(tx('os.ExerciseEditor.18'));
+    if (form.age_from > form.age_to) return setError(tx('os.ExerciseEditor.19'));
+    if (form.players_min > form.players_max) return setError(tx('os.ExerciseEditor.20'));
+    if (!isVideoUrl(form.video_url ?? '')) return setError(tx('os.ExerciseEditor.21'));
     setSaving(true);
     try {
       const scope = loaded ? (loaded.scope as 'club' | 'personal') : target === 'personal' ? 'personal' : 'club';
@@ -256,15 +257,15 @@ function EditorBody({
   return (
     <div className="os-stack">
       <a className="os-back" href={id ? `#${base}/${id}` : `#${base}`}>
-        → {id ? 'לתרגיל' : 'לספרייה'}
+        → {id ? tx('os.ExerciseEditor.22') : tx('os.ExerciseEditor.23')}
       </a>
 
       <section className="os-card">
         <div className="os-card__head">
-          <h2>{id ? 'עריכת תרגיל' : 'תרגיל חדש'}</h2>
+          <h2>{id ? tx('os.ExerciseEditor.24') : tx('os.ExerciseEditor.25')}</h2>
           <span className="os-source">{loaded ? scopeLabel[loaded.scope] : target === 'personal' ? scopeLabel.personal : scopeLabel.club}</span>
         </div>
-        <div className="os-tools" role="toolbar" aria-label="כלי שרטוט">
+        <div className="os-tools" role="toolbar" aria-label={tx('os.ExerciseEditor.26')}>
           {palette.map((t) => (
             <button
               key={t.key}
@@ -283,13 +284,13 @@ function EditorBody({
         </div>
         <p className="os-muted os-small" aria-live="polite">
           {tool.kind === 'select'
-            ? 'גרור פריט כדי להזיז אותו, או הקש עליו כדי לבחור.'
+            ? tx('os.ExerciseEditor.27')
             : tool.kind === 'line'
               ? pending
-                ? 'עכשיו הקש על נקודת הסיום.'
-                : 'הקש על נקודת ההתחלה של הקו.'
-              : 'הקש על המגרש כדי להוסיף.'}
-          {phone && ' בטלפון מוצגים הכלים הבסיסיים; עריכה מלאה בטאבלט או במחשב.'}
+                ? tx('os.ExerciseEditor.28')
+                : tx('os.ExerciseEditor.29')
+              : tx('os.ExerciseEditor.30')}
+          {phone && tx('os.ExerciseEditor.31')}
         </p>
         <Pitch
           sport={form.sport}
@@ -307,53 +308,53 @@ function EditorBody({
         />
         <div className="os-row os-row--start">
           <button type="button" className="os-btn os-btn--ghost" onClick={undo} disabled={!past.length}>
-            ביטול פעולה
+            {tx('os.ExerciseEditor.32')}
           </button>
           <button type="button" className="os-btn os-btn--ghost" onClick={redo} disabled={!future.length}>
-            חזרה על פעולה
+            {tx('os.ExerciseEditor.33')}
           </button>
           <button type="button" className="os-btn os-btn--ghost" onClick={remove} disabled={!selected}>
-            מחק את הנבחר
+            {tx('os.ExerciseEditor.34')}
           </button>
           {selectedEl && (selectedEl.type === 'goal' || selectedEl.type === 'minigoal') && (
             <button type="button" className="os-btn os-btn--ghost" onClick={() => updateSelected({ rot: ((selectedEl.rot ?? 0) + 90) % 180 })}>
-              סובב שער
+              {tx('os.ExerciseEditor.35')}
             </button>
           )}
           {selectedEl && (selectedEl.type === 'player' || selectedEl.type === 'gk') && (
             <label className="os-inline-field">
-              תווית
+              {tx('os.ExerciseEditor.36')}
               <input value={selectedEl.label ?? ''} maxLength={3} onChange={(e) => updateSelected({ label: e.target.value })} />
             </label>
           )}
           <span className="os-muted os-small">
-            {items}/{MAX_ITEMS} פריטים
+            {items}/{MAX_ITEMS}{' '}{tx('os.ExerciseEditor.37')}
           </span>
         </div>
       </section>
 
       <section className="os-card">
-        <h2>פרטי התרגיל</h2>
+        <h2>{tx('os.ExerciseEditor.38')}</h2>
         <div className="os-form os-form--inline">
           <label className="os-form__wide">
-            שם התרגיל
+            {tx('os.ExerciseEditor.39')}
             <input value={form.title} maxLength={80} onChange={(e) => set('title', e.target.value)} required />
           </label>
           {!loaded && (
             <label>
-              לשמור ב
+              {tx('os.ExerciseEditor.40')}
               <select value={target} onChange={(e) => setTarget(e.target.value)}>
                 <option value="personal">{scopeLabel.personal}</option>
                 {writeClubs.map((c) => (
                   <option key={c.club_id} value={c.club_id}>
-                    ספריית {c.name}
+                    {tx('os.ExerciseEditor.41')}{' '}{c.name}
                   </option>
                 ))}
               </select>
             </label>
           )}
           <label>
-            קטגוריה
+            {tx('os.ExerciseEditor.42')}
             <select value={form.category} onChange={(e) => set('category', e.target.value)}>
               {sportCats.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -363,31 +364,31 @@ function EditorBody({
             </select>
           </label>
           <label>
-            רמה
+            {tx('os.ExerciseEditor.43')}
             <select value={form.difficulty} onChange={(e) => set('difficulty', Number(e.target.value))}>
               {studio ? (
                 <>
-                  <option value={1}>בסיסית</option>
-                  <option value={2}>בינונית</option>
-                  <option value={3}>מתקדמת</option>
+                  <option value={1}>{tx('os.ExerciseEditor.44')}</option>
+                  <option value={2}>{tx('os.ExerciseEditor.45')}</option>
+                  <option value={3}>{tx('os.ExerciseEditor.46')}</option>
                 </>
               ) : (
                 <>
-                  <option value={1}>קל</option>
-                  <option value={2}>בינוני</option>
-                  <option value={3}>מאתגר</option>
-                  <option value={4}>מתקדם</option>
+                  <option value={1}>{tx('os.ExerciseEditor.47')}</option>
+                  <option value={2}>{tx('os.ExerciseEditor.48')}</option>
+                  <option value={3}>{tx('os.ExerciseEditor.49')}</option>
+                  <option value={4}>{tx('os.ExerciseEditor.50')}</option>
                 </>
               )}
             </select>
           </label>
-          {num('duration_min', 'משך (דקות)', 1, 120)}
-          {num('players_min', 'שחקנים מ', 1, 30)}
-          {num('players_max', 'שחקנים עד', 1, 40)}
-          {num('age_from', 'גיל מ', 5, 99)}
-          {num('age_to', 'גיל עד (99 = בוגרים)', 5, 99)}
+          {num('duration_min', tx('os.ExerciseEditor.51'), 1, 120)}
+          {num('players_min', tx('os.ExerciseEditor.52'), 1, 30)}
+          {num('players_max', tx('os.ExerciseEditor.53'), 1, 40)}
+          {num('age_from', tx('os.ExerciseEditor.54'), 5, 99)}
+          {num('age_to', tx('os.ExerciseEditor.55'), 5, 99)}
           <label>
-            שטח
+            {tx('os.ExerciseEditor.56')}
             <select value={form.pitch_preset} onChange={(e) => set('pitch_preset', e.target.value as PitchPreset)}>
               {presetsFor(form.sport).map((p) => (
                 <option key={p} value={p}>
@@ -398,19 +399,19 @@ function EditorBody({
           </label>
           {form.pitch_preset === 'custom' && (
             <>
-              {num('area_l_m', 'אורך (מ׳)', 5, 120)}
-              {num('area_w_m', 'רוחב (מ׳)', 5, 120)}
+              {num('area_l_m', tx('os.ExerciseEditor.57'), 5, 120)}
+              {num('area_w_m', tx('os.ExerciseEditor.58'), 5, 120)}
             </>
           )}
           <label>
-            מצב
+            {tx('os.ExerciseEditor.59')}
             <select value={form.status} onChange={(e) => set('status', e.target.value as 'draft' | 'active')}>
-              <option value="active">פעיל</option>
-              <option value="draft">טיוטה</option>
+              <option value="active">{tx('os.ExerciseEditor.60')}</option>
+              <option value="draft">{tx('os.ExerciseEditor.61')}</option>
             </select>
           </label>
           <label className="os-form__wide">
-            ציוד (מופרד בפסיקים)
+            {tx('os.ExerciseEditor.62')}
             <input
               value={form.equipment.join(', ')}
               onChange={(e) =>
@@ -422,41 +423,41 @@ function EditorBody({
             />
           </label>
           <div className="os-form__full">
-            <TopicChips topics={topics} value={form.topics} onChange={(v) => set('topics', v)} max={6} label="נושאי אימון (עד 6)" />
+            <TopicChips topics={topics} value={form.topics} onChange={(v) => set('topics', v)} max={6} label={tx('os.ExerciseEditor.63')} />
           </div>
           <label className="os-form__full">
-            קישור לסרטון (לא חובה: YouTube, Vimeo או Google Drive)
+            {tx('os.ExerciseEditor.64')}
             <input type="url" inputMode="url" dir="ltr" maxLength={300} value={form.video_url ?? ''} onChange={(e) => set('video_url', e.target.value)} placeholder="https://youtu.be/..." />
           </label>
           <label className="os-form__full">
-            מהלך התרגיל
+            {tx('os.ExerciseEditor.65')}
             <textarea rows={4} maxLength={1000} value={form.description} onChange={(e) => set('description', e.target.value)} />
           </label>
           <label className="os-form__full">
-            דגשים למאמן
+            {tx('os.ExerciseEditor.66')}
             <textarea rows={3} maxLength={600} value={form.coaching_points} onChange={(e) => set('coaching_points', e.target.value)} />
           </label>
-          {textField('objective', 'מטרת התרגיל', 400)}
-          {textField('setup', 'הכנת התרגיל (מה מציבים ואיפה)', 800, 3)}
+          {textField('objective', tx('os.ExerciseEditor.67'), 400)}
+          {textField('setup', tx('os.ExerciseEditor.68'), 800, 3)}
           <label className="os-form__full">
-            ביצוע בשלבים (שלב בכל שורה, עד 12)
+            {tx('os.ExerciseEditor.69')}
             <textarea rows={4} value={form.steps.join('\n')} onChange={(e) => set('steps', e.target.value.split('\n').slice(0, 12))} />
           </label>
-          {optNum('repetitions', 'חזרות', 500)}
-          {optNum('sets', 'סטים', 30)}
-          {optNum('rest_seconds', 'מנוחה (שניות)', 900)}
-          {textField('common_mistakes', 'טעויות נפוצות', 600)}
-          {textField('safety_notes', 'דגשי בטיחות', 500)}
-          {textField('easier_variation', 'איך להקל', 400)}
-          {textField('harder_variation', 'איך להקשות', 400)}
+          {optNum('repetitions', tx('os.ExerciseEditor.70'), 500)}
+          {optNum('sets', tx('os.ExerciseEditor.71'), 30)}
+          {optNum('rest_seconds', tx('os.ExerciseEditor.72'), 900)}
+          {textField('common_mistakes', tx('os.ExerciseEditor.73'), 600)}
+          {textField('safety_notes', tx('os.ExerciseEditor.74'), 500)}
+          {textField('easier_variation', tx('os.ExerciseEditor.75'), 400)}
+          {textField('harder_variation', tx('os.ExerciseEditor.76'), 400)}
           <label className="os-form__full os-check">
             <input type="checkbox" checked={form.home_practice} onChange={(e) => set('home_practice', e.target.checked)} />
-            מתאים לתרגול עצמאי בבית (בלי מאמן, בלי בן זוג וללא סיכון)
+            {tx('os.ExerciseEditor.77')}
           </label>
         </div>
         {error && <ErrorNote message={error} />}
         <button type="button" className="os-btn" onClick={save} disabled={saving}>
-          {saving ? 'שומר…' : 'שמירה'}
+          {saving ? tx('os.ExerciseEditor.78') : tx('os.ExerciseEditor.79')}
         </button>
       </section>
     </div>

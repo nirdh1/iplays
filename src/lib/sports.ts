@@ -6,6 +6,7 @@
  * the core only.
  */
 import type { Sport } from './api';
+import { tx } from '../i18n';
 
 export interface SportProfile {
   /** matches against an opponent */
@@ -23,18 +24,18 @@ export interface SportProfile {
 
 const football: SportProfile = {
   hasMatches: true,
-  lineup: { defaultSize: 7, sizes: [5, 7, 8, 9, 11], slotLabels: ['שוער'] },
-  scoreLabel: 'שערים',
+  lineup: { defaultSize: 7, sizes: [5, 7, 8, 9, 11], slotLabels: [tx('lib.sports.0')] },
+  scoreLabel: tx('lib.sports.1'),
 };
 
 const basketball: SportProfile = {
   hasMatches: true,
-  lineup: { defaultSize: 5, sizes: [5], slotLabels: ['רכז', 'קלע', 'פורוורד', 'פורוורד', 'סנטר'] },
-  scoreLabel: 'נקודות',
+  lineup: { defaultSize: 5, sizes: [5], slotLabels: [tx('lib.sports.2'), tx('lib.sports.3'), tx('lib.sports.4'), tx('lib.sports.4'), tx('lib.sports.5')] },
+  scoreLabel: tx('lib.sports.6'),
 };
 
 // other sports: the shared core only (trainings, attendance, absences, ...), no matches or lineups
-const core: SportProfile = { hasMatches: false, lineup: null, scoreLabel: 'תוצאה' };
+const core: SportProfile = { hasMatches: false, lineup: null, scoreLabel: tx('lib.sports.7') };
 
 export function sportProfile(sport: Sport | string | undefined): SportProfile {
   if (sport === 'football') return football;
@@ -43,5 +44,5 @@ export function sportProfile(sport: Sport | string | undefined): SportProfile {
 }
 
 export function slotLabel(p: SportProfile, slot: number) {
-  return p.lineup?.slotLabels[slot - 1] ?? 'שחקן';
+  return p.lineup?.slotLabels[slot - 1] ?? tx('lib.sports.8');
 }

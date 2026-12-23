@@ -808,7 +808,7 @@ function NewSession({ business, groups, onClose, onCreated, at, bare, copy }: {
           onCreated();
           onClose();
         } catch (x) {
-          setError(friendly(x) === 'משהו השתבש. נסו שוב.' ? tx('studio.coach.CoachShell.148') : friendly(x));
+          setError(friendly(x) === tx('studio.data.109') ? tx('studio.coach.CoachShell.148') : friendly(x));
           setBusy(false);
         }
       }}>

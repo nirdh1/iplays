@@ -8,6 +8,7 @@
 import { Icon } from '../components/Icon';
 import { Button } from '../components/ui';
 import { teamLink } from '../lib/joinApi';
+import { tx } from '../i18n';
 
 export function appLink() {
   return `${window.location.origin}${window.location.pathname}`;
@@ -20,11 +21,11 @@ function ShareButtons({ link, text, label }: { link: string; text: string; label
       <div className="ip-btn-row">
         <a className="ip-btn ip-btn--lime ip-btn--md" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
           <Icon name="chat" size={20} />
-          <span>שליחה בוואטסאפ</span>
+          <span>{tx('screens.TeamLinkShare.0')}</span>
         </a>
         {typeof navigator !== 'undefined' && !!navigator.share && (
           <Button variant="ghost" onClick={() => void navigator.share({ title: 'iPlays', text }).catch(() => undefined)}>
-            שיתוף…
+            {tx('screens.TeamLinkShare.1')}
           </Button>
         )}
       </div>
@@ -34,26 +35,26 @@ function ShareButtons({ link, text, label }: { link: string; text: string; label
 
 export function TeamLinkShare({ teamId, teamName }: { teamId: string; teamName: string }) {
   const link = teamLink(teamId);
-  const text = `הקבוצה ${teamName} ב-iPlays. נכנסים, מוצאים את הילד ומצטרפים: ${link}`;
+  const text = tx('screens.TeamLinkShare.2', { v0: teamName, v1: link });
   return (
     <div className="ip-invite">
       <p className="ip-muted">
-        קישור לקבוצה בלבד, בלי פרטים של הילד שלך. מי שיפתח אותו יירשם, יראה את שם הקבוצה ורשימת השמות שלה, וישלח בקשה להצטרף. לפני אישור הוא לא רואה אימונים, משחקים או פרטי ילדים.
+        {tx('screens.TeamLinkShare.3')}
       </p>
-      <ShareButtons link={link} text={text} label="קישור לדף הקבוצה" />
+      <ShareButtons link={link} text={text} label={tx('screens.TeamLinkShare.4')} />
     </div>
   );
 }
 
 export function AppLinkShare() {
   const link = appLink();
-  const text = `בואו ל-iPlays, האפליקציה לקבוצות ספורט של ילדים: ${link}`;
+  const text = tx('screens.TeamLinkShare.5', { v0: link });
   return (
     <div className="ip-invite">
       <p className="ip-muted">
-        קישור לאפליקציה בלבד, בלי קבוצה ובלי ילד. מי שיפתח אותו יירשם עם אימייל ואז יחפש בעצמו את הקבוצה או הילד שלו.
+        {tx('screens.TeamLinkShare.6')}
       </p>
-      <ShareButtons link={link} text={text} label="קישור לאפליקציה" />
+      <ShareButtons link={link} text={text} label={tx('screens.TeamLinkShare.7')} />
     </div>
   );
 }

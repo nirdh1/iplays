@@ -31,6 +31,7 @@ import {
   type Domain,
   type RoleAssignment,
 } from '../lib/clubApi';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 
@@ -75,12 +76,12 @@ export function ClubRolesSection({ club, data, access }: { club: Club; data: Clu
   return (
     <section className="ip-stack">
       <Err error={error} />
-      <SectionHeader title={roles ? `תפקידים במועדון · ${roles.length}` : 'תפקידים במועדון'} icon="shield" action="תפקיד חדש" onAction={() => setEditing('new')} />
+      <SectionHeader title={roles ? tx('screens.ClubRolesSection.0', { v0: roles.length }) : tx('screens.ClubRolesSection.1')} icon="shield" action={tx('screens.ClubRolesSection.2')} onAction={() => setEditing('new')} />
       {roles === null ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.ClubRolesSection.3')}</p>
       ) : roles.length === 0 ? (
         <Card>
-          <EmptyState icon="shield" title="אין תפקידים" text="צרו תפקיד ראשון." />
+          <EmptyState icon="shield" title={tx('screens.ClubRolesSection.4')} text={tx('screens.ClubRolesSection.5')} />
         </Card>
       ) : (
         <Card padded={false}>
@@ -98,10 +99,10 @@ export function ClubRolesSection({ club, data, access }: { club: Club; data: Clu
                   {canTouch(r) && (
                     <>
                       <Button variant="secondary" size="sm" onClick={() => setAssigning(r)}>
-                        שיוך
+                        {tx('screens.ClubRolesSection.6')}
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => setEditing(r)}>
-                        עריכה
+                        {tx('screens.ClubRolesSection.7')}
                       </Button>
                     </>
                   )}
@@ -115,7 +116,7 @@ export function ClubRolesSection({ club, data, access }: { club: Club; data: Clu
                         </span>
                         {canTouch(r) && (
                           <Button variant="ghost" size="sm" onClick={() => run(() => unassignClubRole(a.id))}>
-                            הסרה
+                            {tx('screens.ClubRolesSection.8')}
                           </Button>
                         )}
                       </li>
@@ -128,7 +129,7 @@ export function ClubRolesSection({ club, data, access }: { club: Club; data: Clu
         </Card>
       )}
       <p className="ip-muted ip-club-hint">
-        <Icon name="shield" size={14} /> כל הרשאה נבדקת גם בשרת. תפקיד יכול לחול על כל המועדון, על מסגרת (ליגה / אקדמיה) או על קבוצה אחת. מידע של מועדון אחד לעולם לא נראה למועדון אחר.
+        <Icon name="shield" size={14} />{' '}{tx('screens.ClubRolesSection.9')}
       </p>
 
       {editing && (
@@ -194,7 +195,7 @@ function RoleSheet({
   };
 
   const archive = async () => {
-    if (!role || !window.confirm(`להעביר לארכיון את התפקיד "${role.name}"? מי שמחזיק בו יאבד את ההרשאות שלו.`)) return;
+    if (!role || !window.confirm(tx('screens.ClubRolesSection.10', { v0: role.name }))) return;
     setBusy(true);
     try {
       await archiveClubRole(role.id);
@@ -206,15 +207,15 @@ function RoleSheet({
   };
 
   return (
-    <BottomSheet open onClose={onClose} title={role ? `תפקיד · ${role.name}` : 'תפקיד חדש'}>
+    <BottomSheet open onClose={onClose} title={role ? tx('screens.ClubRolesSection.11', { v0: role.name }) : tx('screens.ClubRolesSection.2')}>
       <form className="ip-stack ip-stack--tight" onSubmit={submit}>
-        <Field label="שם התפקיד">
+        <Field label={tx('screens.ClubRolesSection.12')}>
           <input className="ip-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} required />
         </Field>
-        <Field label="תיאור (לא חובה)">
+        <Field label={tx('screens.ClubRolesSection.13')}>
           <input className="ip-input" value={description} maxLength={200} onChange={(e) => setDescription(e.target.value)} />
         </Field>
-        <h3 className="ip-club-h3">הרשאות</h3>
+        <h3 className="ip-club-h3">{tx('screens.ClubRolesSection.14')}</h3>
         <div className="ip-club-perms">
           {domains.map((d) => {
             const locked = d.domain === 'permissions' && !isAdmin;
@@ -235,10 +236,10 @@ function RoleSheet({
                     });
                   }}
                 >
-                  <option value={0}>אין</option>
+                  <option value={0}>{tx('screens.ClubRolesSection.15')}</option>
                   {[1, 2, 3, 4].map((l) => (
                     <option key={l} value={l}>
-                      {l === 4 ? 'ניהול ומחיקה / ארכוב' : levelLabel[l]}
+                      {l === 4 ? tx('screens.ClubRolesSection.16') : levelLabel[l]}
                     </option>
                   ))}
                 </select>
@@ -246,14 +247,14 @@ function RoleSheet({
             );
           })}
         </div>
-        <p className="ip-muted ip-club-hint">כל רמה כוללת את הרמות שלפניה: צפייה ← יצירה ← עריכה ← ניהול ומחיקה / ארכוב.</p>
+        <p className="ip-muted ip-club-hint">{tx('screens.ClubRolesSection.17')}</p>
         <Err error={error} />
         <Button type="submit" variant="primary" disabled={busy || !name.trim()}>
-          {busy ? 'שומר…' : 'שמירה'}
+          {busy ? tx('screens.ClubRolesSection.18') : tx('screens.ClubRolesSection.19')}
         </Button>
         {role && (
           <Button variant="ghost" disabled={busy} onClick={archive}>
-            העברה לארכיון
+            {tx('screens.ClubRolesSection.20')}
           </Button>
         )}
       </form>
@@ -302,14 +303,14 @@ function AssignSheet({
   };
 
   return (
-    <BottomSheet open onClose={onClose} title={`שיוך לתפקיד · ${role.name}`}>
+    <BottomSheet open onClose={onClose} title={tx('screens.ClubRolesSection.21', { v0: role.name })}>
       <div className="ip-stack ip-stack--tight">
-        <Field label="היכן התפקיד חל">
+        <Field label={tx('screens.ClubRolesSection.22')}>
           <select className="ip-input" value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="club">כל המועדון</option>
+            <option value="club">{tx('screens.ClubRolesSection.23')}</option>
             {data.programs.map((p) => (
               <option key={p.id} value={`program:${p.id}`}>
-                כל ה{p.name}
+                {tx('screens.ClubRolesSection.24')}{p.name}
               </option>
             ))}
             {data.teams.map((t) => (
@@ -322,11 +323,11 @@ function AssignSheet({
 
         {people.length > 0 && (
           <>
-            <h3 className="ip-club-h3">איש צוות קיים</h3>
+            <h3 className="ip-club-h3">{tx('screens.ClubRolesSection.25')}</h3>
             <div className="ip-club-search">
-              <Field label="מי">
+              <Field label={tx('screens.ClubRolesSection.26')}>
                 <select className="ip-input" value={userId} onChange={(e) => setUserId(e.target.value)}>
-                  <option value="">בחירה…</option>
+                  <option value="">{tx('screens.ClubRolesSection.27')}</option>
                   {people.map((p) => (
                     <option key={p.user_id} value={p.user_id}>
                       {p.full_name}
@@ -341,25 +342,25 @@ function AssignSheet({
                   run(async () => {
                     await assignClubRole({ clubId: club.id, roleId: role.id, userId, ...scopeIds });
                     await onChanged();
-                    setDone('השיוך נשמר.');
+                    setDone(tx('screens.ClubRolesSection.28'));
                   })
                 }
               >
-                שיוך
+                {tx('screens.ClubRolesSection.6')}
               </Button>
             </div>
           </>
         )}
 
-        <h3 className="ip-club-h3">אדם חדש</h3>
-        <p className="ip-muted">קישור הזמנה אישי: מי שנכנס דרכו מצטרף לצוות המועדון עם התפקיד הזה. לשימוש אחד, תקף 14 יום.</p>
+        <h3 className="ip-club-h3">{tx('screens.ClubRolesSection.29')}</h3>
+        <p className="ip-muted">{tx('screens.ClubRolesSection.30')}</p>
         <Button
           variant="secondary"
           icon="plus"
           disabled={busy}
           onClick={() => run(async () => setLink(staffInviteLink(await createRoleInvite({ clubId: club.id, roleId: role.id, ...scopeIds }))))}
         >
-          יצירת קישור הזמנה
+          {tx('screens.ClubRolesSection.31')}
         </Button>
         {link && (
           <div className="ip-club-invite">
@@ -369,11 +370,11 @@ function AssignSheet({
               size="sm"
               onClick={() =>
                 navigator.share
-                  ? navigator.share({ text: `הזמנה לתפקיד ${role.name} ב${club.name} ב-iPlays: ${link}` }).catch(() => undefined)
-                  : navigator.clipboard.writeText(link).then(() => setDone('הקישור הועתק.'))
+                  ? navigator.share({ text: tx('screens.ClubRolesSection.32', { v0: role.name, v1: club.name, v2: link }) }).catch(() => undefined)
+                  : navigator.clipboard.writeText(link).then(() => setDone(tx('screens.ClubRolesSection.33')))
               }
             >
-              שליחה
+              {tx('screens.ClubRolesSection.34')}
             </Button>
           </div>
         )}

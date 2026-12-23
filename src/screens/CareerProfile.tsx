@@ -19,6 +19,7 @@ import {
   removeRecord,
   type Career,
 } from '../lib/careerApi';
+import { tx } from '../i18n';
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 
@@ -33,13 +34,13 @@ export function MedicalSection({ career, onChanged }: { career: Career; onChange
   const current = list[0]; // newest valid_until first
   const days = current ? daysUntil(current.valid_until) : null;
   const status =
-    !current ? { tone: 'warning' as const, text: 'אין אישור רפואי' }
-    : days! < 0 ? { tone: 'warning' as const, text: 'פג תוקף' }
-    : days! <= 30 ? { tone: 'warning' as const, text: `יפוג בעוד ${days} ימים` }
-    : { tone: 'lime' as const, text: 'בתוקף' };
+    !current ? { tone: 'warning' as const, text: tx('screens.CareerProfile.0') }
+    : days! < 0 ? { tone: 'warning' as const, text: tx('screens.CareerProfile.1') }
+    : days! <= 30 ? { tone: 'warning' as const, text: tx('screens.CareerProfile.2', { v0: days }) }
+    : { tone: 'lime' as const, text: tx('screens.CareerProfile.3') };
 
   async function remove(id: string) {
-    if (!window.confirm('למחוק את האישור הזה?')) return;
+    if (!window.confirm(tx('screens.CareerProfile.4'))) return;
     try {
       await removeRecord('medical', id);
       await onChanged();
@@ -50,7 +51,7 @@ export function MedicalSection({ career, onChanged }: { career: Career; onChange
 
   return (
     <section>
-      <SectionHeader title="אישור רפואי" icon="shield" />
+      <SectionHeader title={tx('screens.CareerProfile.5')} icon="shield" />
       <Card>
         <div className="ip-medical-status">
           <Tag tone={status.tone} icon={status.tone === 'lime' ? 'check' : undefined}>
@@ -58,7 +59,7 @@ export function MedicalSection({ career, onChanged }: { career: Career; onChange
           </Tag>
           {current && (
             <span className="ip-muted">
-              עד {dayLabel(current.valid_until)}
+              {tx('screens.CareerProfile.6')}{' '}{dayLabel(current.valid_until)}
               {current.issuer && ` · ${current.issuer}`}
             </span>
           )}
@@ -73,7 +74,7 @@ export function MedicalSection({ career, onChanged }: { career: Career; onChange
                   </span>
                   <span className="ip-list-row-sub">{m.issuer || ' '}</span>
                 </span>
-                <button type="button" className="ip-icon-btn" aria-label="מחיקת האישור" onClick={() => remove(m.id)}>
+                <button type="button" className="ip-icon-btn" aria-label={tx('screens.CareerProfile.7')} onClick={() => remove(m.id)}>
                   <Icon name="close" size={18} />
                 </button>
               </li>
@@ -84,11 +85,11 @@ export function MedicalSection({ career, onChanged }: { career: Career; onChange
         {editable && (
           <div className="ip-btn-row">
             <Button variant="secondary" size="sm" icon="plus" onClick={() => setOpen(true)}>
-              {current ? 'אישור חדש' : 'הוספת אישור'}
+              {current ? tx('screens.CareerProfile.8') : tx('screens.CareerProfile.9')}
             </Button>
           </div>
         )}
-        <p className="ip-footnote">מידע רפואי: רק ההורים וצוות עם הרשאה רפואית רואים אותו. נשמרים רק התאריכים ומי חתם, בלי הקובץ עצמו.</p>
+        <p className="ip-footnote">{tx('screens.CareerProfile.10')}</p>
       </Card>
       {editable && <MedicalSheet open={open} career={career} onClose={() => setOpen(false)} onSaved={onChanged} />}
     </section>
@@ -118,7 +119,7 @@ function MedicalSheet({ open, career, onClose, onSaved }: { open: boolean; caree
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (until < issued) {
-      setError('תאריך התוקף לפני תאריך האישור.');
+      setError(tx('screens.CareerProfile.11'));
       return;
     }
     setBusy(true);
@@ -135,9 +136,9 @@ function MedicalSheet({ open, career, onClose, onSaved }: { open: boolean; caree
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={`אישור רפואי ל${career.player.first_name}`}>
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.CareerProfile.12', { v0: career.player.first_name })}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="תאריך האישור">
+        <Field label={tx('screens.CareerProfile.13')}>
           <input
             className="ip-input"
             type="date"
@@ -151,15 +152,15 @@ function MedicalSheet({ open, career, onClose, onSaved }: { open: boolean; caree
             required
           />
         </Field>
-        <Field label="בתוקף עד">
+        <Field label={tx('screens.CareerProfile.14')}>
           <input className="ip-input" type="date" dir="ltr" value={until} onChange={(e) => setUntil(e.target.value)} required />
         </Field>
-        <Field label="רופא / מכון">
-          <input className="ip-input" value={issuer} onChange={(e) => setIssuer(e.target.value.slice(0, 80))} placeholder="לא חובה" />
+        <Field label={tx('screens.CareerProfile.15')}>
+          <input className="ip-input" value={issuer} onChange={(e) => setIssuer(e.target.value.slice(0, 80))} placeholder={tx('screens.CareerProfile.16')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.CareerProfile.17') : tx('screens.CareerProfile.18')}
         </Button>
       </form>
     </BottomSheet>

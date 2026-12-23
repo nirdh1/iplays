@@ -1,5 +1,6 @@
 import { useRef, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { areaOf, describe, isCourt, type Diagram, type DiagramElement, type DiagramLine, type PitchPreset } from './model';
+import { tx } from '../../i18n';
 
 /**
  * Shared pitch: draws the area for a preset and a diagram on top. Used read
@@ -202,7 +203,7 @@ function Item({ el, unit, selected, onDown }: { el: DiagramElement; unit: number
           )}
           {el.type === 'gk' && !el.label && (
             <text y={r * 0.38} fontSize={r * 1.1} textAnchor="middle">
-              ש
+              {tx('os.pitch.Pitch.0')}
             </text>
           )}
         </g>

@@ -1,3 +1,4 @@
+// i18n-ignore-file (parser or demo data: Hebrew here is data)
 /**
  * IFA (football association) catalog import for the Super Admin.
  *

@@ -46,6 +46,7 @@ import {
 } from '../lib/galleryApi';
 import '../theme/career.css';
 import '../theme/gallery.css';
+import { tx } from '../i18n';
 
 type Filter = 'all' | AlbumCategory;
 const filters: Filter[] = ['all', 'match', 'training', 'event', 'general'];
@@ -98,9 +99,9 @@ export function GallerySection({ teamId }: { teamId: string }) {
     return c;
   }, [albums]);
 
-  if (albums === undefined) return <p className="ip-muted ip-pad">טוען את הגלריה…</p>;
+  if (albums === undefined) return <p className="ip-muted ip-pad">{tx('screens.GallerySection.0')}</p>;
   if (albums === null) {
-    return <EmptyState icon="photo" title="הגלריה עוד לא הופעלה" text="הגלריה תפעל אחרי עדכון מסד הנתונים (קובץ ה־SQL של הגלריה)." />;
+    return <EmptyState icon="photo" title={tx('screens.GallerySection.1')} text={tx('screens.GallerySection.2')} />;
   }
 
   const shown = albums.filter((a) => filter === 'all' || a.category === filter);
@@ -108,10 +109,10 @@ export function GallerySection({ teamId }: { teamId: string }) {
   const removed = shown.filter((a) => a.removed_at);
 
   async function ownerRemove(a: Album) {
-    if (!window.confirm(`להסיר את "${a.title}" מהגלריה?\nהקבצים בשירות הענן שלך לא יימחקו. אם תרצו, אפשר לבטל שם את השיתוף בקישור.`)) return;
+    if (!window.confirm(tx('screens.GallerySection.3', { v0: a.title }))) return;
     try {
       await removeAlbum(a.id);
-      setNotice('האלבום הוסר מהגלריה. הקבצים נשארו בענן שלך.');
+      setNotice(tx('screens.GallerySection.4'));
       await load();
     } catch (e) {
       setError(errText(e));
@@ -121,14 +122,14 @@ export function GallerySection({ teamId }: { teamId: string }) {
   return (
     <div className="ip-stack">
       <section>
-        <SectionHeader title="גלריית הקבוצה" icon="photo" />
+        <SectionHeader title={tx('screens.GallerySection.5')} icon="photo" />
         <Card className="ip-gal-intro">
           <p>
-            אלבומים של תמונות וסרטונים ממשחקים, אימונים ואירועים. כל הורה משתף אלבום מהענן האישי שלו, והאלבום נפתח ישירות בשירות הענן. iPlays שומרת רק את הקישור, ולא את התמונות.
+            {tx('screens.GallerySection.6')}
           </p>
           {canPost && (
             <Button variant="primary" icon="plus" onClick={() => openEditor('new')}>
-              הוסף אלבום
+              {tx('screens.GallerySection.7')}
             </Button>
           )}
         </Card>
@@ -137,15 +138,15 @@ export function GallerySection({ teamId }: { teamId: string }) {
       {error && <p className="ip-error" role="alert">{error}</p>}
       {notice && (
         <Card className="ip-gal-notice">
-          <Tag tone="lime" icon="check">בוצע</Tag>
+          <Tag tone="lime" icon="check">{tx('screens.GallerySection.8')}</Tag>
           <p>{notice}</p>
         </Card>
       )}
 
-      <div className="ip-chip-row ip-gal-filters" role="tablist" aria-label="סוג האלבום">
+      <div className="ip-chip-row ip-gal-filters" role="tablist" aria-label={tx('screens.GallerySection.9')}>
         {filters.map((f) => (
           <button key={f} type="button" role="tab" aria-selected={filter === f} className={`ip-chip ${filter === f ? 'is-on' : ''}`} onClick={() => setFilter(f)}>
-            {f === 'all' ? 'הכל' : categoryLabel[f]}
+            {f === 'all' ? tx('screens.GallerySection.10') : categoryLabel[f]}
             {counts[f] > 0 && <span className="ip-gal-count"> {counts[f]}</span>}
           </button>
         ))}
@@ -154,8 +155,8 @@ export function GallerySection({ teamId }: { teamId: string }) {
       {live.length === 0 ? (
         <EmptyState
           icon="photo"
-          title={filter === 'all' ? 'עוד אין אלבומים' : `אין אלבומים של ${categoryLabel[filter as AlbumCategory]}`}
-          text={canPost ? 'צלמתם במשחק או באימון? שתפו אלבום מהענן שלכם בלחיצה על "הוסף אלבום".' : 'כשהורים בקבוצה ישתפו אלבומים, הם יופיעו כאן.'}
+          title={filter === 'all' ? tx('screens.GallerySection.11') : tx('screens.GallerySection.12', { v0: categoryLabel[filter as AlbumCategory] })}
+          text={canPost ? tx('screens.GallerySection.13') : tx('screens.GallerySection.14')}
         />
       ) : (
         <ul className="ip-gal-list">
@@ -175,13 +176,13 @@ export function GallerySection({ teamId }: { teamId: string }) {
 
       {live.length > 0 && (
         <p className="ip-footnote">
-          האלבום נפתח בשירות הענן של ההורה שפרסם. אם מופיעה בקשת הרשאה או שהקישור לא נפתח, לחצו "הקישור לא נפתח?" וההורה יקבל הודעה לבדוק את הגדרות השיתוף. ההורדה נעשית מתוך שירות הענן, אם ההורה אפשר אותה.
+          {tx('screens.GallerySection.15')}
         </p>
       )}
 
       {removed.length > 0 && (
         <section>
-          <SectionHeader title="הוסרו מהגלריה" icon="close" />
+          <SectionHeader title={tx('screens.GallerySection.16')} icon="close" />
           <ul className="ip-gal-list">
             {removed.map((a) => (
               <li key={a.id} className="ip-card ip-card--padded ip-gal-card is-removed">
@@ -190,7 +191,7 @@ export function GallerySection({ teamId }: { teamId: string }) {
                   <span className="ip-list-row-text">
                     <span className="ip-list-row-title">{a.title}</span>
                     <span className="ip-list-row-sub">
-                      {a.is_mine ? 'האלבום שלך הוסר על ידי צוות הקבוצה' : `פורסם על ידי ${a.publisher}`}
+                      {a.is_mine ? tx('screens.GallerySection.17') : tx('screens.GallerySection.18', { v0: a.publisher })}
                       {a.removed_reason ? ` · ${a.removed_reason}` : ''}
                     </span>
                   </span>
@@ -210,12 +211,12 @@ export function GallerySection({ teamId }: { teamId: string }) {
                         }
                       }}
                     >
-                      החזרה לגלריה
+                      {tx('screens.GallerySection.19')}
                     </Button>
                   )}
                   {a.is_mine && (
                     <Button variant="ghost" size="sm" onClick={() => void ownerRemove(a)}>
-                      מחיקה סופית מ־iPlays
+                      {tx('screens.GallerySection.20')}
                     </Button>
                   )}
                 </div>
@@ -291,12 +292,12 @@ function AlbumCard({
           <span className="ip-list-row-title">{a.title}</span>
           <span className="ip-list-row-sub">
             {a.publisher}
-            {a.is_mine && ' (אני)'} · {when}
+            {a.is_mine && tx('screens.GallerySection.21')} · {when}
           </span>
         </span>
         {canModerate && a.open_reports > 0 && (
           <button type="button" className="ip-gal-flag" onClick={onModerate}>
-            <Tag tone="warning" icon="flag">{a.open_reports === 1 ? 'דיווח' : `${a.open_reports} דיווחים`}</Tag>
+            <Tag tone="warning" icon="flag">{a.open_reports === 1 ? tx('screens.GallerySection.22') : tx('screens.GallerySection.23', { v0: a.open_reports })}</Tag>
           </button>
         )}
       </div>
@@ -308,36 +309,36 @@ function AlbumCard({
       {safe ? (
         <a className="ip-btn ip-btn--primary ip-btn--block ip-gal-open" href={a.url} target="_blank" rel="noopener noreferrer nofollow" referrerPolicy="no-referrer">
           <Icon name="external" size={18} />
-          צפה באלבום
+          {tx('screens.GallerySection.24')}
         </a>
       ) : (
-        <p className="ip-error">הקישור של האלבום לא תקין ולכן לא ניתן לפתוח אותו.</p>
+        <p className="ip-error">{tx('screens.GallerySection.25')}</p>
       )}
       <div className="ip-gal-actions">
         {a.is_mine ? (
           <>
             <Button variant="ghost" size="sm" icon="edit" onClick={onEdit}>
-              עריכה
+              {tx('screens.GallerySection.26')}
             </Button>
             <Button variant="ghost" size="sm" icon="close" onClick={onRemove}>
-              הסרה
+              {tx('screens.GallerySection.27')}
             </Button>
           </>
         ) : a.my_report ? (
-          <span className="ip-muted ip-gal-reported">דיווחת על האלבום · ממתין לבדיקה</span>
+          <span className="ip-muted ip-gal-reported">{tx('screens.GallerySection.28')}</span>
         ) : (
           <>
             <Button variant="ghost" size="sm" onClick={() => onReport('broken_link')}>
-              הקישור לא נפתח?
+              {tx('screens.GallerySection.29')}
             </Button>
             <Button variant="ghost" size="sm" icon="flag" onClick={() => onReport()}>
-              דיווח
+              {tx('screens.GallerySection.22')}
             </Button>
           </>
         )}
         {canModerate && !a.is_mine && (
           <Button variant="ghost" size="sm" icon="shield" onClick={onModerate}>
-            ניהול
+            {tx('screens.GallerySection.30')}
           </Button>
         )}
       </div>
@@ -404,7 +405,7 @@ function AlbumSheet({
   function onLink(value: string) {
     const detected = detectProvider(value);
     if (detected && detected !== f.provider) {
-      setProviderNote(`זיהינו קישור של ${providerLabel(detected)}, ולכן שירות הענן עודכן.`);
+      setProviderNote(tx('screens.GallerySection.31', { v0: providerLabel(detected) }));
       setF({ ...f, url: value, provider: detected });
     } else setF({ ...f, url: value });
   }
@@ -431,10 +432,10 @@ function AlbumSheet({
     try {
       if (existing) {
         await updateAlbum(existing.id, f);
-        await onSaved('השינויים באלבום נשמרו.');
+        await onSaved(tx('screens.GallerySection.32'));
       } else {
         await publishAlbum(teamId, f);
-        await onSaved('האלבום פורסם בגלריה, וחברי הקבוצה קיבלו הודעה.');
+        await onSaved(tx('screens.GallerySection.33'));
       }
     } catch (err) {
       setError(errText(err));
@@ -443,13 +444,13 @@ function AlbumSheet({
     }
   }
 
-  const title = isNew ? 'הוספת אלבום' : 'עריכת אלבום';
+  const title = isNew ? tx('screens.GallerySection.34') : tx('screens.GallerySection.35');
   return (
     <BottomSheet open={album !== null} onClose={onClose} title={title}>
       <form className="ip-form ip-form--sheet ip-gal-form" onSubmit={save}>
         {isNew && (
-          <ol className="ip-gal-steps" aria-label="שלבים">
-            {['שירות הענן', 'קישור ופרטים', 'אישור ופרסום'].map((s, i) => (
+          <ol className="ip-gal-steps" aria-label={tx('screens.GallerySection.36')}>
+            {[tx('screens.GallerySection.37'), tx('screens.GallerySection.38'), tx('screens.GallerySection.39')].map((s, i) => (
               <li key={s} className={step === i + 1 ? 'is-on' : step > i + 1 ? 'is-done' : ''}>
                 <span>{i + 1}</span>
                 {s}
@@ -460,8 +461,8 @@ function AlbumSheet({
 
         {step === 1 && (
           <>
-            <p>איפה שמורות התמונות? בוחרים את שירות הענן שלכם. iPlays לא מבקשת גישה לחשבון שלכם ולא מעלה אליה קבצים.</p>
-            <div className="ip-gal-providers" role="radiogroup" aria-label="שירות הענן">
+            <p>{tx('screens.GallerySection.40')}</p>
+            <div className="ip-gal-providers" role="radiogroup" aria-label={tx('screens.GallerySection.37')}>
               {PROVIDERS.map((p) => (
                 <button
                   key={p.id}
@@ -477,7 +478,7 @@ function AlbumSheet({
               ))}
             </div>
             <Card className="ip-gal-howto">
-              <strong>איך יוצרים קישור ב־{provider.label}</strong>
+              <strong>{tx('screens.GallerySection.41')}{provider.label}</strong>
               <ol>
                 {provider.steps.map((s) => (
                   <li key={s}>{s}</li>
@@ -485,19 +486,19 @@ function AlbumSheet({
               </ol>
               <a className="ip-btn ip-btn--secondary ip-btn--sm" href={provider.createUrl} target="_blank" rel="noopener noreferrer">
                 <Icon name="external" size={16} />
-                פתיחת {provider.label}
+                {tx('screens.GallerySection.42')}{' '}{provider.label}
               </a>
             </Card>
-            <p className="ip-footnote">חשוב: בהגדרות השיתוף בענן מאפשרים צפייה (והורדה, אם רוצים) לכל מי שמקבל את הקישור. אחרת חברי הקבוצה יתבקשו לבקש ממך הרשאה.</p>
+            <p className="ip-footnote">{tx('screens.GallerySection.43')}</p>
             <Button type="button" variant="primary" block onClick={() => setStep(2)}>
-              יצרתי אלבום והעתקתי את הקישור
+              {tx('screens.GallerySection.44')}
             </Button>
           </>
         )}
 
         {step === 2 && (
           <>
-            <Field label={`קישור השיתוף מ־${provider.label}`}>
+            <Field label={tx('screens.GallerySection.45', { v0: provider.label })}>
               <input
                 id="gal-url"
                 className="ip-input"
@@ -512,25 +513,25 @@ function AlbumSheet({
             {providerNote && <p className="ip-footnote">{providerNote}</p>}
             {f.url.trim() && problem && <p className="ip-error">{problem}</p>}
 
-            <Field label="שם האלבום">
-              <input id="gal-title" className="ip-input" value={f.title} maxLength={80} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="לדוגמה: משחק חוץ מול הפועל" />
+            <Field label={tx('screens.GallerySection.46')}>
+              <input id="gal-title" className="ip-input" value={f.title} maxLength={80} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder={tx('screens.GallerySection.47')} />
             </Field>
 
             <div className="ip-field">
-              <span>סוג האלבום</span>
+              <span>{tx('screens.GallerySection.9')}</span>
               <div className="ip-chip-row">
                 {(['match', 'training', 'event', 'general'] as AlbumCategory[]).map((c) => (
                   <button key={c} type="button" className={`ip-chip ${f.category === c ? 'is-on' : ''}`} onClick={() => onCategory(c)}>
-                    {c === 'match' ? 'משחק' : c === 'training' ? 'אימון' : c === 'event' ? 'אירוע קבוצתי' : 'כללי'}
+                    {c === 'match' ? tx('screens.GallerySection.48') : c === 'training' ? tx('screens.GallerySection.49') : c === 'event' ? tx('screens.GallerySection.50') : tx('screens.GallerySection.51')}
                   </button>
                 ))}
               </div>
             </div>
 
             {eventKind && (
-              <Field label={eventKind === 'match' ? 'המשחק ביומן (לא חובה)' : 'האימון ביומן (לא חובה)'}>
+              <Field label={eventKind === 'match' ? tx('screens.GallerySection.52') : tx('screens.GallerySection.53')}>
                 <select id="gal-event" className="ip-input" value={eventValue} onChange={(e) => onEvent(e.target.value)}>
-                  <option value="">בלי שיוך לאירוע ביומן</option>
+                  <option value="">{tx('screens.GallerySection.54')}</option>
                   {eventOptions.map((ev) => (
                     <option key={ev.id} value={ev.id}>
                       {ev.label} · {shortDate(ev.starts_at)}
@@ -540,21 +541,21 @@ function AlbumSheet({
               </Field>
             )}
             {f.category === 'event' && (
-              <Field label="תאריך האירוע (לא חובה)">
+              <Field label={tx('screens.GallerySection.55')}>
                 <input id="gal-date" className="ip-input" type="date" value={f.eventDate ?? ''} onChange={(e) => setF({ ...f, eventDate: e.target.value || null })} />
               </Field>
             )}
 
-            {existing && linkChanged && <p className="ip-footnote">שיניתם את הקישור, ולכן צריך לאשר שוב את תנאי השיתוף.</p>}
+            {existing && linkChanged && <p className="ip-footnote">{tx('screens.GallerySection.56')}</p>}
             <Err error={error} />
             <div className="ip-btn-row">
               {isNew && (
                 <Button type="button" variant="ghost" onClick={() => setStep(1)}>
-                  חזרה
+                  {tx('screens.GallerySection.57')}
                 </Button>
               )}
               <Button type="button" variant="primary" disabled={!detailsOk || busy} onClick={() => (linkChanged ? setStep(3) : void save())}>
-                {linkChanged ? 'המשך' : busy ? 'שומרים…' : 'שמירה'}
+                {linkChanged ? tx('screens.GallerySection.58') : busy ? tx('screens.GallerySection.59') : tx('screens.GallerySection.60')}
               </Button>
             </div>
           </>
@@ -569,7 +570,7 @@ function AlbumSheet({
               ))}
             </Card>
             <Card className="ip-gal-warning">
-              <Tag tone="warning" icon="shield">הקישור בענן</Tag>
+              <Tag tone="warning" icon="shield">{tx('screens.GallerySection.61')}</Tag>
               <p>{PUBLIC_LINK_WARNING}</p>
             </Card>
             <label className="ip-gal-check">
@@ -579,10 +580,10 @@ function AlbumSheet({
             <Err error={error} />
             <div className="ip-btn-row">
               <Button type="button" variant="ghost" onClick={() => setStep(2)}>
-                חזרה
+                {tx('screens.GallerySection.57')}
               </Button>
               <Button type="submit" variant="primary" disabled={!f.consent || busy || !detailsOk}>
-                {busy ? 'מפרסמים…' : existing ? 'שמירה' : 'פרסום האלבום'}
+                {busy ? tx('screens.GallerySection.62') : existing ? tx('screens.GallerySection.60') : tx('screens.GallerySection.63')}
               </Button>
             </div>
           </>
@@ -625,8 +626,8 @@ function ReportSheet({
       await reportAlbum(target.album.id, reason, note);
       await onSent(
         reason === 'broken_link'
-          ? 'ההורה שפרסם קיבל הודעה לבדוק את הגדרות השיתוף בענן.'
-          : 'הדיווח נשלח לצוות הקבוצה, וההורה שפרסם קיבל הודעה (בלי השם שלך).',
+          ? tx('screens.GallerySection.64')
+          : tx('screens.GallerySection.65'),
       );
     } catch (err) {
       setError(errText(err));
@@ -636,10 +637,10 @@ function ReportSheet({
   }
 
   return (
-    <BottomSheet open={target !== null} onClose={onClose} title="דיווח על אלבום">
+    <BottomSheet open={target !== null} onClose={onClose} title={tx('screens.GallerySection.66')}>
       <form className="ip-form ip-form--sheet ip-gal-form" onSubmit={submit}>
         {target && <p className="ip-muted">{target.album.title}</p>}
-        <div className="ip-gal-reasons" role="radiogroup" aria-label="סיבת הדיווח">
+        <div className="ip-gal-reasons" role="radiogroup" aria-label={tx('screens.GallerySection.67')}>
           {(Object.keys(reportReasonLabel) as ReportReason[]).map((r) => (
             <label key={r} className={`ip-gal-reason ${reason === r ? 'is-on' : ''}`}>
               <input type="radio" name="gal-reason" checked={reason === r} onChange={() => setReason(r)} />
@@ -647,17 +648,17 @@ function ReportSheet({
             </label>
           ))}
         </div>
-        <Field label="פרטים (לא חובה)">
-          <input id="gal-note" className="ip-input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder={reason === 'broken_link' ? 'לדוגמה: מבקש ממני לבקש גישה' : ''} />
+        <Field label={tx('screens.GallerySection.68')}>
+          <input id="gal-note" className="ip-input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder={reason === 'broken_link' ? tx('screens.GallerySection.69') : ''} />
         </Field>
         <p className="ip-footnote">
           {reason === 'broken_link'
-            ? 'ההורה שפרסם יקבל הודעה לבדוק שהקישור פתוח לכל מי שמחזיק בו.'
-            : 'צוות הקבוצה יקבל את הדיווח ויכול להסיר את האלבום מהגלריה. דיווח על תמונות של ילדים מטופל קודם.'}
+            ? tx('screens.GallerySection.70')
+            : tx('screens.GallerySection.71')}
         </p>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שולחים…' : 'שליחת דיווח'}
+          {busy ? tx('screens.GallerySection.72') : tx('screens.GallerySection.73')}
         </Button>
       </form>
     </BottomSheet>
@@ -694,11 +695,11 @@ function ModerateSheet({ album, onClose, onDone }: { album: Album | null; onClos
   }
 
   return (
-    <BottomSheet open={album !== null} onClose={onClose} title="ניהול אלבום">
+    <BottomSheet open={album !== null} onClose={onClose} title={tx('screens.GallerySection.74')}>
       <div className="ip-form ip-form--sheet ip-gal-form">
         {album && (
           <p className="ip-muted">
-            {album.title} · פורסם על ידי {album.publisher}
+            {album.title}{' '}{tx('screens.GallerySection.75')}{' '}{album.publisher}
           </p>
         )}
         {reports.length > 0 ? (
@@ -716,20 +717,20 @@ function ModerateSheet({ album, onClose, onDone }: { album: Album | null; onClos
             ))}
           </Card>
         ) : (
-          <p className="ip-muted">אין דיווחים פתוחים על האלבום.</p>
+          <p className="ip-muted">{tx('screens.GallerySection.76')}</p>
         )}
-        <Field label="סיבת ההסרה (תוצג להורה שפרסם)">
-          <input id="gal-remove-reason" className="ip-input" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="לדוגמה: בקשת הורה מטעמי פרטיות" />
+        <Field label={tx('screens.GallerySection.77')}>
+          <input id="gal-remove-reason" className="ip-input" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder={tx('screens.GallerySection.78')} />
         </Field>
-        <p className="ip-footnote">הסרה מסתירה את האלבום מהגלריה בלבד. הקבצים נשארים בענן של ההורה, וההורה מקבל הודעה.</p>
+        <p className="ip-footnote">{tx('screens.GallerySection.79')}</p>
         <Err error={error} />
         <div className="ip-btn-row">
-          <Button variant="primary" icon="close" disabled={busy || !album} onClick={() => void run(() => removeAlbum(album!.id, reason), 'האלבום הוסר מהגלריה וההורה שפרסם קיבל הודעה.')}>
-            הסרה מהגלריה
+          <Button variant="primary" icon="close" disabled={busy || !album} onClick={() => void run(() => removeAlbum(album!.id, reason), tx('screens.GallerySection.80'))}>
+            {tx('screens.GallerySection.81')}
           </Button>
           {reports.length > 0 && (
-            <Button variant="ghost" disabled={busy || !album} onClick={() => void run(() => dismissAlbumReports(album!.id), 'הדיווחים נסגרו, והאלבום נשאר בגלריה.')}>
-              להשאיר ולסגור דיווחים
+            <Button variant="ghost" disabled={busy || !album} onClick={() => void run(() => dismissAlbumReports(album!.id), tx('screens.GallerySection.82'))}>
+              {tx('screens.GallerySection.83')}
             </Button>
           )}
         </div>

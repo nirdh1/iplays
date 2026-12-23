@@ -23,6 +23,7 @@ import {
   type ProNoteKind,
 } from '../lib/clubApi';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 const kinds = Object.keys(proNoteKindLabel) as ProNoteKind[];
@@ -93,21 +94,21 @@ export function ProNotesSheet({
   const canArchive = (n: ProNote) => (level ?? 0) >= 4 || ((level ?? 0) >= 2 && n.author_id === me);
 
   return (
-    <BottomSheet open onClose={onClose} title={`תיק מקצועי · ${player.name}`}>
+    <BottomSheet open onClose={onClose} title={tx('screens.ProNotesSheet.0', { v0: player.name })}>
       <div className="ip-stack ip-stack--tight">
         <p className="ip-muted ip-club-hint">
-          <Icon name="shield" size={14} /> פנימי ל{clubName}. לא מוצג להורים או לשחקן באפליקציה, ונשאר במועדון גם אם המאמן עוזב. לא עובר למועדון אחר.
+          <Icon name="shield" size={14} />{' '}{tx('screens.ProNotesSheet.1')}{clubName}{tx('screens.ProNotesSheet.2')}
         </p>
         <Err error={error} />
         {level === null ? (
-          <p className="ip-muted">טוען…</p>
+          <p className="ip-muted">{tx('screens.ProNotesSheet.3')}</p>
         ) : level === 0 ? (
-          <EmptyState icon="shield" title="אין גישה" text="אין לך הרשאה להערות המקצועיות של השחקן הזה." />
+          <EmptyState icon="shield" title={tx('screens.ProNotesSheet.4')} text={tx('screens.ProNotesSheet.5')} />
         ) : (
           <>
             {level >= 2 && (
               <form className="ip-stack ip-stack--tight" onSubmit={submit}>
-                <Field label="סוג">
+                <Field label={tx('screens.ProNotesSheet.6')}>
                   <select className="ip-input" value={kind} onChange={(e) => setKind(e.target.value as ProNoteKind)}>
                     {kinds.map((k) => (
                       <option key={k} value={k}>
@@ -116,11 +117,11 @@ export function ProNotesSheet({
                     ))}
                   </select>
                 </Field>
-                <Field label={editing ? 'עריכת הערה' : 'הערה חדשה'}>
+                <Field label={editing ? tx('screens.ProNotesSheet.7') : tx('screens.ProNotesSheet.8')}>
                   <textarea className="ip-input" rows={4} value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} />
                 </Field>
                 <Button type="submit" variant="primary" disabled={busy || !body.trim()}>
-                  {editing ? 'שמירת שינוי' : 'הוספה'}
+                  {editing ? tx('screens.ProNotesSheet.9') : tx('screens.ProNotesSheet.10')}
                 </Button>
                 {editing && (
                   <Button
@@ -130,13 +131,13 @@ export function ProNotesSheet({
                       setBody('');
                     }}
                   >
-                    ביטול עריכה
+                    {tx('screens.ProNotesSheet.11')}
                   </Button>
                 )}
               </form>
             )}
             {notes.length === 0 ? (
-              <EmptyState icon="chat" title="עוד אין הערות" text="הערות מקצועיות, נקודות לשיפור וסיכומי אימונים יופיעו כאן." />
+              <EmptyState icon="chat" title={tx('screens.ProNotesSheet.12')} text={tx('screens.ProNotesSheet.13')} />
             ) : (
               <ul className="ip-club-notes">
                 {notes.map((n) => (
@@ -145,7 +146,7 @@ export function ProNotesSheet({
                       <Tag tone="navy">{proNoteKindLabel[n.kind]}</Tag>
                       <span className="ip-list-row-sub">
                         {n.author_name} · {new Date(n.created_at).toLocaleDateString(intlLocale())}
-                        {n.updated_at ? ' · נערך' : ''}
+                        {n.updated_at ? tx('screens.ProNotesSheet.14') : ''}
                       </span>
                     </div>
                     <p className="ip-club-note-body">{n.body}</p>
@@ -160,12 +161,12 @@ export function ProNotesSheet({
                             setBody(n.body);
                           }}
                         >
-                          עריכה
+                          {tx('screens.ProNotesSheet.15')}
                         </Button>
                       )}
                       {canArchive(n) && (
                         <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(() => archiveProNote(n.id))}>
-                          העברה לארכיון
+                          {tx('screens.ProNotesSheet.16')}
                         </Button>
                       )}
                     </div>

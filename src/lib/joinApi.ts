@@ -3,6 +3,7 @@
  * Server side: supabase/migrations/20261101400000_search_and_join_requests.sql
  */
 import { supabase } from './supabase';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -14,7 +15,7 @@ export type ProgramKind = 'league' | 'academy';
 export type Relation = 'parent' | 'family' | 'self';
 export type RequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
-export const PARENT_DECLARATION = 'אני מצהיר/ה שאני ההורה או האפוטרופוס החוקי של הילד/ה';
+export const PARENT_DECLARATION = tx('lib.joinApi.0');
 
 export interface PlayerHit {
   player_id: string;
@@ -43,8 +44,8 @@ export interface FoundPlayer extends PlayerHit {
 
 /** "שנתון 2012", "נערים ג׳ (2012 משוער)", "נערים ג׳" or null */
 export function foundBirthLabel(p: FoundPlayer): string | null {
-  if (p.birth_year) return `שנתון ${p.birth_year}`;
-  if (p.birth_year_est) return p.age_group ? `${p.age_group} (${p.birth_year_est} משוער)` : `${p.birth_year_est} משוער`;
+  if (p.birth_year) return tx('lib.joinApi.1', { v0: p.birth_year });
+  if (p.birth_year_est) return p.age_group ? tx('lib.joinApi.2', { v0: p.age_group, v1: p.birth_year_est }) : tx('lib.joinApi.3', { v0: p.birth_year_est });
   return p.age_group || null;
 }
 
@@ -165,35 +166,35 @@ export const emptyKit: Kit = {
   notes: '',
 };
 
-export const programLabel: Record<ProgramKind, string> = { league: 'ליגה', academy: 'אקדמיה' };
+export const programLabel: Record<ProgramKind, string> = { league: tx('lib.joinApi.4'), academy: tx('lib.joinApi.5') };
 
 /** Hebrew messages for the errors these functions raise (null = use the generic one). */
 export function joinError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('this profile already has its player')) return 'לפרופיל הזה כבר יש שחקן שמחובר אליו. אם זו טעות, פנו להורה או למאמן.';
-  if (msg.includes('you already own a player profile') || msg.includes('this user already owns a player profile')) return 'כבר יש לך פרופיל שחקן. אפשר להיות בעלים של פרופיל אחד.';
-  if (msg.includes('a parent cannot claim')) return 'את/ה רשום/ה כהורה של הילד הזה, ולכן אי אפשר לסמן "זה אני".';
-  if (msg.includes('player_self_claims_one_pending') || msg.includes('already requested')) return 'כבר שלחת בקשה כזו. היא ממתינה לאישור.';
-  if (msg.includes('not allowed to approve this request')) return 'אין לך הרשאה לאשר את הבקשה הזו.';
-  if (msg.includes('only the child\'s parent or the player')) return 'רק ההורה או השחקן עצמו יכולים לעשות את זה.';
-  if (msg.includes('parent declaration required')) return 'צריך לאשר את ההצהרה שאת/ה ההורה של הילד/ה.';
-  if (msg.includes('child has no parent yet')) return 'לילד הזה עוד אין הורה רשום שיכול לאשר מעקב. אם את/ה ההורה, בקשו להצטרף כהורה.';
-  if (msg.includes('join_requests_pending_idx')) return 'כבר שלחת בקשה כזו. היא ממתינה לאישור.';
-  if (msg.includes('already linked')) return 'הילד כבר מקושר אליך בקבוצה הזו.';
-  if (msg.includes('child already has a parent')) return 'לילד כבר יש הורה רשום. אפשר לבקש לעקוב, וההורה יאשר.';
-  if (msg.includes('only the child')) return 'רק ההורה של הילד יכול לאשר מעקב.';
-  if (msg.includes('not allowed')) return 'אין לך הרשאה לפעולה הזו.';
-  if (msg.includes('player_assignments_shirt_idx')) return 'מספר החולצה הזה כבר תפוס בקבוצה.';
-  if (msg.includes('shirt number must be')) return 'מספר חולצה בין 0 ל-99.';
-  if (msg.includes('request not found')) return 'הבקשה כבר טופלה.';
-  if (msg.includes('team not found')) return 'הקבוצה לא נמצאה.';
-  if (msg.includes('team_claims_pending_idx')) return 'כבר שלחת בקשה לנהל את הקבוצה. היא ממתינה לאישור.';
-  if (msg.includes('already staff')) return 'את/ה כבר בצוות של הקבוצה.';
-  if (msg.includes('not allowed to approve coaches')) return 'רק מנהל המועדון או מנהל המערכת מאשרים מאמנים.';
-  if (msg.includes('team already exists')) return 'קבוצה עם אותו שם, מועדון ושנתון כבר קיימת. חפשו אותה ובקשו להצטרף.';
-  if (msg.includes('birth year required')) return 'צריך לבחור שנתון.';
-  if (msg.includes('team name must be')) return 'שם הקבוצה צריך להיות בין 2 ל-60 תווים.';
-  if (msg.includes('child name required')) return 'צריך למלא את שם הילד/ה.';
+  if (msg.includes('this profile already has its player')) return tx('lib.joinApi.6');
+  if (msg.includes('you already own a player profile') || msg.includes('this user already owns a player profile')) return tx('lib.joinApi.7');
+  if (msg.includes('a parent cannot claim')) return tx('lib.joinApi.8');
+  if (msg.includes('player_self_claims_one_pending') || msg.includes('already requested')) return tx('lib.joinApi.9');
+  if (msg.includes('not allowed to approve this request')) return tx('lib.joinApi.10');
+  if (msg.includes('only the child\'s parent or the player')) return tx('lib.joinApi.11');
+  if (msg.includes('parent declaration required')) return tx('lib.joinApi.12');
+  if (msg.includes('child has no parent yet')) return tx('lib.joinApi.13');
+  if (msg.includes('join_requests_pending_idx')) return tx('lib.joinApi.9');
+  if (msg.includes('already linked')) return tx('lib.joinApi.14');
+  if (msg.includes('child already has a parent')) return tx('lib.joinApi.15');
+  if (msg.includes('only the child')) return tx('lib.joinApi.16');
+  if (msg.includes('not allowed')) return tx('lib.joinApi.17');
+  if (msg.includes('player_assignments_shirt_idx')) return tx('lib.joinApi.18');
+  if (msg.includes('shirt number must be')) return tx('lib.joinApi.19');
+  if (msg.includes('request not found')) return tx('lib.joinApi.20');
+  if (msg.includes('team not found')) return tx('lib.joinApi.21');
+  if (msg.includes('team_claims_pending_idx')) return tx('lib.joinApi.22');
+  if (msg.includes('already staff')) return tx('lib.joinApi.23');
+  if (msg.includes('not allowed to approve coaches')) return tx('lib.joinApi.24');
+  if (msg.includes('team already exists')) return tx('lib.joinApi.25');
+  if (msg.includes('birth year required')) return tx('lib.joinApi.26');
+  if (msg.includes('team name must be')) return tx('lib.joinApi.27');
+  if (msg.includes('child name required')) return tx('lib.joinApi.28');
   return null;
 }
 
@@ -218,7 +219,7 @@ export interface FoundTeam extends TeamHit {
 /** "נערים א׳ · שנתון 2010 (משוער)", "שנתון 2012", or null */
 export function teamYearLabel(t: FoundTeam): string | null {
   const exact = birthYearsLabel(t.birth_year_from, t.birth_year_to);
-  const year = exact ?? (t.birth_year_est ? `שנתון ${t.birth_year_est} (משוער)` : null);
+  const year = exact ?? (t.birth_year_est ? tx('lib.joinApi.29', { v0: t.birth_year_est }) : null);
   return [t.age_group && !t.name.includes(t.age_group) ? t.age_group : null, year].filter(Boolean).join(' · ') || null;
 }
 
@@ -260,7 +261,7 @@ export async function openTeam(input: {
 
 export function birthYearsLabel(from: number | null, to: number | null) {
   if (!from) return null;
-  return to && to !== from ? `שנתונים ${from}–${to}` : `שנתון ${from}`;
+  return to && to !== from ? tx('lib.joinApi.30', { v0: from, v1: to }) : tx('lib.joinApi.1', { v0: from });
 }
 
 export async function searchClubs(query: string): Promise<ClubHit[]> {
@@ -313,9 +314,9 @@ export async function myChildren(): Promise<MyChild[]> {
 export type SelfApprover = 'parent' | 'staff' | 'admin';
 
 export const selfApproverLabel: Record<SelfApprover, string> = {
-  parent: 'ההורה הרשום',
-  staff: 'מאמן הקבוצה או מנהל המועדון',
-  admin: 'מנהל המערכת',
+  parent: tx('lib.joinApi.31'),
+  staff: tx('lib.joinApi.32'),
+  admin: tx('lib.joinApi.33'),
 };
 
 export interface SelfClaim {

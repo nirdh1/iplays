@@ -6,6 +6,7 @@
  */
 import { supabase } from './supabase';
 import type { Sport } from './api';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -96,14 +97,14 @@ export interface Career {
 }
 
 export type StrongFoot = 'right' | 'left' | 'both';
-export const footLabel: Record<StrongFoot, string> = { right: 'ימין', left: 'שמאל', both: 'שתי הרגליים' };
+export const footLabel: Record<StrongFoot, string> = { right: tx('lib.careerApi.0'), left: tx('lib.careerApi.1'), both: tx('lib.careerApi.2') };
 
 /** Same lists as position_list() on the server. */
 export const positionsBySport: Record<string, string[]> = {
-  football: ['שוער', 'בלם', 'מגן ימני', 'מגן שמאלי', 'קשר אחורי', 'קשר מרכזי', 'קשר התקפי', 'כנף ימין', 'כנף שמאל', 'חלוץ'],
-  basketball: ['רכז', 'קלע', 'סמול פורוורד', 'פאוור פורוורד', 'סנטר'],
+  football: [tx('lib.careerApi.3'), tx('lib.careerApi.4'), tx('lib.careerApi.5'), tx('lib.careerApi.6'), tx('lib.careerApi.7'), tx('lib.careerApi.8'), tx('lib.careerApi.9'), tx('lib.careerApi.10'), tx('lib.careerApi.11'), tx('lib.careerApi.12')],
+  basketball: [tx('lib.careerApi.13'), tx('lib.careerApi.14'), tx('lib.careerApi.15'), tx('lib.careerApi.16'), tx('lib.careerApi.17')],
 };
-export const NO_POSITION = 'טרם נקבעה עמדה';
+export const NO_POSITION = tx('lib.careerApi.18');
 
 export interface Measurement {
   id: string;
@@ -117,11 +118,11 @@ export interface Measurement {
 }
 
 export const measurementFields: { key: 'height_cm' | 'weight_kg' | 'thigh_cm' | 'calf_cm' | 'arm_cm'; label: string; unit: string }[] = [
-  { key: 'height_cm', label: 'גובה', unit: 'ס״מ' },
-  { key: 'weight_kg', label: 'משקל', unit: 'ק״ג' },
-  { key: 'thigh_cm', label: 'היקף ירך', unit: 'ס״מ' },
-  { key: 'calf_cm', label: 'היקף שוק', unit: 'ס״מ' },
-  { key: 'arm_cm', label: 'היקף זרוע', unit: 'ס״מ' },
+  { key: 'height_cm', label: tx('lib.careerApi.19'), unit: tx('lib.careerApi.20') },
+  { key: 'weight_kg', label: tx('lib.careerApi.21'), unit: tx('lib.careerApi.22') },
+  { key: 'thigh_cm', label: tx('lib.careerApi.23'), unit: tx('lib.careerApi.20') },
+  { key: 'calf_cm', label: tx('lib.careerApi.24'), unit: tx('lib.careerApi.20') },
+  { key: 'arm_cm', label: tx('lib.careerApi.25'), unit: tx('lib.careerApi.20') },
 ];
 
 export interface MedicalClearance {
@@ -204,10 +205,10 @@ export async function removeMetric(kind: 'assessment' | 'fitness', id: string) {
 }
 
 export const attributeLabels: { key: 'speed' | 'stamina' | 'technique' | 'vision'; label: string }[] = [
-  { key: 'speed', label: 'מהירות' },
-  { key: 'stamina', label: 'סיבולת' },
-  { key: 'technique', label: 'טכניקה' },
-  { key: 'vision', label: 'ראיית משחק' },
+  { key: 'speed', label: tx('lib.careerApi.26') },
+  { key: 'stamina', label: tx('lib.careerApi.27') },
+  { key: 'technique', label: tx('lib.careerApi.28') },
+  { key: 'vision', label: tx('lib.careerApi.29') },
 ];
 
 /** Latest value of each attribute and its change since the previous assessment that rated it. */
@@ -237,7 +238,7 @@ export function fitnessSummary(list: FitnessResult[]) {
   });
 }
 
-const monthNames = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+const monthNames = [tx('lib.careerApi.30'), tx('lib.careerApi.31'), tx('lib.careerApi.32'), tx('lib.careerApi.33'), tx('lib.careerApi.34'), tx('lib.careerApi.35'), tx('lib.careerApi.36'), tx('lib.careerApi.37'), tx('lib.careerApi.38'), tx('lib.careerApi.39'), tx('lib.careerApi.40'), tx('lib.careerApi.41')];
 export const monthLabel = (ym: string) => monthNames[Number(ym.slice(5, 7)) - 1] ?? ym;
 export const dayLabel = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(2, 4)}`;
 
@@ -257,10 +258,10 @@ export async function setPlayerProfile(playerId: string, primary: string, second
 export type ProgramKind = 'league' | 'academy';
 export type ExternalKind = 'club' | 'academy' | 'private_coach' | 'other';
 export const externalKindLabel: Record<ExternalKind, string> = {
-  club: 'מועדון',
-  academy: 'אקדמיה',
-  private_coach: 'מאמן אישי',
-  other: 'אחר',
+  club: tx('lib.careerApi.42'),
+  academy: tx('lib.careerApi.43'),
+  private_coach: tx('lib.careerApi.44'),
+  other: tx('lib.careerApi.45'),
 };
 
 export interface TeamAffiliation {

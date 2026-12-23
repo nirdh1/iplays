@@ -12,7 +12,13 @@ import he from './locales/he.json';
 import { DEFAULT_LANG, LANGUAGES, READY, languageOf, type LangCode, type Language } from './languages';
 
 const STORE_KEY = 'iplays.lang';
-const loaders = import.meta.glob<{ default: Record<string, unknown> }>('./locales/*.json');
+type Loader = () => Promise<{ default: Record<string, unknown> }>;
+let loaders: Record<string, Loader> = {};
+try {
+  loaders = import.meta.glob<{ default: Record<string, unknown> }>('./locales/*.json');
+} catch {
+  /* outside Vite (unit tests): Hebrew only */
+}
 
 function pickInitial(): LangCode {
   try {
@@ -42,6 +48,7 @@ async function ensureLoaded(code: LangCode) {
 }
 
 function applyToDocument(lang: Language) {
+  if (typeof document === 'undefined') return;
   const html = document.documentElement;
   html.lang = lang.code;
   html.dir = lang.dir;

@@ -36,6 +36,7 @@ import {
 import { AppLinkShare, TeamLinkShare } from './TeamLinkShare';
 import '../theme/coach.css';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => familyError(e) ?? friendlyError(e);
 const NO_PERMS: FamilyPerms = { report: false, rides: false, pay: false };
@@ -43,7 +44,7 @@ const NO_PERMS: FamilyPerms = { report: false, rides: false, pay: false };
 function PermChecks({ value, onChange }: { value: FamilyPerms; onChange: (p: FamilyPerms) => void }) {
   return (
     <div className="ip-form">
-      <p className="ip-muted">צפייה בילד, בלו"ז, במשחקים ובתוצאות כלולה תמיד. מה עוד מותר?</p>
+      <p className="ip-muted">{tx('screens.FamilySection.0')}</p>
       {PERM_LABELS.map((p) => (
         <label key={p.key} className="ip-check">
           <input type="checkbox" checked={value[p.key]} onChange={(e) => onChange({ ...value, [p.key]: e.target.checked })} />
@@ -58,8 +59,8 @@ function PermChecks({ value, onChange }: { value: FamilyPerms; onChange: (p: Fam
 
 function KinshipInput({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
   return (
-    <Field label="קרבה לילד">
-      <input className="ip-input" list="ip-kinships" value={value} maxLength={30} onChange={(e) => onChange(e.target.value)} placeholder="לדוגמה: סבתא" />
+    <Field label={tx('screens.FamilySection.1')}>
+      <input className="ip-input" list="ip-kinships" value={value} maxLength={30} onChange={(e) => onChange(e.target.value)} placeholder={tx('screens.FamilySection.2')} />
       <datalist id="ip-kinships">
         {options.map((k) => (
           <option key={k} value={k} />
@@ -86,11 +87,11 @@ function InviteLinkBox({ code, text, phone = '' }: { code: string; text: string;
   const canShare = typeof navigator !== 'undefined' && !!navigator.share;
   return (
     <div className="ip-invite">
-      <input className="ip-input ip-invite-link" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="קישור ההזמנה" />
+      <input className="ip-input ip-invite-link" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} aria-label={tx('screens.FamilySection.3')} />
       <div className="ip-btn-row">
         <a className="ip-btn ip-btn--lime ip-btn--md" href={`https://wa.me/${wa}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">
           <Icon name="chat" size={20} />
-          <span>שליחה בוואטסאפ</span>
+          <span>{tx('screens.FamilySection.4')}</span>
         </a>
         {wa && (
           <a className="ip-btn ip-btn--secondary ip-btn--md" href={`sms:+${wa}?&body=${encodeURIComponent(message)}`}>
@@ -99,11 +100,11 @@ function InviteLinkBox({ code, text, phone = '' }: { code: string; text: string;
         )}
         {canShare && (
           <Button variant="ghost" onClick={() => void navigator.share({ title: 'iPlays', text: message }).catch(() => undefined)}>
-            שיתוף…
+            {tx('screens.FamilySection.5')}
           </Button>
         )}
       </div>
-      <p className="ip-footnote">הקישור חד־פעמי ותקף 14 יום. מי שיפתח אותו ויאשר יצורף לילד מיד ויראה את הפרטים שלו לפי ההרשאות שבחרתם. שלחו אותו רק לבני משפחה. לחבר או להורה אחר שלחו את קישור הקבוצה או האפליקציה מ"שיתוף קישור בלי פרטי הילד".</p>
+      <p className="ip-footnote">{tx('screens.FamilySection.6')}</p>
     </div>
   );
 }
@@ -158,31 +159,31 @@ function InviteSheet({
 
   const names = kids.filter((k) => picked.includes(k.id)).map((k) => k.name.split(' ')[0]);
   return (
-    <BottomSheet open={open} onClose={onClose} title="הזמנת בן משפחה">
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.FamilySection.7')}>
       {code ? (
         <div className="ip-form ip-form--sheet">
           <p>
-            ההזמנה מוכנה. שלחו את הקישור ל{kinship.trim() || (relation === 'parent' ? 'הורה השני' : 'בן המשפחה')}.
+            {tx('screens.FamilySection.8')}{kinship.trim() || (relation === 'parent' ? tx('screens.FamilySection.9') : tx('screens.FamilySection.10'))}.
           </p>
-          <InviteLinkBox code={code} phone={phone} text={`הוזמנת להצטרף ב-iPlays${names.length ? ` ל${names.join(' ול')}` : ''}:`} />
+          <InviteLinkBox code={code} phone={phone} text={tx('screens.FamilySection.11', { v0: names.length ? tx('screens.FamilySection.66', { v0: names.join(' ול') }) : '' })} />
           <Button variant="secondary" onClick={onClose}>
-            סיום
+            {tx('screens.FamilySection.12')}
           </Button>
         </div>
       ) : (
         <form className="ip-form ip-form--sheet" onSubmit={submit}>
           <Segmented
-            label="סוג ההזמנה"
+            label={tx('screens.FamilySection.13')}
             items={[
-              { id: 'family', label: 'בן משפחה' },
-              { id: 'parent', label: 'הורה שני' },
+              { id: 'family', label: tx('screens.FamilySection.14') },
+              { id: 'parent', label: tx('screens.FamilySection.15') },
             ]}
             value={relation}
             onChange={setRelation}
           />
           {kids.length > 1 && (
             <div className="ip-form">
-              <p className="ip-muted">לאילו ילדים?</p>
+              <p className="ip-muted">{tx('screens.FamilySection.16')}</p>
               {kids.map((k) => (
                 <label key={k.id} className="ip-check">
                   <input
@@ -196,17 +197,17 @@ function InviteSheet({
             </div>
           )}
           <KinshipInput value={kinship} onChange={setKinship} options={relation === 'parent' ? PARENT_KINSHIPS : KINSHIPS} />
-          <Field label="טלפון לשליחת הקישור (לא חובה)">
+          <Field label={tx('screens.FamilySection.17')}>
             <input className="ip-input" type="tel" inputMode="tel" dir="ltr" value={phone} maxLength={20} onChange={(e) => setPhone(e.target.value)} placeholder="050-1234567" />
           </Field>
           {relation === 'family' ? (
             <PermChecks value={perms} onChange={setPerms} />
           ) : (
-            <p className="ip-muted">הורה מקבל את כל ההרשאות: עריכת פרטי הילד, היעדרויות, הסעות, תשלומים והזמנת בני משפחה.</p>
+            <p className="ip-muted">{tx('screens.FamilySection.18')}</p>
           )}
           {error && <p className="ip-error" role="alert">{error}</p>}
           <Button type="submit" variant="primary" disabled={busy || picked.length === 0}>
-            {busy ? 'יוצר הזמנה…' : 'יצירת קישור ושליחה'}
+            {busy ? tx('screens.FamilySection.19') : tx('screens.FamilySection.20')}
           </Button>
         </form>
       )}
@@ -259,7 +260,7 @@ function MemberSheet({
   }
 
   return (
-    <BottomSheet open={!!member} onClose={onClose} title={member.is_me ? `אני · ${child}` : `${member.member_name || 'בן משפחה'} · ${child}`}>
+    <BottomSheet open={!!member} onClose={onClose} title={member.is_me ? tx('screens.FamilySection.21', { v0: child }) : `${member.member_name || tx('screens.FamilySection.14')} · ${child}`}>
       <form
         className="ip-form ip-form--sheet"
         onSubmit={(e) => {
@@ -275,30 +276,30 @@ function MemberSheet({
         )}
         {error && <p className="ip-error" role="alert">{error}</p>}
         <Button type="submit" variant="primary" disabled={busy}>
-          שמירה
+          {tx('screens.FamilySection.22')}
         </Button>
         {canRemove &&
           (confirm ? (
             <Button variant="secondary" disabled={busy} onClick={() => void run(() => removeFamilyMember(member.player_id, member.user_id))}>
-              כן, להסיר מ{child}
+              {tx('screens.FamilySection.23')}{child}
             </Button>
           ) : (
             <Button variant="ghost" onClick={() => setConfirm(true)}>
-              הסרה מהמשפחה של {child}
+              {tx('screens.FamilySection.24')}{' '}{child}
             </Button>
           ))}
         {member.is_me &&
           (confirm ? (
             <Button variant="secondary" disabled={busy} onClick={() => void run(() => leaveChild(member.player_id, member.user_id))}>
-              כן, להסיר אותי מ{child}
+              {tx('screens.FamilySection.25')}{child}
             </Button>
           ) : (
             <Button variant="ghost" onClick={() => setConfirm(true)}>
-              {member.relation === 'parent' ? `זה לא הילד שלי · הסרת עצמי מ${child}` : member.relation === 'self' ? 'זה לא אני · ניתוק מהפרופיל' : `לעזוב את ${child}`}
+              {member.relation === 'parent' ? tx('screens.FamilySection.26', { v0: child }) : member.relation === 'self' ? tx('screens.FamilySection.27') : tx('screens.FamilySection.28', { v0: child })}
             </Button>
           ))}
         {member.relation === 'parent' && !member.is_me && (
-          <p className="ip-footnote">אי אפשר להגביל או להסיר הורה. כל הורה יכול לעזוב בעצמו.</p>
+          <p className="ip-footnote">{tx('screens.FamilySection.29')}</p>
         )}
       </form>
     </BottomSheet>
@@ -337,7 +338,7 @@ export function FamilyMembersSection() {
   if (!rows || children.length === 0) return null;
   return (
     <section>
-      <SectionHeader title="בני משפחה והרשאות" icon="shield" action={myKids.length ? 'הזמנה' : undefined} onAction={() => setInviteOpen(true)} />
+      <SectionHeader title={tx('screens.FamilySection.30')} icon="shield" action={myKids.length ? tx('screens.FamilySection.31') : undefined} onAction={() => setInviteOpen(true)} />
       <div className="ip-stack">
         {children.map((c) => (
           <Card key={c.id} padded={false}>
@@ -345,7 +346,7 @@ export function FamilyMembersSection() {
               <span className="ip-list-row-title">{c.name}</span>
               {c.members.some((m) => m.is_me) && (
                 <Button variant="ghost" size="sm" onClick={() => setEditing(c.members.find((m) => m.is_me) ?? null)}>
-                  {c.members.find((m) => m.is_me)?.relation === 'parent' ? 'זה לא הילד שלי' : c.members.find((m) => m.is_me)?.relation === 'self' ? 'זה לא אני' : 'עזיבה'}
+                  {c.members.find((m) => m.is_me)?.relation === 'parent' ? tx('screens.FamilySection.32') : c.members.find((m) => m.is_me)?.relation === 'self' ? tx('screens.FamilySection.33') : tx('screens.FamilySection.34')}
                 </Button>
               )}
             </div>
@@ -360,12 +361,12 @@ export function FamilyMembersSection() {
                 <InitialsAvatar name={m.member_name || m.kinship || '?'} size={36} tone={m.relation === 'parent' ? 'navy' : 'blue'} />
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    {m.member_name || 'ללא שם'}
-                    {m.is_me ? ' (אני)' : ''}
+                    {m.member_name || tx('screens.FamilySection.35')}
+                    {m.is_me ? tx('screens.FamilySection.36') : ''}
                   </span>
                   <span className="ip-list-row-sub">{[m.kinship, permsSummary(m)].filter(Boolean).join(' · ')}</span>
                 </span>
-                {m.relation === 'parent' ? <Tag tone="navy">הורה</Tag> : m.relation === 'self' ? <Tag tone="lime">השחקן/ית</Tag> : <Tag>{m.can_report || m.can_rides || m.can_pay ? 'משפחה' : 'צפייה'}</Tag>}
+                {m.relation === 'parent' ? <Tag tone="navy">{tx('screens.FamilySection.37')}</Tag> : m.relation === 'self' ? <Tag tone="lime">{tx('screens.FamilySection.38')}</Tag> : <Tag>{m.can_report || m.can_rides || m.can_pay ? tx('screens.FamilySection.39') : tx('screens.FamilySection.40')}</Tag>}
               </button>
             ))}
           </Card>
@@ -373,20 +374,20 @@ export function FamilyMembersSection() {
         {invites.length > 0 && (
           <Card padded={false}>
             <div className="ip-member ip-family-head">
-              <span className="ip-list-row-title">הזמנות שעוד לא נפתחו</span>
+              <span className="ip-list-row-title">{tx('screens.FamilySection.41')}</span>
             </div>
             {invites.map((i) => (
               <div key={i.id} className="ip-member ip-request">
                 <InitialsAvatar name={i.kinship || '?'} size={36} tone="blue" />
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    {i.kinship || (i.relation === 'parent' ? 'הורה שני' : 'בן משפחה')} · {i.player_ids.map(kidName).filter(Boolean).join(', ')}
+                    {i.kinship || (i.relation === 'parent' ? tx('screens.FamilySection.15') : tx('screens.FamilySection.14'))} · {i.player_ids.map(kidName).filter(Boolean).join(', ')}
                   </span>
-                  <span className="ip-list-row-sub">בתוקף עד {new Date(i.expires_at).toLocaleDateString(intlLocale())}</span>
+                  <span className="ip-list-row-sub">{tx('screens.FamilySection.42')}{' '}{new Date(i.expires_at).toLocaleDateString(intlLocale())}</span>
                 </span>
                 <span className="ip-find-actions">
                   <Button variant="primary" size="sm" onClick={() => setSending(i)}>
-                    שליחה
+                    {tx('screens.FamilySection.43')}
                   </Button>
                   <Button
                     variant="ghost"
@@ -397,7 +398,7 @@ export function FamilyMembersSection() {
                         .catch((e) => setError(errText(e)))
                     }
                   >
-                    ביטול
+                    {tx('screens.FamilySection.44')}
                   </Button>
                 </span>
               </div>
@@ -406,21 +407,21 @@ export function FamilyMembersSection() {
         )}
         {myKids.length > 0 && (
           <Button variant="secondary" icon="plus" onClick={() => setInviteOpen(true)}>
-            הזמנת הורה שני או בן משפחה
+            {tx('screens.FamilySection.45')}
           </Button>
         )}
         {error && <p className="ip-error" role="alert">{error}</p>}
       </div>
       <InviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} kids={myKids} onCreated={load} />
-      <BottomSheet open={!!sending} onClose={() => setSending(null)} title="שליחת ההזמנה">
+      <BottomSheet open={!!sending} onClose={() => setSending(null)} title={tx('screens.FamilySection.46')}>
         {sending && (
           <div className="ip-form ip-form--sheet">
             <p>
-              הזמנה ל{sending.kinship || (sending.relation === 'parent' ? 'הורה השני' : 'בן המשפחה')} · {sending.player_ids.map(kidName).filter(Boolean).join(', ')}
+              {tx('screens.FamilySection.47')}{sending.kinship || (sending.relation === 'parent' ? tx('screens.FamilySection.9') : tx('screens.FamilySection.10'))} · {sending.player_ids.map(kidName).filter(Boolean).join(', ')}
             </p>
             <InviteLinkBox
               code={sending.code}
-              text={`הוזמנת להצטרף ב-iPlays ל${sending.player_ids.map(kidName).filter(Boolean).join(' ול')}:`}
+              text={tx('screens.FamilySection.48', { v0: sending.player_ids.map(kidName).filter(Boolean).join(tx('screens.FamilySection.67')) })}
             />
           </div>
         )}
@@ -470,37 +471,37 @@ export function FamilyInviteCard() {
   }
 
   if (!code || info === undefined) return null;
-  const kids = info?.children.join(' ו') ?? '';
-  const as = info?.kinship || (info?.relation === 'parent' ? 'הורה' : 'בן/בת משפחה');
+  const kids = info?.children.join(tx('screens.FamilySection.49')) ?? '';
+  const as = info?.kinship || (info?.relation === 'parent' ? tx('screens.FamilySection.37') : tx('screens.FamilySection.50'));
   return (
     <section>
       <Card className="ip-family-invite">
         <div className="ip-form">
-          <SectionHeader title="הזמנה למשפחה" icon="family" />
+          <SectionHeader title={tx('screens.FamilySection.51')} icon="family" />
           {!info || info.status === 'expired' || info.status === 'revoked' || info.status === 'used' ? (
-            <p>{info?.status === 'used' ? 'מישהו אחר כבר השתמש בהזמנה הזו.' : 'ההזמנה לא בתוקף.'} בקשו מההורה קישור חדש.</p>
+            <p>{info?.status === 'used' ? tx('screens.FamilySection.52') : tx('screens.FamilySection.53')}{' '}{tx('screens.FamilySection.54')}</p>
           ) : info.status === 'accepted' ? (
-            <p>כבר הצטרפת דרך ההזמנה הזו.</p>
+            <p>{tx('screens.FamilySection.55')}</p>
           ) : (
             <>
               <p>
-                <strong>{info.inviter || 'הורה'}</strong> הזמין/ה אותך להצטרף כ{as} של <strong>{kids}</strong>.
+                <strong>{info.inviter || tx('screens.FamilySection.37')}</strong>{' '}{tx('screens.FamilySection.56')}{as}{' '}{tx('screens.FamilySection.57')}{' '}<strong>{kids}</strong>.
               </p>
               <p className="ip-muted">{permsSummary(info)}</p>
               {error && <p className="ip-error" role="alert">{error}</p>}
               <div className="ip-btn-row">
                 <Button variant="primary" disabled={busy} onClick={() => void accept()}>
-                  {busy ? 'מצטרף/ת…' : 'הצטרפות'}
+                  {busy ? tx('screens.FamilySection.58') : tx('screens.FamilySection.59')}
                 </Button>
                 <Button variant="ghost" onClick={dismiss}>
-                  לא עכשיו
+                  {tx('screens.FamilySection.60')}
                 </Button>
               </div>
             </>
           )}
           {info && info.status !== 'valid' && (
             <Button variant="ghost" size="sm" onClick={dismiss}>
-              סגירה
+              {tx('screens.FamilySection.61')}
             </Button>
           )}
         </div>
@@ -517,15 +518,15 @@ export function InviteFriendsSection() {
   const team = teams.find((t) => t.id === teamId) ?? teams[0];
   return (
     <section>
-      <SectionHeader title="שיתוף קישור בלי פרטי הילד" icon="chat" />
+      <SectionHeader title={tx('screens.FamilySection.62')} icon="chat" />
       <Card>
         <div className="ip-form">
           {team && (
             <Segmented
-              label="מה לשתף"
+              label={tx('screens.FamilySection.63')}
               items={[
-                { id: 'team', label: 'דף הקבוצה' },
-                { id: 'app', label: 'האפליקציה בלבד' },
+                { id: 'team', label: tx('screens.FamilySection.64') },
+                { id: 'app', label: tx('screens.FamilySection.65') },
               ]}
               value={kind}
               onChange={setKind}

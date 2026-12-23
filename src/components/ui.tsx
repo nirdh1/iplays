@@ -4,6 +4,7 @@
  */
 import type { ReactNode, ButtonHTMLAttributes } from 'react';
 import { Icon, type IconName } from './Icon';
+import { tx } from '../i18n';
 
 /* ---------- Card ---------- */
 interface CardProps {
@@ -63,7 +64,7 @@ export function Button({ variant = 'primary', icon, block, size = 'md', classNam
 
 export function IconButton({ icon, label, badge, onClick, tone = 'plain' }: { icon: IconName; label: string; badge?: number; onClick?: () => void; tone?: 'plain' | 'soft' }) {
   return (
-    <button type="button" className={`ip-icon-btn ip-icon-btn--${tone}`} aria-label={badge ? `${label} (${badge} חדשות)` : label} onClick={onClick}>
+    <button type="button" className={`ip-icon-btn ip-icon-btn--${tone}`} aria-label={badge ? tx('components.ui.0', { v0: label, v1: badge }) : label} onClick={onClick}>
       <Icon name={icon} />
       {badge ? <span className="ip-dot-badge">{badge}</span> : null}
     </button>

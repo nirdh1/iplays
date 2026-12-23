@@ -23,6 +23,7 @@ import {
   type FundPaid,
 } from '../lib/fundApi';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => fundError(e) ?? friendlyError(e);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -70,13 +71,13 @@ export function CostsScreen({ playerId, onBack }: { playerId: string; onBack: ()
   return (
     <div className="ip-stack">
       <div className="ip-backbar">
-        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.CostsScreen.0')} onClick={onBack}>
           <Icon name="back" size={20} />
         </button>
-        <h1>{name ? `ההוצאות על ${name.split(' ')[0]}` : 'ההוצאות שלנו'}</h1>
+        <h1>{name ? tx('screens.CostsScreen.1', { v0: name.split(' ')[0] }) : tx('screens.CostsScreen.2')}</h1>
         <span />
       </div>
-      <p className="ip-muted">רק את/ה וההורים האחרים של הילד רואים את הנתונים האלה.</p>
+      <p className="ip-muted">{tx('screens.CostsScreen.3')}</p>
       {error && <p className="ip-error" role="alert">{error}</p>}
 
       {costs && (
@@ -84,36 +85,36 @@ export function CostsScreen({ playerId, onBack }: { playerId: string; onBack: ()
           <div className="ip-stats ip-stats--compact">
             <div className="ip-stat">
               <span className="ip-stat-value">{shekel(feeTotal)}</span>
-              <span className="ip-stat-label">עלות שנתית למסגרת</span>
+              <span className="ip-stat-label">{tx('screens.CostsScreen.4')}</span>
             </div>
             <div className={`ip-stat ${feeTotal - feePaid > 0 ? 'ip-stat--accent' : ''}`}>
               <span className="ip-stat-value">{feeTotal - feePaid > 0 ? shekel(feeTotal - feePaid) : '✓'}</span>
-              <span className="ip-stat-label">{feeTotal - feePaid > 0 ? 'נשאר לשלם למסגרת' : 'שולם למסגרת'}</span>
+              <span className="ip-stat-label">{feeTotal - feePaid > 0 ? tx('screens.CostsScreen.5') : tx('screens.CostsScreen.6')}</span>
             </div>
             <div className="ip-stat">
               <span className="ip-stat-value">{shekel(spent)}</span>
-              <span className="ip-stat-label">שולם בסך הכל</span>
+              <span className="ip-stat-label">{tx('screens.CostsScreen.7')}</span>
             </div>
           </div>
 
           <div className="ip-btn-row">
             <Button variant="primary" icon="plus" onClick={() => setSheet(fees.length ? 'fee_payment' : 'annual_fee')}>
-              {fees.length ? 'תשלום למסגרת' : 'עלות שנתית'}
+              {fees.length ? tx('screens.CostsScreen.8') : tx('screens.CostsScreen.9')}
             </Button>
             <Button variant="secondary" icon="wallet" onClick={() => setSheet('kit')}>
-              הוצאה אחרת
+              {tx('screens.CostsScreen.10')}
             </Button>
             {fees.length > 0 && (
               <Button variant="ghost" onClick={() => setSheet('annual_fee')}>
-                עלות למסגרת נוספת
+                {tx('screens.CostsScreen.11')}
               </Button>
             )}
           </div>
 
           <section>
-            <SectionHeader title="המסגרת" icon="team" />
+            <SectionHeader title={tx('screens.CostsScreen.12')} icon="team" />
             {fees.length === 0 ? (
-              <EmptyState icon="wallet" title="עוד לא הוזנה עלות שנתית" text="הוסיפו כמה עולה המסגרת לעונה, ורשמו כל תשלום. נראה לכם כמה נשאר." />
+              <EmptyState icon="wallet" title={tx('screens.CostsScreen.13')} text={tx('screens.CostsScreen.14')} />
             ) : (
               <CostList items={costs.filter((c) => c.kind === 'annual_fee' || c.kind === 'fee_payment')} teamName={teamName} onDelete={(id) => deleteChildCost(id).then(load).catch((e) => setError(errText(e)))} />
             )}
@@ -121,7 +122,7 @@ export function CostsScreen({ playerId, onBack }: { playerId: string; onBack: ()
 
           {(other.length > 0 || fund.length > 0) && (
             <section>
-              <SectionHeader title="הוצאות נוספות" icon="wallet" />
+              <SectionHeader title={tx('screens.CostsScreen.15')} icon="wallet" />
               {other.length > 0 && <CostList items={other} teamName={teamName} onDelete={(id) => deleteChildCost(id).then(load).catch((e) => setError(errText(e)))} />}
               {fund.length > 0 && (
                 <Card padded={false}>
@@ -129,7 +130,7 @@ export function CostsScreen({ playerId, onBack }: { playerId: string; onBack: ()
                     <div key={f.id} className="ip-member">
                       <span className="ip-list-row-text">
                         <span className="ip-list-row-title">{f.title}</span>
-                        <span className="ip-list-row-sub">{['קופת הקבוצה', teamName(f.team_id), f.at && dateLabel(f.at)].filter(Boolean).join(' · ')}</span>
+                        <span className="ip-list-row-sub">{[tx('screens.CostsScreen.16'), teamName(f.team_id), f.at && dateLabel(f.at)].filter(Boolean).join(' · ')}</span>
                       </span>
                       <strong>{shekel(f.amount)}</strong>
                     </div>
@@ -140,7 +141,7 @@ export function CostsScreen({ playerId, onBack }: { playerId: string; onBack: ()
           )}
         </>
       )}
-      {!costs && !error && <p className="ip-muted">טוען…</p>}
+      {!costs && !error && <p className="ip-muted">{tx('screens.CostsScreen.17')}</p>}
 
       <CostSheet
         kind={sheet}
@@ -164,11 +165,11 @@ function CostList({ items, teamName, onDelete }: { items: ChildCost[]; teamName:
           <span className="ip-list-row-text">
             <span className="ip-list-row-title">{c.title || costKindLabel[c.kind]}</span>
             <span className="ip-list-row-sub">
-              {[c.title && costKindLabel[c.kind], teamName(c.team_id), c.season && `עונת ${c.season}`, dateLabel(c.spent_on), c.note].filter(Boolean).join(' · ')}
+              {[c.title && costKindLabel[c.kind], teamName(c.team_id), c.season && tx('screens.CostsScreen.18', { v0: c.season }), dateLabel(c.spent_on), c.note].filter(Boolean).join(' · ')}
             </span>
           </span>
           <strong>{shekel(c.amount)}</strong>
-          <button type="button" className="ip-icon-btn ip-icon-btn--plain" aria-label="מחיקה" onClick={() => confirm('למחוק את השורה?') && onDelete(c.id)}>
+          <button type="button" className="ip-icon-btn ip-icon-btn--plain" aria-label={tx('screens.CostsScreen.19')} onClick={() => confirm(tx('screens.CostsScreen.20')) && onDelete(c.id)}>
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -209,7 +210,7 @@ function CostSheet({
   const isFee = k === 'annual_fee';
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!(Number(amount) > 0)) return setError('צריך סכום.');
+    if (!(Number(amount) > 0)) return setError(tx('screens.CostsScreen.21'));
     setBusy(true);
     try {
       const t = teams.find((x) => x.id === team);
@@ -222,9 +223,9 @@ function CostSheet({
   }
   const kinds = (Object.keys(costKindLabel) as CostKind[]).filter((x) => (kind === 'annual_fee' || kind === 'fee_payment' ? x === 'annual_fee' || x === 'fee_payment' : x !== 'annual_fee' && x !== 'fee_payment'));
   return (
-    <BottomSheet open={kind !== null} onClose={onClose} title={isFee ? 'עלות שנתית למסגרת' : k === 'fee_payment' ? 'תשלום למסגרת' : 'הוצאה'}>
+    <BottomSheet open={kind !== null} onClose={onClose} title={isFee ? tx('screens.CostsScreen.4') : k === 'fee_payment' ? tx('screens.CostsScreen.8') : tx('screens.CostsScreen.22')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="סוג">
+        <Field label={tx('screens.CostsScreen.23')}>
           <select className="ip-input" value={k} onChange={(e) => setK(e.target.value as CostKind)}>
             {kinds.map((x) => (
               <option key={x} value={x}>
@@ -234,34 +235,34 @@ function CostSheet({
           </select>
         </Field>
         {teams.length > 0 && (
-          <Field label="מסגרת">
+          <Field label={tx('screens.CostsScreen.24')}>
             <select className="ip-input" value={team} onChange={(e) => setTeam(e.target.value)}>
               {teams.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                 </option>
               ))}
-              <option value="">אחר / לא קשור לקבוצה</option>
+              <option value="">{tx('screens.CostsScreen.25')}</option>
             </select>
           </Field>
         )}
         <div className="ip-field-row">
-          <Field label={isFee ? 'עלות לעונה (₪)' : 'סכום (₪)'}>
+          <Field label={isFee ? tx('screens.CostsScreen.26') : tx('screens.CostsScreen.27')}>
             <input className="ip-input" inputMode="decimal" dir="ltr" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} placeholder={isFee ? '3200' : ''} />
           </Field>
-          <Field label="תאריך">
+          <Field label={tx('screens.CostsScreen.28')}>
             <input className="ip-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
         </div>
-        <Field label="תיאור">
-          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder={isFee ? 'לדוגמה: דמי השתתפות באקדמיה' : k === 'fee_payment' ? 'לדוגמה: תשלום 2 מתוך 10' : 'לדוגמה: נעלי כדורגל'} />
+        <Field label={tx('screens.CostsScreen.29')}>
+          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder={isFee ? tx('screens.CostsScreen.30') : k === 'fee_payment' ? tx('screens.CostsScreen.31') : tx('screens.CostsScreen.32')} />
         </Field>
-        <Field label="הערה">
-          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder="לא חובה" />
+        <Field label={tx('screens.CostsScreen.33')}>
+          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder={tx('screens.CostsScreen.34')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.CostsScreen.35') : tx('screens.CostsScreen.36')}
         </Button>
       </form>
     </BottomSheet>

@@ -20,8 +20,9 @@ import { LeagueSnapshotSheet } from './ScreenshotUpdates';
 import { IfaUpdateIcon } from '../components/IfaSteps';
 import { FEDERATION } from '../lib/features';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
-const formLabel: Record<string, string> = { W: 'נ', D: 'ת', L: 'ה' };
+const formLabel: Record<string, string> = { W: tx('screens.LeagueTable.0'), D: tx('screens.LeagueTable.1'), L: tx('screens.LeagueTable.2') };
 
 export function useLeagueTable(teamId: string): LeagueTable | null | undefined {
   const [t, setT] = useState<LeagueTable | null | undefined>(undefined);
@@ -82,11 +83,11 @@ function SnapTable({ rows, full }: { rows: SnapView; full: boolean }) {
       <thead>
         <tr>
           <th>#</th>
-          <th>קבוצה</th>
-          <th>מש׳</th>
-          {full && <th>נ-ת-ה</th>}
-          <th>הפרש</th>
-          <th>נק׳</th>
+          <th>{tx('screens.LeagueTable.3')}</th>
+          <th>{tx('screens.LeagueTable.4')}</th>
+          {full && <th>{tx('screens.LeagueTable.5')}</th>}
+          <th>{tx('screens.LeagueTable.6')}</th>
+          <th>{tx('screens.LeagueTable.7')}</th>
         </tr>
       </thead>
       <tbody>
@@ -98,8 +99,8 @@ function SnapTable({ rows, full }: { rows: SnapView; full: boolean }) {
               <td>
                 {r.name}
                 {differs && c && (
-                  <span className="ip-snap-diff" title="שונה מהטבלה שמחושבת מתוצאות ההתאחדות">
-                    {' '}⚠ בתוצאות: {c.played} מש׳, {c.points} נק׳
+                  <span className="ip-snap-diff" title={tx('screens.LeagueTable.8')}>
+                    {' '}{tx('screens.LeagueTable.9')}{' '}{c.played}{' '}{tx('screens.LeagueTable.10')}{' '}{c.points}{' '}{tx('screens.LeagueTable.7')}
                   </span>
                 )}
               </td>
@@ -118,8 +119,8 @@ function SnapTable({ rows, full }: { rows: SnapView; full: boolean }) {
 }
 
 function snapLabel(s: LeagueSnapshot): string {
-  const who = s.same_team ? (s.uploaded_by_name ? `העלה/תה ${s.uploaded_by_name}` : '') : s.from_team_name ? `הועלה בקבוצה ${s.from_team_name}` : '';
-  return ['מצילום מסך', `צולם ${shortDate(s.taken_on)}`, who].filter(Boolean).join(' · ');
+  const who = s.same_team ? (s.uploaded_by_name ? tx('screens.LeagueTable.11', { v0: s.uploaded_by_name }) : '') : s.from_team_name ? tx('screens.LeagueTable.12', { v0: s.from_team_name }) : '';
+  return [tx('screens.LeagueTable.13'), tx('screens.LeagueTable.14', { v0: shortDate(s.taken_on) }), who].filter(Boolean).join(' · ');
 }
 
 function aroundSnap(rows: SnapView): SnapView {
@@ -130,16 +131,16 @@ function aroundSnap(rows: SnapView): SnapView {
 }
 
 function updatedLabel(t: LeagueTable): string {
-  const parts = [`${t.games_counted} משחקים עם תוצאה רשמית`];
-  if (t.games_awaiting_result > 0) parts.push(`${t.games_awaiting_result} ממתינים לתוצאה`);
-  if (t.last_result_at) parts.push(`עודכן ${new Date(t.last_result_at).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })}`);
+  const parts = [tx('screens.LeagueTable.15', { v0: t.games_counted })];
+  if (t.games_awaiting_result > 0) parts.push(tx('screens.LeagueTable.16', { v0: t.games_awaiting_result }));
+  if (t.last_result_at) parts.push(tx('screens.LeagueTable.17', { v0: new Date(t.last_result_at).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' }) }));
   return parts.join(' · ');
 }
 
 function Form({ form }: { form: string }) {
   if (!form) return null;
   return (
-    <span className="ip-league-form" aria-label="משחקים אחרונים">
+    <span className="ip-league-form" aria-label={tx('screens.LeagueTable.18')}>
       {form.split('').map((r, i) => (
         <span key={i} className={`ip-league-form-dot is-${r}`}>
           {formLabel[r]}
@@ -155,11 +156,11 @@ function Table({ rows, full }: { rows: LeagueRow[]; full: boolean }) {
       <thead>
         <tr>
           <th>#</th>
-          <th>קבוצה</th>
-          <th>מש׳</th>
-          {full && <th>נ-ת-ה</th>}
-          <th>הפרש</th>
-          <th>נק׳</th>
+          <th>{tx('screens.LeagueTable.3')}</th>
+          <th>{tx('screens.LeagueTable.4')}</th>
+          {full && <th>{tx('screens.LeagueTable.5')}</th>}
+          <th>{tx('screens.LeagueTable.6')}</th>
+          <th>{tx('screens.LeagueTable.7')}</th>
         </tr>
       </thead>
       <tbody>
@@ -200,9 +201,9 @@ function LeagueHomeCardImpl({ teamId, teamName, ourName }: { teamId: string; tea
     return (
       <section>
         <SectionHeader
-          title={snap.league_name || t?.league_name || 'טבלת הליגה'}
+          title={snap.league_name || t?.league_name || tx('screens.LeagueTable.19')}
           icon="trophy"
-          action={v.rows.length > 5 ? (open ? 'פחות' : 'כל הטבלה') : undefined}
+          action={v.rows.length > 5 ? (open ? tx('screens.LeagueTable.20') : tx('screens.LeagueTable.21')) : undefined}
           onAction={() => setOpen((o) => !o)}
         />
         <Card padded={false}>
@@ -211,16 +212,16 @@ function LeagueHomeCardImpl({ teamId, teamName, ourName }: { teamId: string; tea
               <strong className="ip-league-pos">{us.r.pos}</strong>
               <span className="ip-list-row-text">
                 <span className="ip-list-row-title">
-                  מקום {us.r.pos} מתוך {v.rows.length}
+                  {tx('screens.LeagueTable.22')}{' '}{us.r.pos}{' '}{tx('screens.LeagueTable.23')}{' '}{v.rows.length}
                   {teamName ? ` · ${teamName}` : ''}
                 </span>
-                <span className="ip-list-row-sub">{us.r.points ?? '–'} נק׳ · לפי צילום מסך</span>
+                <span className="ip-list-row-sub">{us.r.points ?? '–'}{' '}{tx('screens.LeagueTable.24')}</span>
               </span>
             </div>
           )}
           <SnapTable rows={open ? v.rows : aroundSnap(v.rows)} full={false} />
           <p className="ip-muted ip-league-note">
-            <Tag tone="warning">מצילום מסך</Tag> {snapLabel(snap).replace(/^מצילום מסך · /, '')}. לא מחושב מתוצאות ההתאחדות.
+            <Tag tone="warning">{tx('screens.LeagueTable.13')}</Tag> {snapLabel(snap).replace(`${tx('screens.LeagueTable.13')} · `, '')}{tx('screens.LeagueTable.25')}
           </p>
         </Card>
       </section>
@@ -228,13 +229,13 @@ function LeagueHomeCardImpl({ teamId, teamName, ourName }: { teamId: string; tea
   }
   if (!t) return null;
   const us = ourRow(t);
-  const title = t.league_name || 'טבלת הליגה';
+  const title = t.league_name || tx('screens.LeagueTable.19');
   return (
     <section>
-      <SectionHeader title={title} icon="trophy" action={t.has_results && t.rows.length > 5 ? (open ? 'פחות' : 'כל הטבלה') : undefined} onAction={() => setOpen((o) => !o)} />
+      <SectionHeader title={title} icon="trophy" action={t.has_results && t.rows.length > 5 ? (open ? tx('screens.LeagueTable.20') : tx('screens.LeagueTable.21')) : undefined} onAction={() => setOpen((o) => !o)} />
       <Card padded={false}>
         {!t.has_results ? (
-          <p className="ip-muted ip-league-empty">אין עדיין תוצאות רשמיות בליגה{teamName ? ` של ${teamName}` : ''}, אז אין טבלה.</p>
+          <p className="ip-muted ip-league-empty">{tx('screens.LeagueTable.26')}{teamName ? tx('screens.LeagueTable.27', { v0: teamName }) : ''}{tx('screens.LeagueTable.28')}</p>
         ) : (
           <>
             {us && (
@@ -242,11 +243,11 @@ function LeagueHomeCardImpl({ teamId, teamName, ourName }: { teamId: string; tea
                 <strong className="ip-league-pos">{us.pos}</strong>
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    מקום {us.pos} מתוך {t.rows.length}
+                    {tx('screens.LeagueTable.22')}{' '}{us.pos}{' '}{tx('screens.LeagueTable.23')}{' '}{t.rows.length}
                     {teamName ? ` · ${teamName}` : ''}
                   </span>
                   <span className="ip-list-row-sub">
-                    {us.points} נק׳ · {us.won} נ׳ {us.drawn} ת׳ {us.lost} ה׳
+                    {us.points}{' '}{tx('screens.LeagueTable.29')}{' '}{us.won}{' '}{tx('screens.LeagueTable.30')}{' '}{us.drawn}{' '}{tx('screens.LeagueTable.31')}{' '}{us.lost}{' '}{tx('screens.LeagueTable.32')}
                   </span>
                 </span>
                 <Form form={us.form} />
@@ -276,7 +277,7 @@ function LeagueTableSectionImpl({ teamId, ourName, allowUpload = false }: { team
   const title = snap?.league_name || t?.league_name;
 
   async function removeSnap() {
-    if (!snap || !window.confirm('להסיר את הטבלה מצילום המסך? הטבלה מהתוצאות לא משתנה.')) return;
+    if (!snap || !window.confirm(tx('screens.LeagueTable.33'))) return;
     try {
       await deleteLeagueSnapshot(snap.id);
       setView('results');
@@ -289,16 +290,16 @@ function LeagueTableSectionImpl({ teamId, ourName, allowUpload = false }: { team
   return (
     <section>
       <SectionHeader
-        title={title ? `טבלה · ${title}` : 'טבלת הליגה'}
+        title={title ? tx('screens.LeagueTable.34', { v0: title }) : tx('screens.LeagueTable.19')}
         icon="trophy"
-        extra={allowUpload ? <IfaUpdateIcon label="עדכון הטבלה מההתאחדות" onClick={() => setUploading(true)} /> : undefined}
+        extra={allowUpload ? <IfaUpdateIcon label={tx('screens.LeagueTable.35')} onClick={() => setUploading(true)} /> : undefined}
       />
       {hasComputed && snap && (
         <Segmented<'results' | 'snap'>
-          label="מקור הטבלה"
+          label={tx('screens.LeagueTable.36')}
           items={[
-            { id: 'results', label: 'מתוצאות ההתאחדות' },
-            { id: 'snap', label: `מצילום מסך ${shortDate(snap.taken_on)}` },
+            { id: 'results', label: tx('screens.LeagueTable.37') },
+            { id: 'snap', label: tx('screens.LeagueTable.38', { v0: shortDate(snap.taken_on) }) },
           ]}
           value={view}
           onChange={setView}
@@ -309,22 +310,22 @@ function LeagueTableSectionImpl({ teamId, ourName, allowUpload = false }: { team
           <>
             <SnapTable rows={v.rows} full />
             <p className="ip-muted ip-league-note">
-              <Tag tone="warning">מצילום מסך</Tag> {snapLabel(snap).replace(/^מצילום מסך · /, '')}. נקרא מתמונה וייתכנו טעויות; לא משנה את הטבלה שמחושבת מתוצאות ההתאחדות.
+              <Tag tone="warning">{tx('screens.LeagueTable.13')}</Tag> {snapLabel(snap).replace(`${tx('screens.LeagueTable.13')} · `, '')}{tx('screens.LeagueTable.39')}
               {hasComputed &&
                 (v.count > 0
-                  ? ` ${v.count} קבוצות שונות מהטבלה המחושבת (מסומנות ⚠): אולי חסרות אצלנו תוצאות, או שההתאחדות הורידה נקודות.`
-                  : ' תואמת לטבלה המחושבת.')}
+                  ? tx('screens.LeagueTable.40', { v0: v.count })
+                  : tx('screens.LeagueTable.41'))}
             </p>
           </>
         ) : !t ? (
-          <p className="ip-muted ip-league-empty">הקבוצה לא מקושרת לליגה של ההתאחדות, אז אין טבלה מחושבת. אפשר להעלות צילום מסך של טבלת הליגה.</p>
+          <p className="ip-muted ip-league-empty">{tx('screens.LeagueTable.42')}</p>
         ) : !t.has_results ? (
-          <p className="ip-muted ip-league-empty">אין עדיין תוצאות רשמיות בליגה, אז אין טבלה.{allowUpload ? ' אפשר להעלות צילום מסך של הטבלה.' : ''}</p>
+          <p className="ip-muted ip-league-empty">{tx('screens.LeagueTable.43')}{allowUpload ? tx('screens.LeagueTable.44') : ''}</p>
         ) : (
           <>
             <Table rows={t.rows} full />
             <p className="ip-muted ip-league-note">
-              {updatedLabel(t)}. ניצחון 3, תיקו 1. לפי תוצאות ההתאחדות בלבד; דיווח גולים באפליקציה לא משנה את הטבלה.
+              {updatedLabel(t)}{tx('screens.LeagueTable.45')}
             </p>
           </>
         )}
@@ -333,13 +334,13 @@ function LeagueTableSectionImpl({ teamId, ourName, allowUpload = false }: { team
       {showSnap && snap?.can_delete && (
         <div className="ip-btn-row">
           <Button variant="ghost" size="sm" icon="close" onClick={() => void removeSnap()}>
-            הסרת הטבלה מצילום
+            {tx('screens.LeagueTable.46')}
           </Button>
         </div>
       )}
       {!showSnap && t?.has_results && ourRow(t) && (
         <div className="ip-btn-row">
-          <Tag tone="lime">מקום {ourRow(t)!.pos}</Tag>
+          <Tag tone="lime">{tx('screens.LeagueTable.22')}{' '}{ourRow(t)!.pos}</Tag>
           <Form form={ourRow(t)!.form} />
         </div>
       )}
@@ -369,7 +370,7 @@ function IfaTeamGamesLinkImpl({ teamId, className }: { teamId: string; className
   if (!t?.our_ifa_team_id) return null;
   return (
     <a className={className ?? 'ip-ifa-link'} href={ifaTeamGamesUrl(t.our_ifa_team_id, t.ifa_season_id)} target="_blank" rel="noopener noreferrer">
-      לוח המשחקים באתר ההתאחדות ↗
+      {tx('screens.LeagueTable.47')}
     </a>
   );
 }

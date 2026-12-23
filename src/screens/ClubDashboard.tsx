@@ -22,6 +22,7 @@ import {
 } from '../lib/matchApi';
 import { FEDERATION } from '../lib/features';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
 const fmtWhen = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' });
@@ -86,30 +87,30 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
   return (
     <section className="ip-stack">
       {programs.length > 1 && (
-        <Segmented label="מסגרת" value={programId} onChange={setProgramId} items={programs.map((p) => ({ id: p.id, label: p.name || programKindLabel[p.kind] }))} />
+        <Segmented label={tx('screens.ClubDashboard.0')} value={programId} onChange={setProgramId} items={programs.map((p) => ({ id: p.id, label: p.name || programKindLabel[p.kind] }))} />
       )}
       {error && <p className="ip-error" role="alert">{error}</p>}
       <div className="ip-stats ip-club-stats">
-        <StatTile value={upcoming.length} label="משחקים בשבועיים הקרובים" accent />
-        <StatTile value={results.length ? `${wins}/${results.length}` : '–'} label="ניצחונות בשבועיים האחרונים" />
-        <StatTile value={avgRate === null ? '–' : `${avgRate}%`} label="נוכחות השבוע" />
+        <StatTile value={upcoming.length} label={tx('screens.ClubDashboard.1')} accent />
+        <StatTile value={results.length ? `${wins}/${results.length}` : '–'} label={tx('screens.ClubDashboard.2')} />
+        <StatTile value={avgRate === null ? '–' : `${avgRate}%`} label={tx('screens.ClubDashboard.3')} />
       </div>
 
-      <SectionHeader title="משחקים קרובים" icon="calendar" />
+      <SectionHeader title={tx('screens.ClubDashboard.4')} icon="calendar" />
       {matches === null ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.ClubDashboard.5')}</p>
       ) : upcoming.length === 0 ? (
-        <EmptyState icon="calendar" title="אין משחקים קרובים" text="משחקים שהמאמנים מוסיפים יופיעו כאן." />
+        <EmptyState icon="calendar" title={tx('screens.ClubDashboard.6')} text={tx('screens.ClubDashboard.7')} />
       ) : (
         <Card padded={false}>
           {upcoming.slice(0, 8).map((m) => (
             <a key={m.id} className="ip-club-row ip-dash-match" href={`#matches/${m.team_id}`}>
               <span className="ip-list-row-text">
                 <span className="ip-list-row-title">
-                  {teamName(m.team_id)} נגד {m.opponent}
+                  {teamName(m.team_id)}{' '}{tx('screens.ClubDashboard.8')}{' '}{m.opponent}
                 </span>
                 <span className="ip-list-row-sub">
-                  {[`${fmtDate(m.starts_at)} ${matchTimeLabel(m)}`, m.home ? 'בית' : 'חוץ', m.source === 'ifa' ? 'ליגה' : competitionLabel[m.competition], matchVenueLabel(m)]
+                  {[`${fmtDate(m.starts_at)} ${matchTimeLabel(m)}`, m.home ? tx('screens.ClubDashboard.9') : tx('screens.ClubDashboard.10'), m.source === 'ifa' ? tx('screens.ClubDashboard.11') : competitionLabel[m.competition], matchVenueLabel(m)]
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
@@ -119,9 +120,9 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
         </Card>
       )}
 
-      <SectionHeader title="תוצאות אחרונות" icon="trophy" />
+      <SectionHeader title={tx('screens.ClubDashboard.12')} icon="trophy" />
       {matches !== null && results.length === 0 ? (
-        <p className="ip-muted">אין תוצאות בשבועיים האחרונים.</p>
+        <p className="ip-muted">{tx('screens.ClubDashboard.13')}</p>
       ) : (
         <Card padded={false}>
           {results.slice(0, 8).map((m) => {
@@ -131,7 +132,7 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
               <a key={m.id} className="ip-club-row ip-dash-match" href={`#matches/${m.team_id}`}>
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    {teamName(m.team_id)} נגד {m.opponent}
+                    {teamName(m.team_id)}{' '}{tx('screens.ClubDashboard.8')}{' '}{m.opponent}
                   </span>
                   <span className="ip-list-row-sub">{fmtDate(m.starts_at)}</span>
                 </span>
@@ -146,7 +147,7 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
 
       {FEDERATION && history && history.length > 0 && (
         <>
-          <SectionHeader title="עדכוני משחקים מההתאחדות" icon="bell" />
+          <SectionHeader title={tx('screens.ClubDashboard.14')} icon="bell" />
           <Card padded={false}>
             {history.map((u) => (
               <div key={`${u.update_id}-${u.team_id}`} className="ip-club-row">
@@ -157,27 +158,27 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
                   <ul className="ip-change-list">
                     {u.changes.map((c) => (
                       <li key={c.field}>
-                        {changeFieldLabel[c.field] ?? c.field}: {c.old ? <del>{c.old}</del> : 'אין'} ← {c.new || 'אין'}
+                        {changeFieldLabel[c.field] ?? c.field}: {c.old ? <del>{c.old}</del> : tx('screens.ClubDashboard.15')} ← {c.new || tx('screens.ClubDashboard.15')}
                       </li>
                     ))}
                   </ul>
                   <span className="ip-list-row-sub">
-                    זוהה {fmtWhen(u.detected_at)}
-                    {u.notify ? ` · נשלחה התראה ל־${u.sent}/${u.queued}` : ' · ללא התראה'}
+                    {tx('screens.ClubDashboard.16')}{' '}{fmtWhen(u.detected_at)}
+                    {u.notify ? tx('screens.ClubDashboard.17', { v0: u.sent, v1: u.queued }) : tx('screens.ClubDashboard.18')}
                   </span>
                 </span>
-                {u.significant && <Tag tone="warning">מהותי</Tag>}
+                {u.significant && <Tag tone="warning">{tx('screens.ClubDashboard.19')}</Tag>}
               </div>
             ))}
           </Card>
         </>
       )}
 
-      <SectionHeader title="נוכחות השבוע לפי קבוצה" icon="check" />
+      <SectionHeader title={tx('screens.ClubDashboard.20')} icon="check" />
       {week === null ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.ClubDashboard.5')}</p>
       ) : week.length === 0 ? (
-        <p className="ip-muted">אין קבוצות במסגרת הזו.</p>
+        <p className="ip-muted">{tx('screens.ClubDashboard.21')}</p>
       ) : (
         <Card padded={false}>
           {[...week]
@@ -186,7 +187,7 @@ export function ClubDashboard({ clubId, programs, teams }: { clubId: string; pro
               <div key={w.teamId} className="ip-club-row">
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">{teamName(w.teamId)}</span>
-                  <span className="ip-list-row-sub">{w.events ? `${w.events} אירועים בשבוע האחרון` : 'לא היו אימונים או משחקים'}</span>
+                  <span className="ip-list-row-sub">{w.events ? tx('screens.ClubDashboard.22', { v0: w.events }) : tx('screens.ClubDashboard.23')}</span>
                 </span>
                 {w.rate !== null && <Tag tone={w.rate >= 85 ? 'lime' : w.rate >= 70 ? 'warning' : 'live'}>{w.rate}%</Tag>}
               </div>

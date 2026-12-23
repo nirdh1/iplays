@@ -29,6 +29,7 @@ import {
 } from '../lib/screenshotTables';
 import { UploadIntro } from '../components/IfaSteps';
 import '../theme/coach.css';
+import { tx } from '../i18n';
 
 const today = () => {
   const d = new Date();
@@ -117,16 +118,16 @@ export function LeagueSnapshotSheet({
   }
 
   return (
-    <BottomSheet open={open} onClose={close} title="עדכון הטבלה מההתאחדות">
+    <BottomSheet open={open} onClose={close} title={tx('screens.ScreenshotUpdates.0')}>
       <div className="ip-form ip-form--sheet">
         <input ref={pk.ref} type="file" accept={ACCEPT} hidden onChange={(e) => void pick(e.target.files?.[0])} />
         {done ? (
           <>
             <p className="ip-success" role="status">
-              הטבלה נשמרה. היא מופיעה בעמוד הקבוצה, מסומנת כ"מצילום מסך", ליד הטבלה שמחושבת מתוצאות ההתאחדות.
+              {tx('screens.ScreenshotUpdates.1')}
             </p>
             <Button variant="primary" block onClick={close}>
-              סיום
+              {tx('screens.ScreenshotUpdates.2')}
             </Button>
           </>
         ) : !rows ? (
@@ -138,18 +139,18 @@ export function LeagueSnapshotSheet({
               progress={pk.progress}
               fileName={pk.fileName}
               onPick={pk.open}
-              fallback="צלמו מסך של טבלת הליגה או בחרו PDF / אקסל. הקובץ נקרא בטלפון, בחינם, ותוכלו לתקן כל שורה לפני השמירה. הטבלה מצילום מוצגת ליד הטבלה המחושבת ולא משנה אותה."
+              fallback={tx('screens.ScreenshotUpdates.3')}
             />
             <Err error={error} />
           </>
         ) : (
           <>
             <p className="ip-muted">
-              מצאנו {rows.length} קבוצות. בדקו שם, משחקים, נ-ת-ה, שערים ונקודות. שורה עם סימן ⚠ כדאי לבדוק במיוחד.
+              {tx('screens.ScreenshotUpdates.4')}{' '}{rows.length}{' '}{tx('screens.ScreenshotUpdates.5')}
             </p>
             {warning && <p className="ip-muted">{warning}</p>}
             <label className="ip-field">
-              <span className="ip-field-label">מתי צולמה הטבלה</span>
+              <span className="ip-field-label">{tx('screens.ScreenshotUpdates.6')}</span>
               <input className="ip-input" type="date" dir="ltr" value={takenOn} max={today()} onChange={(e) => setTakenOn(e.target.value)} />
             </label>
             <div className="ip-stack ip-stack--tight">
@@ -159,10 +160,10 @@ export function LeagueSnapshotSheet({
             </div>
             <Err error={error} />
             <Button variant="primary" block disabled={!!busy || chosen.length < 2 || !takenOn} onClick={() => void save()}>
-              {busy === 'saving' ? 'שומרים…' : `שמירת הטבלה (${chosen.length} קבוצות)`}
+              {busy === 'saving' ? tx('screens.ScreenshotUpdates.7') : tx('screens.ScreenshotUpdates.8', { v0: chosen.length })}
             </Button>
             <Button variant="ghost" block disabled={!!busy} onClick={reset}>
-              קובץ אחר
+              {tx('screens.ScreenshotUpdates.9')}
             </Button>
           </>
         )}
@@ -193,25 +194,25 @@ function LeagueDraftRow({ r, onChange }: { r: DraftLeagueRow; onChange: (p: Part
       <label className="ip-check">
         <input type="checkbox" checked={r.include} onChange={(e) => onChange({ include: e.target.checked })} />
         <strong>
-          {r.pos}. {r.name || 'קבוצה'}
+          {r.pos}. {r.name || tx('screens.ScreenshotUpdates.10')}
         </strong>
-        {r.doubt && <Tag tone="warning">⚠ לבדוק</Tag>}
+        {r.doubt && <Tag tone="warning">{tx('screens.ScreenshotUpdates.11')}</Tag>}
       </label>
       {r.include && (
         <div className="ip-stack ip-stack--tight">
           {r.doubt && <p className="ip-muted">{r.doubt}</p>}
           <div className="ip-field-row">
-            <input className="ip-input ip-snap-pos" inputMode="numeric" dir="ltr" aria-label="מקום" value={r.pos || ''} onChange={(e) => onChange({ pos: toNum(e.target.value) ?? 0 })} />
-            <input className="ip-input" aria-label="שם הקבוצה" value={r.name} onChange={(e) => onChange({ name: e.target.value.slice(0, 60) })} />
+            <input className="ip-input ip-snap-pos" inputMode="numeric" dir="ltr" aria-label={tx('screens.ScreenshotUpdates.12')} value={r.pos || ''} onChange={(e) => onChange({ pos: toNum(e.target.value) ?? 0 })} />
+            <input className="ip-input" aria-label={tx('screens.ScreenshotUpdates.13')} value={r.name} onChange={(e) => onChange({ name: e.target.value.slice(0, 60) })} />
           </div>
           <div className="ip-snap-nums">
-            {num('played', 'מש׳')}
-            {num('won', 'נ׳')}
-            {num('drawn', 'ת׳')}
-            {num('lost', 'ה׳')}
-            {num('goals_for', 'זכות')}
-            {num('goals_against', 'חובה')}
-            {num('points', 'נק׳')}
+            {num('played', tx('screens.ScreenshotUpdates.14'))}
+            {num('won', tx('screens.ScreenshotUpdates.15'))}
+            {num('drawn', tx('screens.ScreenshotUpdates.16'))}
+            {num('lost', tx('screens.ScreenshotUpdates.17'))}
+            {num('goals_for', tx('screens.ScreenshotUpdates.18'))}
+            {num('goals_against', tx('screens.ScreenshotUpdates.19'))}
+            {num('points', tx('screens.ScreenshotUpdates.20'))}
           </div>
         </div>
       )}
@@ -278,7 +279,7 @@ export function RosterFromFileSheet({
   const toRemove = cmp?.missing.filter((p) => p.include) ?? [];
 
   async function apply() {
-    if (toRemove.length && !window.confirm(`להוציא ${toRemove.length} שחקנים מהקבוצה? ההיסטוריה שלהם נשמרת.`)) return;
+    if (toRemove.length && !window.confirm(tx('screens.ScreenshotUpdates.21', { v0: toRemove.length }))) return;
     setBusy('saving');
     setError(null);
     const failed: string[] = [];
@@ -299,7 +300,7 @@ export function RosterFromFileSheet({
     }
     for (const p of toRemove) {
       try {
-        await endAssignment(p.id, teamId, 'לא מופיע בסגל מצילום מסך (אושר בצוות)');
+        await endAssignment(p.id, teamId, tx('screens.ScreenshotUpdates.22'));
         removed++;
       } catch (e) {
         failed.push(`${fullName(p)}: ${friendlyError(e)}`);
@@ -312,23 +313,23 @@ export function RosterFromFileSheet({
   }
 
   return (
-    <BottomSheet open={open} onClose={close} title="עדכון הסגל מההתאחדות">
+    <BottomSheet open={open} onClose={close} title={tx('screens.ScreenshotUpdates.23')}>
       <div className="ip-form ip-form--sheet">
         <input ref={pk.ref} type="file" accept={ACCEPT} hidden onChange={(e) => void pick(e.target.files?.[0])} />
         {result ? (
           <>
             <p className="ip-success" role="status">
               {result.added || result.removed
-                ? `הסגל עודכן: ${result.added} נוספו, ${result.removed} הוצאו.`
-                : 'לא בוצע שינוי בסגל.'}
+                ? tx('screens.ScreenshotUpdates.24', { v0: result.added, v1: result.removed })
+                : tx('screens.ScreenshotUpdates.25')}
             </p>
             {result.failed.length > 0 && (
               <p className="ip-error" role="alert">
-                לא הצליח: {result.failed.join(' · ')}
+                {tx('screens.ScreenshotUpdates.26')}{' '}{result.failed.join(' · ')}
               </p>
             )}
             <Button variant="primary" block onClick={close}>
-              סיום
+              {tx('screens.ScreenshotUpdates.2')}
             </Button>
           </>
         ) : !cmp ? (
@@ -340,20 +341,20 @@ export function RosterFromFileSheet({
               progress={pk.progress}
               fileName={pk.fileName}
               onPick={pk.open}
-              fallback={`צלמו מסך של רשימת השחקנים או בחרו PDF / אקסל. נשווה לסגל של ${teamName} ונציג מי חדש ומי לא מופיע. שום דבר לא משתנה עד שתאשרו.`}
+              fallback={tx('screens.ScreenshotUpdates.27', { v0: teamName })}
             />
             <Err error={error} />
           </>
         ) : (
           <>
             <p className="ip-muted">
-              בקובץ {cmp.added.length + cmp.same.length} שחקנים: {cmp.same.length} כבר בסגל, {cmp.added.length} חדשים. {cmp.missing.length} שחקנים מהסגל לא מופיעים בקובץ.
+              {tx('screens.ScreenshotUpdates.28')}{' '}{cmp.added.length + cmp.same.length}{' '}{tx('screens.ScreenshotUpdates.29')}{' '}{cmp.same.length}{' '}{tx('screens.ScreenshotUpdates.30')}{' '}{cmp.added.length}{' '}{tx('screens.ScreenshotUpdates.31')}{' '}{cmp.missing.length}{' '}{tx('screens.ScreenshotUpdates.32')}
             </p>
             {warning && <p className="ip-muted">{warning}</p>}
 
             {cmp.added.length > 0 && (
               <div className="ip-stack ip-stack--tight">
-                <strong>חדשים להוספה</strong>
+                <strong>{tx('screens.ScreenshotUpdates.33')}</strong>
                 {cmp.added.map((p) => (
                   <div key={p.key} className="ip-card ip-card--default ip-card--padded" style={{ opacity: p.include ? 1 : 0.6 }}>
                     <label className="ip-check">
@@ -362,14 +363,14 @@ export function RosterFromFileSheet({
                         checked={p.include}
                         onChange={(e) => setCmp((c) => c && { ...c, added: c.added.map((x) => (x.key === p.key ? { ...x, include: e.target.checked } : x)) })}
                       />
-                      <strong>{p.name || 'שחקן'}</strong>
-                      {p.birth_year && <Tag>שנתון {p.birth_year}</Tag>}
+                      <strong>{p.name || tx('screens.ScreenshotUpdates.34')}</strong>
+                      {p.birth_year && <Tag>{tx('screens.ScreenshotUpdates.35')}{' '}{p.birth_year}</Tag>}
                       {p.shirt != null && <Tag>#{p.shirt}</Tag>}
                     </label>
                     {p.include && (
                       <input
                         className="ip-input"
-                        aria-label="שם מלא"
+                        aria-label={tx('screens.ScreenshotUpdates.36')}
                         value={p.name}
                         onChange={(e) => setCmp((c) => c && { ...c, added: c.added.map((x) => (x.key === p.key ? { ...x, name: e.target.value.slice(0, 60) } : x)) })}
                       />
@@ -381,8 +382,8 @@ export function RosterFromFileSheet({
 
             {cmp.missing.length > 0 && (
               <div className="ip-stack ip-stack--tight">
-                <strong>בסגל אבל לא בקובץ</strong>
-                <p className="ip-muted">ייתכן שעזבו, וייתכן שהם פשוט לא נכנסו לצילום. סמנו רק את מי שבאמת צריך להוציא; ההיסטוריה שלהם נשמרת.</p>
+                <strong>{tx('screens.ScreenshotUpdates.37')}</strong>
+                <p className="ip-muted">{tx('screens.ScreenshotUpdates.38')}</p>
                 {cmp.missing.map((p) => (
                   <label key={p.id} className="ip-check ip-card ip-card--default ip-card--padded">
                     <input
@@ -390,7 +391,7 @@ export function RosterFromFileSheet({
                       checked={p.include}
                       onChange={(e) => setCmp((c) => c && { ...c, missing: c.missing.map((x) => (x.id === p.id ? { ...x, include: e.target.checked } : x)) })}
                     />
-                    <span>להוציא את {fullName(p)}</span>
+                    <span>{tx('screens.ScreenshotUpdates.39')}{' '}{fullName(p)}</span>
                   </label>
                 ))}
               </div>
@@ -398,7 +399,7 @@ export function RosterFromFileSheet({
 
             {cmp.same.length > 0 && (
               <details>
-                <summary className="ip-muted">כבר בסגל · {cmp.same.length}</summary>
+                <summary className="ip-muted">{tx('screens.ScreenshotUpdates.40')}{' '}{cmp.same.length}</summary>
                 <p className="ip-muted">{cmp.same.map((s) => fullName(s.player)).join(' · ')}</p>
               </details>
             )}
@@ -406,13 +407,13 @@ export function RosterFromFileSheet({
             <Err error={error} />
             <Button variant="primary" block disabled={!!busy || toAdd.length + toRemove.length === 0} onClick={() => void apply()}>
               {busy === 'saving'
-                ? 'מעדכנים…'
+                ? tx('screens.ScreenshotUpdates.41')
                 : toAdd.length + toRemove.length === 0
-                  ? 'אין מה לעדכן'
-                  : `עדכון הסגל (${[toAdd.length && `${toAdd.length} להוספה`, toRemove.length && `${toRemove.length} להוצאה`].filter(Boolean).join(', ')})`}
+                  ? tx('screens.ScreenshotUpdates.42')
+                  : tx('screens.ScreenshotUpdates.43', { v0: [toAdd.length && tx('screens.ScreenshotUpdates.44', { v0: toAdd.length }), toRemove.length && tx('screens.ScreenshotUpdates.45', { v0: toRemove.length })].filter(Boolean).join(', ') })}
             </Button>
             <Button variant="ghost" block disabled={!!busy} onClick={reset}>
-              קובץ אחר
+              {tx('screens.ScreenshotUpdates.9')}
             </Button>
           </>
         )}

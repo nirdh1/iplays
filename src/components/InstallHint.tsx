@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
+import { tx } from '../i18n';
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -127,42 +128,42 @@ export function InstallHint() {
         </div>
       )}
       <div className="ip-a2hs-card">
-        <button type="button" className="ip-a2hs-close" aria-label="סגירה" onClick={snooze}>
+        <button type="button" className="ip-a2hs-close" aria-label={tx('components.InstallHint.0')} onClick={snooze}>
           <Icon name="close" size={16} />
         </button>
         <div className="ip-a2hs-head">
           <img src="./apple-touch-icon.png" alt="" width={48} height={48} className="ip-a2hs-icon" />
           <div>
-            <strong id="ip-a2hs-title">שמרו את iPlays במסך הבית</strong>
-            <span>נפתח בלחיצה אחת, כמו אפליקציה, ונשארים מחוברים.</span>
+            <strong id="ip-a2hs-title">{tx('components.InstallHint.1')}</strong>
+            <span>{tx('components.InstallHint.2')}</span>
           </div>
         </div>
         {deferred ? (
           <button type="button" className="ip-a2hs-install" onClick={() => void install()}>
-            הוספה למסך הבית
+            {tx('components.InstallHint.3')}
           </button>
         ) : p === 'other' ? (
           <ol className="ip-a2hs-steps">
             <li>
-              לוחצים על תפריט הדפדפן <b dir="ltr">⋮</b> למעלה
+              {tx('components.InstallHint.4')}{' '}<b dir="ltr">⋮</b>{' '}{tx('components.InstallHint.5')}
             </li>
             <li>
-              בוחרים <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b>
+              {tx('components.InstallHint.6')}{' '}<b>{tx('components.InstallHint.7')}</b>{' '}{tx('components.InstallHint.8')}{' '}<b>{tx('components.InstallHint.9')}</b>
             </li>
           </ol>
         ) : (
           <ol className="ip-a2hs-steps">
             <li>
-              לוחצים על כפתור השיתוף <ShareGlyph /> {p === 'iphone' ? 'למטה' : 'למעלה'}
-              {p === 'iphone' && <small>אם אינו מופיע: על ⋯ ואז "שיתוף"</small>}
+              {tx('components.InstallHint.10')}{' '}<ShareGlyph /> {p === 'iphone' ? tx('components.InstallHint.11') : tx('components.InstallHint.5')}
+              {p === 'iphone' && <small>{tx('components.InstallHint.12')}</small>}
             </li>
             <li>
-              גוללים ובוחרים <b>"הוספה למסך הבית"</b>
+              {tx('components.InstallHint.13')}{' '}<b>{tx('components.InstallHint.7')}</b>
             </li>
           </ol>
         )}
         <button type="button" className="ip-a2hs-later" onClick={snooze}>
-          לא עכשיו
+          {tx('components.InstallHint.14')}
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@
  */
 import { supabase } from '../lib/supabase';
 import type { InsightKind } from './insights';
+import { tx } from '../i18n';
 
 export type InterventionStatus = 'open' | 'in_progress' | 'checking' | 'closed' | 'canceled';
 export type Outcome = 'improved' | 'no_change' | 'worse' | 'inconclusive';
@@ -69,26 +70,26 @@ export const OPEN_STATUSES: InterventionStatus[] = ['open', 'in_progress', 'chec
 export const isOpen = (s: InterventionStatus) => OPEN_STATUSES.includes(s);
 
 export const STATUS_HE: Record<InterventionStatus, string> = {
-  open: 'הוחלט, טרם התחיל',
-  in_progress: 'בביצוע',
-  checking: 'בבדיקת תוצאה',
-  closed: 'נסגר',
-  canceled: 'בוטל',
+  open: tx('os.interventionsApi.0'),
+  in_progress: tx('os.interventionsApi.1'),
+  checking: tx('os.interventionsApi.2'),
+  closed: tx('os.interventionsApi.3'),
+  canceled: tx('os.interventionsApi.4'),
 };
 export const OUTCOME_HE: Record<Outcome, string> = {
-  improved: 'השתפר',
-  no_change: 'ללא שינוי',
-  worse: 'החמיר',
-  inconclusive: 'לא ניתן לקבוע',
+  improved: tx('os.interventionsApi.5'),
+  no_change: tx('os.interventionsApi.6'),
+  worse: tx('os.interventionsApi.7'),
+  inconclusive: tx('os.interventionsApi.8'),
 };
 /** What each metric measures, and its unit. */
 export const METRIC_HE: Record<Metric, { label: string; unit: string; higherIsBetter: boolean }> = {
-  marked_pct: { label: 'אימונים עם סימון נוכחות (14 ימים)', unit: '%', higherIsBetter: true },
-  attendance_pct: { label: 'נוכחות מסימוני צוות (14 ימים)', unit: '%', higherIsBetter: true },
-  form_ppg: { label: 'נקודות למשחק ב־5 האחרונים (טבלת הליגה)', unit: '', higherIsBetter: true },
-  report_pct: { label: 'אימונים עם דוח (14 ימים)', unit: '%', higherIsBetter: true },
-  plan_pct: { label: 'אימונים עם מערך (14 ימים אחורה ו־7 קדימה)', unit: '%', higherIsBetter: true },
-  drills_adopted: { label: 'מהתרגילים שהוצעו, כמה שולבו באימונים (30 ימים)', unit: '', higherIsBetter: true },
+  marked_pct: { label: tx('os.interventionsApi.9'), unit: '%', higherIsBetter: true },
+  attendance_pct: { label: tx('os.interventionsApi.10'), unit: '%', higherIsBetter: true },
+  form_ppg: { label: tx('os.interventionsApi.11'), unit: '', higherIsBetter: true },
+  report_pct: { label: tx('os.interventionsApi.12'), unit: '%', higherIsBetter: true },
+  plan_pct: { label: tx('os.interventionsApi.13'), unit: '%', higherIsBetter: true },
+  drills_adopted: { label: tx('os.interventionsApi.14'), unit: '', higherIsBetter: true },
 };
 
 function db() {
@@ -139,7 +140,7 @@ export const cancelIntervention = (id: string, reason: string) => call<void>('ca
 
 /** A metric value for people: "72%", "1.4", or "אין נתון". */
 export function fmtMetric(m: Metric, v: number | null | undefined) {
-  if (v === null || v === undefined) return 'אין נתון';
+  if (v === null || v === undefined) return tx('os.interventionsApi.15');
   const u = METRIC_HE[m].unit;
   return m === 'form_ppg' ? Number(v).toFixed(1) : `${Math.round(Number(v))}${u}`;
 }

@@ -35,6 +35,7 @@ import {
   type PlanInput,
   type PlanKind,
 } from '../lib/clubFinanceApi';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => clubFinanceError(e) ?? friendlyError(e);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -91,23 +92,23 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
   const reported = (fin?.payments ?? []).filter((p) => p.status === 'reported');
   const chargeById = useMemo(() => new Map((fin?.charges ?? []).map((c) => [c.id, c])), [fin]);
 
-  if (!fin) return error ? <Err error={error} /> : <p className="ip-muted">טוען…</p>;
-  if (level === 0) return <EmptyState icon="wallet" title="אין לך גישה לכספי המועדון" text="מנהל המועדון יכול לתת לך תפקיד גזבר (הרשאת 'תשלומים ויתרות') בלשונית התפקידים." />;
+  if (!fin) return error ? <Err error={error} /> : <p className="ip-muted">{tx('screens.ClubFinanceSection.0')}</p>;
+  if (level === 0) return <EmptyState icon="wallet" title={tx('screens.ClubFinanceSection.1')} text={tx('screens.ClubFinanceSection.2')} />;
 
   const debts = filtered.filter((c) => c.balance > 0).sort((a, b) => a.due_on.localeCompare(b.due_on));
 
   return (
     <section className="ip-stack">
       <div className="ip-stats ip-stats--compact">
-        <StatTile value={ils(totals.paid)} label="נגבה" />
-        <StatTile value={ils(totals.open)} label="פתוח לגבייה" />
-        <StatTile value={ils(totals.overdue)} label={`באיחור · ${totals.overdueCount}`} accent={totals.overdue > 0} />
+        <StatTile value={ils(totals.paid)} label={tx('screens.ClubFinanceSection.3')} />
+        <StatTile value={ils(totals.open)} label={tx('screens.ClubFinanceSection.4')} />
+        <StatTile value={ils(totals.overdue)} label={tx('screens.ClubFinanceSection.5', { v0: totals.overdueCount })} accent={totals.overdue > 0} />
       </div>
 
       {data.teams.length > 1 && (
-        <Field label="קבוצה">
+        <Field label={tx('screens.ClubFinanceSection.6')}>
           <select className="ip-input" value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)}>
-            <option value="">כל המועדון</option>
+            <option value="">{tx('screens.ClubFinanceSection.7')}</option>
             {data.teams.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -118,14 +119,14 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
       )}
 
       <Segmented
-        label="כספים"
+        label={tx('screens.ClubFinanceSection.8')}
         value={view}
         onChange={setView}
         items={[
-          { id: 'debts', label: 'חובות' },
-          { id: 'reported', label: reported.length ? `לאישור · ${reported.length}` : 'לאישור' },
-          { id: 'plans', label: 'דמי חבר' },
-          { id: 'report', label: 'דוח' },
+          { id: 'debts', label: tx('screens.ClubFinanceSection.9') },
+          { id: 'reported', label: reported.length ? tx('screens.ClubFinanceSection.10', { v0: reported.length }) : tx('screens.ClubFinanceSection.11') },
+          { id: 'plans', label: tx('screens.ClubFinanceSection.12') },
+          { id: 'report', label: tx('screens.ClubFinanceSection.13') },
         ]}
       />
       <Err error={error} />
@@ -135,16 +136,16 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
         <>
           {level >= 3 && (
             <div className="ip-btn-row">
-              <Button variant="primary" icon="bell" disabled={!totals.overdueCount} onClick={() => run(() => sendReminders(clubId).then((n) => setNote(n ? `נשלחה תזכורת להורים של ${n} חיובים.` : 'אין חיובים באיחור שלא קיבלו תזכורת ב־3 הימים האחרונים.')))}>
-                תזכורת לכל מי שבאיחור
+              <Button variant="primary" icon="bell" disabled={!totals.overdueCount} onClick={() => run(() => sendReminders(clubId).then((n) => setNote(n ? tx('screens.ClubFinanceSection.14', { v0: n }) : tx('screens.ClubFinanceSection.15'))))}>
+                {tx('screens.ClubFinanceSection.16')}
               </Button>
               <Button variant="secondary" icon="plus" onClick={() => setSheet('charge')}>
-                חיוב ידני
+                {tx('screens.ClubFinanceSection.17')}
               </Button>
             </div>
           )}
           {debts.length === 0 ? (
-            <EmptyState icon="check" title="אין חובות פתוחים" text={fin.plans.length ? 'כל החיובים שולמו.' : 'הגדירו דמי חבר בלשונית "דמי חבר" וצרו חיובים לשחקנים.'} />
+            <EmptyState icon="check" title={tx('screens.ClubFinanceSection.18')} text={fin.plans.length ? tx('screens.ClubFinanceSection.19') : tx('screens.ClubFinanceSection.20')} />
           ) : (
             <Card padded={false}>
               {debts.map((c) => {
@@ -157,22 +158,22 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
                         {personName(p)} · {ils(c.balance)}
                       </span>
                       <span className="ip-list-row-sub">
-                        {[c.title, teamName(c.team_id), `עד ${dmy(c.due_on)}`, chargeStateLabel[c.state], c.reported > 0 && `דווח ${ils(c.reported)}`, last && `תזכורת ${dmy(last)}`].filter(Boolean).join(' · ')}
+                        {[c.title, teamName(c.team_id), tx('screens.ClubFinanceSection.21', { v0: dmy(c.due_on) }), chargeStateLabel[c.state], c.reported > 0 && tx('screens.ClubFinanceSection.22', { v0: ils(c.reported) }), last && tx('screens.ClubFinanceSection.23', { v0: dmy(last) })].filter(Boolean).join(' · ')}
                       </span>
                     </span>
                     <span className="ip-find-actions">
                       {level >= 2 && (
                         <Button variant="primary" size="sm" onClick={() => setPaying(c)}>
-                          תשלום
+                          {tx('screens.ClubFinanceSection.24')}
                         </Button>
                       )}
                       {level >= 3 && (
                         <>
-                          <Button variant="ghost" size="sm" onClick={() => run(() => sendReminders(clubId, [c.id]).then((n) => setNote(n ? 'התזכורת נשלחה.' : 'כבר נשלחה תזכורת ב־3 הימים האחרונים.')))}>
-                            תזכורת
+                          <Button variant="ghost" size="sm" onClick={() => run(() => sendReminders(clubId, [c.id]).then((n) => setNote(n ? tx('screens.ClubFinanceSection.25') : tx('screens.ClubFinanceSection.26'))))}>
+                            {tx('screens.ClubFinanceSection.27')}
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => confirm('לפטור את החיוב הזה?') && run(() => setChargeStatus(c.id, 'waived'))}>
-                            פטור
+                          <Button variant="ghost" size="sm" onClick={() => confirm(tx('screens.ClubFinanceSection.28')) && run(() => setChargeStatus(c.id, 'waived'))}>
+                            {tx('screens.ClubFinanceSection.29')}
                           </Button>
                         </>
                       )}
@@ -187,7 +188,7 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
 
       {view === 'reported' &&
         (reported.length === 0 ? (
-          <EmptyState icon="check" title="אין תשלומים שממתינים לאישור" text="כשהורה מדווח שילם, הדיווח יופיע כאן לאישור." />
+          <EmptyState icon="check" title={tx('screens.ClubFinanceSection.30')} text={tx('screens.ClubFinanceSection.31')} />
         ) : (
           <Card padded={false}>
             {reported.map((p) => {
@@ -203,10 +204,10 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
                   {level >= 3 && (
                     <span className="ip-find-actions">
                       <Button variant="primary" size="sm" onClick={() => run(() => reviewPayment(p.id, 'confirmed'))}>
-                        אישור
+                        {tx('screens.ClubFinanceSection.32')}
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => run(() => reviewPayment(p.id, 'rejected'))}>
-                        לא התקבל
+                        {tx('screens.ClubFinanceSection.33')}
                       </Button>
                     </span>
                   )}
@@ -221,12 +222,12 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
           {level >= 3 && (
             <div className="ip-btn-row">
               <Button variant="primary" icon="plus" onClick={() => setSheet('plan')}>
-                דמי חבר / תשלום חדש
+                {tx('screens.ClubFinanceSection.34')}
               </Button>
             </div>
           )}
           {fin.plans.length === 0 ? (
-            <EmptyState icon="wallet" title="עוד לא הוגדרו תשלומים" text="למשל: דמי חבר לעונה, 10 תשלומים חודשיים, או תשלום חד־פעמי לציוד." />
+            <EmptyState icon="wallet" title={tx('screens.ClubFinanceSection.35')} text={tx('screens.ClubFinanceSection.36')} />
           ) : (
             <div className="ip-stack ip-stack--tight">
               {fin.plans.map((pl) => {
@@ -242,24 +243,24 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
                     </div>
                     <p className="ip-muted">
                       {[
-                        pl.installments > 1 ? `${pl.installments} תשלומים של ${ils(pl.amount)} כל ${pl.interval_months === 1 ? 'חודש' : `${pl.interval_months} חודשים`}` : ils(pl.amount),
-                        `ראשון ב־${dmy(pl.first_due_on)}`,
-                        pl.team_id ? teamName(pl.team_id) : pl.program_id ? data.programs.find((x) => x.id === pl.program_id)?.name : 'כל המועדון',
-                        pl.season && `עונת ${pl.season}`,
+                        pl.installments > 1 ? tx('screens.ClubFinanceSection.37', { v0: pl.installments, v1: ils(pl.amount), v2: pl.interval_months === 1 ? tx('screens.ClubFinanceSection.99') : tx('screens.ClubFinanceSection.100', { v0: pl.interval_months }) }) : ils(pl.amount),
+                        tx('screens.ClubFinanceSection.38', { v0: dmy(pl.first_due_on) }),
+                        pl.team_id ? teamName(pl.team_id) : pl.program_id ? data.programs.find((x) => x.id === pl.program_id)?.name : tx('screens.ClubFinanceSection.7'),
+                        pl.season && tx('screens.ClubFinanceSection.39', { v0: pl.season }),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
                     </p>
                     <p className="ip-muted">
-                      {kids} שחקנים · נגבו {ils(paid)} מתוך {ils(total)}
+                      {kids}{' '}{tx('screens.ClubFinanceSection.40')}{' '}{ils(paid)}{' '}{tx('screens.ClubFinanceSection.41')}{' '}{ils(total)}
                     </p>
                     {level >= 3 && (
                       <div className="ip-btn-row">
-                        <Button variant="secondary" size="sm" onClick={() => run(() => assignPlan(pl.id).then((n) => setNote(n ? `נוצרו ${n} חיובים חדשים.` : 'כל השחקנים כבר מחויבים בתשלום הזה.')))}>
-                          חיוב כל השחקנים
+                        <Button variant="secondary" size="sm" onClick={() => run(() => assignPlan(pl.id).then((n) => setNote(n ? tx('screens.ClubFinanceSection.42', { v0: n }) : tx('screens.ClubFinanceSection.43'))))}>
+                          {tx('screens.ClubFinanceSection.44')}
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => confirm('להעביר לארכיון? חיובים קיימים נשארים.') && run(() => archivePlan(pl.id))}>
-                          ארכיון
+                        <Button variant="ghost" size="sm" onClick={() => confirm(tx('screens.ClubFinanceSection.45')) && run(() => archivePlan(pl.id))}>
+                          {tx('screens.ClubFinanceSection.46')}
                         </Button>
                       </div>
                     )}
@@ -281,7 +282,7 @@ export function ClubFinanceSection({ clubId, clubName, data }: { clubId: string;
           const id = await createPlan(clubId, me, p);
           const n = assign ? await assignPlan(id) : 0;
           setSheet(null);
-          setNote(assign ? `התשלום נוצר, ונוצרו ${n} חיובים לשחקנים.` : 'התשלום נוצר.');
+          setNote(assign ? tx('screens.ClubFinanceSection.47', { v0: n }) : tx('screens.ClubFinanceSection.48'));
           await load();
         }}
       />
@@ -321,8 +322,8 @@ function Report({ fin, data, clubName, teamName }: { fin: ClubFinance; data: Clu
     byTeam.set(k, r);
   }
   const csv = () =>
-    downloadCsv(`${clubName}-כספים-${today()}.csv`, [
-      ['שחקן', 'שנתון', 'הורים', 'קבוצה', 'חיוב', 'סכום', 'שולם', 'יתרה', 'מועד', 'מצב'],
+    downloadCsv(tx('screens.ClubFinanceSection.49', { v0: clubName, v1: today() }), [
+      [tx('screens.ClubFinanceSection.50'), tx('screens.ClubFinanceSection.51'), tx('screens.ClubFinanceSection.52'), tx('screens.ClubFinanceSection.6'), tx('screens.ClubFinanceSection.53'), tx('screens.ClubFinanceSection.54'), tx('screens.ClubFinanceSection.55'), tx('screens.ClubFinanceSection.56'), tx('screens.ClubFinanceSection.57'), tx('screens.ClubFinanceSection.58')],
       ...fin.charges.map((c) => {
         const p = fin.people.get(c.player_id);
         return [personName(p), p?.birth_year ?? '', p?.parents ?? '', teamName(c.team_id), c.title, c.amount, c.paid, c.balance, c.due_on, chargeStateLabel[c.state]];
@@ -332,25 +333,25 @@ function Report({ fin, data, clubName, teamName }: { fin: ClubFinance; data: Clu
     <>
       <div className="ip-btn-row">
         <Button variant="secondary" icon="arrow" onClick={csv}>
-          הורדת דוח (Excel)
+          {tx('screens.ClubFinanceSection.59')}
         </Button>
       </div>
-      <SectionHeader title="לפי קבוצה" icon="team" />
+      <SectionHeader title={tx('screens.ClubFinanceSection.60')} icon="team" />
       <Card padded={false}>
         {[...byTeam.entries()].map(([team, r]) => (
           <div key={team} className="ip-member">
             <span className="ip-list-row-text">
-              <span className="ip-list-row-title">{teamName(team || null) || (team ? 'קבוצה' : 'ללא קבוצה (מחנות וחיובים כלליים)')}</span>
+              <span className="ip-list-row-title">{teamName(team || null) || (team ? tx('screens.ClubFinanceSection.6') : tx('screens.ClubFinanceSection.61'))}</span>
               <span className="ip-list-row-sub">
-                נגבו {ils(r.paid)} מתוך {ils(r.charged)} · {r.debtors.size} משפחות באיחור
+                {tx('screens.ClubFinanceSection.62')}{' '}{ils(r.paid)}{' '}{tx('screens.ClubFinanceSection.41')}{' '}{ils(r.charged)} · {r.debtors.size}{' '}{tx('screens.ClubFinanceSection.63')}
               </span>
             </span>
             <strong>{r.charged ? Math.round((r.paid / r.charged) * 100) : 100}%</strong>
           </div>
         ))}
-        {byTeam.size === 0 && <p className="ip-muted ip-pad">אין עדיין חיובים.</p>}
+        {byTeam.size === 0 && <p className="ip-muted ip-pad">{tx('screens.ClubFinanceSection.64')}</p>}
       </Card>
-      <SectionHeader title="תשלומים אחרונים" icon="wallet" />
+      <SectionHeader title={tx('screens.ClubFinanceSection.65')} icon="wallet" />
       <Card padded={false}>
         {fin.payments.filter((p) => p.status === 'confirmed').slice(0, 20).map((p) => (
           <div key={p.id} className="ip-member">
@@ -361,10 +362,10 @@ function Report({ fin, data, clubName, teamName }: { fin: ClubFinance; data: Clu
             <strong>{ils(p.amount)}</strong>
           </div>
         ))}
-        {!fin.payments.some((p) => p.status === 'confirmed') && <p className="ip-muted ip-pad">עוד לא נרשמו תשלומים.</p>}
+        {!fin.payments.some((p) => p.status === 'confirmed') && <p className="ip-muted ip-pad">{tx('screens.ClubFinanceSection.66')}</p>}
       </Card>
       <p className="ip-footnote">
-        {data.teams.length} קבוצות במועדון. התשלום עצמו נעשה מחוץ לאפליקציה; לא נשמרים כאן פרטי כרטיסי אשראי. חיבור לספק סליקה יתווסף בהמשך.
+        {data.teams.length}{' '}{tx('screens.ClubFinanceSection.67')}
       </p>
     </>
   );
@@ -392,8 +393,8 @@ function PlanSheet({ open, data, onClose, onSave }: { open: boolean; data: ClubD
   const multi = kind === 'monthly' || kind === 'periodic';
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return setError('צריך שם לתשלום.');
-    if (!(Number(amount) > 0)) return setError('צריך סכום.');
+    if (!title.trim()) return setError(tx('screens.ClubFinanceSection.68'));
+    if (!(Number(amount) > 0)) return setError(tx('screens.ClubFinanceSection.69'));
     const [kindOfScope, id] = scope.split(':');
     setBusy(true);
     try {
@@ -419,12 +420,12 @@ function PlanSheet({ open, data, onClose, onSave }: { open: boolean; data: ClubD
     }
   }
   return (
-    <BottomSheet open={open} onClose={onClose} title="דמי חבר / תשלום חדש">
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.ClubFinanceSection.34')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="שם">
-          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder="לדוגמה: דמי חבר 2026/27" />
+        <Field label={tx('screens.ClubFinanceSection.70')}>
+          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder={tx('screens.ClubFinanceSection.71')} />
         </Field>
-        <Field label="סוג">
+        <Field label={tx('screens.ClubFinanceSection.72')}>
           <select className="ip-input" value={kind} onChange={(e) => setKind(e.target.value as PlanKind)}>
             {(Object.keys(planKindLabel) as PlanKind[]).map((k) => (
               <option key={k} value={k}>
@@ -434,49 +435,49 @@ function PlanSheet({ open, data, onClose, onSave }: { open: boolean; data: ClubD
           </select>
         </Field>
         <div className="ip-field-row">
-          <Field label={multi ? 'סכום לכל תשלום (₪)' : 'סכום (₪)'}>
+          <Field label={multi ? tx('screens.ClubFinanceSection.73') : tx('screens.ClubFinanceSection.74')}>
             <input className="ip-input" inputMode="decimal" dir="ltr" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
           </Field>
           {multi && (
-            <Field label="מספר תשלומים">
+            <Field label={tx('screens.ClubFinanceSection.75')}>
               <input className="ip-input" inputMode="numeric" dir="ltr" value={count} onChange={(e) => setCount(e.target.value.replace(/\D/g, '').slice(0, 2))} />
             </Field>
           )}
           {kind === 'periodic' && (
-            <Field label="כל כמה חודשים">
+            <Field label={tx('screens.ClubFinanceSection.76')}>
               <input className="ip-input" inputMode="numeric" dir="ltr" value={every} onChange={(e) => setEvery(e.target.value.replace(/\D/g, '').slice(0, 2))} />
             </Field>
           )}
         </div>
         <div className="ip-field-row">
-          <Field label={multi ? 'מועד התשלום הראשון' : 'מועד תשלום'}>
+          <Field label={multi ? tx('screens.ClubFinanceSection.77') : tx('screens.ClubFinanceSection.78')}>
             <input className="ip-input" type="date" value={first} onChange={(e) => setFirst(e.target.value)} />
           </Field>
-          <Field label="עונה">
+          <Field label={tx('screens.ClubFinanceSection.79')}>
             <input className="ip-input" dir="ltr" value={season} onChange={(e) => setSeason(e.target.value.slice(0, 20))} placeholder="2026/27" />
           </Field>
         </div>
-        <Field label="למי">
+        <Field label={tx('screens.ClubFinanceSection.80')}>
           <select className="ip-input" value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="">כל השחקנים במועדון</option>
+            <option value="">{tx('screens.ClubFinanceSection.81')}</option>
             {data.programs.map((p) => (
               <option key={p.id} value={`p:${p.id}`}>
-                מסגרת: {p.name}
+                {tx('screens.ClubFinanceSection.82')}{' '}{p.name}
               </option>
             ))}
             {data.teams.map((t) => (
               <option key={t.id} value={`t:${t.id}`}>
-                קבוצה: {t.name}
+                {tx('screens.ClubFinanceSection.83')}{' '}{t.name}
               </option>
             ))}
           </select>
         </Field>
         <label className="ip-check">
-          <input type="checkbox" checked={assign} onChange={(e) => setAssign(e.target.checked)} /> ליצור עכשיו חיובים לכל השחקנים הפעילים
+          <input type="checkbox" checked={assign} onChange={(e) => setAssign(e.target.checked)} />{' '}{tx('screens.ClubFinanceSection.84')}
         </label>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.ClubFinanceSection.85') : tx('screens.ClubFinanceSection.86')}
         </Button>
       </form>
     </BottomSheet>
@@ -505,8 +506,8 @@ function ChargeSheet({ open, data, onClose, onSave }: { open: boolean; data: Clu
   }, [open, players]);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!player) return setError('בחרו שחקן.');
-    if (!title.trim() || !(Number(amount) > 0)) return setError('צריך שם וסכום.');
+    if (!player) return setError(tx('screens.ClubFinanceSection.87'));
+    if (!title.trim() || !(Number(amount) > 0)) return setError(tx('screens.ClubFinanceSection.88'));
     setBusy(true);
     try {
       await onSave({ player, title: title.trim(), amount: Number(amount), due, team: players.find((p) => p.id === player)?.team ?? null });
@@ -517,9 +518,9 @@ function ChargeSheet({ open, data, onClose, onSave }: { open: boolean; data: Clu
     }
   }
   return (
-    <BottomSheet open={open} onClose={onClose} title="חיוב ידני">
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.ClubFinanceSection.17')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="שחקן">
+        <Field label={tx('screens.ClubFinanceSection.50')}>
           <select className="ip-input" value={player} onChange={(e) => setPlayer(e.target.value)}>
             {players.map((p) => (
               <option key={p.id} value={p.id}>
@@ -528,20 +529,20 @@ function ChargeSheet({ open, data, onClose, onSave }: { open: boolean; data: Clu
             ))}
           </select>
         </Field>
-        <Field label="על מה">
-          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 120))} placeholder="לדוגמה: ערכת אימון" />
+        <Field label={tx('screens.ClubFinanceSection.89')}>
+          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 120))} placeholder={tx('screens.ClubFinanceSection.90')} />
         </Field>
         <div className="ip-field-row">
-          <Field label="סכום (₪)">
+          <Field label={tx('screens.ClubFinanceSection.74')}>
             <input className="ip-input" inputMode="decimal" dir="ltr" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
           </Field>
-          <Field label="מועד תשלום">
+          <Field label={tx('screens.ClubFinanceSection.78')}>
             <input className="ip-input" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
           </Field>
         </div>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'הוספת החיוב'}
+          {busy ? tx('screens.ClubFinanceSection.85') : tx('screens.ClubFinanceSection.91')}
         </Button>
       </form>
     </BottomSheet>
@@ -565,7 +566,7 @@ function RecordSheet({ charge, who, onClose, onSave }: { charge: Charge | null; 
   }, [charge]);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!(Number(amount) > 0)) return setError('צריך סכום.');
+    if (!(Number(amount) > 0)) return setError(tx('screens.ClubFinanceSection.69'));
     setBusy(true);
     try {
       await onSave(Number(amount), method, on, note.trim());
@@ -576,22 +577,22 @@ function RecordSheet({ charge, who, onClose, onSave }: { charge: Charge | null; 
     }
   }
   return (
-    <BottomSheet open={charge !== null} onClose={onClose} title={charge ? `תשלום: ${who}` : 'תשלום'}>
+    <BottomSheet open={charge !== null} onClose={onClose} title={charge ? tx('screens.ClubFinanceSection.92', { v0: who }) : tx('screens.ClubFinanceSection.24')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
         {charge && (
           <p>
-            {charge.title} · נשאר {ils(charge.balance)}
+            {charge.title}{' '}{tx('screens.ClubFinanceSection.93')}{' '}{ils(charge.balance)}
           </p>
         )}
         <div className="ip-field-row">
-          <Field label="סכום (₪)">
+          <Field label={tx('screens.ClubFinanceSection.74')}>
             <input className="ip-input" inputMode="decimal" dir="ltr" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
           </Field>
-          <Field label="תאריך">
+          <Field label={tx('screens.ClubFinanceSection.94')}>
             <input className="ip-input" type="date" value={on} onChange={(e) => setOn(e.target.value)} />
           </Field>
         </div>
-        <Field label="אמצעי">
+        <Field label={tx('screens.ClubFinanceSection.95')}>
           <select className="ip-input" value={method} onChange={(e) => setMethod(e.target.value as ClubPayMethod)}>
             {(Object.keys(clubMethodLabel) as ClubPayMethod[])
               .filter((m) => m !== 'provider')
@@ -602,12 +603,12 @@ function RecordSheet({ charge, who, onClose, onSave }: { charge: Charge | null; 
               ))}
           </select>
         </Field>
-        <Field label="הערה">
-          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder="לא חובה, למשל מספר קבלה" />
+        <Field label={tx('screens.ClubFinanceSection.96')}>
+          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder={tx('screens.ClubFinanceSection.97')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'רישום התשלום'}
+          {busy ? tx('screens.ClubFinanceSection.85') : tx('screens.ClubFinanceSection.98')}
         </Button>
       </form>
     </BottomSheet>

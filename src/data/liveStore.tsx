@@ -5,6 +5,7 @@
  */
 import { createContext, useContext, useReducer, type ReactNode } from 'react';
 import { children, type Live, type LiveUpdate } from './demo';
+import { tx } from '../i18n';
 
 export interface ScoreReport {
   childId: string;
@@ -30,9 +31,9 @@ function currentMinute(live: Live): string {
 function describe(r: ScoreReport, live: Live): string {
   const team = r.side === 'home' ? live.home : live.away;
   const basket = r.points > 1 || live.period.includes('רבע');
-  const what = basket ? (r.points === 3 ? 'שלשה' : r.points === 2 ? 'סל' : 'זריקת עונשין') : 'שער';
-  if (!r.scorer) return `${what} ל${team}`;
-  return `${what}! ${r.scorer}${r.assist ? ` · ${basket ? 'אסיסט' : 'בישול'}: ${r.assist}` : ''}`;
+  const what = basket ? (r.points === 3 ? tx('data.liveStore.0') : r.points === 2 ? tx('data.liveStore.1') : tx('data.liveStore.2')) : tx('data.liveStore.3');
+  if (!r.scorer) return tx('data.liveStore.4', { v0: what, v1: team });
+  return `${what}! ${r.scorer}${r.assist ? ` · ${basket ? tx('data.liveStore.5') : tx('data.liveStore.6')}: ${r.assist}` : ''}`;
 }
 
 function reducer(state: State, action: Action): State {

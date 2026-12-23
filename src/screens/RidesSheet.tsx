@@ -23,6 +23,7 @@ import {
   type Ride,
   type RideDirection,
 } from '../lib/rideApi';
+import { tx } from '../i18n';
 
 export interface RideEvent {
   kind: EventKind;
@@ -86,17 +87,17 @@ export function RidesSheet({ event, me, myKids, onClose, onChanged }: { event: R
   const needOf = (kid: string) => data?.needs.find((n) => n.player_id === kid) ?? null;
 
   return (
-    <BottomSheet open={event !== null} onClose={onClose} title={event ? `הסעות · ${event.title}` : 'הסעות'}>
+    <BottomSheet open={event !== null} onClose={onClose} title={event ? tx('screens.RidesSheet.0', { v0: event.title }) : tx('screens.RidesSheet.1')}>
       <div className="ip-form ip-form--sheet">
         {event && <p className="ip-muted">{event.when}</p>}
         <Err error={error} />
         {data === null ? (
-          !error && <p className="ip-muted">טוען…</p>
+          !error && <p className="ip-muted">{tx('screens.RidesSheet.2')}</p>
         ) : (
           <>
             {myKids.length > 0 && (
               <section className="ip-stack ip-stack--tight">
-                <strong>{myKids.length > 1 ? 'הילדים שלי' : myKids[0].first_name}</strong>
+                <strong>{myKids.length > 1 ? tx('screens.RidesSheet.3') : myKids[0].first_name}</strong>
                 {myKids.map((k) => {
                   const rides = seatedIn(k.id);
                   const need = needOf(k.id);
@@ -105,15 +106,15 @@ export function RidesSheet({ event, me, myKids, onClose, onChanged }: { event: R
                       {myKids.length > 1 && <span className="ip-ride-kid-name">{k.first_name}</span>}
                       {rides.map((r) => (
                         <p key={r.id} className="ip-muted">
-                          <Icon name="car" size={16} /> עם {r.driver_name} ({directionLabel[r.direction]})
+                          <Icon name="car" size={16} />{' '}{tx('screens.RidesSheet.4')}{' '}{r.driver_name} ({directionLabel[r.direction]})
                         </p>
                       ))}
                       {need && (
                         <p className="ip-muted">
-                          <Tag tone="warning">צריך הסעה · {directionLabel[need.direction]}</Tag>
+                          <Tag tone="warning">{tx('screens.RidesSheet.5')}{' '}{directionLabel[need.direction]}</Tag>
                         </p>
                       )}
-                      <div className="ip-att-marks" role="group" aria-label={`${k.first_name} צריך הסעה`}>
+                      <div className="ip-att-marks" role="group" aria-label={tx('screens.RidesSheet.6', { v0: k.first_name })}>
                         {dirs.map((d) => (
                           <button
                             key={d.id}
@@ -122,7 +123,7 @@ export function RidesSheet({ event, me, myKids, onClose, onChanged }: { event: R
                             className={need?.direction === d.id ? 'is-on' : ''}
                             onClick={() => void run(() => setRideNeed(event!.kind, event!.id, k.id, need?.direction === d.id ? null : d.id))}
                           >
-                            צריך {d.label}
+                            {tx('screens.RidesSheet.7')}{' '}{d.label}
                           </button>
                         ))}
                       </div>
@@ -133,7 +134,7 @@ export function RidesSheet({ event, me, myKids, onClose, onChanged }: { event: R
             )}
 
             <section className="ip-stack ip-stack--tight">
-              <strong>{data.rides.length ? 'מי נוהג' : 'עוד אין הסעות'}</strong>
+              <strong>{data.rides.length ? tx('screens.RidesSheet.8') : tx('screens.RidesSheet.9')}</strong>
               {data.rides.map((r) => (
                 <RideCard
                   key={r.id}
@@ -146,7 +147,7 @@ export function RidesSheet({ event, me, myKids, onClose, onChanged }: { event: R
                   onLeave={(kid) => run(() => leaveRide(r.id, kid))}
                   onEdit={() => setOffering(true)}
                   onCancel={() => {
-                    if (confirm('לבטל את ההסעה? הילדים שרשומים בה יסומנו שוב כצריכים הסעה.')) void run(() => cancelRide(r.id));
+                    if (confirm(tx('screens.RidesSheet.10'))) void run(() => cancelRide(r.id));
                   }}
                 />
               ))}
@@ -154,7 +155,7 @@ export function RidesSheet({ event, me, myKids, onClose, onChanged }: { event: R
 
             {data.needs.length > 0 && (
               <section className="ip-stack ip-stack--tight">
-                <strong>צריכים הסעה</strong>
+                <strong>{tx('screens.RidesSheet.11')}</strong>
                 <ul className="ip-ride-needs">
                   {data.needs.map((n) => (
                     <li key={n.player_id}>
@@ -181,11 +182,11 @@ export function RidesSheet({ event, me, myKids, onClose, onChanged }: { event: R
             ) : (
               !mine && (
                 <Button variant="primary" block icon="car" onClick={() => setOffering(true)} disabled={busy}>
-                  אני יכול/ה להסיע
+                  {tx('screens.RidesSheet.12')}
                 </Button>
               )
             )}
-            <p className="ip-footnote">רק חברי הקבוצה רואים את ההסעות. מהילדים מוצג רק השם הפרטי.</p>
+            <p className="ip-footnote">{tx('screens.RidesSheet.13')}</p>
           </>
         )}
       </div>
@@ -220,11 +221,11 @@ function RideCard({
   return (
     <div className="ip-ride">
       <div className="ip-carpool-head">
-        <strong>{isDriver ? 'אני נוהג/ת' : r.driver_name}</strong>
+        <strong>{isDriver ? tx('screens.RidesSheet.14') : r.driver_name}</strong>
         <Tag tone={free > 0 ? 'lime' : 'neutral'}>{directionLabel[r.direction]}</Tag>
       </div>
       {(r.leaves_at || r.meet_point) && (
-        <MetaRow icon="clock">{[r.leaves_at && `יציאה ${r.leaves_at}`, r.meet_point].filter(Boolean).join(' · ')}</MetaRow>
+        <MetaRow icon="clock">{[r.leaves_at && tx('screens.RidesSheet.15', { v0: r.leaves_at }), r.meet_point].filter(Boolean).join(' · ')}</MetaRow>
       )}
       {r.note && <MetaRow icon="chat">{r.note}</MetaRow>}
       {!isDriver && r.driver_phone && (
@@ -232,7 +233,7 @@ function RideCard({
           {r.driver_phone}
         </a>
       )}
-      <div className="ip-seats" aria-label={`${r.passengers.length} מתוך ${r.seats} מקומות תפוסים`}>
+      <div className="ip-seats" aria-label={tx('screens.RidesSheet.16', { v0: r.passengers.length, v1: r.seats })}>
         {Array.from({ length: r.seats }, (_, i) => {
           const p = r.passengers[i];
           return (
@@ -241,7 +242,7 @@ function RideCard({
             </span>
           );
         })}
-        <span className="ip-muted">{free > 0 ? `${free} פנויים` : 'מלא'}</span>
+        <span className="ip-muted">{free > 0 ? tx('screens.RidesSheet.17', { v0: free }) : tx('screens.RidesSheet.18')}</span>
       </div>
       {r.passengers.length > 0 && (
         <ul className="ip-ride-pass">
@@ -250,7 +251,7 @@ function RideCard({
               {p.first_name}
               {(isDriver || myIds.has(p.player_id)) && (
                 <button type="button" className="ip-link" disabled={busy} onClick={() => onLeave(p.player_id)}>
-                  הוצאה
+                  {tx('screens.RidesSheet.19')}
                 </button>
               )}
             </li>
@@ -262,16 +263,16 @@ function RideCard({
           .filter((k) => !r.passengers.some((p) => p.player_id === k.id) && canSeat(k.id))
           .map((k) => (
             <Button key={k.id} variant="secondary" size="sm" icon="plus" disabled={busy} onClick={() => onJoin(k.id)}>
-              {myKids.length > 1 || !isDriver ? `להושיב את ${k.first_name}` : `${k.first_name} איתי`}
+              {myKids.length > 1 || !isDriver ? tx('screens.RidesSheet.20', { v0: k.first_name }) : tx('screens.RidesSheet.21', { v0: k.first_name })}
             </Button>
           ))}
         {isDriver && (
           <>
             <Button variant="secondary" size="sm" disabled={busy} onClick={onEdit}>
-              עריכה
+              {tx('screens.RidesSheet.22')}
             </Button>
             <Button variant="ghost" size="sm" disabled={busy} onClick={onCancel}>
-              ביטול ההסעה
+              {tx('screens.RidesSheet.23')}
             </Button>
           </>
         )}
@@ -305,9 +306,9 @@ function OfferForm({
         onSubmit({ direction, seats, leavesAt: leavesAt || null, meetPoint: meetPoint.trim(), note: note.trim() });
       }}
     >
-      <strong>{existing ? 'עריכת ההסעה שלי' : 'הצעת הסעה'}</strong>
-      <Segmented label="כיוון" items={dirs} value={direction} onChange={setDirection} />
-      <Field label="מקומות פנויים לילדים">
+      <strong>{existing ? tx('screens.RidesSheet.24') : tx('screens.RidesSheet.25')}</strong>
+      <Segmented label={tx('screens.RidesSheet.26')} items={dirs} value={direction} onChange={setDirection} />
+      <Field label={tx('screens.RidesSheet.27')}>
         <select className="ip-input" value={seats} onChange={(e) => setSeats(Number(e.target.value))}>
           {Array.from({ length: 8 }, (_, i) => i + 1)
             .filter((n) => n >= minSeats)
@@ -318,21 +319,21 @@ function OfferForm({
             ))}
         </select>
       </Field>
-      <Field label="שעת יציאה (לא חובה)">
+      <Field label={tx('screens.RidesSheet.28')}>
         <input className="ip-input" type="time" value={leavesAt} onChange={(e) => setLeavesAt(e.target.value)} />
       </Field>
-      <Field label="נקודת איסוף (לא חובה)">
-        <input className="ip-input" maxLength={80} value={meetPoint} onChange={(e) => setMeetPoint(e.target.value)} placeholder="למשל: ליד בית הספר" />
+      <Field label={tx('screens.RidesSheet.29')}>
+        <input className="ip-input" maxLength={80} value={meetPoint} onChange={(e) => setMeetPoint(e.target.value)} placeholder={tx('screens.RidesSheet.30')} />
       </Field>
-      <Field label="הערה (לא חובה)">
+      <Field label={tx('screens.RidesSheet.31')}>
         <input className="ip-input" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <div className="ip-btn-row">
         <Button type="submit" variant="primary" icon="check" disabled={busy}>
-          {existing ? 'שמירה' : 'פרסום ההסעה'}
+          {existing ? tx('screens.RidesSheet.32') : tx('screens.RidesSheet.33')}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>
-          ביטול
+          {tx('screens.RidesSheet.34')}
         </Button>
       </div>
     </form>

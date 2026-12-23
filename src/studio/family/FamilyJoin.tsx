@@ -65,7 +65,7 @@ export function FamilyJoin({ token }: { token: string }) {
       setClaimName(self ? tx('studio.family.FamilyJoin.0') : tx('studio.family.FamilyJoin.1', { v0: claim.first_name }));
       await afterJoin(id);
     } catch (e) {
-      setError(friendly(e) === 'משהו השתבש. נסו שוב.' ? tx('studio.family.FamilyJoin.2') : friendly(e));
+      setError(friendly(e) === tx('studio.data.109') ? tx('studio.family.FamilyJoin.2') : friendly(e));
     } finally {
       setBusy(false);
     }
@@ -78,7 +78,7 @@ export function FamilyJoin({ token }: { token: string }) {
       await acceptInvite(token, kid);
       await afterJoin(kid);
     } catch (e) {
-      setError(friendly(e) === 'משהו השתבש. נסו שוב.' ? tx('studio.family.FamilyJoin.3') : friendly(e));
+      setError(friendly(e) === tx('studio.data.109') ? tx('studio.family.FamilyJoin.3') : friendly(e));
     } finally {
       setBusy(false);
     }

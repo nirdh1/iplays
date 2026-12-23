@@ -25,13 +25,14 @@ import { IfaAgentAdmin, RosterCheck } from './IfaAgentAdmin';
 import '../theme/club.css';
 import '../theme/coach.css';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const runStatus: Record<string, { label: string; tone: 'lime' | 'warning' | 'live' | 'neutral' }> = {
-  ok: { label: 'תקין', tone: 'lime' },
-  partial: { label: 'חלקי', tone: 'warning' },
-  failed: { label: 'נכשל', tone: 'live' },
-  skipped: { label: 'דולג', tone: 'neutral' },
-  dry_run: { label: 'בדיקה', tone: 'neutral' },
+  ok: { label: tx('screens.IfaAdminScreen.0'), tone: 'lime' },
+  partial: { label: tx('screens.IfaAdminScreen.1'), tone: 'warning' },
+  failed: { label: tx('screens.IfaAdminScreen.2'), tone: 'live' },
+  skipped: { label: tx('screens.IfaAdminScreen.3'), tone: 'neutral' },
+  dry_run: { label: tx('screens.IfaAdminScreen.4'), tone: 'neutral' },
 };
 
 const fmt = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' });
@@ -124,48 +125,48 @@ export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="ip-stack">
       <div className="ip-backbar">
-        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.IfaAdminScreen.5')} onClick={onBack}>
           <Icon name="back" size={20} />
         </button>
-        <h1>נתוני ההתאחדות</h1>
+        <h1>{tx('screens.IfaAdminScreen.6')}</h1>
         <span />
       </div>
 
       {allowed === null ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.IfaAdminScreen.7')}</p>
       ) : !allowed ? (
-        <EmptyState icon="shield" title="למנהל המערכת בלבד" text="המסך הזה פתוח רק למנהלי iPlays." />
+        <EmptyState icon="shield" title={tx('screens.IfaAdminScreen.8')} text={tx('screens.IfaAdminScreen.9')} />
       ) : (
         <>
           <Card className="ip-find-sent">
-            <Tag tone="warning" icon="clock">אין סנכרון חי</Tag>
+            <Tag tone="warning" icon="clock">{tx('screens.IfaAdminScreen.10')}</Tag>
             <p>
-              אתר ההתאחדות חוסם בקשות משרתים (403), ולכן אין משיכה אוטומטית. הייבוא כאן עובד מדפי סגל ומשחקים ששמרת בדפדפן. הצלחה כאן לא אומרת שסנכרון מול האתר החי עובד.
+              {tx('screens.IfaAdminScreen.11')}
             </p>
           </Card>
 
           <section>
-            <SectionHeader title="ייבוא סגל מדף שמור" icon="plus" />
+            <SectionHeader title={tx('screens.IfaAdminScreen.12')} icon="plus" />
             <Card>
               <div className="ip-form">
-                <Field label="קובץ HTML של דף הסגל (Ctrl+S בדף הקבוצה)">
+                <Field label={tx('screens.IfaAdminScreen.13')}>
                   <input id="ifa-file" className="ip-input" type="file" accept=".html,.htm,text/html" onChange={(e) => void onFile(e)} />
                 </Field>
                 {parsed && (
                   <>
                     <div className="ip-field-row">
-                      <Field label="מזהה קבוצה בהתאחדות">
+                      <Field label={tx('screens.IfaAdminScreen.14')}>
                         <input id="ifa-team" className="ip-input" dir="ltr" inputMode="numeric" value={form.teamId} onChange={(e) => editForm({ ...form, teamId: e.target.value.replace(/\D/g, '') })} />
                       </Field>
-                      <Field label="מזהה עונה">
+                      <Field label={tx('screens.IfaAdminScreen.15')}>
                         <input id="ifa-season" className="ip-input" dir="ltr" inputMode="numeric" value={form.seasonId} onChange={(e) => editForm({ ...form, seasonId: e.target.value.replace(/\D/g, '') })} />
                       </Field>
                     </div>
-                    <Field label="שם הקבוצה (מכותרת הדף)">
+                    <Field label={tx('screens.IfaAdminScreen.16')}>
                       <input id="ifa-name" className="ip-input" value={form.teamName} onChange={(e) => editForm({ ...form, teamName: e.target.value.slice(0, 60) })} />
                     </Field>
                     <p className="ip-muted">
-                      נמצאו <strong>{parsed.players.length}</strong> שחקנים ב-#teamPlayers. {parsed.staffSkipped} בעלי תפקידים ב-#teamStaff לא נכללו.
+                      {tx('screens.IfaAdminScreen.17')}{' '}<strong>{parsed.players.length}</strong>{' '}{tx('screens.IfaAdminScreen.18')}{' '}{parsed.staffSkipped}{' '}{tx('screens.IfaAdminScreen.19')}
                     </p>
                     {parsed.problems.length > 0 && (
                       <ul className="ip-ifa-problems">
@@ -184,21 +185,21 @@ export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
                       </ol>
                     )}
                     <p className="ip-footnote">
-                      נשמרים רק מזהה, שם כפי שכתוב בדף וקישור לפרופיל. לא נשמרות תמונות, והשם לא מפוצל לשם פרטי ושם משפחה. ילד שאף הורה לא אישר לא יופיע בחיפוש הפתוח.
+                      {tx('screens.IfaAdminScreen.20')}
                     </p>
                     <Button variant="secondary" block disabled={!ready || busy} onClick={() => void runSync(false)}>
-                      {busy && !check ? 'בודקים…' : 'בדיקה: מה ישתנה'}
+                      {busy && !check ? tx('screens.IfaAdminScreen.21') : tx('screens.IfaAdminScreen.22')}
                     </Button>
                     {check && <RosterCheck r={check} />}
                     {check && !check.ok && check.error?.startsWith('roster dropped') && (
                       <label className="ip-check">
                         <input type="checkbox" checked={allowDrop} onChange={(e) => { setAllowDrop(e.target.checked); setCheck(null); }} />
-                        <span>בדקתי את הדף באתר, והסגל באמת קטן. לבדוק שוב עם אישור לירידה.</span>
+                        <span>{tx('screens.IfaAdminScreen.23')}</span>
                       </label>
                     )}
                     {check?.ok && (
                       <Button variant="primary" block disabled={busy} onClick={() => void runSync(true)}>
-                        {busy ? 'מייבאים…' : 'ייבוא השינויים'}
+                        {busy ? tx('screens.IfaAdminScreen.24') : tx('screens.IfaAdminScreen.25')}
                       </Button>
                     )}
                   </>
@@ -207,12 +208,11 @@ export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
                 {result && (
                   <div className="ip-find-sent">
                     <Tag tone={result.errors?.length ? 'warning' : 'lime'} icon="check">
-                      {result.errors?.length ? 'יובא עם שגיאות' : 'יובא'}
+                      {result.errors?.length ? tx('screens.IfaAdminScreen.26') : tx('screens.IfaAdminScreen.27')}
                     </Tag>
                     <p>
-                      {result.summary?.players_in_payload ?? 0} שחקנים בסגל. {result.summary?.added ?? 0} נוספו, {result.summary?.missing ?? 0} סומנו כלא מופיעים
-                      (לא נמחקו), {result.summary?.returned ?? 0} חזרו, {result.summary?.renamed ?? 0} שינויי שם.
-                      {result.errors?.length ? ` ${result.errors.length} שגיאות, ראו ביומן.` : ''}
+                      {result.summary?.players_in_payload ?? 0}{' '}{tx('screens.IfaAdminScreen.28')}{' '}{result.summary?.added ?? 0}{' '}{tx('screens.IfaAdminScreen.29')}{' '}{result.summary?.missing ?? 0}{' '}{tx('screens.IfaAdminScreen.30')}{' '}{result.summary?.returned ?? 0}{' '}{tx('screens.IfaAdminScreen.31')}{' '}{result.summary?.renamed ?? 0}{' '}{tx('screens.IfaAdminScreen.32')}
+                      {result.errors?.length ? tx('screens.IfaAdminScreen.33', { v0: result.errors.length }) : ''}
                     </p>
                   </div>
                 )}
@@ -225,9 +225,9 @@ export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
           <PushControl />
 
           <section>
-            <SectionHeader title="קבוצות שיובאו" icon="team" />
+            <SectionHeader title={tx('screens.IfaAdminScreen.34')} icon="team" />
             {teams.length === 0 ? (
-              <p className="ip-muted">עוד לא יובאו קבוצות.</p>
+              <p className="ip-muted">{tx('screens.IfaAdminScreen.35')}</p>
             ) : (
               <Card padded={false}>
                 {teams.map((t) => (
@@ -235,7 +235,7 @@ export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
                     <span className="ip-list-row-text">
                       <span className="ip-list-row-title">{t.name}</span>
                       <span className="ip-list-row-sub" dir="rtl">
-                        קבוצה {t.ifa_team_id} · עונה {t.ifa_season_id} · {t.players} שחקנים · סנכרון אחרון {fmt(t.synced_at)}
+                        {tx('screens.IfaAdminScreen.36')}{' '}{t.ifa_team_id}{' '}{tx('screens.IfaAdminScreen.37')}{' '}{t.ifa_season_id} · {t.players}{' '}{tx('screens.IfaAdminScreen.38')}{' '}{fmt(t.synced_at)}
                       </span>
                     </span>
                   </a>
@@ -245,30 +245,30 @@ export function IfaAdminScreen({ onBack }: { onBack: () => void }) {
           </section>
 
           <section>
-            <SectionHeader title="יומן סנכרונים" icon="clock" />
+            <SectionHeader title={tx('screens.IfaAdminScreen.39')} icon="clock" />
             {runs.length === 0 ? (
-              <p className="ip-muted">אין עדיין הרצות.</p>
+              <p className="ip-muted">{tx('screens.IfaAdminScreen.40')}</p>
             ) : (
               <Card padded={false}>
                 {runs.map((r) => (
                   <div key={r.id} className="ip-club-row">
                     <span className="ip-list-row-text">
                       <span className="ip-list-row-title">
-                        {r.kind === 'games' ? 'משחקים' : 'סגל'}
-                        {r.counts.ifa_team_id ? ` · קבוצה ${String(r.counts.ifa_team_id)}` : r.counts.ifa_league_id ? ` · ליגה ${String(r.counts.ifa_league_id)}` : ''} · {fmt(r.created_at)}
+                        {r.kind === 'games' ? tx('screens.IfaAdminScreen.41') : tx('screens.IfaAdminScreen.42')}
+                        {r.counts.ifa_team_id ? tx('screens.IfaAdminScreen.43', { v0: String(r.counts.ifa_team_id) }) : r.counts.ifa_league_id ? tx('screens.IfaAdminScreen.44', { v0: String(r.counts.ifa_league_id) }) : ''} · {fmt(r.created_at)}
                       </span>
                       <span className="ip-list-row-sub">
                         {r.kind === 'games'
-                          ? `${String(r.counts.new ?? 0)} חדשים · ${String(r.counts.changed ?? 0)} שינויים · ${String(r.counts.queued ?? 0)} התראות`
+                          ? tx('screens.IfaAdminScreen.45', { v0: String(r.counts.new ?? 0), v1: String(r.counts.changed ?? 0), v2: String(r.counts.queued ?? 0) })
                           : r.kind === 'roster'
-                            ? `${String(r.counts.players_in_payload ?? 0)} בדף · ${String(r.counts.added ?? 0)} נוספו · ${String(r.counts.missing ?? 0)} לא מופיעים · ${String(r.counts.returned ?? 0)} חזרו · ${String(r.counts.renamed ?? 0)} שינויי שם`
-                            : `${String(r.counts.players_seen ?? 0)} בסגל · ${String(r.counts.new_players ?? 0)} חדשים`}
+                            ? tx('screens.IfaAdminScreen.46', { v0: String(r.counts.players_in_payload ?? 0), v1: String(r.counts.added ?? 0), v2: String(r.counts.missing ?? 0), v3: String(r.counts.returned ?? 0), v4: String(r.counts.renamed ?? 0) })
+                            : tx('screens.IfaAdminScreen.47', { v0: String(r.counts.players_seen ?? 0), v1: String(r.counts.new_players ?? 0) })}
                         {r.errors.length > 0 && ` · ${r.errors.map((x) => x.error).join('; ')}`}
                       </span>
                     </span>
                     {(() => {
                       const st = runStatus[r.status ?? (r.errors.length ? 'partial' : 'ok')] ?? runStatus.ok;
-                      return <Tag tone={st.tone}>{r.errors.length && st.tone !== 'live' ? `${st.label} · ${r.errors.length} שגיאות` : st.label}</Tag>;
+                      return <Tag tone={st.tone}>{r.errors.length && st.tone !== 'live' ? tx('screens.IfaAdminScreen.48', { v0: st.label, v1: r.errors.length }) : st.label}</Tag>;
                     })()}
                   </div>
                 ))}

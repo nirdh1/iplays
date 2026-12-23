@@ -30,6 +30,7 @@ import {
 import { ACCEPT, ScheduleReadError } from '../lib/scheduleImport';
 import { FEDERATION } from '../lib/features';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 
@@ -56,7 +57,7 @@ function IfaStatsSectionImpl({ playerId, name, teamName }: { playerId: string; n
   if (!rows.length && !links.can_edit && !links.player_url && !links.team_url) return null;
 
   async function remove(id: string) {
-    if (!window.confirm('למחוק את נתוני העונה הזו?')) return;
+    if (!window.confirm(tx('screens.CareerIfaStats.0'))) return;
     try {
       await removeIfaStats(id);
       await load();
@@ -69,18 +70,18 @@ function IfaStatsSectionImpl({ playerId, name, teamName }: { playerId: string; n
   return (
     <section>
       <SectionHeader
-        title="לפי ההתאחדות (מקובץ)"
+        title={tx('screens.CareerIfaStats.1')}
         icon="shield"
-        extra={links.can_edit ? <IfaUpdateIcon label="עדכון נתוני השחקן מההתאחדות" onClick={() => setLoading(true)} /> : undefined}
+        extra={links.can_edit ? <IfaUpdateIcon label={tx('screens.CareerIfaStats.2')} onClick={() => setLoading(true)} /> : undefined}
       />
       <Card>
         {rows.length === 0 ? (
-          <p className="ip-muted">עוד לא נטענו נתונים מההתאחדות.</p>
+          <p className="ip-muted">{tx('screens.CareerIfaStats.3')}</p>
         ) : (
           rows.map((r) => (
             <div key={r.id} className="ip-stack ip-stack--tight">
               <strong>
-                עונת {r.season}
+                {tx('screens.CareerIfaStats.4')}{' '}{r.season}
                 {r.team_name ? ` · ${r.team_name}` : ''}
               </strong>
               <div className="ip-self-totals">
@@ -92,12 +93,12 @@ function IfaStatsSectionImpl({ playerId, name, teamName }: { playerId: string; n
                 ))}
               </div>
               <span className="ip-list-row-sub">
-                נטען מקובץ ב-{dateLabel(r.uploaded_at)}
+                {tx('screens.CareerIfaStats.5')}{dateLabel(r.uploaded_at)}
                 {links.can_edit && (
                   <>
                     {' · '}
                     <button type="button" className="ip-link" onClick={() => void remove(r.id)}>
-                      מחיקה
+                      {tx('screens.CareerIfaStats.6')}
                     </button>
                   </>
                 )}
@@ -110,20 +111,20 @@ function IfaStatsSectionImpl({ playerId, name, teamName }: { playerId: string; n
           {url && (
             <a className="ip-btn ip-btn--secondary ip-btn--sm" href={url} target="_blank" rel="noopener noreferrer">
               <Icon name="eye" size={18} />
-              <span>{links.player_url ? `הכרטיס של ${name} באתר ההתאחדות` : 'דף הקבוצה באתר ההתאחדות'}</span>
+              <span>{links.player_url ? tx('screens.CareerIfaStats.7', { v0: name }) : tx('screens.CareerIfaStats.8')}</span>
             </a>
           )}
           {links.can_edit && (
             <Button variant="secondary" size="sm" icon="plus" onClick={() => setLoading(true)}>
-              טעינת צילום / PDF
+              {tx('screens.CareerIfaStats.9')}
             </Button>
           )}
         </div>
         <p className="ip-footnote">
           {links.can_edit
-            ? 'פותחים את הדף באתר ההתאחדות, מצלמים מסך או שומרים כ-PDF, וטוענים כאן. הקובץ נקרא בטלפון ותוכלו לתקן כל מספר לפני השמירה. '
+            ? tx('screens.CareerIfaStats.10')
             : ''}
-          המספרים מוצגים בנפרד מהדיווח העצמי ולא מתחברים אליו.
+          {tx('screens.CareerIfaStats.11')}
         </p>
       </Card>
       {links.can_edit && (
@@ -132,7 +133,7 @@ function IfaStatsSectionImpl({ playerId, name, teamName }: { playerId: string; n
           playerId={playerId}
           teamName={teamName ?? ''}
           ifaUrl={url}
-          ifaUrlLabel={links.player_url ? `הכרטיס של ${name}` : 'דף הקבוצה'}
+          ifaUrlLabel={links.player_url ? tx('screens.CareerIfaStats.12', { v0: name }) : tx('screens.CareerIfaStats.13')}
           onClose={() => setLoading(false)}
           onSaved={load}
         />
@@ -194,10 +195,10 @@ function LoadSheet({
       if (r.season) setSeason(r.season);
       setNote(
         r.found === 0
-          ? 'לא זיהינו מספרים בקובץ. אפשר למלא אותם ידנית לפי הדף.'
+          ? tx('screens.CareerIfaStats.14')
           : r.fromImage
-            ? 'הנתונים זוהו מתמונה וייתכנו טעויות. השוו לדף ההתאחדות ותקנו לפני השמירה.'
-            : 'בדקו שהמספרים תואמים לדף ההתאחדות.',
+            ? tx('screens.CareerIfaStats.15')
+            : tx('screens.CareerIfaStats.16'),
       );
     } catch (e) {
       setError(e instanceof ScheduleReadError ? e.message : friendlyError(e));
@@ -218,14 +219,14 @@ function LoadSheet({
       onClose();
     } catch (e) {
       const msg = (e as { message?: string })?.message ?? '';
-      setError(msg.includes('season must') ? 'עונה בפורמט 2026/27.' : friendlyError(e));
+      setError(msg.includes('season must') ? tx('screens.CareerIfaStats.17') : friendlyError(e));
     } finally {
       setBusy('');
     }
   }
 
   return (
-    <BottomSheet open={open} onClose={close} title="נתונים מההתאחדות">
+    <BottomSheet open={open} onClose={close} title={tx('screens.CareerIfaStats.18')}>
       <div className="ip-form ip-form--sheet">
         <input ref={fileRef} type="file" accept={ACCEPT} hidden onChange={(e) => void pick(e.target.files?.[0])} />
         {!values ? (
@@ -237,20 +238,20 @@ function LoadSheet({
               progress={progress}
               fileName={fileName}
               onPick={() => fileRef.current?.click()}
-              fallback="בחרו צילום מסך או PDF של כרטיס השחקן באתר ההתאחדות."
+              fallback={tx('screens.CareerIfaStats.19')}
             />
             <Button variant="ghost" block disabled={!!busy} onClick={() => setValues({})}>
-              מילוי ידני
+              {tx('screens.CareerIfaStats.20')}
             </Button>
           </>
         ) : (
           <>
             {note && <p className="ip-muted">{note}</p>}
             <div className="ip-field-row">
-              <Field label="עונה">
+              <Field label={tx('screens.CareerIfaStats.21')}>
                 <input className="ip-input" dir="ltr" value={season} onChange={(e) => setSeason(e.target.value.trim())} placeholder="2026/27" />
               </Field>
-              <Field label="קבוצה">
+              <Field label={tx('screens.CareerIfaStats.22')}>
                 <input className="ip-input" value={team} onChange={(e) => setTeam(e.target.value.slice(0, 80))} />
               </Field>
             </div>
@@ -271,10 +272,10 @@ function LoadSheet({
             </div>
             <Err error={error} />
             <Button variant="primary" block disabled={!!busy || !/^\d{4}\/\d{2}$/.test(season)} onClick={() => void save()}>
-              {busy === 'saving' ? 'שומרים…' : 'שמירה'}
+              {busy === 'saving' ? tx('screens.CareerIfaStats.23') : tx('screens.CareerIfaStats.24')}
             </Button>
             <Button variant="ghost" block disabled={!!busy} onClick={reset}>
-              קובץ אחר
+              {tx('screens.CareerIfaStats.25')}
             </Button>
           </>
         )}

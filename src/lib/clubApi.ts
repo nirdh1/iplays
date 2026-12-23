@@ -5,6 +5,7 @@
  * supabase/migrations/20261101200000_clubs_and_assignments.sql.
  */
 import { supabase } from './supabase';
+import { tx } from '../i18n';
 
 export type ClubStatus = 'catalog' | 'draft' | 'pending_verification' | 'verified' | 'suspended';
 export type ClubKind = 'club' | 'academy';
@@ -61,15 +62,15 @@ export interface Transfer {
 }
 
 export const clubStatusLabel: Record<ClubStatus, string> = {
-  catalog: 'במאגר, ללא מנהל',
-  draft: 'טיוטה',
-  pending_verification: 'ממתין לאישור מנהל המערכת',
-  verified: 'מאומת',
-  suspended: 'מושהה',
+  catalog: tx('lib.clubApi.0'),
+  draft: tx('lib.clubApi.1'),
+  pending_verification: tx('lib.clubApi.2'),
+  verified: tx('lib.clubApi.3'),
+  suspended: tx('lib.clubApi.4'),
 };
-export const clubRoleLabel: Record<ClubRole, string> = { owner: 'בעלים', admin: 'מנהל/ת מועדון', staff: 'צוות' };
-export const programKindLabel: Record<ProgramKind, string> = { league: 'ליגה', academy: 'אקדמיה' };
-export const transferKindLabel: Record<TransferKind, string> = { move: 'מעבר', add: 'הצטרפות במקביל', end: 'סיום שיוך' };
+export const clubRoleLabel: Record<ClubRole, string> = { owner: tx('lib.clubApi.5'), admin: tx('lib.clubApi.6'), staff: tx('lib.clubApi.7') };
+export const programKindLabel: Record<ProgramKind, string> = { league: tx('lib.clubApi.8'), academy: tx('lib.clubApi.9') };
+export const transferKindLabel: Record<TransferKind, string> = { move: tx('lib.clubApi.10'), add: tx('lib.clubApi.11'), end: tx('lib.clubApi.12') };
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -79,29 +80,29 @@ function db() {
 /** Hebrew messages for errors raised by the club functions. */
 export function clubError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('already in this team')) return 'השחקן כבר בקבוצה הזו.';
-  if (msg.includes('no current team to move from')) return 'לשחקן אין קבוצה נוכחית שממנה אפשר להעביר.';
-  if (msg.includes('target team is archived')) return 'קבוצת היעד בארכיון.';
-  if (msg.includes('player_assignments_shirt_idx')) return 'מספר החולצה הזה תפוס בקבוצת היעד.';
-  if (msg.includes('not allowed') || msg.includes('only a club admin') || msg.includes('only the team admin')) return 'אין לך הרשאה לפעולה הזו.';
-  if (msg.includes('clubs_verified_name_idx')) return 'כבר קיים מועדון מאומת בשם הזה.';
-  if (msg.includes('invalid or expired invite')) return 'קישור ההזמנה לא תקין, כבר נוצל או שפג תוקפו. בקשו קישור חדש ממנהל המועדון.';
-  if (msg.includes('only the club owner')) return 'רק בעלי המועדון יכולים להזמין מנהלי מועדון.';
-  if (msg.includes('team already has staff')) return 'לקבוצה הזו כבר יש מאמן או מועדון.';
-  if (msg.includes('club not verified yet')) return 'המועדון עדיין לא אומת על ידי iPlays. אחרי האימות אפשר לצרף קבוצות קיימות.';
-  if (msg.includes('not on the club staff')) return 'אפשר לתת הרשאות רק לאנשי צוות של המועדון.';
-  if (msg.includes('club already exists in this city')) return 'מועדון בשם הזה כבר קיים בעיר. חפשו אותו ברשימה ושלחו בקשה לנהל אותו.';
-  if (msg.includes('pick at least one team')) return 'בחרו לפחות קבוצה אחת בכל מועדון שסימנתם.';
-  if (msg.includes('pick between 1 and 20 clubs')) return 'בחרו בין מועדון אחד ל-20 מועדונים.';
-  if (msg.includes('city is required')) return 'נא למלא עיר.';
-  if (msg.includes('review your own request')) return 'אי אפשר לאשר בקשה של עצמך.';
-  if (msg.includes('not allowed to review')) return 'אין לך הרשאה לאשר בקשות במועדון הזה.';
-  if (msg.includes('not allowed to manage roles')) return 'אין לך הרשאה לנהל תפקידים במועדון הזה.';
-  if (msg.includes('permissions domain') || msg.includes('change this role')) return 'רק בעלי המועדון ומנהליו יכולים לתת או לשנות הרשאת ניהול הרשאות.';
-  if (msg.includes('roles to themselves')) return 'אי אפשר לתת תפקיד לעצמך. בקשו ממנהל המועדון.';
-  if (msg.includes('club_roles_name_idx')) return 'כבר יש תפקיד בשם הזה במועדון.';
-  if (msg.includes('notes for this player') || msg.includes('this note')) return 'אין לך הרשאה להערות המקצועיות של השחקן הזה.';
-  if (msg.includes('player is not in this club')) return 'השחקן לא משויך למועדון הזה.';
+  if (msg.includes('already in this team')) return tx('lib.clubApi.13');
+  if (msg.includes('no current team to move from')) return tx('lib.clubApi.14');
+  if (msg.includes('target team is archived')) return tx('lib.clubApi.15');
+  if (msg.includes('player_assignments_shirt_idx')) return tx('lib.clubApi.16');
+  if (msg.includes('not allowed') || msg.includes('only a club admin') || msg.includes('only the team admin')) return tx('lib.clubApi.17');
+  if (msg.includes('clubs_verified_name_idx')) return tx('lib.clubApi.18');
+  if (msg.includes('invalid or expired invite')) return tx('lib.clubApi.19');
+  if (msg.includes('only the club owner')) return tx('lib.clubApi.20');
+  if (msg.includes('team already has staff')) return tx('lib.clubApi.21');
+  if (msg.includes('club not verified yet')) return tx('lib.clubApi.22');
+  if (msg.includes('not on the club staff')) return tx('lib.clubApi.23');
+  if (msg.includes('club already exists in this city')) return tx('lib.clubApi.24');
+  if (msg.includes('pick at least one team')) return tx('lib.clubApi.25');
+  if (msg.includes('pick between 1 and 20 clubs')) return tx('lib.clubApi.26');
+  if (msg.includes('city is required')) return tx('lib.clubApi.27');
+  if (msg.includes('review your own request')) return tx('lib.clubApi.28');
+  if (msg.includes('not allowed to review')) return tx('lib.clubApi.29');
+  if (msg.includes('not allowed to manage roles')) return tx('lib.clubApi.30');
+  if (msg.includes('permissions domain') || msg.includes('change this role')) return tx('lib.clubApi.31');
+  if (msg.includes('roles to themselves')) return tx('lib.clubApi.32');
+  if (msg.includes('club_roles_name_idx')) return tx('lib.clubApi.33');
+  if (msg.includes('notes for this player') || msg.includes('this note')) return tx('lib.clubApi.34');
+  if (msg.includes('player is not in this club')) return tx('lib.clubApi.35');
   return null;
 }
 
@@ -132,7 +133,7 @@ export async function setClubStatus(clubId: string, status: 'verified' | 'suspen
   if (error) throw error;
 }
 /** The approval notice shown wherever a club is opened. */
-export const CLUB_APPROVAL_NOTE = 'רישום מועדון או אקדמיה פרטית כפוף לאישור מנהל המערכת. עד האישור המועדון מסומן "ממתין לאישור", ו-Club OS נפתח מיד אחרי האישור.';
+export const CLUB_APPROVAL_NOTE = tx('lib.clubApi.36');
 
 export async function requestVerification(clubId: string, message: string) {
   const { error } = await db().rpc('request_club_verification', { p_club: clubId, p_message: message });
@@ -208,7 +209,7 @@ export async function getClubData(clubId: string): Promise<ClubData> {
     })),
     transfers: (transfers.data ?? []).map(({ players, created_at: _c, ...t }) => {
       const p = players as unknown as { first_name: string; last_name: string } | null;
-      return { ...t, kind: t.kind as TransferKind, player_name: p ? `${p.first_name} ${p.last_name}`.trim() : 'שחקן' };
+      return { ...t, kind: t.kind as TransferKind, player_name: p ? `${p.first_name} ${p.last_name}`.trim() : tx('lib.clubApi.37') };
     }),
   };
 }
@@ -244,15 +245,15 @@ export type TeamRole = 'admin' | 'coach' | 'assistant_coach' | 'instructor' | 't
 export type StaffTeamRole = Exclude<TeamRole, 'admin' | 'parent'>;
 
 export const teamRoleLabel: Record<TeamRole, string> = {
-  admin: 'מנהל/ת קבוצה',
-  coach: 'מאמן/ת',
-  assistant_coach: 'עוזר/ת מאמן',
-  instructor: 'מדריך/ה',
-  team_manager: 'מנהל/ת אדמיניסטרטיבי',
-  parent: 'הורה',
+  admin: tx('lib.clubApi.38'),
+  coach: tx('lib.clubApi.39'),
+  assistant_coach: tx('lib.clubApi.40'),
+  instructor: tx('lib.clubApi.41'),
+  team_manager: tx('lib.clubApi.42'),
+  parent: tx('lib.clubApi.43'),
 };
 
-export const levelLabel: Record<number, string> = { 1: 'צפייה', 2: 'יצירה', 3: 'עריכה', 4: 'ניהול' };
+export const levelLabel: Record<number, string> = { 1: tx('lib.clubApi.44'), 2: tx('lib.clubApi.45'), 3: tx('lib.clubApi.46'), 4: tx('lib.clubApi.47') };
 
 export interface Domain {
   domain: string;
@@ -596,11 +597,11 @@ export async function createRoleInvite(input: { clubId: string; roleId: string; 
 export type ProNoteKind = 'note' | 'improvement' | 'progress' | 'training_summary' | 'performance';
 
 export const proNoteKindLabel: Record<ProNoteKind, string> = {
-  note: 'הערה מקצועית',
-  improvement: 'נקודה לשיפור',
-  progress: 'הערכת התקדמות',
-  training_summary: 'סיכום אימון',
-  performance: 'ביצועים במשחק',
+  note: tx('lib.clubApi.48'),
+  improvement: tx('lib.clubApi.49'),
+  progress: tx('lib.clubApi.50'),
+  training_summary: tx('lib.clubApi.51'),
+  performance: tx('lib.clubApi.52'),
 };
 
 export interface ProNote {

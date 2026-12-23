@@ -12,6 +12,7 @@
  * (the pass is played into the runner's path).
  */
 import type { Diagram, DiagramElement, DiagramLine } from './model';
+import { tx } from '../../i18n';
 
 type Pt = [number, number];
 
@@ -144,4 +145,4 @@ export function frameAt(d: Diagram, plan: Plan, t: number): { diagram: Diagram; 
   return { diagram: { ...d, elements }, step };
 }
 
-export const stepLabel: Record<DiagramLine['type'], string> = { pass: 'מסירה', run: 'ריצה', dribble: 'כדרור', shot: 'בעיטה' };
+export const stepLabel: Record<DiagramLine['type'], string> = { pass: tx('os.pitch.animate.0'), run: tx('os.pitch.animate.1'), dribble: tx('os.pitch.animate.2'), shot: tx('os.pitch.animate.3') };

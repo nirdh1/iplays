@@ -8,6 +8,7 @@ import { Logo } from './Logo';
 import { Avatar, InitialsAvatar } from './Avatar';
 import { IconButton } from './ui';
 import type { Child } from '../data/demo';
+import { tx } from '../i18n';
 
 /* ---------- Bottom sheet ---------- */
 export function BottomSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
@@ -27,7 +28,7 @@ export function BottomSheet({ open, onClose, title, children }: { open: boolean;
         <span className="ip-sheet-handle" aria-hidden />
         <div className="ip-sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="סגירה" onClick={onClose}>
+          <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('components.shell.0')} onClick={onClose}>
             <Icon name="close" size={20} />
           </button>
         </div>
@@ -45,8 +46,8 @@ export function AppHeader({ parentName, unread, child, slot, onOpenSwitcher, onO
         <Logo height={32} />
         <div className="ip-header-actions">
           {slot ?? (child && <ChildSwitcherPill child={child} onClick={onOpenSwitcher} compact />)}
-          <IconButton icon="bell" label="התראות" badge={unread} onClick={onOpenBell} />
-          <button type="button" className="ip-parent-btn" aria-haspopup="dialog" aria-label={`החשבון שלי: ${parentName}. פרטים אישיים, עזרה ויציאה`} onClick={onOpenMenu}>
+          <IconButton icon="bell" label={tx('components.shell.1')} badge={unread} onClick={onOpenBell} />
+          <button type="button" className="ip-parent-btn" aria-haspopup="dialog" aria-label={tx('components.shell.2', { v0: parentName })} onClick={onOpenMenu}>
             <InitialsAvatar name={parentName} size={40} />
           </button>
         </div>
@@ -58,7 +59,7 @@ export function AppHeader({ parentName, unread, child, slot, onOpenSwitcher, onO
 /* ---------- Child switcher ---------- */
 export function ChildSwitcherPill({ child, onClick, compact }: { child: Child; onClick: () => void; compact?: boolean }) {
   return (
-    <button type="button" className={`ip-child-pill ${compact ? 'ip-child-pill--compact' : ''}`} onClick={onClick} aria-haspopup="dialog" aria-label={`מוצג כעת: ${child.firstName}. החלפת ילד`}>
+    <button type="button" className={`ip-child-pill ${compact ? 'ip-child-pill--compact' : ''}`} onClick={onClick} aria-haspopup="dialog" aria-label={tx('components.shell.3', { v0: child.firstName })}>
       <Avatar size={32} name={child.firstName} jersey={child.jersey} hair={child.hair} hairStyle={child.hairStyle} />
       <span className="ip-child-pill-name">{child.firstName}</span>
       {!compact && (
@@ -73,8 +74,8 @@ export function ChildSwitcherPill({ child, onClick, compact }: { child: Child; o
 
 export function ChildSwitcherSheet({ open, onClose, items, selectedId, onSelect }: { open: boolean; onClose: () => void; items: Child[]; selectedId: string; onSelect: (id: string) => void }) {
   return (
-    <BottomSheet open={open} onClose={onClose} title="הילדים שלי">
-      <ul className="ip-child-list" role="radiogroup" aria-label="בחירת ילד">
+    <BottomSheet open={open} onClose={onClose} title={tx('components.shell.4')}>
+      <ul className="ip-child-list" role="radiogroup" aria-label={tx('components.shell.5')}>
         {items.map((c) => {
           const selected = c.id === selectedId;
           const hasLive = c.live?.status === 'live';
@@ -94,13 +95,13 @@ export function ChildSwitcherSheet({ open, onClose, items, selectedId, onSelect 
                 <span className="ip-child-option-text">
                   <strong>
                     {c.firstName} {c.lastName}
-                    {hasLive && <span className="ip-live-dot ip-live-dot--inline" aria-label="משחק חי עכשיו" />}
+                    {hasLive && <span className="ip-live-dot ip-live-dot--inline" aria-label={tx('components.shell.6')} />}
                   </strong>
                   <span>
                     {c.club} · {c.team}
                   </span>
                   <span className="ip-muted">
-                    {c.sport} · גיל {c.age}
+                    {c.sport}{' '}{tx('components.shell.7')}{' '}{c.age}
                   </span>
                 </span>
                 <span className={`ip-radio ${selected ? 'is-on' : ''}`} aria-hidden>
@@ -115,7 +116,7 @@ export function ChildSwitcherSheet({ open, onClose, items, selectedId, onSelect 
         <span className="ip-icon-tile ip-icon-tile--lime">
           <Icon name="plus" size={20} />
         </span>
-        הוספת ילד או הצטרפות לקבוצה
+        {tx('components.shell.8')}
       </button>
     </BottomSheet>
   );

@@ -4,85 +4,86 @@
  * by a lawyer before a paid launch (see docs/coach-upgrade-report.md).
  */
 import { Logo } from '../components/Logo';
+import { tx } from '../i18n';
 
 export type LegalKind = 'terms' | 'privacy';
 export const legalHash = (): LegalKind | null =>
   window.location.hash === '#terms' ? 'terms' : window.location.hash === '#privacy' ? 'privacy' : null;
 
-const UPDATED = '8 בדצמבר 2026';
+const UPDATED = tx('screens.LegalPage.0');
 
 const terms: [string, string[]][] = [
-  ['מה זה iPlays', [
-    'iPlays היא מערכת לניהול אימוני ספורט (כדורגל וכדורסל) למאמנים פרטיים, למועדונים, להורים ולשחקנים: יומן אימונים, הרשמה, נוכחות, כרטיסיות, מעקב תשלומים, הודעות, ספריית תרגילים ומעקב התקדמות.',
-    'השימוש בשירות מותנה בהסכמה לתנאים אלה ולמדיניות הפרטיות.',
+  [tx('screens.LegalPage.1'), [
+    tx('screens.LegalPage.2'),
+    tx('screens.LegalPage.3'),
   ]],
-  ['החשבון שלכם', [
-    'נרשמים עם כתובת מייל וסיסמה. שומרים על הסיסמה בסוד, ואחראים לפעולות שנעשות בחשבון.',
-    'הפרטים שמוסרים בהרשמה צריכים להיות נכונים. אסור לפתוח חשבון בשם אדם אחר.',
-    'חשבון של קטין נפתח ומנוהל על ידי הורה או אפוטרופוס, או באישורו.',
+  [tx('screens.LegalPage.4'), [
+    tx('screens.LegalPage.5'),
+    tx('screens.LegalPage.6'),
+    tx('screens.LegalPage.7'),
   ]],
-  ['מאמנים', [
-    'המאמן אחראי לתוכן המקצועי של האימונים, לבטיחות המתאמנים, להתאמת התרגילים לגיל וליכולת, ולקבלת ההסכמות הנדרשות מההורים.',
-    'תרגילי המערכת בספריית iPlays הם תוכן עזר מקצועי. תרגיל שמסומן "טרם עבר אימות מקצועי" לא נבדק עדיין על ידי מאמן מוסמך, והמאמן מחליט אם ואיך להשתמש בו.',
-    'iPlays לא גובה כסף בשם המאמן ולא מחזיקה כספים. רישום תשלומים במערכת הוא מעקב בלבד; הגבייה עצמה נעשית בין המאמן למשפחה.',
+  [tx('screens.LegalPage.8'), [
+    tx('screens.LegalPage.9'),
+    tx('screens.LegalPage.10'),
+    tx('screens.LegalPage.11'),
   ]],
-  ['הורים ושחקנים', [
-    'הורה רואה ומנהל רק את הילדים שמשויכים אליו. הצהרת הבריאות ממולאת על ידי ההורה ובאחריותו.',
-    'תרגול בבית נעשה בפיקוח מבוגר ובהתאם להוראות הבטיחות שבתרגיל.',
+  [tx('screens.LegalPage.12'), [
+    tx('screens.LegalPage.13'),
+    tx('screens.LegalPage.14'),
   ]],
-  ['תוכן ושימוש הוגן', [
-    'אסור להעלות תוכן פוגעני, תוכן שמפר זכויות של אחרים, או צילומים של קטינים בלי הסכמת ההורים.',
-    'אסור לנסות לעקוף את מנגנוני האבטחה וההרשאות, או לאסוף מידע על משתמשים אחרים.',
-    'התוכן שאתם יוצרים (תרגילים אישיים, מערכי אימון, הערות) נשאר שלכם. תרגילי המערכת ועיצוב השירות שייכים ל-iPlays.',
+  [tx('screens.LegalPage.15'), [
+    tx('screens.LegalPage.16'),
+    tx('screens.LegalPage.17'),
+    tx('screens.LegalPage.18'),
   ]],
-  ['מחירים', [
-    'בשלב ההשקה השימוש ב-iPlays חינם, בלי כרטיס אשראי. אם יוחלט על תשלום בעתיד, תינתן הודעה מראש, ולא יבוצע חיוב בלי הסכמה מפורשת.',
+  [tx('screens.LegalPage.19'), [
+    tx('screens.LegalPage.20'),
   ]],
-  ['זמינות ואחריות', [
-    'אנחנו עושים מאמץ שהשירות יהיה זמין ומדויק, אבל הוא ניתן כמו שהוא (AS IS), ויכולות להיות תקלות או הפסקות.',
-    'iPlays אינה אחראית לפציעות או לנזקים שנגרמים באימונים, שמתקיימים באחריות המאמן וההורים.',
+  [tx('screens.LegalPage.21'), [
+    tx('screens.LegalPage.22'),
+    tx('screens.LegalPage.23'),
   ]],
-  ['סיום שימוש', [
-    'אפשר להפסיק להשתמש בשירות בכל עת ולבקש למחוק את החשבון דרך "יצירת קשר" באפליקציה.',
-    'אנחנו רשאים לחסום חשבון שמפר את התנאים.',
+  [tx('screens.LegalPage.24'), [
+    tx('screens.LegalPage.25'),
+    tx('screens.LegalPage.26'),
   ]],
-  ['שינויים', ['נעדכן את התנאים מעת לעת, ונודיע באפליקציה על שינוי מהותי.']],
+  [tx('screens.LegalPage.27'), [tx('screens.LegalPage.28')]],
 ];
 
 const privacy: [string, string[]][] = [
-  ['איזה מידע נשמר', [
-    'פרטי חשבון: שם, מייל, טלפון, וסוג המשתמש (מאמן, הורה או שחקן, מועדון).',
-    'מידע על מתאמנים: שם, שנת לידה או תאריך לידה, עמדה, קבוצה, נוכחות, יעדים, הערכות מקצועיות, משימות תרגול בבית, כרטיסיות ותשלומים.',
-    'מידע רגיש: הצהרת בריאות שההורה ממלא, מדדי גוף אם המשפחה בחרה להזין, וסרטונים או קישורים לסרטונים.',
-    'הסיסמה נשמרת רק אצל ספק ההזדהות (Supabase Auth), מוצפנת. האפליקציה לא שומרת אותה.',
+  [tx('screens.LegalPage.29'), [
+    tx('screens.LegalPage.30'),
+    tx('screens.LegalPage.31'),
+    tx('screens.LegalPage.32'),
+    tx('screens.LegalPage.33'),
   ]],
-  ['מי רואה מה', [
-    'מאמן רואה רק את המתאמנים שמשויכים לעסק שלו. מאמנים אחרים לא רואים אותם.',
-    'הורה רואה רק את הילדים שמשויכים אליו.',
-    'הערות פרטיות של המאמן גלויות רק למאמן, לא להורים ולא למתאמנים.',
-    'תשובות הצהרת הבריאות גלויות לבעל העסק רק כשסומנה בעיה; מאמני צוות לא רואים אותן.',
-    'ההרשאות נאכפות בשרת (Row Level Security), לא רק במסך.',
+  [tx('screens.LegalPage.34'), [
+    tx('screens.LegalPage.35'),
+    tx('screens.LegalPage.36'),
+    tx('screens.LegalPage.37'),
+    tx('screens.LegalPage.38'),
+    tx('screens.LegalPage.39'),
   ]],
-  ['למה משתמשים במידע', [
-    'כדי להפעיל את השירות: הרשמה לאימונים, נוכחות, תזכורות, הודעות, מעקב תשלומים והתקדמות.',
-    'כדי לשלוח מיילים הכרחיים (אימות חשבון, איפוס סיסמה) והתראות שביקשתם.',
-    'אנחנו לא מוכרים מידע אישי ולא משתמשים בו לפרסום.',
+  [tx('screens.LegalPage.40'), [
+    tx('screens.LegalPage.41'),
+    tx('screens.LegalPage.42'),
+    tx('screens.LegalPage.43'),
   ]],
-  ['קטינים', [
-    'מידע על קטינים מוזן על ידי ההורה או המאמן, ונגיש רק למי שמורשה. סרטונים של קטינים משותפים רק בהסכמת ההורים.',
+  [tx('screens.LegalPage.44'), [
+    tx('screens.LegalPage.45'),
   ]],
-  ['איפה המידע נשמר', [
-    'המידע נשמר אצל ספקי תשתית (Supabase לבסיס הנתונים וההזדהות, Vercel לאירוח, שירות דיוור לשליחת מיילים), בהתאם למדיניות האבטחה שלהם.',
+  [tx('screens.LegalPage.46'), [
+    tx('screens.LegalPage.47'),
   ]],
-  ['הזכויות שלכם', [
-    'אפשר לעיין במידע שלכם, לתקן אותו, ולבקש למחוק אותו, דרך האפליקציה או דרך "יצירת קשר".',
+  [tx('screens.LegalPage.48'), [
+    tx('screens.LegalPage.49'),
   ]],
-  ['שינויים', ['נעדכן את המדיניות מעת לעת, ונודיע באפליקציה על שינוי מהותי.']],
+  [tx('screens.LegalPage.27'), [tx('screens.LegalPage.50')]],
 ];
 
 export function LegalPage({ kind }: { kind: LegalKind }) {
   const sections = kind === 'terms' ? terms : privacy;
-  const title = kind === 'terms' ? 'תנאי שימוש' : 'מדיניות פרטיות';
+  const title = kind === 'terms' ? tx('screens.LegalPage.51') : tx('screens.LegalPage.52');
   const back = () => (window.history.length > 1 ? window.history.back() : (window.location.hash = ''));
   return (
     <div className="ip-auth ip-legal" dir="rtl">
@@ -91,7 +92,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
       </div>
       <article className="ip-auth-card" style={{ marginTop: 0 }}>
         <h1>{title}</h1>
-        <p className="ip-muted">עודכן לאחרונה: {UPDATED}</p>
+        <p className="ip-muted">{tx('screens.LegalPage.53')}{' '}{UPDATED}</p>
         {sections.map(([h, ps]) => (
           <section key={h}>
             <h2>{h}</h2>
@@ -99,9 +100,9 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           </section>
         ))}
         <p className="ip-muted">
-          {kind === 'terms' ? <a href="#privacy">למדיניות הפרטיות</a> : <a href="#terms">לתנאי השימוש</a>}
+          {kind === 'terms' ? <a href="#privacy">{tx('screens.LegalPage.54')}</a> : <a href="#terms">{tx('screens.LegalPage.55')}</a>}
         </p>
-        <button type="button" className="ip-btn ip-btn--primary ip-btn--md ip-btn--block" onClick={back}><span>חזרה</span></button>
+        <button type="button" className="ip-btn ip-btn--primary ip-btn--md ip-btn--block" onClick={back}><span>{tx('screens.LegalPage.56')}</span></button>
       </article>
     </div>
   );

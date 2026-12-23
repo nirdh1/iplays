@@ -7,6 +7,7 @@
 import { supabase } from './supabase';
 import type { IconName } from '../components/Icon';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 export interface InboxItem {
   id: string;
@@ -80,12 +81,12 @@ export function inboxIcon(kind: string): IconName {
 /** "עכשיו", "לפני 5 דק׳", "לפני 3 שעות", "אתמול", or a date. */
 export function timeAgo(iso: string, now = Date.now()): string {
   const min = Math.round((now - new Date(iso).getTime()) / 60000);
-  if (min < 1) return 'עכשיו';
-  if (min < 60) return `לפני ${min} דק׳`;
+  if (min < 1) return tx('lib.inbox.0');
+  if (min < 60) return tx('lib.inbox.1', { v0: min });
   const h = Math.round(min / 60);
-  if (h < 24) return h === 1 ? 'לפני שעה' : h === 2 ? 'לפני שעתיים' : `לפני ${h} שעות`;
+  if (h < 24) return h === 1 ? tx('lib.inbox.2') : h === 2 ? tx('lib.inbox.3') : tx('lib.inbox.4', { v0: h });
   const d = Math.round(h / 24);
-  if (d === 1) return 'אתמול';
-  if (d < 7) return `לפני ${d} ימים`;
+  if (d === 1) return tx('lib.inbox.5');
+  if (d < 7) return tx('lib.inbox.6', { v0: d });
   return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 }

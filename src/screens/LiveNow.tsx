@@ -19,6 +19,7 @@ import {
   type Match,
   type MatchEvent,
 } from '../lib/matchApi';
+import { tx } from '../i18n';
 
 type LiveGame = { match: Match; team: MyTeam };
 
@@ -48,7 +49,7 @@ export function LiveNowSection({ teams }: { teams: MyTeam[] }) {
   if (!games.length) return null;
   return (
     <section>
-      <SectionHeader title={games.length > 1 ? 'משחקים חיים עכשיו' : 'משחק חי עכשיו'} icon="live" />
+      <SectionHeader title={games.length > 1 ? tx('screens.LiveNow.0') : tx('screens.LiveNow.1')} icon="live" />
       <div className="ip-stack">
         {games.map((g) => (
           <LiveGameCard key={g.match.id} game={g} showTeam={teams.length > 1} />
@@ -59,17 +60,17 @@ export function LiveNowSection({ teams }: { teams: MyTeam[] }) {
 }
 
 function statusLabel(s: LiveState | null, basket: boolean, now: number, fetchedAt: number): string {
-  if (!s || s.status === 'not_started') return 'לפני שריקת הפתיחה';
-  if (s.status === 'finished') return 'הסתיים';
-  if (s.status === 'break') return basket ? `הפסקה אחרי רבע ${s.period}` : 'מחצית';
+  if (!s || s.status === 'not_started') return tx('screens.LiveNow.2');
+  if (s.status === 'finished') return tx('screens.LiveNow.3');
+  if (s.status === 'break') return basket ? tx('screens.LiveNow.4', { v0: s.period }) : tx('screens.LiveNow.5');
   const sec = s.clock_seconds + (s.running ? (now - fetchedAt) / 1000 : 0);
-  return `${basket ? `רבע ${s.period}` : `מחצית ${s.period === 1 ? 'ראשונה' : s.period === 2 ? 'שנייה' : s.period}`} · ${clockLabel(sec)}`;
+  return `${basket ? tx('screens.LiveNow.6', { v0: s.period }) : tx('screens.LiveNow.7', { v0: s.period === 1 ? tx('screens.LiveNow.19') : s.period === 2 ? tx('screens.LiveNow.20') : s.period })} · ${clockLabel(sec)}`;
 }
 
 function goalLine(e: MatchEvent, basket: boolean): string {
-  const who = e.scorer_name ? `${e.scorer_name}${e.shirt_number != null ? ` (#${e.shirt_number})` : ''}` : e.shirt_number != null ? `מספר ${e.shirt_number}` : null;
+  const who = e.scorer_name ? `${e.scorer_name}${e.shirt_number != null ? ` (#${e.shirt_number})` : ''}` : e.shirt_number != null ? tx('screens.LiveNow.8', { v0: e.shirt_number }) : null;
   const type = e.goal_type && e.goal_type !== 'other' ? goalTypeLabel[e.goal_type] : null;
-  return [e.minute != null ? `דקה ${e.minute}` : null, basket ? (e.points === 3 ? 'שלשה' : 'סל') : 'גול', who, type].filter(Boolean).join(' · ');
+  return [e.minute != null ? tx('screens.LiveNow.9', { v0: e.minute }) : null, basket ? (e.points === 3 ? tx('screens.LiveNow.10') : tx('screens.LiveNow.11')) : tx('screens.LiveNow.12'), who, type].filter(Boolean).join(' · ');
 }
 
 function LiveGameCard({ game, showTeam }: { game: LiveGame; showTeam: boolean }) {
@@ -118,12 +119,12 @@ function LiveGameCard({ game, showTeam }: { game: LiveGame; showTeam: boolean })
         <Scoreline home={homeName} away={awayName} homeScore={score.home} awayScore={score.away} />
         {last ? (
           <p className="ip-live-now-last">
-            {goalLine(last, basket)} · ל{last.side === 'home' ? homeName : awayName}
+            {goalLine(last, basket)}{' '}{tx('screens.LiveNow.13')}{last.side === 'home' ? homeName : awayName}
           </p>
         ) : (
-          <p className="ip-muted ip-live-now-last">עוד אין {basket ? 'סלים' : 'שערים'}. לחצו לדיווח</p>
+          <p className="ip-muted ip-live-now-last">{tx('screens.LiveNow.14')}{' '}{basket ? tx('screens.LiveNow.15') : tx('screens.LiveNow.16')}{tx('screens.LiveNow.17')}</p>
         )}
-        <p className="ip-muted ip-live-now-foot">{showTeam ? `${team.name} · ` : ''}לחצו למרכז המשחק</p>
+        <p className="ip-muted ip-live-now-foot">{showTeam ? `${team.name} · ` : ''}{tx('screens.LiveNow.18')}</p>
       </Card>
     </button>
   );

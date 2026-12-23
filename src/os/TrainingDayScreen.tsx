@@ -10,6 +10,7 @@ import { getAssignment, getReport, submitReport, type Assignment, type BlockStat
 import { clock, stationFor, stationPhase } from './plans/timer';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 type SnapBlock = Assignment['snapshot']['blocks'][number] & { minutes?: number };
 
@@ -28,12 +29,12 @@ export function TrainingDayScreen({ team, sessionId }: { team: MyTeam; sessionId
   const chosen =
     sessions.find((s) => s.id === sessionId) ?? today[0] ?? sessions.find((s) => new Date(s.starts_at).getTime() > Date.now());
   const recent = sessions.filter((s) => new Date(s.starts_at).getTime() <= Date.now() + 3600_000).slice(-4).reverse();
-  if (!chosen) return <NoData>אין אימון היום או בשבוע הקרוב</NoData>;
+  if (!chosen) return <NoData>{tx('os.TrainingDayScreen.0')}</NoData>;
   return (
     <div className="os-stack">
       {recent.length > 1 && (
-        <nav className="os-row os-row--start os-small" aria-label="אימונים אחרונים">
-          <span className="os-muted">אימון:</span>
+        <nav className="os-row os-row--start os-small" aria-label={tx('os.TrainingDayScreen.1')}>
+          <span className="os-muted">{tx('os.TrainingDayScreen.2')}</span>
           {recent.map((s) => (
             <a key={s.id} className={`os-chip${s.id === chosen.id ? ' os-chip--done' : ''}`} href={`#os/day/${s.id}`}>
               {dayLabel(s.starts_at)} {timeLabel(s.starts_at)}
@@ -62,14 +63,14 @@ function DayBody({ s }: { s: TrainingSession }) {
             {s.title} · {dayLabel(s.starts_at)} · {timeLabel(s.starts_at)}
           </h2>
           <a className="os-back" href={`#os/calendar/${s.id}`}>
-            ביומן
+            {tx('os.TrainingDayScreen.3')}
           </a>
         </div>
         <p className="os-muted">
-          {s.duration_min} דק׳{s.location ? ` · ${venueText(s.location)}` : ''}
-          {a ? ` · מערך: ${a.snapshot.title} (${a.snapshot.total_min} דק׳)` : ''}
+          {s.duration_min}{' '}{tx('os.TrainingDayScreen.4')}{s.location ? ` · ${venueText(s.location)}` : ''}
+          {a ? tx('os.TrainingDayScreen.5', { v0: a.snapshot.title, v1: a.snapshot.total_min }) : ''}
         </p>
-        {a?.snapshot.goal && <p>נושא: {a.snapshot.goal}</p>}
+        {a?.snapshot.goal && <p>{tx('os.TrainingDayScreen.6')}{' '}{a.snapshot.goal}</p>}
       </section>
       {error && <ErrorNote message={error} />}
       {a === undefined && !error ? (
@@ -78,14 +79,14 @@ function DayBody({ s }: { s: TrainingSession }) {
         <Runner sessionId={s.id} blocks={blocks} />
       ) : (
         <section className="os-card">
-          <p className="os-muted">לאימון הזה לא שויך מערך, ולכן אין טיימר שלבים.</p>
+          <p className="os-muted">{tx('os.TrainingDayScreen.7')}</p>
           <a className="os-btn os-btn--ghost" href="#os/plans">
-            שייך מערך
+            {tx('os.TrainingDayScreen.8')}
           </a>
         </section>
       )}
-      {started ? <AttendanceCard session={s} /> : <NoData>סימון נוכחות נפתח שעה לפני האימון</NoData>}
-      {!started ? <NoData>הדוח נפתח כשהאימון מתחיל</NoData> : a !== undefined && <ReportCard sessionId={s.id} blocks={blocks} />}
+      {started ? <AttendanceCard session={s} /> : <NoData>{tx('os.TrainingDayScreen.9')}</NoData>}
+      {!started ? <NoData>{tx('os.TrainingDayScreen.10')}</NoData> : a !== undefined && <ReportCard sessionId={s.id} blocks={blocks} />}
     </>
   );
 }
@@ -124,7 +125,7 @@ function Runner({ sessionId, blocks }: { sessionId: string; blocks: SnapBlock[] 
     return () => window.clearInterval(t);
   }, [run.runningSince]);
 
-  if (!blocks.length) return <NoData>המערך ריק</NoData>;
+  if (!blocks.length) return <NoData>{tx('os.TrainingDayScreen.11')}</NoData>;
   const idx = Math.min(run.index, blocks.length - 1);
   const b = blocks[idx];
   const elapsed = run.elapsed + (run.runningSince ? (Date.now() - run.runningSince) / 1000 : 0);
@@ -148,46 +149,46 @@ function Runner({ sessionId, blocks }: { sessionId: string; blocks: SnapBlock[] 
     <section className="os-card os-run" aria-live="polite">
       <div className="os-card__head">
         <h2>
-          שלב {idx + 1} מתוך {blocks.length}: {b.kind === 'stations' ? `תחנות${b.title ? ` · ${b.title}` : ''}` : b.kind === 'break' ? b.title || 'הפסקה' : ex?.title ?? b.title}
+          {tx('os.TrainingDayScreen.12')}{' '}{idx + 1}{' '}{tx('os.TrainingDayScreen.13')}{' '}{blocks.length}: {b.kind === 'stations' ? tx('os.TrainingDayScreen.14', { v0: b.title ? ` · ${b.title}` : '' }) : b.kind === 'break' ? b.title || tx('os.TrainingDayScreen.15') : ex?.title ?? b.title}
         </h2>
-        <span className="os-chip">{minutes} דק׳</span>
+        <span className="os-chip">{minutes}{' '}{tx('os.TrainingDayScreen.4')}</span>
       </div>
       <div className={`os-run__clock${over ? ' is-over' : ''}${phase?.transition ? ' is-transition' : ''}`}>
         <strong>{over ? `+${clock(-remaining)}` : clock(remaining)}</strong>
         <span>
           {phase
             ? phase.done
-              ? 'התחנות הסתיימו'
+              ? tx('os.TrainingDayScreen.16')
               : phase.transition
-                ? `מעבר אחרי סבב ${phase.round}`
-                : `סבב ${phase.round} מתוך ${b.rounds}`
+                ? tx('os.TrainingDayScreen.17', { v0: phase.round })
+                : tx('os.TrainingDayScreen.18', { v0: phase.round, v1: b.rounds })
             : over
-              ? 'הזמן של השלב עבר'
-              : 'נשאר בשלב'}
+              ? tx('os.TrainingDayScreen.19')
+              : tx('os.TrainingDayScreen.20')}
         </span>
       </div>
       <div className="os-row os-row--start">
         <button type="button" className="os-btn" onClick={toggle}>
-          {run.runningSince ? 'השהה' : elapsed > 0 ? 'המשך' : 'התחל'}
+          {run.runningSince ? tx('os.TrainingDayScreen.21') : elapsed > 0 ? tx('os.TrainingDayScreen.22') : tx('os.TrainingDayScreen.23')}
         </button>
         <button type="button" className="os-btn os-btn--ghost" onClick={() => go(idx - 1)} disabled={idx === 0}>
-          הקודם
+          {tx('os.TrainingDayScreen.24')}
         </button>
         <button type="button" className="os-btn os-btn--ghost" onClick={() => go(idx + 1)} disabled={idx === blocks.length - 1}>
-          השלב הבא
+          {tx('os.TrainingDayScreen.25')}
         </button>
         <button type="button" className="os-btn os-btn--ghost" onClick={() => setRun((r) => ({ ...r, elapsed: 0, runningSince: r.runningSince ? Date.now() : null }))}>
-          איפוס השלב
+          {tx('os.TrainingDayScreen.26')}
         </button>
       </div>
 
-      {b.goal && <p>מטרה: {b.goal}</p>}
+      {b.goal && <p>{tx('os.TrainingDayScreen.27')}{' '}{b.goal}</p>}
       {ex && (
         <div className="os-block__ex">
           <AnimatedPitch preset={ex.pitch_preset} areaW={ex.area_w_m} areaL={ex.area_l_m} diagram={parseDiagram(ex.diagram)} className="os-pitch--day" />
           <div>
             {ex.coaching_points && <p className="os-pre">{ex.coaching_points}</p>}
-            {ex.equipment && ex.equipment.length > 0 && <p className="os-muted os-small">ציוד: {ex.equipment.join(' · ')}</p>}
+            {ex.equipment && ex.equipment.length > 0 && <p className="os-muted os-small">{tx('os.TrainingDayScreen.28')}{' '}{ex.equipment.join(' · ')}</p>}
           </div>
         </div>
       )}
@@ -195,9 +196,9 @@ function Runner({ sessionId, blocks }: { sessionId: string; blocks: SnapBlock[] 
         <table className="os-table">
           <thead>
             <tr>
-              <th>קבוצה</th>
-              <th>תחנה עכשיו</th>
-              <th>אחראי</th>
+              <th>{tx('os.TrainingDayScreen.29')}</th>
+              <th>{tx('os.TrainingDayScreen.30')}</th>
+              <th>{tx('os.TrainingDayScreen.31')}</th>
             </tr>
           </thead>
           <tbody>
@@ -205,7 +206,7 @@ function Runner({ sessionId, blocks }: { sessionId: string; blocks: SnapBlock[] 
               const st = b.stations[stationFor(g, phase.round, n)];
               return (
                 <tr key={g}>
-                  <td>קבוצה {g + 1}</td>
+                  <td>{tx('os.TrainingDayScreen.29')}{' '}{g + 1}</td>
                   <td>
                     <strong>{stationFor(g, phase.round, n) + 1}.</strong> {st.exercise?.title ?? st.title}
                   </td>
@@ -216,14 +217,14 @@ function Runner({ sessionId, blocks }: { sessionId: string; blocks: SnapBlock[] 
           </tbody>
         </table>
       )}
-      {b.kind === 'stations' && (b.groups ?? n) > n && <p className="os-muted os-small">יש יותר קבוצות מתחנות; הטבלה מציגה קבוצה אחת לכל תחנה.</p>}
+      {b.kind === 'stations' && (b.groups ?? n) > n && <p className="os-muted os-small">{tx('os.TrainingDayScreen.32')}</p>}
 
       <ol className="os-run__steps">
         {blocks.map((x, i) => (
           <li key={i} className={i === idx ? 'is-now' : i < idx ? 'is-past' : ''}>
             <button type="button" onClick={() => go(i)}>
-              {x.kind === 'stations' ? `תחנות${x.title ? `: ${x.title}` : ''}` : x.kind === 'break' ? x.title || 'הפסקה' : x.exercise?.title ?? x.title}
-              <span className="os-muted os-small"> · {x.minutes ?? '—'} דק׳</span>
+              {x.kind === 'stations' ? tx('os.TrainingDayScreen.14', { v0: x.title ? `: ${x.title}` : '' }) : x.kind === 'break' ? x.title || tx('os.TrainingDayScreen.15') : x.exercise?.title ?? x.title}
+              <span className="os-muted os-small"> · {x.minutes ?? '—'}{' '}{tx('os.TrainingDayScreen.4')}</span>
             </button>
           </li>
         ))}
@@ -232,7 +233,7 @@ function Runner({ sessionId, blocks }: { sessionId: string; blocks: SnapBlock[] 
   );
 }
 
-const statusLabel: Record<BlockStatus, string> = { done: 'בוצע', changed: 'שונה', skipped: 'דולג' };
+const statusLabel: Record<BlockStatus, string> = { done: tx('os.TrainingDayScreen.33'), changed: tx('os.TrainingDayScreen.34'), skipped: tx('os.TrainingDayScreen.35') };
 
 function ReportCard({ sessionId, blocks }: { sessionId: string; blocks: SnapBlock[] }) {
   const [report, setReport] = useState<TrainingReport | null | undefined>(undefined);
@@ -275,8 +276,8 @@ function ReportCard({ sessionId, blocks }: { sessionId: string; blocks: SnapBloc
   return (
     <section className="os-card">
       <div className="os-card__head">
-        <h2>דוח בדקה</h2>
-        {report && <span className="os-chip os-chip--done">נשלח {new Date(report.updated_at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })}</span>}
+        <h2>{tx('os.TrainingDayScreen.36')}</h2>
+        {report && <span className="os-chip os-chip--done">{tx('os.TrainingDayScreen.37')}{' '}{new Date(report.updated_at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })}</span>}
       </div>
       {error && <ErrorNote message={error} />}
       {!showForm && report ? (
@@ -284,17 +285,17 @@ function ReportCard({ sessionId, blocks }: { sessionId: string; blocks: SnapBloc
           <ul className="os-list os-list--plain">
             {blocks.map((b, i) => (
               <li key={i}>
-                {b.kind === 'stations' ? 'תחנות' : b.kind === 'break' ? b.title || 'הפסקה' : b.exercise?.title ?? b.title}: <strong>{statusLabel[statuses[i] ?? 'done']}</strong>
+                {b.kind === 'stations' ? tx('os.TrainingDayScreen.38') : b.kind === 'break' ? b.title || tx('os.TrainingDayScreen.15') : b.exercise?.title ?? b.title}: <strong>{statusLabel[statuses[i] ?? 'done']}</strong>
               </li>
             ))}
           </ul>
           <p>
-            {report.rating ? `דירוג: ${report.rating}/5` : 'בלי דירוג'}
+            {report.rating ? tx('os.TrainingDayScreen.39', { v0: report.rating }) : tx('os.TrainingDayScreen.40')}
             {report.note ? ` · ${report.note}` : ''}
           </p>
           <SourceTag source="coach" />
           <button type="button" className="os-btn os-btn--ghost" onClick={() => setEditing(true)}>
-            עריכת הדוח
+            {tx('os.TrainingDayScreen.41')}
           </button>
         </>
       ) : (
@@ -304,8 +305,8 @@ function ReportCard({ sessionId, blocks }: { sessionId: string; blocks: SnapBloc
               {blocks.map((b, i) => (
                 <li key={i}>
                   <span className="os-block__num">{i + 1}</span>
-                  <span className="os-attn__name">{b.kind === 'stations' ? `תחנות${b.title ? `: ${b.title}` : ''}` : b.kind === 'break' ? b.title || 'הפסקה' : b.exercise?.title ?? b.title}</span>
-                  <span className="os-seg" role="group" aria-label={`שלב ${i + 1}`}>
+                  <span className="os-attn__name">{b.kind === 'stations' ? tx('os.TrainingDayScreen.14', { v0: b.title ? `: ${b.title}` : '' }) : b.kind === 'break' ? b.title || tx('os.TrainingDayScreen.15') : b.exercise?.title ?? b.title}</span>
+                  <span className="os-seg" role="group" aria-label={tx('os.TrainingDayScreen.42', { v0: i + 1 })}>
                     {(['done', 'changed', 'skipped'] as BlockStatus[]).map((st) => (
                       <button
                         key={st}
@@ -324,8 +325,8 @@ function ReportCard({ sessionId, blocks }: { sessionId: string; blocks: SnapBloc
           )}
           <div className="os-form os-form--inline">
             <div className="os-form__wide">
-              <span className="os-muted os-small">איך היה האימון? (לא חובה)</span>
-              <div className="os-seg" role="group" aria-label="דירוג">
+              <span className="os-muted os-small">{tx('os.TrainingDayScreen.43')}</span>
+              <div className="os-seg" role="group" aria-label={tx('os.TrainingDayScreen.44')}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} type="button" aria-pressed={rating === n} className={rating === n ? 'is-on is-present' : ''} onClick={() => setRating(rating === n ? null : n)}>
                     {n}
@@ -334,12 +335,12 @@ function ReportCard({ sessionId, blocks }: { sessionId: string; blocks: SnapBloc
               </div>
             </div>
             <label className="os-form__full">
-              הערה קצרה
-              <textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="מה עבד, מה לשנות בפעם הבאה" />
+              {tx('os.TrainingDayScreen.45')}
+              <textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx('os.TrainingDayScreen.46')} />
             </label>
           </div>
           <button type="button" className="os-btn" onClick={send} disabled={busy}>
-            {busy ? 'שולח…' : report ? 'עדכון הדוח' : 'שליחת הדוח'}
+            {busy ? tx('os.TrainingDayScreen.47') : report ? tx('os.TrainingDayScreen.48') : tx('os.TrainingDayScreen.49')}
           </button>
         </>
       )}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { youtubeId } from './pitch/video';
+import { tx } from '../i18n';
 
 /** Video for an exercise. YouTube loads only after a tap (privacy-enhanced embed); other links open in a new tab. */
 export function ExerciseVideo({ url, title }: { url: string; title: string }) {
@@ -8,14 +9,14 @@ export function ExerciseVideo({ url, title }: { url: string; title: string }) {
   if (!id) {
     return (
       <a className="os-btn os-btn--ghost os-btn--sm" href={url} target="_blank" rel="noopener noreferrer">
-        ▶ פתיחת הסרטון
+        {tx('os.ExerciseVideo.0')}
       </a>
     );
   }
   if (!open) {
     return (
       <button type="button" className="os-btn os-btn--ghost os-btn--sm" onClick={() => setOpen(true)}>
-        ▶ צפייה בסרטון
+        {tx('os.ExerciseVideo.1')}
       </button>
     );
   }
@@ -23,13 +24,13 @@ export function ExerciseVideo({ url, title }: { url: string; title: string }) {
     <div className="os-video">
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-        title={`סרטון: ${title}`}
+        title={tx('os.ExerciseVideo.2', { v0: title })}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
       />
       <a className="os-small" href={url} target="_blank" rel="noopener noreferrer">
-        פתיחה ב־YouTube
+        {tx('os.ExerciseVideo.3')}
       </a>
     </div>
   );

@@ -5,13 +5,14 @@
  */
 import { supabase } from './supabase';
 import type { EventKind } from './matchApi';
+import { tx } from '../i18n';
 
 export type RideDirection = 'to' | 'from' | 'both';
 
 export const directionLabel: Record<RideDirection, string> = {
-  to: 'הלוך',
-  from: 'חזור',
-  both: 'הלוך וחזור',
+  to: tx('lib.rideApi.0'),
+  from: tx('lib.rideApi.1'),
+  both: tx('lib.rideApi.2'),
 };
 
 export interface RidePassenger {
@@ -66,16 +67,16 @@ export function ridesMissing(e: unknown): boolean {
 
 export function rideError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (ridesMissing(e)) return 'ההסעות עוד לא הופעלו בשרת.';
-  if (msg.includes('ride is full')) return 'אין יותר מקומות פנויים בהסעה הזו.';
-  if (msg.includes('already has a ride')) return 'הילד כבר רשום להסעה אחרת לאותו כיוון.';
-  if (msg.includes('more children are already seated')) return 'כבר יושבים בהסעה יותר ילדים ממספר המקומות.';
-  if (msg.includes("child's parent")) return 'רק הורה רשום של הילד יכול לעשות את זה.';
-  if (msg.includes('not in this team')) return 'הילד לא בסגל של הקבוצה הזו.';
-  if (msg.includes('only the driver')) return 'רק הנהג יכול לבטל את ההסעה.';
-  if (msg.includes('only team members')) return 'רק חברי הקבוצה רואים את ההסעות.';
-  if (msg.includes('event not found')) return 'האימון או המשחק לא נמצאו.';
-  if (msg.includes('not allowed')) return 'אין לך הרשאה לפעולה הזו.';
+  if (ridesMissing(e)) return tx('lib.rideApi.3');
+  if (msg.includes('ride is full')) return tx('lib.rideApi.4');
+  if (msg.includes('already has a ride')) return tx('lib.rideApi.5');
+  if (msg.includes('more children are already seated')) return tx('lib.rideApi.6');
+  if (msg.includes("child's parent")) return tx('lib.rideApi.7');
+  if (msg.includes('not in this team')) return tx('lib.rideApi.8');
+  if (msg.includes('only the driver')) return tx('lib.rideApi.9');
+  if (msg.includes('only team members')) return tx('lib.rideApi.10');
+  if (msg.includes('event not found')) return tx('lib.rideApi.11');
+  if (msg.includes('not allowed')) return tx('lib.rideApi.12');
   return null;
 }
 
@@ -139,8 +140,8 @@ export async function setRideNeed(kind: EventKind, eventId: string, playerId: st
 export function summaryLabel(s: Pick<RideSummary, 'drivers' | 'free_seats' | 'needs'> | undefined): string | null {
   if (!s || (!s.drivers && !s.needs)) return null;
   const parts: string[] = [];
-  if (s.drivers) parts.push(s.drivers === 1 ? 'נהג אחד' : `${s.drivers} נהגים`);
-  if (s.drivers) parts.push(s.free_seats === 0 ? 'אין מקומות פנויים' : s.free_seats === 1 ? 'מקום פנוי אחד' : `${s.free_seats} מקומות פנויים`);
-  if (s.needs) parts.push(s.needs === 1 ? 'ילד אחד צריך הסעה' : `${s.needs} ילדים צריכים הסעה`);
+  if (s.drivers) parts.push(s.drivers === 1 ? tx('lib.rideApi.13') : tx('lib.rideApi.14', { v0: s.drivers }));
+  if (s.drivers) parts.push(s.free_seats === 0 ? tx('lib.rideApi.15') : s.free_seats === 1 ? tx('lib.rideApi.16') : tx('lib.rideApi.17', { v0: s.free_seats }));
+  if (s.needs) parts.push(s.needs === 1 ? tx('lib.rideApi.18') : tx('lib.rideApi.19', { v0: s.needs }));
   return parts.join(' · ');
 }

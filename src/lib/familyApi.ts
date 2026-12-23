@@ -5,6 +5,7 @@
  */
 import { supabase } from './supabase';
 import type { Relation } from './joinApi';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -57,20 +58,20 @@ export interface FamilyInviteInfo {
 }
 
 /** Suggested labels; any short text is allowed. */
-export const KINSHIPS = ['אמא', 'אבא', 'סבתא', 'סבא', 'דודה', 'דוד', 'אחות', 'אח', 'בייביסיטר'];
-export const PARENT_KINSHIPS = ['אמא', 'אבא', 'אפוטרופוס/ית'];
+export const KINSHIPS = [tx('lib.familyApi.0'), tx('lib.familyApi.1'), tx('lib.familyApi.2'), tx('lib.familyApi.3'), tx('lib.familyApi.4'), tx('lib.familyApi.5'), tx('lib.familyApi.6'), tx('lib.familyApi.7'), tx('lib.familyApi.8')];
+export const PARENT_KINSHIPS = [tx('lib.familyApi.0'), tx('lib.familyApi.1'), tx('lib.familyApi.9')];
 
 export const PERM_LABELS: { key: keyof FamilyPerms; label: string; hint: string }[] = [
-  { key: 'report', label: 'דיווח היעדרות', hint: 'מדווח/ת שהילד לא מגיע לאימון או למשחק' },
-  { key: 'rides', label: 'הסעות', hint: 'משתתף/ת בהסעות של הילד' },
-  { key: 'pay', label: 'תשלומים', hint: 'משלם/ת תשלומי קבוצה עבור הילד' },
+  { key: 'report', label: tx('lib.familyApi.10'), hint: tx('lib.familyApi.11') },
+  { key: 'rides', label: tx('lib.familyApi.12'), hint: tx('lib.familyApi.13') },
+  { key: 'pay', label: tx('lib.familyApi.14'), hint: tx('lib.familyApi.15') },
 ];
 
 export function permsSummary(m: { relation: Relation; can_report: boolean; can_rides: boolean; can_pay: boolean }): string {
-  if (m.relation === 'parent') return 'הורה · כל ההרשאות';
-  if (m.relation === 'self') return 'השחקן/ית · בעל/ת הפרופיל, מדווח/ת היעדרות';
-  const on = [m.can_report && 'היעדרויות', m.can_rides && 'הסעות', m.can_pay && 'תשלומים'].filter(Boolean);
-  return on.length ? `צפייה, ${on.join(', ')}` : 'צפייה בלבד · הילד, הלו"ז והמשחקים';
+  if (m.relation === 'parent') return tx('lib.familyApi.16');
+  if (m.relation === 'self') return tx('lib.familyApi.17');
+  const on = [m.can_report && tx('lib.familyApi.18'), m.can_rides && tx('lib.familyApi.12'), m.can_pay && tx('lib.familyApi.14')].filter(Boolean);
+  return on.length ? tx('lib.familyApi.19', { v0: on.join(', ') }) : tx('lib.familyApi.20');
 }
 
 export async function myFamily(): Promise<FamilyMember[]> {
@@ -182,14 +183,14 @@ export function familyInviteLink(code: string) {
 /** Hebrew messages for the errors these functions raise (null = use the generic one). */
 export function familyError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('only the child')) return 'רק הורה של הילד יכול לעשות את זה.';
-  if (msg.includes('a parent can')) return 'אי אפשר להסיר הורה. כל הורה יכול לעזוב בעצמו.';
-  if (msg.includes('choose at least one child')) return 'צריך לבחור לפחות ילד אחד.';
-  if (msg.includes('too many invites')) return 'יצרת היום יותר מדי הזמנות. נסו שוב מחר.';
-  if (msg.includes('invite already used')) return 'מישהו אחר כבר השתמש בהזמנה הזו. בקשו מההורה הזמנה חדשה.';
-  if (msg.includes('invite not found or expired')) return 'ההזמנה לא בתוקף (פג תוקפה או בוטלה). בקשו מההורה הזמנה חדשה.';
-  if (msg.includes('this is your own invite')) return 'זו הזמנה שיצרת בעצמך. שלחו אותה לבן המשפחה.';
-  if (msg.includes('platform admins only')) return 'רק מנהל מערכת יכול לעשות את זה.';
-  if (msg.includes('family member not found')) return 'בן המשפחה כבר לא מחובר לילד.';
+  if (msg.includes('only the child')) return tx('lib.familyApi.21');
+  if (msg.includes('a parent can')) return tx('lib.familyApi.22');
+  if (msg.includes('choose at least one child')) return tx('lib.familyApi.23');
+  if (msg.includes('too many invites')) return tx('lib.familyApi.24');
+  if (msg.includes('invite already used')) return tx('lib.familyApi.25');
+  if (msg.includes('invite not found or expired')) return tx('lib.familyApi.26');
+  if (msg.includes('this is your own invite')) return tx('lib.familyApi.27');
+  if (msg.includes('platform admins only')) return tx('lib.familyApi.28');
+  if (msg.includes('family member not found')) return tx('lib.familyApi.29');
   return null;
 }

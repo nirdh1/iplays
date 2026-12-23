@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { teamIfaLink } from '../lib/ifaApi';
 import { FEDERATION } from '../lib/features';
+import { tx } from '../i18n';
 
 function IfaTeamLinkImpl({ teamId }: { teamId: string }) {
   const [href, setHref] = useState<string | null>(null);
@@ -20,7 +21,7 @@ function IfaTeamLinkImpl({ teamId }: { teamId: string }) {
   if (!href) return null;
   return (
     <a className="ip-ifa-link" href={href} target="_blank" rel="noopener noreferrer">
-      <span>לדף הקבוצה באתר ההתאחדות</span>
+      <span>{tx('screens.IfaTeamLink.0')}</span>
       <Icon name="arrow" size={16} />
     </a>
   );

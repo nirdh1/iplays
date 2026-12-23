@@ -23,16 +23,17 @@ import {
   type SyncRequest,
 } from '../lib/ifaApi';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const fmt = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' });
 
 const reqStatus: Record<SyncRequest['status'], { label: string; tone: 'lime' | 'warning' | 'live' | 'neutral' | 'blue' }> = {
-  pending: { label: 'ממתין לסוכן', tone: 'neutral' },
-  claimed: { label: 'הסוכן טוען את הדף', tone: 'blue' },
-  checked: { label: 'נבדק, ממתין לאישור', tone: 'warning' },
-  applied: { label: 'יובא', tone: 'lime' },
-  failed: { label: 'נכשל', tone: 'live' },
-  canceled: { label: 'בוטל', tone: 'neutral' },
+  pending: { label: tx('screens.IfaAgentAdmin.0'), tone: 'neutral' },
+  claimed: { label: tx('screens.IfaAgentAdmin.1'), tone: 'blue' },
+  checked: { label: tx('screens.IfaAgentAdmin.2'), tone: 'warning' },
+  applied: { label: tx('screens.IfaAgentAdmin.3'), tone: 'lime' },
+  failed: { label: tx('screens.IfaAgentAdmin.4'), tone: 'live' },
+  canceled: { label: tx('screens.IfaAgentAdmin.5'), tone: 'neutral' },
 };
 
 export function IfaAgentAdmin({ onChanged }: { onChanged: () => void }) {
@@ -90,33 +91,33 @@ export function IfaAgentAdmin({ onChanged }: { onChanged: () => void }) {
 
   return (
     <section>
-      <SectionHeader title="בדיקה מהמחשב המקומי (פיילוט)" icon="clock" />
+      <SectionHeader title={tx('screens.IfaAgentAdmin.6')} icon="clock" />
       <Card>
         <div className="ip-form">
           <p className="ip-muted">
-            הבדיקה רצה על המחשב שלך, כשהוא דלוק והסוכן פועל. הסוכן טוען את דף הסגל כמו דפדפן רגיל, ונעצר אם האתר חוסם. הוא רק בודק, והייבוא קורה כאן בלחיצה שלך.
+            {tx('screens.IfaAgentAdmin.7')}
           </p>
 
           <div className="ip-agent-status">
             {active.length === 0 ? (
-              <Tag tone="warning">אין סוכן מחובר</Tag>
+              <Tag tone="warning">{tx('screens.IfaAgentAdmin.8')}</Tag>
             ) : lastSeen ? (
-              <Tag tone="lime">הסוכן פעל לאחרונה {fmt(lastSeen)}</Tag>
+              <Tag tone="lime">{tx('screens.IfaAgentAdmin.9')}{' '}{fmt(lastSeen)}</Tag>
             ) : (
-              <Tag tone="neutral">יש מפתח, הסוכן עוד לא פעל</Tag>
+              <Tag tone="neutral">{tx('screens.IfaAgentAdmin.10')}</Tag>
             )}
           </div>
 
           <div className="ip-field-row">
-            <Field label="מזהה קבוצה בהתאחדות">
+            <Field label={tx('screens.IfaAgentAdmin.11')}>
               <input className="ip-input" dir="ltr" inputMode="numeric" value={form.teamId} onChange={(e) => setForm({ ...form, teamId: e.target.value.replace(/\D/g, '') })} />
             </Field>
-            <Field label="מזהה עונה">
+            <Field label={tx('screens.IfaAgentAdmin.12')}>
               <input className="ip-input" dir="ltr" inputMode="numeric" value={form.seasonId} onChange={(e) => setForm({ ...form, seasonId: e.target.value.replace(/\D/g, '') })} />
             </Field>
           </div>
           <Button variant="primary" block disabled={!ready || busy} onClick={() => void act(() => requestIfaSync(Number(form.teamId), Number(form.seasonId)))}>
-            הרץ בדיקה
+            {tx('screens.IfaAgentAdmin.13')}
           </Button>
           <Err error={error} />
 
@@ -126,15 +127,15 @@ export function IfaAgentAdmin({ onChanged }: { onChanged: () => void }) {
                 <li key={r.id}>
                   <div className="ip-agent-request-head">
                     <strong>
-                      קבוצה {r.ifa_team_id} · {fmt(r.requested_at)}
+                      {tx('screens.IfaAgentAdmin.14')}{' '}{r.ifa_team_id} · {fmt(r.requested_at)}
                     </strong>
                     <Tag tone={reqStatus[r.status].tone}>{reqStatus[r.status].label}</Tag>
                   </div>
                   {(r.status === 'pending' || r.status === 'claimed') && (
                     <p className="ip-muted">
-                      {active.length === 0 ? 'אין סוכן מחובר, הבקשה תחכה עד שיופעל.' : 'הסוכן יאסוף את הבקשה בהרצה הבאה שלו (כל כמה דקות כשהמחשב דלוק).'}{' '}
+                      {active.length === 0 ? tx('screens.IfaAgentAdmin.15') : tx('screens.IfaAgentAdmin.16')}{' '}
                       <button type="button" className="ip-link-btn" disabled={busy} onClick={() => void act(() => cancelIfaRequest(r.id))}>
-                        ביטול
+                        {tx('screens.IfaAgentAdmin.17')}
                       </button>
                     </p>
                   )}
@@ -143,24 +144,24 @@ export function IfaAgentAdmin({ onChanged }: { onChanged: () => void }) {
                     <>
                       {r.fetch_info.fetched_at && (
                         <p className="ip-footnote">
-                          נטען {fmt(r.fetch_info.fetched_at)} · HTTP {r.fetch_info.http_status} · {r.fetch_info.players} שחקנים
+                          {tx('screens.IfaAgentAdmin.18')}{' '}{fmt(r.fetch_info.fetched_at)} · HTTP {r.fetch_info.http_status} · {r.fetch_info.players}{' '}{tx('screens.IfaAgentAdmin.19')}
                         </p>
                       )}
                       <RosterCheck r={r.result} />
                       <div className="ip-field-row">
                         <Button variant="primary" block disabled={busy} onClick={() => void act(() => applyIfaRequest(r.id))}>
-                          ייבוא השינויים
+                          {tx('screens.IfaAgentAdmin.20')}
                         </Button>
                         <Button variant="secondary" block disabled={busy} onClick={() => void act(() => cancelIfaRequest(r.id))}>
-                          לא לייבא
+                          {tx('screens.IfaAgentAdmin.21')}
                         </Button>
                       </div>
                     </>
                   )}
                   {r.status === 'applied' && r.applied_result?.summary && (
                     <p className="ip-muted">
-                      {r.applied_result.summary.added} נוספו, {r.applied_result.summary.missing} סומנו כלא מופיעים, {r.applied_result.summary.returned} חזרו,{' '}
-                      {r.applied_result.summary.renamed} שינויי שם.
+                      {r.applied_result.summary.added}{' '}{tx('screens.IfaAgentAdmin.22')}{' '}{r.applied_result.summary.missing}{' '}{tx('screens.IfaAgentAdmin.23')}{' '}{r.applied_result.summary.returned}{' '}{tx('screens.IfaAgentAdmin.24')}{' '}
+                      {r.applied_result.summary.renamed}{' '}{tx('screens.IfaAgentAdmin.25')}
                     </p>
                   )}
                 </li>
@@ -169,28 +170,28 @@ export function IfaAgentAdmin({ onChanged }: { onChanged: () => void }) {
           )}
 
           <details className="ip-agent-keys">
-            <summary>מפתח לסוכן</summary>
+            <summary>{tx('screens.IfaAgentAdmin.26')}</summary>
             <p className="ip-footnote">
-              הסוכן מתחבר עם מפתח ייעודי: הוא יכול רק לקבל בקשות ולשלוח תוצאת בדיקה. הוא לא יכול לייבא או לקרוא נתונים אחרים. המפתח מוצג פעם אחת בלבד.
+              {tx('screens.IfaAgentAdmin.27')}
             </p>
             {active.map((k) => (
               <div key={k.id} className="ip-agent-request-head">
                 <span>
-                  {k.name} · נוצר {fmt(k.created_at)}
+                  {k.name}{' '}{tx('screens.IfaAgentAdmin.28')}{' '}{fmt(k.created_at)}
                 </span>
                 <button type="button" className="ip-link-btn" disabled={busy} onClick={() => void act(() => revokeAgentKey(k.id))}>
-                  ביטול מפתח
+                  {tx('screens.IfaAgentAdmin.29')}
                 </button>
               </div>
             ))}
             {newKey ? (
               <div className="ip-find-sent">
-                <Tag tone="warning">העתק עכשיו, הוא לא יוצג שוב</Tag>
+                <Tag tone="warning">{tx('screens.IfaAgentAdmin.30')}</Tag>
                 <code dir="ltr" className="ip-agent-key">{newKey}</code>
               </div>
             ) : (
               <Button variant="secondary" block disabled={busy} onClick={() => void act(async () => setNewKey(await createAgentKey('Mac')))}>
-                יצירת מפתח
+                {tx('screens.IfaAgentAdmin.31')}
               </Button>
             )}
           </details>
@@ -200,17 +201,17 @@ export function IfaAgentAdmin({ onChanged }: { onChanged: () => void }) {
   );
 }
 const changeLabels: { key: 'added' | 'missing' | 'returned' | 'renamed'; label: string }[] = [
-  { key: 'added', label: 'שחקנים חדשים' },
-  { key: 'missing', label: 'לא מופיעים יותר בדף (יסומנו, לא יימחקו)' },
-  { key: 'returned', label: 'חזרו לסגל' },
-  { key: 'renamed', label: 'שינוי שם בהתאחדות (השם שההורה ערך באפליקציה לא ישתנה)' },
+  { key: 'added', label: tx('screens.IfaAgentAdmin.32') },
+  { key: 'missing', label: tx('screens.IfaAgentAdmin.33') },
+  { key: 'returned', label: tx('screens.IfaAgentAdmin.34') },
+  { key: 'renamed', label: tx('screens.IfaAgentAdmin.35') },
 ];
 
 export function RosterCheck({ r }: { r: RosterSyncResult }) {
   if (!r.ok) {
     return (
       <div className="ip-roster-check">
-        <Tag tone="live" icon="shield">נעצר, שום דבר לא השתנה</Tag>
+        <Tag tone="live" icon="shield">{tx('screens.IfaAgentAdmin.36')}</Tag>
         <p dir="auto">{r.error}</p>
       </div>
     );
@@ -219,10 +220,10 @@ export function RosterCheck({ r }: { r: RosterSyncResult }) {
   const none = s && s.added + s.missing + s.returned + s.renamed === 0;
   return (
     <div className="ip-roster-check">
-      <Tag tone="neutral" icon="check">בדיקה בלבד, שום דבר לא נשמר</Tag>
+      <Tag tone="neutral" icon="check">{tx('screens.IfaAgentAdmin.37')}</Tag>
       <p>
-        {s?.players_in_payload} שחקנים בדף, {s?.active_before} פעילים היום באפליקציה.
-        {none && ' אין שינויים.'}
+        {s?.players_in_payload}{' '}{tx('screens.IfaAgentAdmin.38')}{' '}{s?.active_before}{' '}{tx('screens.IfaAgentAdmin.39')}
+        {none && tx('screens.IfaAgentAdmin.40')}
       </p>
       {changeLabels.map(({ key, label }) => {
         const rows: RosterChangeRow[] = r[key] ?? [];

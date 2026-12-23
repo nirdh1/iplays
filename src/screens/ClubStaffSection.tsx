@@ -31,6 +31,7 @@ import {
   type StaffTeamRole,
   type TeamRole,
 } from '../lib/clubApi';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 const staffRoles: StaffTeamRole[] = ['coach', 'assistant_coach', 'instructor', 'team_manager'];
@@ -64,12 +65,12 @@ export function ClubStaffSection({ club, data }: { club: Club; data: ClubData })
     <section className="ip-stack">
       <InviteCard club={club} data={data} />
       <Err error={error} />
-      <SectionHeader title={people ? `צוות המועדון · ${people.length}` : 'צוות המועדון'} icon="shield" />
+      <SectionHeader title={people ? tx('screens.ClubStaffSection.0', { v0: people.length }) : tx('screens.ClubStaffSection.1')} icon="shield" />
       <Card padded={false}>
         {people === null ? (
-          <p className="ip-muted ip-pad">טוען…</p>
+          <p className="ip-muted ip-pad">{tx('screens.ClubStaffSection.2')}</p>
         ) : people.length === 0 ? (
-          <EmptyState icon="user" title="עוד אין צוות" text="הזמינו מאמנים ומדריכים עם קישור הזמנה." />
+          <EmptyState icon="user" title={tx('screens.ClubStaffSection.3')} text={tx('screens.ClubStaffSection.4')} />
         ) : (
           <ul className="ip-roster">
             {people.map((p) => {
@@ -83,15 +84,15 @@ export function ClubStaffSection({ club, data }: { club: Club; data: ClubData })
                       {p.club_role && <Tag tone="navy">{clubRoleLabel[p.club_role]}</Tag>}
                       {p.team_roles.map((r) => (
                         <Tag key={r.team_id}>
-                          {teamRoleLabel[r.role]} · {teamName.get(r.team_id) ?? 'קבוצה'}
+                          {teamRoleLabel[r.role]} · {teamName.get(r.team_id) ?? tx('screens.ClubStaffSection.5')}
                         </Tag>
                       ))}
-                      {extra > 0 && <Tag tone="blue">{extra} הרשאות נוספות</Tag>}
+                      {extra > 0 && <Tag tone="blue">{extra}{' '}{tx('screens.ClubStaffSection.6')}</Tag>}
                     </span>
                   </span>
                   {p.club_role !== 'owner' && p.club_role !== 'admin' && (
                     <Button variant="secondary" size="sm" onClick={() => setSelected(p.user_id)}>
-                      הרשאות
+                      {tx('screens.ClubStaffSection.7')}
                     </Button>
                   )}
                 </li>
@@ -101,7 +102,7 @@ export function ClubStaffSection({ club, data }: { club: Club; data: ClubData })
         )}
       </Card>
       <p className="ip-muted ip-club-hint">
-        <Icon name="shield" size={14} /> בעלים ומנהלי מועדון רואים ומנהלים הכול. מאמן רואה רק את הקבוצה שלו, אלא אם נתתם לו הרשאה נוספת כאן.
+        <Icon name="shield" size={14} />{' '}{tx('screens.ClubStaffSection.8')}
       </p>
 
       {person && (
@@ -147,7 +148,7 @@ function InviteCard({ club, data }: { club: Club; data: ClubData }) {
 
   const share = async () => {
     if (!link) return;
-    const text = `הזמנה לצוות ${club.name} ב-iPlays: ${link}`;
+    const text = tx('screens.ClubStaffSection.9', { v0: club.name, v1: link });
     try {
       if (navigator.share) await navigator.share({ text });
       else {
@@ -162,17 +163,17 @@ function InviteCard({ club, data }: { club: Club; data: ClubData }) {
   return (
     <Card>
       <form className="ip-stack ip-stack--tight" onSubmit={submit}>
-        <h2 className="ip-club-h2">הזמנת איש צוות</h2>
+        <h2 className="ip-club-h2">{tx('screens.ClubStaffSection.10')}</h2>
         <div className="ip-club-grid">
-          <Field label="תפקיד במועדון">
+          <Field label={tx('screens.ClubStaffSection.11')}>
             <select className="ip-input" value={clubRole} onChange={(e) => setClubRole(e.target.value as 'staff' | 'admin')}>
-              <option value="staff">צוות</option>
-              {club.role === 'owner' && <option value="admin">מנהל/ת מועדון</option>}
+              <option value="staff">{tx('screens.ClubStaffSection.12')}</option>
+              {club.role === 'owner' && <option value="admin">{tx('screens.ClubStaffSection.13')}</option>}
             </select>
           </Field>
-          <Field label="קבוצה (לא חובה)">
+          <Field label={tx('screens.ClubStaffSection.14')}>
             <select className="ip-input" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
-              <option value="">בלי קבוצה</option>
+              <option value="">{tx('screens.ClubStaffSection.15')}</option>
               {data.teams.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -181,7 +182,7 @@ function InviteCard({ club, data }: { club: Club; data: ClubData }) {
             </select>
           </Field>
           {teamId && (
-            <Field label="תפקיד בקבוצה">
+            <Field label={tx('screens.ClubStaffSection.16')}>
               <select className="ip-input" value={teamRole} onChange={(e) => setTeamRoleState(e.target.value as StaffTeamRole)}>
                 {staffRoles.map((r) => (
                   <option key={r} value={r}>
@@ -194,15 +195,15 @@ function InviteCard({ club, data }: { club: Club; data: ClubData }) {
         </div>
         <Err error={error} />
         <Button type="submit" variant="primary" icon="plus" disabled={busy}>
-          {busy ? 'יוצר…' : 'יצירת קישור הזמנה'}
+          {busy ? tx('screens.ClubStaffSection.17') : tx('screens.ClubStaffSection.18')}
         </Button>
         {link && (
           <div className="ip-club-invite">
             <bdi dir="ltr">{link}</bdi>
             <Button variant="secondary" size="sm" onClick={share}>
-              {copied ? 'הועתק' : 'שליחה'}
+              {copied ? tx('screens.ClubStaffSection.19') : tx('screens.ClubStaffSection.20')}
             </Button>
-            <p className="ip-muted">הקישור לשימוש אחד ותקף 14 יום.</p>
+            <p className="ip-muted">{tx('screens.ClubStaffSection.21')}</p>
           </div>
         )}
       </form>
@@ -240,10 +241,10 @@ function PersonSheet({
   const domainLabel = (d: string) => domains.find((x) => x.domain === d)?.label ?? d;
   const scopeLabel = (g: Grant) =>
     g.team_id
-      ? data.teams.find((t) => t.id === g.team_id)?.name ?? 'קבוצה'
+      ? data.teams.find((t) => t.id === g.team_id)?.name ?? tx('screens.ClubStaffSection.5')
       : g.program_id
-        ? `כל ה${data.programs.find((p) => p.id === g.program_id)?.name ?? 'מסגרת'}`
-        : 'כל המועדון';
+        ? tx('screens.ClubStaffSection.22', { v0: data.programs.find((p) => p.id === g.program_id)?.name ?? tx('screens.ClubStaffSection.37') })
+        : tx('screens.ClubStaffSection.23');
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -274,11 +275,11 @@ function PersonSheet({
   };
 
   return (
-    <BottomSheet open onClose={onClose} title={`הרשאות · ${person.full_name}`}>
+    <BottomSheet open onClose={onClose} title={tx('screens.ClubStaffSection.24', { v0: person.full_name })}>
       <div className="ip-stack ip-stack--tight">
-        <h3 className="ip-club-h3">תפקידים בקבוצות</h3>
+        <h3 className="ip-club-h3">{tx('screens.ClubStaffSection.25')}</h3>
         {person.team_roles.length === 0 ? (
-          <p className="ip-muted">לא משויך לאף קבוצה.</p>
+          <p className="ip-muted">{tx('screens.ClubStaffSection.26')}</p>
         ) : (
           <ul className="ip-club-grants">
             {person.team_roles.map((r) => (
@@ -287,14 +288,14 @@ function PersonSheet({
                   {data.teams.find((t) => t.id === r.team_id)?.name} · {teamRoleLabel[r.role]}
                 </span>
                 <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(() => setTeamRole(r.team_id, person.user_id, 'parent'))}>
-                  הסרה מהצוות
+                  {tx('screens.ClubStaffSection.27')}
                 </Button>
               </li>
             ))}
           </ul>
         )}
         <div className="ip-club-grid">
-          <Field label="קבוצה">
+          <Field label={tx('screens.ClubStaffSection.5')}>
             <select className="ip-input" value={roleTeam} onChange={(e) => setRoleTeam(e.target.value)}>
               {data.teams.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -303,7 +304,7 @@ function PersonSheet({
               ))}
             </select>
           </Field>
-          <Field label="תפקיד">
+          <Field label={tx('screens.ClubStaffSection.28')}>
             <select className="ip-input" value={role} onChange={(e) => setRole(e.target.value as TeamRole)}>
               {staffRoles.map((r) => (
                 <option key={r} value={r}>
@@ -314,12 +315,12 @@ function PersonSheet({
           </Field>
         </div>
         <Button variant="secondary" disabled={busy || !roleTeam} onClick={() => run(() => setTeamRole(roleTeam, person.user_id, role))}>
-          שיוך לקבוצה
+          {tx('screens.ClubStaffSection.29')}
         </Button>
 
-        <h3 className="ip-club-h3">הרשאות נוספות</h3>
+        <h3 className="ip-club-h3">{tx('screens.ClubStaffSection.6')}</h3>
         {grants.length === 0 ? (
-          <p className="ip-muted">אין הרשאות מעבר לתפקיד בקבוצה.</p>
+          <p className="ip-muted">{tx('screens.ClubStaffSection.30')}</p>
         ) : (
           <ul className="ip-club-grants">
             {grants.map((g) => (
@@ -337,7 +338,7 @@ function PersonSheet({
                     )
                   }
                 >
-                  ביטול
+                  {tx('screens.ClubStaffSection.31')}
                 </Button>
               </li>
             ))}
@@ -345,12 +346,12 @@ function PersonSheet({
         )}
         <form className="ip-stack ip-stack--tight" onSubmit={addGrant}>
           <div className="ip-club-grid">
-            <Field label="היכן">
+            <Field label={tx('screens.ClubStaffSection.32')}>
               <select className="ip-input" value={scope} onChange={(e) => setScope(e.target.value)}>
-                <option value="club">כל המועדון</option>
+                <option value="club">{tx('screens.ClubStaffSection.23')}</option>
                 {data.programs.map((p) => (
                   <option key={p.id} value={`program:${p.id}`}>
-                    כל ה{p.name}
+                    {tx('screens.ClubStaffSection.33')}{p.name}
                   </option>
                 ))}
                 {data.teams.map((t) => (
@@ -360,7 +361,7 @@ function PersonSheet({
                 ))}
               </select>
             </Field>
-            <Field label="תחום">
+            <Field label={tx('screens.ClubStaffSection.34')}>
               <select className="ip-input" value={domain} onChange={(e) => setDomain(e.target.value)}>
                 {domains.map((d) => (
                   <option key={d.domain} value={d.domain}>
@@ -369,7 +370,7 @@ function PersonSheet({
                 ))}
               </select>
             </Field>
-            <Field label="פעולה">
+            <Field label={tx('screens.ClubStaffSection.35')}>
               <select className="ip-input" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
                 {[1, 2, 3, 4].map((l) => (
                   <option key={l} value={l}>
@@ -381,7 +382,7 @@ function PersonSheet({
           </div>
           <Err error={error} />
           <Button type="submit" variant="primary" icon="plus" disabled={busy}>
-            הוספת הרשאה
+            {tx('screens.ClubStaffSection.36')}
           </Button>
         </form>
       </div>

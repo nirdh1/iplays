@@ -1,3 +1,4 @@
+// i18n-ignore-file (parser or demo data: Hebrew here is data)
 /**
  * League table and team roster from a screenshot (or PDF / Excel / CSV).
  *

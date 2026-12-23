@@ -10,8 +10,9 @@ import { Button, Card, ListRow, LiveBadge, MetaRow, ProgressBar, Scoreline, Sect
 import { today, weekDays, type Child, type EventKind } from '../data/demo';
 import { useLive } from '../data/liveStore';
 import type { TabId } from '../components/shell';
+import { tx } from '../i18n';
 
-const kindLabel: Record<EventKind, string> = { match: 'משחק', team: 'אימון קבוצתי', private: 'אימון אישי' };
+const kindLabel: Record<EventKind, string> = { match: tx('screens.HomeScreen.0'), team: tx('screens.HomeScreen.1'), private: tx('screens.HomeScreen.2') };
 const kindTone: Record<EventKind, 'navy' | 'blue' | 'lime'> = { match: 'navy', team: 'blue', private: 'lime' };
 
 export function HomeScreen({ child, onNavigate, onSwitchChild, onOpenMatch }: { child: Child; onNavigate: (t: TabId) => void; onSwitchChild: () => void; onOpenMatch: () => void }) {
@@ -26,7 +27,7 @@ export function HomeScreen({ child, onNavigate, onSwitchChild, onOpenMatch }: { 
       <CommunityCard child={child} onOpen={() => onNavigate('team')} />
       <CareerSnapshot child={child} onOpen={() => onNavigate('career')} />
       <p className="ip-tagline">
-        <span dir="ltr">iPlays</span> · המשחק שלהם. העולם שלך.
+        <span dir="ltr">iPlays</span>{' '}{tx('screens.HomeScreen.3')}
       </p>
     </div>
   );
@@ -36,9 +37,9 @@ export function HomeScreen({ child, onNavigate, onSwitchChild, onOpenMatch }: { 
 function ChildCard({ child, onCareer, onSwitch }: { child: Child; onCareer: () => void; onSwitch: () => void }) {
   const m = child.nextMatch;
   return (
-    <Card tone="navy" className="ip-child-card" as="section" aria-label={`כרטיס ${child.firstName}`}>
+    <Card tone="navy" className="ip-child-card" as="section" aria-label={tx('screens.HomeScreen.4', { v0: child.firstName })}>
       <div className="ip-child-card-top">
-        <button type="button" className="ip-child-card-photo" onClick={onSwitch} aria-label="החלפת ילד">
+        <button type="button" className="ip-child-card-photo" onClick={onSwitch} aria-label={tx('screens.HomeScreen.5')}>
           <Avatar size={76} name={child.firstName} jersey={child.jersey} hair={child.hair} hairStyle={child.hairStyle} ring />
           <span className="ip-jersey-no">{child.number}</span>
         </button>
@@ -48,15 +49,15 @@ function ChildCard({ child, onCareer, onSwitch }: { child: Child; onCareer: () =
           </h1>
           <p>{child.club}</p>
           <p className="ip-on-navy-muted">
-            {child.team} · עונת {child.season}
+            {child.team}{' '}{tx('screens.HomeScreen.6')}{' '}{child.season}
           </p>
         </div>
       </div>
 
       <div className="ip-child-card-next">
-        <span className="ip-on-navy-muted">המשחק הבא</span>
+        <span className="ip-on-navy-muted">{tx('screens.HomeScreen.7')}</span>
         <strong>
-          מול {m.home === child.club ? m.away : m.home}
+          {tx('screens.HomeScreen.8')}{' '}{m.home === child.club ? m.away : m.home}
         </strong>
         <span>
           {m.dateLabel} · {m.kickoff}
@@ -76,7 +77,7 @@ function ChildCard({ child, onCareer, onSwitch }: { child: Child; onCareer: () =
       )}
 
       <Button variant="lime" block icon="career" onClick={onCareer}>
-        לדשבורד הקריירה של {child.firstName}
+        {tx('screens.HomeScreen.9')}{' '}{child.firstName}
       </Button>
     </Card>
   );
@@ -88,7 +89,7 @@ function NextMatchCard({ child }: { child: Child }) {
   const isLiveNow = child.live?.status === 'live';
   return (
     <section>
-      <SectionHeader title="המשחק הבא" icon="ball" action="כל המשחקים" />
+      <SectionHeader title={tx('screens.HomeScreen.7')} icon="ball" action={tx('screens.HomeScreen.10')} />
       <Card>
         <div className="ip-match-meta">
           <span className="ip-muted">{m.competition}</span>
@@ -101,7 +102,7 @@ function NextMatchCard({ child }: { child: Child }) {
           </div>
           <div className="ip-match-time">
             <strong>{m.kickoff}</strong>
-            <span className="ip-muted">שריקת פתיחה</span>
+            <span className="ip-muted">{tx('screens.HomeScreen.11')}</span>
           </div>
           <div className="ip-match-team">
             <TeamCrest name={m.awayShort} tone={m.away === child.club ? 'blue' : 'neutral'} />
@@ -112,13 +113,13 @@ function NextMatchCard({ child }: { child: Child }) {
         <MetaRow icon="pin">
           {m.venue} · {m.address}
         </MetaRow>
-        <MetaRow icon="clock">הגעה עד {m.arrival}</MetaRow>
+        <MetaRow icon="clock">{tx('screens.HomeScreen.12')}{' '}{m.arrival}</MetaRow>
         <div className="ip-btn-row">
           <Button variant="primary" icon="navigate">
-            ניווט למגרש
+            {tx('screens.HomeScreen.13')}
           </Button>
           <Button variant="secondary" icon="check">
-            אישור הגעה
+            {tx('screens.HomeScreen.14')}
           </Button>
         </div>
       </Card>
@@ -131,7 +132,7 @@ function NextTrainingCard({ child }: { child: Child }) {
   const t = child.nextTraining;
   return (
     <section>
-      <SectionHeader title="האימון הבא" icon="whistle" />
+      <SectionHeader title={tx('screens.HomeScreen.15')} icon="whistle" />
       <Card className="ip-training">
         <div className={`ip-date-tile ip-date-tile--${kindTone[t.kind]}`}>
           <span>{t.dateLabel}</span>
@@ -147,7 +148,7 @@ function NextTrainingCard({ child }: { child: Child }) {
           </span>
           <span className="ip-muted">{t.coach}</span>
           <span className="ip-training-bring">
-            <Icon name="check" size={16} /> להביא: {t.bring}
+            <Icon name="check" size={16} />{' '}{tx('screens.HomeScreen.16')}{' '}{t.bring}
           </span>
         </div>
       </Card>
@@ -162,7 +163,7 @@ function LiveCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
   const live = l.status === 'live';
   return (
     <section>
-      <SectionHeader title={live ? 'משחק חי' : 'עדכוני משחק'} icon="live" action="מרכז המשחק" onAction={onOpen} />
+      <SectionHeader title={live ? tx('screens.HomeScreen.17') : tx('screens.HomeScreen.18')} icon="live" action={tx('screens.HomeScreen.19')} onAction={onOpen} />
       <Card tone={live ? 'live' : 'default'}>
         <Scoreline home={l.home} away={l.away} homeScore={l.homeScore} awayScore={l.awayScore} />
         <div className="ip-score-status">{live ? <LiveBadge label={`LIVE · ${l.period}`} /> : <Tag>{l.period}</Tag>}</div>
@@ -177,7 +178,7 @@ function LiveCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
         </ul>
         {live && (
           <Button variant="secondary" block icon="goal" onClick={onOpen}>
-            דיווח על {child.sport === 'כדורסל' ? 'סל' : 'שער'}
+            {tx('screens.HomeScreen.20')}{' '}{child.sport === 'כדורסל' ? tx('screens.HomeScreen.21') : tx('screens.HomeScreen.22')}
           </Button>
         )}
       </Card>
@@ -192,9 +193,9 @@ function WeekCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
   const items = child.week.filter((w) => w.day === day);
   return (
     <section>
-      <SectionHeader title={`השבוע של ${child.firstName}`} icon="calendar" action="ליומן" onAction={onOpen} />
+      <SectionHeader title={tx('screens.HomeScreen.23', { v0: child.firstName })} icon="calendar" action={tx('screens.HomeScreen.24')} onAction={onOpen} />
       <Card>
-        <div className="ip-day-strip" role="tablist" aria-label="ימי השבוע">
+        <div className="ip-day-strip" role="tablist" aria-label={tx('screens.HomeScreen.25')}>
           {weekDays.map((d, i) => {
             const kinds = [...new Set(child.week.filter((w) => w.day === i).map((w) => w.kind))];
             return (
@@ -212,7 +213,7 @@ function WeekCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
         </div>
         <div className="ip-week-list">
           {items.length === 0 ? (
-            <p className="ip-muted ip-week-empty">יום חופשי — אין אירועים</p>
+            <p className="ip-muted ip-week-empty">{tx('screens.HomeScreen.26')}</p>
           ) : (
             items.map((w) => (
               <div key={w.id} className={`ip-week-item ip-week-item--${w.kind}`}>
@@ -227,9 +228,9 @@ function WeekCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
           )}
         </div>
         <div className="ip-legend">
-          <span><i className="ip-ev-dot ip-ev-dot--match" />משחק</span>
-          <span><i className="ip-ev-dot ip-ev-dot--team" />אימון קבוצתי</span>
-          <span><i className="ip-ev-dot ip-ev-dot--private" />אימון אישי</span>
+          <span><i className="ip-ev-dot ip-ev-dot--match" />{tx('screens.HomeScreen.0')}</span>
+          <span><i className="ip-ev-dot ip-ev-dot--team" />{tx('screens.HomeScreen.1')}</span>
+          <span><i className="ip-ev-dot ip-ev-dot--private" />{tx('screens.HomeScreen.2')}</span>
         </div>
       </Card>
     </section>
@@ -240,13 +241,13 @@ function WeekCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
 function CarpoolCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
   const c = child.carpool;
   const status = {
-    confirmed: { tone: 'lime' as const, label: 'מאושר' },
-    'needs-driver': { tone: 'warning' as const, label: 'חסר נהג' },
-    pending: { tone: 'blue' as const, label: 'ממתין לאישור' },
+    confirmed: { tone: 'lime' as const, label: tx('screens.HomeScreen.27') },
+    'needs-driver': { tone: 'warning' as const, label: tx('screens.HomeScreen.28') },
+    pending: { tone: 'blue' as const, label: tx('screens.HomeScreen.29') },
   }[c.status];
   return (
     <section>
-      <SectionHeader title="הסעות" icon="car" action="כל ההסעות" onAction={onOpen} />
+      <SectionHeader title={tx('screens.HomeScreen.30')} icon="car" action={tx('screens.HomeScreen.31')} onAction={onOpen} />
       <Card>
         <div className="ip-carpool-head">
           <strong>{c.title}</strong>
@@ -254,25 +255,25 @@ function CarpoolCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
         </div>
         <MetaRow icon="user">{c.driver}</MetaRow>
         <MetaRow icon="clock">
-          יציאה {c.departure} · {c.from}
+          {tx('screens.HomeScreen.32')}{' '}{c.departure} · {c.from}
         </MetaRow>
-        <div className="ip-seats" aria-label={`${c.seats.taken} מתוך ${c.seats.total} מקומות תפוסים`}>
+        <div className="ip-seats" aria-label={tx('screens.HomeScreen.33', { v0: c.seats.taken, v1: c.seats.total })}>
           {Array.from({ length: c.seats.total }, (_, i) => (
             <span key={i} className={`ip-seat ${i < c.seats.taken ? 'is-taken' : ''}`}>
               {i < c.seats.taken ? c.passengers[i]?.[0] : ''}
             </span>
           ))}
           <span className="ip-muted">
-            {c.seats.taken}/{c.seats.total} מקומות
+            {c.seats.taken}/{c.seats.total}{' '}{tx('screens.HomeScreen.34')}
           </span>
         </div>
         {c.status === 'needs-driver' ? (
           <Button variant="primary" block icon="car">
-            אני יכולה לנהוג
+            {tx('screens.HomeScreen.35')}
           </Button>
         ) : (
           <Button variant="secondary" block>
-            פרטי ההסעה
+            {tx('screens.HomeScreen.36')}
           </Button>
         )}
       </Card>
@@ -284,7 +285,7 @@ function CarpoolCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
 function CommunityCard({ child, onOpen }: { child: Child; onOpen: () => void }) {
   return (
     <section>
-      <SectionHeader title={`קהילת ${child.team}`} icon="chat" action="לקבוצה" onAction={onOpen} />
+      <SectionHeader title={tx('screens.HomeScreen.37', { v0: child.team })} icon="chat" action={tx('screens.HomeScreen.38')} onAction={onOpen} />
       <Card padded={false}>
         {child.community.map((p, i) => (
           <article key={p.id} className={`ip-post ${i > 0 ? 'ip-post--sep' : ''}`}>
@@ -300,7 +301,7 @@ function CommunityCard({ child, onOpen }: { child: Child; onOpen: () => void }) 
             <p>{p.text}</p>
             <div className="ip-post-foot ip-muted">
               <span>👏 {p.reactions}</span>
-              <span>{p.comments} תגובות</span>
+              <span>{p.comments}{' '}{tx('screens.HomeScreen.39')}</span>
             </div>
           </article>
         ))}
@@ -315,12 +316,12 @@ function CareerSnapshot({ child, onOpen }: { child: Child; onOpen: () => void })
   const isBasket = child.sport === 'כדורסל';
   return (
     <section>
-      <SectionHeader title="תמונת קריירה" icon="career" action="לדשבורד" onAction={onOpen} />
+      <SectionHeader title={tx('screens.HomeScreen.40')} icon="career" action={tx('screens.HomeScreen.41')} onAction={onOpen} />
       <Card>
         <div className="ip-stats">
-          <StatTile value={c.appearances} label="הופעות" />
-          <StatTile value={c.goals} label={isBasket ? 'נקודות' : 'שערים'} accent />
-          <StatTile value={c.assists} label={isBasket ? 'אסיסטים' : 'בישולים'} />
+          <StatTile value={c.appearances} label={tx('screens.HomeScreen.42')} />
+          <StatTile value={c.goals} label={isBasket ? tx('screens.HomeScreen.43') : tx('screens.HomeScreen.44')} accent />
+          <StatTile value={c.assists} label={isBasket ? tx('screens.HomeScreen.45') : tx('screens.HomeScreen.46')} />
         </div>
         <div className="ip-divider" />
         <div className="ip-progress-list">
@@ -330,7 +331,7 @@ function CareerSnapshot({ child, onOpen }: { child: Child; onOpen: () => void })
         </div>
         <ListRow icon="star" iconTone="lime" title={c.highlights[0].title} subtitle={c.highlights[0].detail} onClick={onOpen} />
       </Card>
-      <p className="ip-footnote">נכון ל{today.label}</p>
+      <p className="ip-footnote">{tx('screens.HomeScreen.47')}{today.label}</p>
     </section>
   );
 }

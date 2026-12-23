@@ -31,6 +31,7 @@ import {
   type Payment,
 } from '../lib/fundApi';
 import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => fundError(e) ?? friendlyError(e);
 const dateLabel = (ymd: string) => new Date(`${ymd}T12:00:00`).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
@@ -70,8 +71,8 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
   if (!team) {
     return (
       <div className="ip-stack">
-        <BackBar onBack={onBack} title="קופת הקבוצה" />
-        <EmptyState icon="team" title="הקבוצה לא נמצאה" text="ייתכן שיצאת מהקבוצה או שהקישור שגוי." />
+        <BackBar onBack={onBack} title={tx('screens.FundScreen.0')} />
+        <EmptyState icon="team" title={tx('screens.FundScreen.1')} text={tx('screens.FundScreen.2')} />
       </div>
     );
   }
@@ -83,11 +84,11 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
   const spent = data?.expenses.reduce((s, e) => s + e.amount, 0) ?? 0;
   const payOf = (c: Collection, p: Player) => data?.payments.find((x) => x.collection_id === c.id && x.player_id === p.id);
   const owed = open.reduce((s, c) => s + myKids.filter((k) => !['confirmed', 'exempt', 'reported'].includes(payOf(c, k)?.status ?? '')).length * c.amount_per_child, 0);
-  const nameOf = (id: string) => members.find((m) => m.user_id === id)?.full_name ?? 'ללא שם';
+  const nameOf = (id: string) => members.find((m) => m.user_id === id)?.full_name ?? tx('screens.FundScreen.3');
 
   return (
     <div className="ip-stack">
-      <BackBar onBack={onBack} title="קופת הקבוצה" />
+      <BackBar onBack={onBack} title={tx('screens.FundScreen.0')} />
       <p className="ip-muted">{team.name}</p>
       {error && <p className="ip-error" role="alert">{error}</p>}
 
@@ -96,16 +97,16 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
           <div className="ip-stats ip-stats--compact">
             <div className="ip-stat">
               <span className="ip-stat-value">{shekel(raised)}</span>
-              <span className="ip-stat-label">נאסף בקופה</span>
+              <span className="ip-stat-label">{tx('screens.FundScreen.4')}</span>
             </div>
             <div className="ip-stat">
               <span className="ip-stat-value">{shekel(raised - spent)}</span>
-              <span className="ip-stat-label">יתרה אחרי הוצאות</span>
+              <span className="ip-stat-label">{tx('screens.FundScreen.5')}</span>
             </div>
             {myKids.length > 0 && (
               <div className={`ip-stat ${owed ? 'ip-stat--accent' : ''}`}>
                 <span className="ip-stat-value">{owed ? shekel(owed) : '✓'}</span>
-                <span className="ip-stat-label">{owed ? 'לתשלום שלכם' : 'אין חוב פתוח'}</span>
+                <span className="ip-stat-label">{owed ? tx('screens.FundScreen.6') : tx('screens.FundScreen.7')}</span>
               </div>
             )}
           </div>
@@ -114,7 +115,7 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
             <div className="ip-btn-row">
               {myKids.map((k) => (
                 <Button key={k.id} variant="ghost" size="sm" icon="wallet" onClick={() => (window.location.hash = `costs/${k.id}`)}>
-                  ההוצאות שלנו על {k.first_name}
+                  {tx('screens.FundScreen.8')}{' '}{k.first_name}
                 </Button>
               ))}
             </div>
@@ -122,11 +123,11 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
 
           {!data.hasManager && (
             <Card>
-              <strong>לקופה עוד אין גזבר/ית</strong>
-              <p className="ip-muted">הגזבר/ית פותח/ת גביות, מאשר/ת תשלומים ורושם/ת הוצאות. כל ההורים רואים את הסכומים.</p>
+              <strong>{tx('screens.FundScreen.9')}</strong>
+              <p className="ip-muted">{tx('screens.FundScreen.10')}</p>
               <div className="ip-btn-row">
                 <Button variant="primary" icon="wallet" onClick={() => run(appointTreasurer(teamId))}>
-                  אני אנהל את הקופה
+                  {tx('screens.FundScreen.11')}
                 </Button>
               </div>
             </Card>
@@ -135,21 +136,21 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
           {data.canManage && (
             <div className="ip-btn-row">
               <Button variant="primary" icon="plus" onClick={() => setSheet('collection')}>
-                גבייה חדשה
+                {tx('screens.FundScreen.12')}
               </Button>
               <Button variant="secondary" icon="wallet" onClick={() => setSheet('expense')}>
-                הוצאה
+                {tx('screens.FundScreen.13')}
               </Button>
               <Button variant="ghost" icon="team" onClick={() => setSheet('treasurers')}>
-                גזברים
+                {tx('screens.FundScreen.14')}
               </Button>
             </div>
           )}
 
           <section>
-            <SectionHeader title="גביות פעילות" icon="wallet" />
+            <SectionHeader title={tx('screens.FundScreen.15')} icon="wallet" />
             {open.length === 0 ? (
-              <EmptyState icon="wallet" title="אין גבייה פתוחה" text={data.canManage ? 'פתחו גבייה חדשה, וההורים יראו אותה כאן.' : 'כשהגזבר/ית יפתח/תפתח גבייה, היא תופיע כאן.'} />
+              <EmptyState icon="wallet" title={tx('screens.FundScreen.16')} text={data.canManage ? tx('screens.FundScreen.17') : tx('screens.FundScreen.18')} />
             ) : (
               <div className="ip-stack ip-stack--tight">
                 {open.map((c) => (
@@ -169,7 +170,7 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
 
           {data.expenses.length > 0 && (
             <section>
-              <SectionHeader title="הוצאות מהקופה" icon="wallet" />
+              <SectionHeader title={tx('screens.FundScreen.19')} icon="wallet" />
               <Card padded={false}>
                 {data.expenses.map((e) => (
                   <div key={e.id} className="ip-member">
@@ -181,7 +182,7 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
                     </span>
                     <strong>{shekel(e.amount)}</strong>
                     {data.canManage && (
-                      <button type="button" className="ip-icon-btn ip-icon-btn--plain" aria-label={`מחיקת ההוצאה ${e.title}`} onClick={() => confirm('למחוק את ההוצאה?') && run(deleteExpense(e.id))}>
+                      <button type="button" className="ip-icon-btn ip-icon-btn--plain" aria-label={tx('screens.FundScreen.20', { v0: e.title })} onClick={() => confirm(tx('screens.FundScreen.21')) && run(deleteExpense(e.id))}>
                         <Icon name="close" size={16} />
                       </button>
                     )}
@@ -193,7 +194,7 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
 
           {past.length > 0 && (
             <section>
-              <SectionHeader title="גביות שנסגרו" icon="check" />
+              <SectionHeader title={tx('screens.FundScreen.22')} icon="check" />
               <div className="ip-stack ip-stack--tight">
                 {past.map((c) => (
                   <CollectionCard key={c.id} c={c} data={data} kids={myKids} payOf={payOf} onReview={data.canManage ? () => setReview(c) : undefined} />
@@ -203,12 +204,12 @@ export function FundScreen({ teamId, onBack }: { teamId: string; onBack: () => v
           )}
 
           <p className="ip-footnote">
-            {data.treasurers.length ? `מנהלים את הקופה: ${data.treasurers.map(nameOf).join(', ')}. ` : ''}
-            הסכומים וההוצאות גלויים לכל ההורים בקבוצה. כל הורה רואה רק את התשלומים של הילדים שלו. הכסף לא עובר דרך iPlays.
+            {data.treasurers.length ? tx('screens.FundScreen.23', { v0: data.treasurers.map(nameOf).join(', ') }) : ''}
+            {tx('screens.FundScreen.24')}
           </p>
         </>
       )}
-      {!data && !error && <p className="ip-muted">טוען…</p>}
+      {!data && !error && <p className="ip-muted">{tx('screens.FundScreen.25')}</p>}
 
       <CollectionSheet
         open={sheet === 'collection'}
@@ -284,18 +285,18 @@ function CollectionCard({
       <div className="ip-carpool-head">
         <strong>{c.title}</strong>
         {c.status === 'cancelled' ? (
-          <Tag tone="neutral">בוטלה</Tag>
+          <Tag tone="neutral">{tx('screens.FundScreen.26')}</Tag>
         ) : c.status === 'closed' ? (
-          <Tag tone="neutral">נסגרה</Tag>
+          <Tag tone="neutral">{tx('screens.FundScreen.27')}</Tag>
         ) : c.due_on ? (
-          <Tag tone="warning">עד {dateLabel(c.due_on)}</Tag>
+          <Tag tone="warning">{tx('screens.FundScreen.28')}{' '}{dateLabel(c.due_on)}</Tag>
         ) : null}
       </div>
       {c.details && <p className="ip-muted">{c.details}</p>}
       <div className="ip-fund-amounts">
         <strong>{shekel(raised)}</strong>
         <span className="ip-muted">
-          מתוך {shekel(target)} · {shekel(c.amount_per_child)} לילד · שילמו {s?.paid ?? 0} מתוך {s?.children ?? 0}
+          {tx('screens.FundScreen.29')}{' '}{shekel(target)} · {shekel(c.amount_per_child)}{' '}{tx('screens.FundScreen.30')}{' '}{s?.paid ?? 0}{' '}{tx('screens.FundScreen.29')}{' '}{s?.children ?? 0}
         </span>
       </div>
       <div className="ip-progress-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${c.title}: ${pct}%`}>
@@ -303,7 +304,7 @@ function CollectionCard({
       </div>
       {c.status === 'open' && c.pay_link && (
         <p className="ip-muted">
-          איך משלמים:{' '}
+          {tx('screens.FundScreen.31')}{' '}
           {isUrl(c.pay_link) ? (
             <a href={c.pay_link.trim()} target="_blank" rel="noopener noreferrer" dir="ltr">
               {c.pay_link.trim()}
@@ -319,22 +320,22 @@ function CollectionCard({
         return (
           <div key={k.id} className="ip-carpool-head">
             <span>
-              {k.first_name}: {st ? statusLabel[st] : 'עוד לא שולם'}
+              {k.first_name}: {st ? statusLabel[st] : tx('screens.FundScreen.32')}
               {st === 'reported' && p ? ` (${methodLabel[p.method]})` : ''}
             </span>
             {c.status === 'open' && onPay && (!st || st === 'rejected') && (
               <Button variant="primary" size="sm" icon="check" onClick={() => onPay(k)}>
-                שילמתי
+                {tx('screens.FundScreen.33')}
               </Button>
             )}
-            {st === 'confirmed' && <Tag tone="lime" icon="check">שילמתם</Tag>}
+            {st === 'confirmed' && <Tag tone="lime" icon="check">{tx('screens.FundScreen.34')}</Tag>}
           </div>
         );
       })}
       {onReview && (
         <div className="ip-btn-row">
           <Button variant="ghost" size="sm" icon="team" onClick={onReview}>
-            מי שילם{s?.reported ? ` · ${s.reported} ממתינים` : ''}
+            {tx('screens.FundScreen.35')}{s?.reported ? tx('screens.FundScreen.36', { v0: s.reported }) : ''}
           </Button>
         </div>
       )}
@@ -371,14 +372,14 @@ function PaySheet({
     }
   }
   return (
-    <BottomSheet open={target !== null} onClose={onClose} title={target ? `שילמתי: ${target.c.title}` : 'שילמתי'}>
+    <BottomSheet open={target !== null} onClose={onClose} title={target ? tx('screens.FundScreen.37', { v0: target.c.title }) : tx('screens.FundScreen.33')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
         {target && (
           <p>
-            {shekel(target.c.amount_per_child)} עבור {target.p.first_name}. הגזבר/ית יאשר/תאשר כשיראה/תראה את התשלום.
+            {shekel(target.c.amount_per_child)}{' '}{tx('screens.FundScreen.38')}{' '}{target.p.first_name}{tx('screens.FundScreen.39')}
           </p>
         )}
-        <Field label="איך שילמת">
+        <Field label={tx('screens.FundScreen.40')}>
           <select className="ip-input" value={method} onChange={(e) => setMethod(e.target.value as PayMethod)}>
             {(Object.keys(methodLabel) as PayMethod[]).map((m) => (
               <option key={m} value={m}>
@@ -387,12 +388,12 @@ function PaySheet({
             ))}
           </select>
         </Field>
-        <Field label="הערה">
-          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder="לא חובה, למשל: שילמתי גם על האח" />
+        <Field label={tx('screens.FundScreen.41')}>
+          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder={tx('screens.FundScreen.42')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שולחים…' : 'דיווח על תשלום'}
+          {busy ? tx('screens.FundScreen.43') : tx('screens.FundScreen.44')}
         </Button>
       </form>
     </BottomSheet>
@@ -419,9 +420,9 @@ function ReviewSheet({
   const rank = (s?: string) => (s === 'reported' ? 0 : !s || s === 'rejected' ? 1 : 2);
   rows.sort((a, b) => rank(a.pay?.status) - rank(b.pay?.status));
   return (
-    <BottomSheet open={c !== null} onClose={onClose} title={c ? `מי שילם: ${c.title}` : 'מי שילם'}>
+    <BottomSheet open={c !== null} onClose={onClose} title={c ? tx('screens.FundScreen.45', { v0: c.title }) : tx('screens.FundScreen.35')}>
       <div className="ip-form ip-form--sheet">
-        {rows.length === 0 && <p className="ip-muted">אין שחקנים בסגל.</p>}
+        {rows.length === 0 && <p className="ip-muted">{tx('screens.FundScreen.46')}</p>}
         {rows.map(({ p, pay }) => (
           <div key={p.id} className="ip-member">
             <span className="ip-list-row-text">
@@ -429,27 +430,27 @@ function ReviewSheet({
                 {p.first_name} {p.last_name}
               </span>
               <span className="ip-list-row-sub">
-                {pay ? [statusLabel[pay.status], methodLabel[pay.method], pay.note].filter(Boolean).join(' · ') : 'עוד לא שולם'}
+                {pay ? [statusLabel[pay.status], methodLabel[pay.method], pay.note].filter(Boolean).join(' · ') : tx('screens.FundScreen.32')}
               </span>
             </span>
             <span className="ip-find-actions">
               {pay?.status === 'reported' && (
                 <>
                   <Button variant="primary" size="sm" onClick={() => onSet(p.id, 'confirmed')}>
-                    אישור
+                    {tx('screens.FundScreen.47')}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => onSet(p.id, 'rejected')}>
-                    לא התקבל
+                    {tx('screens.FundScreen.48')}
                   </Button>
                 </>
               )}
               {(!pay || pay.status === 'rejected') && (
                 <>
                   <Button variant="secondary" size="sm" onClick={() => onSet(p.id, 'confirmed', 'cash')}>
-                    שולם במזומן
+                    {tx('screens.FundScreen.49')}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => onSet(p.id, 'exempt')}>
-                    פטור
+                    {tx('screens.FundScreen.50')}
                   </Button>
                 </>
               )}
@@ -461,15 +462,15 @@ function ReviewSheet({
             {c.status === 'open' ? (
               <>
                 <Button variant="secondary" onClick={() => onStatus('closed')}>
-                  סגירת הגבייה
+                  {tx('screens.FundScreen.51')}
                 </Button>
-                <Button variant="ghost" onClick={() => confirm('לבטל את הגבייה? היא תישאר בהיסטוריה.') && onStatus('cancelled')}>
-                  ביטול
+                <Button variant="ghost" onClick={() => confirm(tx('screens.FundScreen.52')) && onStatus('cancelled')}>
+                  {tx('screens.FundScreen.53')}
                 </Button>
               </>
             ) : (
               <Button variant="secondary" onClick={() => onStatus('open')}>
-                פתיחה מחדש
+                {tx('screens.FundScreen.54')}
               </Button>
             )}
           </div>
@@ -501,8 +502,8 @@ function CollectionSheet({ open, onClose, onSave }: { open: boolean; onClose: ()
   async function submit(e: FormEvent) {
     e.preventDefault();
     const a = Number(amount);
-    if (!title.trim()) return setError('צריך שם לגבייה.');
-    if (!(a > 0)) return setError('צריך סכום לילד.');
+    if (!title.trim()) return setError(tx('screens.FundScreen.55'));
+    if (!(a > 0)) return setError(tx('screens.FundScreen.56'));
     setBusy(true);
     try {
       await onSave({ title: title.trim(), details: details.trim(), amount_per_child: a, goal: Number(goal) > 0 ? Number(goal) : null, due_on: due || null, pay_link: link.trim() });
@@ -513,10 +514,10 @@ function CollectionSheet({ open, onClose, onSave }: { open: boolean; onClose: ()
     }
   }
   return (
-    <BottomSheet open={open} onClose={onClose} title="גבייה חדשה">
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.FundScreen.12')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="על מה גובים">
-          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder="לדוגמה: מתנה למאמן" />
+        <Field label={tx('screens.FundScreen.57')}>
+          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder={tx('screens.FundScreen.58')} />
         </Field>
         <div className="ip-btn-row">
           {collectionPresets.map((t) => (
@@ -526,26 +527,26 @@ function CollectionSheet({ open, onClose, onSave }: { open: boolean; onClose: ()
           ))}
         </div>
         <div className="ip-field-row">
-          <Field label="סכום לילד (₪)">
+          <Field label={tx('screens.FundScreen.59')}>
             <input className="ip-input" inputMode="decimal" dir="ltr" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} placeholder="50" />
           </Field>
-          <Field label="יעד (לא חובה)">
+          <Field label={tx('screens.FundScreen.60')}>
             <input className="ip-input" inputMode="decimal" dir="ltr" value={goal} onChange={(e) => setGoal(e.target.value.replace(/[^\d.]/g, ''))} placeholder="₪" />
           </Field>
         </div>
-        <Field label="לשלם עד (לא חובה)">
+        <Field label={tx('screens.FundScreen.61')}>
           <input className="ip-input" type="date" value={due} min={today()} onChange={(e) => setDue(e.target.value)} />
         </Field>
-        <Field label="איך משלמים">
-          <input className="ip-input" dir="auto" value={link} onChange={(e) => setLink(e.target.value.slice(0, 300))} placeholder="קישור ביט / פייבוקס, טלפון או פרטי חשבון" />
+        <Field label={tx('screens.FundScreen.62')}>
+          <input className="ip-input" dir="auto" value={link} onChange={(e) => setLink(e.target.value.slice(0, 300))} placeholder={tx('screens.FundScreen.63')} />
         </Field>
-        <p className="ip-footnote">פותחים קבוצת פייבוקס או בקשת תשלום בביט באפליקציה שלהם, ומדביקים כאן את הקישור. ההורים יקבלו כפתור שפותח אותו.</p>
-        <Field label="פרטים">
-          <input className="ip-input" value={details} onChange={(e) => setDetails(e.target.value.slice(0, 500))} placeholder="לא חובה" />
+        <p className="ip-footnote">{tx('screens.FundScreen.64')}</p>
+        <Field label={tx('screens.FundScreen.65')}>
+          <input className="ip-input" value={details} onChange={(e) => setDetails(e.target.value.slice(0, 500))} placeholder={tx('screens.FundScreen.66')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'פתיחת הגבייה'}
+          {busy ? tx('screens.FundScreen.67') : tx('screens.FundScreen.68')}
         </Button>
       </form>
     </BottomSheet>
@@ -579,8 +580,8 @@ function ExpenseSheet({
   }, [open]);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return setError('צריך לכתוב על מה הוצא הכסף.');
-    if (!(Number(amount) > 0)) return setError('צריך סכום.');
+    if (!title.trim()) return setError(tx('screens.FundScreen.69'));
+    if (!(Number(amount) > 0)) return setError(tx('screens.FundScreen.70'));
     setBusy(true);
     try {
       await onSave({ title: title.trim(), amount: Number(amount), spent_on: date || today(), collection_id: col || null });
@@ -591,23 +592,23 @@ function ExpenseSheet({
     }
   }
   return (
-    <BottomSheet open={open} onClose={onClose} title="הוצאה מהקופה">
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.FundScreen.71')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="על מה">
-          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder="לדוגמה: עוגה לסוף העונה" />
+        <Field label={tx('screens.FundScreen.72')}>
+          <input className="ip-input" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder={tx('screens.FundScreen.73')} />
         </Field>
         <div className="ip-field-row">
-          <Field label="סכום (₪)">
+          <Field label={tx('screens.FundScreen.74')}>
             <input className="ip-input" inputMode="decimal" dir="ltr" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
           </Field>
-          <Field label="תאריך">
+          <Field label={tx('screens.FundScreen.75')}>
             <input className="ip-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
         </div>
         {collections.length > 0 && (
-          <Field label="מתוך גבייה">
+          <Field label={tx('screens.FundScreen.76')}>
             <select className="ip-input" value={col} onChange={(e) => setCol(e.target.value)}>
-              <option value="">כללי</option>
+              <option value="">{tx('screens.FundScreen.77')}</option>
               {collections.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -618,7 +619,7 @@ function ExpenseSheet({
         )}
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.FundScreen.67') : tx('screens.FundScreen.78')}
         </Button>
       </form>
     </BottomSheet>
@@ -641,24 +642,24 @@ function TreasurersSheet({
   onRemove: (u: string) => void;
 }) {
   return (
-    <BottomSheet open={open} onClose={onClose} title="מי מנהל את הקופה">
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.FundScreen.79')}>
       <div className="ip-form ip-form--sheet">
-        <p className="ip-muted">גזברים פותחים גביות, מאשרים תשלומים ורושמים הוצאות. גם מנהל/ת הקבוצה ומנהלי המועדון יכולים.</p>
+        <p className="ip-muted">{tx('screens.FundScreen.80')}</p>
         {members.map((m) => {
           const t = treasurers.includes(m.user_id);
           return (
             <div key={m.user_id} className="ip-member">
               <span className="ip-list-row-text">
                 <span className="ip-list-row-title">{m.full_name}</span>
-                <span className="ip-list-row-sub">{[roleLabel[m.role], t && 'גזבר/ית'].filter(Boolean).join(' · ')}</span>
+                <span className="ip-list-row-sub">{[roleLabel[m.role], t && tx('screens.FundScreen.81')].filter(Boolean).join(' · ')}</span>
               </span>
               {t ? (
                 <Button variant="ghost" size="sm" onClick={() => onRemove(m.user_id)}>
-                  הסרה
+                  {tx('screens.FundScreen.82')}
                 </Button>
               ) : (
                 <Button variant="secondary" size="sm" onClick={() => onAdd(m.user_id)}>
-                  מינוי לגזבר/ית
+                  {tx('screens.FundScreen.83')}
                 </Button>
               )}
             </div>
@@ -672,7 +673,7 @@ function TreasurersSheet({
 function BackBar({ onBack, title }: { onBack: () => void; title: string }) {
   return (
     <div className="ip-backbar">
-      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.FundScreen.84')} onClick={onBack}>
         <Icon name="back" size={20} />
       </button>
       <h1>{title}</h1>

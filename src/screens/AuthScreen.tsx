@@ -35,7 +35,7 @@ const phoneOk = (v: string) => { const d = v.replace(/\D/g, '').replace(/^972/, 
 export function AuthScreen() {
   const { linkError } = useAuth();
   const invited = !!readPendingInvite() || !!pendingCoachInvite() || !!readFamilyInvite();
-  const [mode, setMode] = useState<Mode>(linkError && /איפוס/.test(linkError) ? 'forgot' : 'login');
+  const [mode, setMode] = useState<Mode>(linkError && linkError === tx('auth.remember.0') ? 'forgot' : 'login');
   const [email, setEmail] = useState(rememberedEmail() ?? '');
   const [error, setError] = useState<string | null>(linkError);
   const [info, setInfo] = useState<string | null>(null);
