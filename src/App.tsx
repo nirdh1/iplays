@@ -54,6 +54,7 @@ import { isStudioHash, STUDIO_OPEN, useStudioAccess } from './studio/access';
 import { AdminPendingBanner } from './components/AdminPendingBanner';
 import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
 import { FEDERATION } from './lib/features';
+import { tx } from './i18n';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
@@ -358,11 +359,11 @@ function SignedOutEntry() {
 /** #os in a build where Club OS is off: say why instead of silently showing V1. */
 function OsOffNotice() {
   return (
-    <div className="ip-app" dir="rtl" style={{ padding: 24 }}>
-      <h1 style={{ fontSize: 20 }}>Club OS לא פעיל בבנייה הזאת</h1>
+    <div className="ip-app" style={{ padding: 24 }}>
+      <h1 style={{ fontSize: 20 }}>{tx('App.0')}</h1>
       <p>{v2OffReason()}</p>
-      {backendHost && <p style={{ opacity: 0.7, fontSize: 13 }}>שרת: {backendHost}</p>}
-      <a href="#home">חזרה ל-iPlays</a>
+      {backendHost && <p style={{ opacity: 0.7, fontSize: 13 }}>{tx('App.1')}{' '}{backendHost}</p>}
+      <a href="#home">{tx('App.2')}</a>
     </div>
   );
 }
@@ -470,7 +471,7 @@ function MainApp({ joinError }: { joinError: string | null }) {
           <button type="button" className="ip-demo-banner" onClick={() => setSample(false)}>
             <Icon name="eye" size={18} />
             <span>
-              הצגה לדוגמה: הנתונים כאן אינם שלך. <strong>סגירת ההצגה לדוגמה</strong>
+              {tx('App.3')}{' '}<strong>{tx('App.4')}</strong>
             </span>
             <Icon name="close" size={16} />
           </button>

@@ -1,4 +1,5 @@
 /**
+// i18n-ignore-file (parser: Hebrew words here match imported data)
  * Read a list of people that a coach brings from elsewhere: an Excel or CSV file, contacts exported
  * from the phone (.vcf), a WhatsApp chat export (.txt), or text pasted from anywhere.
  * Everything runs in the browser; nothing is uploaded. The coach checks every row before it is saved.

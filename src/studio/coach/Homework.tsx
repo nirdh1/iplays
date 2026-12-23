@@ -14,8 +14,10 @@ import type { Diagram, PitchPreset } from '../../os/pitch/model';
 import { isCoachSport } from '../../lib/coachSports';
 import { inLibrary } from './Library';
 import '../../os/obsidian.css';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
-const day = (d: string) => new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+const day = (d: string) => new Date(d).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' });
 const inWeek = () => addDays(new Date(), 6).toISOString().slice(0, 10);
 
 /** The coach's sport exercises marked safe to do alone at home. */
@@ -33,22 +35,22 @@ function HomePicker({ rows, onPick, onClose }: { rows: Exercise[] | null; onPick
   const [q, setQ] = useState('');
   const shown = (rows ?? []).filter((r) => !q.trim() || r.title.includes(q.trim()));
   return (
-    <ModalFrame label="תרגיל לבית" onClose={onClose}>
+    <ModalFrame label={tx('studio.coach.Homework.0')} onClose={onClose}>
       <div className="sheet st-pick-sheet" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <b className="grow" style={{ fontSize: 17 }}>תרגיל לבית מהספרייה</b>
-          <button type="button" className="st-btn plain" aria-label="סגירה" onClick={onClose}><Icon name="close" size={18} /></button>
+          <b className="grow" style={{ fontSize: 17 }}>{tx('studio.coach.Homework.1')}</b>
+          <button type="button" className="st-btn plain" aria-label={tx('studio.coach.Homework.2')} onClick={onClose}><Icon name="close" size={18} /></button>
         </div>
-        <small className="st-mut">מוצגים רק תרגילים שסומנו כבטוחים לתרגול לבד בבית.</small>
-        <input className="st-pick-q" placeholder="חיפוש" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש תרגיל לבית" />
-        {!rows ? <Loading /> : shown.length === 0 ? <Empty>אין תרגילים מתאימים</Empty> : shown.map((r) => (
+        <small className="st-mut">{tx('studio.coach.Homework.3')}</small>
+        <input className="st-pick-q" placeholder={tx('studio.coach.Homework.4')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={tx('studio.coach.Homework.5')} />
+        {!rows ? <Loading /> : shown.length === 0 ? <Empty>{tx('studio.coach.Homework.6')}</Empty> : shown.map((r) => (
           <button key={r.id} type="button" className="st-row st-pick" onClick={() => onPick(r)}>
             <span className="os os-embed os-thumb" style={{ width: 72, flex: 'none' }}>
               <Pitch sport={r.sport} preset={r.pitch_preset} areaW={r.area_w_m} areaL={r.area_l_m} diagram={r.diagram} />
             </span>
             <span className="grow" style={{ display: 'grid', gap: 2, textAlign: 'start' }}>
               <b>{r.title}</b>
-              <small className="st-mut">{r.duration_min} דק׳ · {r.scope === 'personal' ? 'שלי' : 'iPlays'}</small>
+              <small className="st-mut">{r.duration_min}{' '}{tx('studio.coach.Homework.7')}{' '}{r.scope === 'personal' ? tx('studio.coach.Homework.8') : 'iPlays'}</small>
             </span>
           </button>
         ))}
@@ -64,7 +66,7 @@ export function HomeTaskForm({ business, playerId, exerciseId, followUp, onDone,
   const home = useHomeExercises(business);
   const [ex, setEx] = useState<Exercise | null>(null);
   const [picking, setPicking] = useState(false);
-  const [title, setTitle] = useState(followUp ? `המשך: ${followUp.title}`.slice(0, 120) : '');
+  const [title, setTitle] = useState(followUp ? tx('studio.coach.Homework.9', { v0: followUp.title }).slice(0, 120) : '');
   const [reps, setReps] = useState('');
   const [instructions, setInstructions] = useState('');
   const [notes, setNotes] = useState('');
@@ -87,8 +89,8 @@ export function HomeTaskForm({ business, playerId, exerciseId, followUp, onDone,
 
   const submit = async () => {
     setError('');
-    if (!ex && title.trim().length < 2) return setError('בוחרים תרגיל מהספרייה או כותבים שם לתרגיל');
-    if (who.size === 0) return setError('בוחרים לפחות מתאמן אחד');
+    if (!ex && title.trim().length < 2) return setError(tx('studio.coach.Homework.10'));
+    if (who.size === 0) return setError(tx('studio.coach.Homework.11'));
     setBusy(true);
     try {
       for (const p of who) {
@@ -107,8 +109,8 @@ export function HomeTaskForm({ business, playerId, exerciseId, followUp, onDone,
   };
 
   return (
-    <section className="st-card st-form" style={{ display: 'grid', gap: 10 }} aria-label="משימת תרגול לבית">
-      <h2 style={{ margin: 0 }}>{followUp ? 'משימת המשך' : 'משימת תרגול לבית'}</h2>
+    <section className="st-card st-form" style={{ display: 'grid', gap: 10 }} aria-label={tx('studio.coach.Homework.12')}>
+      <h2 style={{ margin: 0 }}>{followUp ? tx('studio.coach.Homework.13') : tx('studio.coach.Homework.12')}</h2>
       {ex ? (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <span className="os os-embed os-thumb" style={{ width: 88, flex: 'none' }}>
@@ -116,33 +118,33 @@ export function HomeTaskForm({ business, playerId, exerciseId, followUp, onDone,
           </span>
           <span className="grow" style={{ display: 'grid' }}>
             <b>{ex.title}</b>
-            <small className="st-mut">השרטוט, שלבי הביצוע והבטיחות יישלחו למשפחה עם המשימה.</small>
+            <small className="st-mut">{tx('studio.coach.Homework.14')}</small>
           </span>
-          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => setEx(null)}>הסרה</button>
+          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => setEx(null)}>{tx('studio.coach.Homework.15')}</button>
         </div>
       ) : (
-        <button type="button" className="st-btn line" onClick={() => setPicking(true)}><Icon name="whistle" size={16} /> בחירה מהספרייה (בטוח לבית)</button>
+        <button type="button" className="st-btn line" onClick={() => setPicking(true)}><Icon name="whistle" size={16} />{' '}{tx('studio.coach.Homework.16')}</button>
       )}
-      <label>{ex ? 'שם למשימה (לא חובה)' : 'או שם לתרגיל חופשי'}<input maxLength={120} placeholder={ex ? ex.title : 'נגיעות ברגל חלשה'} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+      <label>{ex ? tx('studio.coach.Homework.17') : tx('studio.coach.Homework.18')}<input maxLength={120} placeholder={ex ? ex.title : tx('studio.coach.Homework.19')} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <div className="st-grid2">
-        <label>חזרות (לא חובה)<input maxLength={60} placeholder={ex?.repetitions ? `${ex.repetitions}` : '3×20'} value={reps} onChange={(e) => setReps(e.target.value)} /></label>
-        <label>עד תאריך<input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
+        <label>{tx('studio.coach.Homework.20')}<input maxLength={60} placeholder={ex?.repetitions ? `${ex.repetitions}` : '3×20'} value={reps} onChange={(e) => setReps(e.target.value)} /></label>
+        <label>{tx('studio.coach.Homework.21')}<input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
       </div>
-      {!ex && <label>הסבר<textarea rows={2} maxLength={3000} value={instructions} onChange={(e) => setInstructions(e.target.value)} /></label>}
-      <label>הערה מהמאמן (המשפחה רואה)<textarea rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
+      {!ex && <label>{tx('studio.coach.Homework.22')}<textarea rows={2} maxLength={3000} value={instructions} onChange={(e) => setInstructions(e.target.value)} /></label>}
+      <label>{tx('studio.coach.Homework.23')}<textarea rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
       {progs.length > 0 && (
-        <label>חלק מתוכנית (לא חובה)
+        <label>{tx('studio.coach.Homework.24')}
           <select value={prog} onChange={(e) => setProg(e.target.value)}>
-            <option value="">ללא</option>
+            <option value="">{tx('studio.coach.Homework.25')}</option>
             {progs.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
         </label>
       )}
       {!fixed && (
         <div style={{ display: 'grid', gap: 6 }}>
-          <b>למי</b>
-          {!list ? <Loading /> : list.length === 0 ? <Empty>אין מתאמנים פעילים</Empty> : (
-            <div className="st-chips" role="group" aria-label="מתאמנים">
+          <b>{tx('studio.coach.Homework.26')}</b>
+          {!list ? <Loading /> : list.length === 0 ? <Empty>{tx('studio.coach.Homework.27')}</Empty> : (
+            <div className="st-chips" role="group" aria-label={tx('studio.coach.Homework.28')}>
               {list.map((t) => {
                 const on = who.has(t.player_id);
                 return (
@@ -157,8 +159,8 @@ export function HomeTaskForm({ business, playerId, exerciseId, followUp, onDone,
       )}
       <ErrorLine text={error} />
       <div className="st-actions">
-        <button type="button" className="st-btn" disabled={busy} onClick={submit}>{busy ? 'שולח…' : who.size > 1 ? `שליחה ל-${who.size} מתאמנים` : 'שליחה'}</button>
-        {onCancel && <button type="button" className="st-btn plain" onClick={onCancel}>ביטול</button>}
+        <button type="button" className="st-btn" disabled={busy} onClick={submit}>{busy ? tx('studio.coach.Homework.29') : who.size > 1 ? tx('studio.coach.Homework.30', { v0: who.size }) : tx('studio.coach.Homework.31')}</button>
+        {onCancel && <button type="button" className="st-btn plain" onClick={onCancel}>{tx('studio.coach.Homework.32')}</button>}
       </div>
       {picking && <HomePicker rows={home} onClose={() => setPicking(false)} onPick={(e) => { setEx(e); setPicking(false); }} />}
     </section>
@@ -173,9 +175,9 @@ function TaskBody({ t, animate }: { t: HomeTask; animate?: boolean }) {
   return (
     <div style={{ display: 'grid', gap: 8 }}>
       <div className="st-excard__tags">
-        {t.duration_min ? <span className="st-tag muted">{t.duration_min} דק׳</span> : null}
+        {t.duration_min ? <span className="st-tag muted">{t.duration_min}{' '}{tx('studio.coach.Homework.33')}</span> : null}
         {t.repetitions && <span className="st-tag muted">{t.repetitions}</span>}
-        <span className="st-tag muted">עד {day(t.due_date)}</span>
+        <span className="st-tag muted">{tx('studio.coach.Homework.34')}{' '}{day(t.due_date)}</span>
       </div>
       {dia && (
         <div className="os os-embed">
@@ -186,18 +188,18 @@ function TaskBody({ t, animate }: { t: HomeTask; animate?: boolean }) {
       )}
       {t.instructions && <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{t.instructions}</p>}
       {(t.steps ?? []).length > 0 && (
-        <div className="st-exrow"><b>איך עושים</b><ol style={{ margin: 0, paddingInlineStart: 20, display: 'grid', gap: 4 }}>{t.steps!.map((s, i) => <li key={i}>{s}</li>)}</ol></div>
+        <div className="st-exrow"><b>{tx('studio.coach.Homework.35')}</b><ol style={{ margin: 0, paddingInlineStart: 20, display: 'grid', gap: 4 }}>{t.steps!.map((s, i) => <li key={i}>{s}</li>)}</ol></div>
       )}
-      {t.equipment && <span><b>ציוד: </b>{t.equipment}</span>}
-      {t.safety_notes && <div className="st-exrow st-safety"><b>בטיחות</b><p>{t.safety_notes}</p></div>}
-      {t.coach_notes && <div className="st-exrow"><b>מהמאמן</b><p>{t.coach_notes}</p></div>}
+      {t.equipment && <span><b>{tx('studio.coach.Homework.36')}{' '}</b>{t.equipment}</span>}
+      {t.safety_notes && <div className="st-exrow st-safety"><b>{tx('studio.coach.Homework.37')}</b><p>{t.safety_notes}</p></div>}
+      {t.coach_notes && <div className="st-exrow"><b>{tx('studio.coach.Homework.38')}</b><p>{t.coach_notes}</p></div>}
     </div>
   );
 }
 
 function VideoLink({ url }: { url: string }) {
   if (!okVideoLink(url)) return null;
-  return <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="st-link"><Icon name="external" size={14} /> סרטון שהמשפחה צירפה</a>;
+  return <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="st-link"><Icon name="external" size={14} />{' '}{tx('studio.coach.Homework.39')}</a>;
 }
 
 /** Coach: one task with the family's report, feedback and a follow-up. */
@@ -213,10 +215,10 @@ export function CoachTaskRow({ business, t, name, onChanged }: { business: Busin
       <button type="button" className="st-plainrow" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="grow" style={{ textAlign: 'start' }}>
           <b>{t.title}</b>{name && <span className="st-mut"> · {name}</span>}<br />
-          <span className="st-mut">עד {day(t.due_date)}{t.follow_up_of ? ' · המשך' : ''}</span>
+          <span className="st-mut">{tx('studio.coach.Homework.34')}{' '}{day(t.due_date)}{t.follow_up_of ? tx('studio.coach.Homework.40') : ''}</span>
         </span>
         <span className={t.done ? (t.coach_feedback ? 'st-tag' : 'st-tag gold') : late ? 'st-tag red' : 'st-tag muted'}>
-          {t.done ? (t.coach_feedback ? 'בוצע · נשלח משוב' : 'בוצע · מחכה למשוב') : late ? 'באיחור' : 'פתוח'}
+          {t.done ? (t.coach_feedback ? tx('studio.coach.Homework.41') : tx('studio.coach.Homework.42')) : late ? tx('studio.coach.Homework.43') : tx('studio.coach.Homework.44')}
         </span>
       </button>
       {open && (
@@ -224,18 +226,18 @@ export function CoachTaskRow({ business, t, name, onChanged }: { business: Busin
           <TaskBody t={t} />
           {t.done && (
             <section className="st-card" style={{ display: 'grid', gap: 8, margin: 0 }}>
-              <b>מה המשפחה דיווחה</b>
-              {t.comment ? <p style={{ margin: 0 }}>{t.comment}</p> : <span className="st-mut">סומן כבוצע בלי הערה.</span>}
+              <b>{tx('studio.coach.Homework.45')}</b>
+              {t.comment ? <p style={{ margin: 0 }}>{t.comment}</p> : <span className="st-mut">{tx('studio.coach.Homework.46')}</span>}
               {t.video_url && <VideoLink url={t.video_url} />}
-              <label className="st-form" style={{ display: 'grid', gap: 4 }}>משוב למשפחה
+              <label className="st-form" style={{ display: 'grid', gap: 4 }}>{tx('studio.coach.Homework.47')}
                 <textarea rows={2} maxLength={500} value={fb} onChange={(e) => setFb(e.target.value)} />
               </label>
               <div className="st-actions">
                 <button type="button" className="st-btn" disabled={busy || !fb.trim() || fb.trim() === (t.coach_feedback ?? '')} onClick={async () => {
                   setBusy(true); setError('');
                   try { await homeFeedback(t.id, fb.trim()); onChanged(); } catch (e) { setError(friendly(e)); } finally { setBusy(false); }
-                }}>{t.coach_feedback ? 'עדכון המשוב' : 'שליחת משוב'}</button>
-                <button type="button" className="st-btn line" onClick={() => setFollow(true)}>משימת המשך</button>
+                }}>{t.coach_feedback ? tx('studio.coach.Homework.48') : tx('studio.coach.Homework.49')}</button>
+                <button type="button" className="st-btn line" onClick={() => setFollow(true)}>{tx('studio.coach.Homework.13')}</button>
               </div>
             </section>
           )}
@@ -275,22 +277,22 @@ export function CoachHomework({ business, param, sub }: { business: Business; pa
         ? <HomeTaskForm business={business} exerciseId={sub || undefined}
             onCancel={() => { setAdding(false); window.history.replaceState(null, '', '#studio/coach/homework'); }}
             onDone={() => { setAdding(false); window.history.replaceState(null, '', '#studio/coach/homework'); load(); }} />
-        : <button type="button" className="st-btn" style={{ justifySelf: 'start' }} onClick={() => setAdding(true)}><Icon name="plus" size={16} /> משימה חדשה</button>}
+        : <button type="button" className="st-btn" style={{ justifySelf: 'start' }} onClick={() => setAdding(true)}><Icon name="plus" size={16} />{' '}{tx('studio.coach.Homework.50')}</button>}
       {Object.keys(names).length > 1 && (
-        <label className="st-form" style={{ maxWidth: 320 }}>מתאמן
+        <label className="st-form" style={{ maxWidth: 320 }}>{tx('studio.coach.Homework.51')}
           <select value={who} onChange={(e) => setWho(e.target.value)}>
-            <option value="">כולם</option>
+            <option value="">{tx('studio.coach.Homework.52')}</option>
             {Object.entries(names).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
           </select>
         </label>
       )}
       {!tasks ? <Loading /> : shown.length === 0 ? (
-        <Empty>עוד אין משימות תרגול לבית. בוחרים תרגיל שמסומן "מתאים לתרגול בבית" ושולחים למתאמן אחד או לכמה.</Empty>
+        <Empty>{tx('studio.coach.Homework.53')}</Empty>
       ) : (
         <>
-          {group('מחכים למשוב שלך', waiting)}
-          {group('פתוחות', open)}
-          {group('הושלמו', closed)}
+          {group(tx('studio.coach.Homework.54'), waiting)}
+          {group(tx('studio.coach.Homework.55'), open)}
+          {group(tx('studio.coach.Homework.56'), closed)}
         </>
       )}
     </>
@@ -306,7 +308,7 @@ export function FamilyTask({ t, onDone, dark }: { t: HomeTask; onDone: () => voi
   const [error, setError] = useState('');
   const send = async () => {
     setError('');
-    if (video.trim() && !okVideoLink(video)) return setError('קישור לסרטון: רק מיוטיוב, Vimeo, גוגל דרייב או גוגל תמונות, שמתחיל ב-https');
+    if (video.trim() && !okVideoLink(video)) return setError(tx('studio.coach.Homework.57'));
     setBusy(true);
     try {
       await reportHomeTask(t.id, comment.trim(), video.trim());
@@ -326,22 +328,22 @@ export function FamilyTask({ t, onDone, dark }: { t: HomeTask; onDone: () => voi
       <button type="button" className="st-plainrow" aria-expanded={open} onClick={() => setOpen(!open)} style={dark ? { color: 'inherit' } : undefined}>
         <span className="grow" style={{ textAlign: 'start' }}>
           <b>{t.title}</b><br />
-          <span className="st-mut">{[t.repetitions, `עד ${day(t.due_date)}`].filter(Boolean).join(' · ')}</span>
+          <span className="st-mut">{[t.repetitions, tx('studio.coach.Homework.58', { v0: day(t.due_date) })].filter(Boolean).join(' · ')}</span>
         </span>
-        <span className={t.done ? 'st-tag' : 'st-tag muted'}>{t.done ? 'בוצע' : 'לביצוע'}</span>
+        <span className={t.done ? 'st-tag' : 'st-tag muted'}>{t.done ? tx('studio.coach.Homework.59') : tx('studio.coach.Homework.60')}</span>
       </button>
       {open && (
         <div style={{ display: 'grid', gap: 10 }}>
           <TaskBody t={t} animate />
-          {t.coach_feedback && <div className="st-exrow"><b>משוב מהמאמן</b><p>{t.coach_feedback}</p></div>}
+          {t.coach_feedback && <div className="st-exrow"><b>{tx('studio.coach.Homework.61')}</b><p>{t.coach_feedback}</p></div>}
           <div className="st-form" style={{ display: 'grid', gap: 8 }}>
-            <label>איך היה? (לא חובה)<textarea rows={2} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
-            <label>קישור לסרטון שלכם (לא חובה)
+            <label>{tx('studio.coach.Homework.62')}<textarea rows={2} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
+            <label>{tx('studio.coach.Homework.63')}
               <input dir="ltr" inputMode="url" placeholder="https://youtu.be/…" maxLength={300} value={video} onChange={(e) => setVideo(e.target.value)} />
             </label>
-            <small className="st-mut">אפשר לצרף קישור לסרטון שהעליתם בעצמכם (למשל כ"לא רשום" ביוטיוב או בגוגל דרייב). רק המאמן רואה אותו.</small>
+            <small className="st-mut">{tx('studio.coach.Homework.64')}</small>
             <ErrorLine text={error} />
-            <button type="button" className="st-btn" disabled={busy} onClick={send}>{busy ? 'שולח…' : t.done ? 'עדכון הדיווח' : 'עשיתי'}</button>
+            <button type="button" className="st-btn" disabled={busy} onClick={send}>{busy ? tx('studio.coach.Homework.29') : t.done ? tx('studio.coach.Homework.65') : tx('studio.coach.Homework.66')}</button>
           </div>
         </div>
       )}

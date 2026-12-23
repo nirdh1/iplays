@@ -10,6 +10,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { ago, inbox, markInboxRead, queueMyReminders, unreadInbox, type InboxRow } from './data';
 import { disablePush, enablePush, pushState, type PushState } from '../lib/push';
 import { studioDemo } from '../lib/supabase';
+import { tx } from '../i18n';
 
 const POLL_MS = 60_000;
 let remindersQueued = false;
@@ -68,22 +69,22 @@ export function Bell() {
 
   return (
     <>
-      <button type="button" className="st-bell" onClick={() => setOpen(true)} aria-label={unread ? `התראות, ${unread} חדשות` : 'התראות'}>
+      <button type="button" className="st-bell" onClick={() => setOpen(true)} aria-label={unread ? tx('studio.Bell.0', { v0: unread }) : tx('studio.Bell.1')}>
         <Icon name="bell" size={22} />
         {unread > 0 && <i aria-hidden="true">{unread > 9 ? '9+' : unread}</i>}
       </button>
       {open && createPortal(
-        <ModalFrame label="התראות" onClose={() => setOpen(false)}>
+        <ModalFrame label={tx('studio.Bell.1')} onClose={() => setOpen(false)}>
           <div className="sheet st-inbox" onClick={(e) => e.stopPropagation()}>
             <div className="head">
-              <b>התראות</b>
-              <button type="button" className="x" onClick={() => setOpen(false)} aria-label="סגירה"><Icon name="close" size={20} /></button>
+              <b>{tx('studio.Bell.1')}</b>
+              <button type="button" className="x" onClick={() => setOpen(false)} aria-label={tx('studio.Bell.2')}><Icon name="close" size={20} /></button>
             </div>
             <PushRow />
             {items === null ? (
-              <p className="st-mut" style={{ padding: 12 }}>טוען…</p>
+              <p className="st-mut" style={{ padding: 12 }}>{tx('studio.Bell.3')}</p>
             ) : items.length === 0 ? (
-              <p className="st-mut" style={{ padding: 12 }}>אין התראות עדיין. כאן יופיעו תזכורות, הודעות מהמאמן ושינויים באימונים.</p>
+              <p className="st-mut" style={{ padding: 12 }}>{tx('studio.Bell.4')}</p>
             ) : (
               <ul>
                 {items.map((n) => (
@@ -118,11 +119,11 @@ function PushRow() {
   }, []);
   if (!state || state === 'not-configured') return null;
   const text: Record<PushState, string> = {
-    unsupported: 'כדי לקבל התראות בטלפון: באייפון מוסיפים את iPlays למסך הבית ופותחים משם.',
+    unsupported: tx('studio.Bell.5'),
     'not-configured': '',
-    denied: 'ההתראות חסומות בהגדרות הדפדפן. אפשר לשחרר אותן בהגדרות האתר.',
-    off: 'לקבל את ההתראות גם בטלפון, גם כשהאפליקציה סגורה.',
-    on: 'ההתראות פעילות בטלפון הזה.',
+    denied: tx('studio.Bell.6'),
+    off: tx('studio.Bell.7'),
+    on: tx('studio.Bell.8'),
   };
   return (
     <div className="st-row" style={{ alignItems: 'center', margin: '0 12px 8px', flexWrap: 'wrap' }}>
@@ -132,7 +133,7 @@ function PushRow() {
           onClick={async () => {
             setBusy(true);
             try { setState(state === 'on' ? await disablePush() : await enablePush()); } catch { /* left as it was */ } finally { setBusy(false); }
-          }}>{state === 'on' ? 'כיבוי' : 'הפעלת התראות'}</button>
+          }}>{state === 'on' ? tx('studio.Bell.9') : tx('studio.Bell.10')}</button>
       )}
     </div>
   );

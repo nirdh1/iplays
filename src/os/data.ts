@@ -5,6 +5,7 @@
 import { supabase } from '../lib/supabase';
 import { addDays, todayYmd, type TrainingSession } from '../lib/coachApi';
 import { attendanceReport, type AttendanceCell } from '../lib/calendarApi';
+import { intlLocale } from '../i18n/format';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -62,7 +63,7 @@ export const weekStart = (d = todayYmd()) => {
   return addDays(d, -dow);
 };
 
-const dayFmt = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit' });
+const dayFmt = { format: (v: Date) => new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric' }).format(v) };
+const timeFmt = { format: (v: Date) => new Intl.DateTimeFormat(intlLocale(), { hour: '2-digit', minute: '2-digit' }).format(v) };
 export const dayLabel = (iso: string) => dayFmt.format(new Date(iso));
 export const timeLabel = (iso: string) => timeFmt.format(new Date(iso));

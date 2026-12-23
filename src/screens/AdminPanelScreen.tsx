@@ -7,15 +7,16 @@ import { Icon, type IconName } from '../components/Icon';
 import { Card, EmptyState } from '../components/ui';
 import { isPlatformAdmin } from '../lib/ifaApi';
 import { FEDERATION } from '../lib/features';
+import { tx } from '../i18n';
 
 const tools: { icon: IconName; tone: string; title: string; sub: string; href: string }[] = [
-  { icon: 'whistle', tone: 'lime', title: 'מבט על Studio', sub: 'מאמנים רשומים, שחקנים, משתמשים פעילים, אימונים וסכומי הכסף של כל המאמנים יחד', href: 'studio/admin' },
-  { icon: 'bolt', tone: 'lime', title: 'מדדי צמיחה', sub: 'כניסות, מועדונים, שחקנים מול הורים, צמיחה יומית ושימור', href: 'adminmetrics' },
-  ...(FEDERATION ? [{ icon: 'shield' as IconName, tone: 'lime', title: 'נתוני ההתאחדות', sub: 'ייבוא קבוצות, סגלים ומשחקים, ויומן סנכרונים', href: 'ifa' }] : []),
-  { icon: 'team', tone: 'blue', title: 'מועדונים', sub: 'ניהול מועדונים, קבוצות ליגה ואקדמיה', href: 'club' },
-  { icon: 'family', tone: 'blue', title: 'הורים וילדים', sub: 'מי מקושר לכל ילד, והסרת מי שאינו ההורה', href: 'adminparents' },
-  { icon: 'chat', tone: 'lime', title: 'פניות משתמשים', sub: 'צור קשר, דיווחי תקלות והצעות ייעול, וסטטוס טיפול', href: 'adminfeedback' },
-  { icon: 'grid', tone: 'lime', title: 'בקשות ומאגר מועדונים', sub: FEDERATION ? 'אישור מנהלי מועדון, מאגר מועדונים לפי עיר מנתוני ההתאחדות' : 'אישור מנהלי מועדון', href: 'clubrequests' },
+  { icon: 'whistle', tone: 'lime', title: tx('screens.AdminPanelScreen.0'), sub: tx('screens.AdminPanelScreen.1'), href: 'studio/admin' },
+  { icon: 'bolt', tone: 'lime', title: tx('screens.AdminPanelScreen.2'), sub: tx('screens.AdminPanelScreen.3'), href: 'adminmetrics' },
+  ...(FEDERATION ? [{ icon: 'shield' as IconName, tone: 'lime', title: tx('screens.AdminPanelScreen.4'), sub: tx('screens.AdminPanelScreen.5'), href: 'ifa' }] : []),
+  { icon: 'team', tone: 'blue', title: tx('screens.AdminPanelScreen.6'), sub: tx('screens.AdminPanelScreen.7'), href: 'club' },
+  { icon: 'family', tone: 'blue', title: tx('screens.AdminPanelScreen.8'), sub: tx('screens.AdminPanelScreen.9'), href: 'adminparents' },
+  { icon: 'chat', tone: 'lime', title: tx('screens.AdminPanelScreen.10'), sub: tx('screens.AdminPanelScreen.11'), href: 'adminfeedback' },
+  { icon: 'grid', tone: 'lime', title: tx('screens.AdminPanelScreen.12'), sub: FEDERATION ? tx('screens.AdminPanelScreen.13') : tx('screens.AdminPanelScreen.14'), href: 'clubrequests' },
 ];
 
 export function AdminPanelScreen({ onBack }: { onBack: () => void }) {
@@ -27,17 +28,17 @@ export function AdminPanelScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="ip-stack">
       <div className="ip-backbar">
-        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.AdminPanelScreen.15')} onClick={onBack}>
           <Icon name="back" size={20} />
         </button>
-        <h1>פאנל ניהול על</h1>
+        <h1>{tx('screens.AdminPanelScreen.16')}</h1>
         <span />
       </div>
       {allowed === null ? (
-        <p className="ip-muted ip-pad">טוען…</p>
+        <p className="ip-muted ip-pad">{tx('screens.AdminPanelScreen.17')}</p>
       ) : !allowed ? (
         <Card>
-          <EmptyState icon="shield" title="אין גישה" text="המסך הזה מיועד למנהלי המערכת בלבד." />
+          <EmptyState icon="shield" title={tx('screens.AdminPanelScreen.18')} text={tx('screens.AdminPanelScreen.19')} />
         </Card>
       ) : (
         <section className="ip-stack ip-stack--tight">
@@ -53,7 +54,7 @@ export function AdminPanelScreen({ onBack }: { onBack: () => void }) {
               <Icon name="chevron" size={18} className="ip-muted" />
             </button>
           ))}
-          <p className="ip-footnote">בקשות של מאמנים לנהל קבוצה מופיעות לאישורך בראש דף הבית ובלשונית החשבון.</p>
+          <p className="ip-footnote">{tx('screens.AdminPanelScreen.20')}</p>
         </section>
       )}
     </div>

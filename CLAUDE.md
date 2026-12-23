@@ -12,6 +12,10 @@ attendance, body metrics and health declarations. Treat every change as touching
 
 - The owner writes Hebrew. Reply in Hebrew. UI text is Hebrew, right-to-left; translation to
   other languages and left-to-right layouts is in progress.
+- UI text goes through `tx()` / `t()` with keys in `src/i18n/locales/he.json`, never a
+  hard-coded Hebrew string; dates and numbers use `intlLocale()`, never `'he-IL'`; layout CSS uses
+  logical properties (start/end), not left/right. New Hebrew text can be moved with
+  `node scripts/i18n/extract.cjs <file>`. Details: `docs/i18n.md`.
 - The brand name is written in lowercase in the logo ("iplays"), "iPlays" in running text.
 
 ## Stack

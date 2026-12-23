@@ -10,6 +10,7 @@
  */
 import { supabase } from './supabase';
 import { isMissing } from './coachApi';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -81,21 +82,21 @@ export interface MyCard {
 }
 
 export const SHARE_LABELS: { key: ShareField; label: string }[] = [
-  { key: 'phone', label: 'מספר טלפון' },
+  { key: 'phone', label: tx('lib.contactsApi.0') },
   { key: 'whatsapp', label: 'WhatsApp' },
-  { key: 'email', label: 'דוא״ל' },
-  { key: 'address', label: 'כתובת מגורים' },
+  { key: 'email', label: tx('lib.contactsApi.1') },
+  { key: 'address', label: tx('lib.contactsApi.2') },
 ];
 
 /** Hebrew message for a server error, or null to fall back to the generic one. */
 export function contactsError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? '';
-  if (isMissing(e)) return 'האלפון מחכה לעדכון מסד הנתונים (iplays-team-contacts.sql).';
-  if (msg.includes('not allowed')) return 'אין לך הרשאה לפעולה הזו.';
-  if (msg.includes('bad phone')) return 'מספר הטלפון לא תקין. ספרות בלבד, אפשר עם + בהתחלה.';
-  if (msg.includes('bad email')) return 'כתובת הדוא״ל לא תקינה.';
-  if (msg.includes('name required')) return 'צריך למלא שם.';
-  if (msg.includes('too long')) return 'אחד השדות ארוך מדי.';
+  if (isMissing(e)) return tx('lib.contactsApi.3');
+  if (msg.includes('not allowed')) return tx('lib.contactsApi.4');
+  if (msg.includes('bad phone')) return tx('lib.contactsApi.5');
+  if (msg.includes('bad email')) return tx('lib.contactsApi.6');
+  if (msg.includes('name required')) return tx('lib.contactsApi.7');
+  if (msg.includes('too long')) return tx('lib.contactsApi.8');
   return null;
 }
 
@@ -215,7 +216,7 @@ export const mapsHref = (a: Address) => `https://www.google.com/maps/search/?api
 /** "אמא" / "הורה" / the kinship of a family member. */
 export function personRole(c: ContactPerson): string {
   if (c.kinship) return c.kinship;
-  return c.kind === 'parent' ? 'הורה' : c.kind === 'family' ? 'בן/בת משפחה' : 'איש/אשת קשר';
+  return c.kind === 'parent' ? tx('lib.contactsApi.9') : c.kind === 'family' ? tx('lib.contactsApi.10') : tx('lib.contactsApi.11');
 }
 
 /** Lower-case, no niqqud / punctuation: for the search box. */

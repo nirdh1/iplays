@@ -10,6 +10,7 @@ import { MyCardEditor } from './ContactsSection';
 import { GoogleLinkCard, PasswordCard } from '../components/PasswordSetup';
 import { DeleteAccountCard } from '../components/DeleteAccountCard';
 import '../theme/contacts.css';
+import { tx } from '../i18n';
 
 /** studio: opened from the studio menu, where there is no team contact list. */
 export function MyDetailsScreen({ onBack, studio = false }: { onBack: () => void; studio?: boolean }) {
@@ -17,15 +18,15 @@ export function MyDetailsScreen({ onBack, studio = false }: { onBack: () => void
   return (
     <div className="ip-stack">
       <div className="ip-backbar">
-        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.MyDetailsScreen.0')} onClick={onBack}>
           <Icon name="back" size={20} />
         </button>
-        <h1>הפרטים שלי</h1>
+        <h1>{tx('screens.MyDetailsScreen.1')}</h1>
         <span />
       </div>
       {auth.session ? (
         <section>
-          <SectionHeader title="פרטי קשר וכתובת" icon="user" />
+          <SectionHeader title={tx('screens.MyDetailsScreen.2')} icon="user" />
           <Card>
             <MyCardEditor teamSharing={!studio} />
           </Card>
@@ -39,10 +40,10 @@ export function MyDetailsScreen({ onBack, studio = false }: { onBack: () => void
         </>
       ) : (
         <Card>
-          <p className="ip-muted">כדי לעדכן פרטים אישיים צריך להיכנס לחשבון.</p>
+          <p className="ip-muted">{tx('screens.MyDetailsScreen.3')}</p>
           {auth.enabled && (
             <Button variant="primary" size="sm" onClick={() => auth.setDemo(false)}>
-              כניסה או הרשמה
+              {tx('screens.MyDetailsScreen.4')}
             </Button>
           )}
         </Card>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { isPlatformAdmin } from '../lib/ifaApi';
 import { pendingClubs } from '../lib/clubApi';
+import { tx } from '../i18n';
 
 /**
  * Super Admin only: a banner that stays on every screen while clubs wait for approval.
@@ -30,11 +31,11 @@ export function AdminPendingBanner({ dark }: { dark?: boolean }) {
     return () => { alive = false; window.clearInterval(t); window.removeEventListener('focus', onFocus); window.removeEventListener('hashchange', onHash); };
   }, [signedIn]);
   if (!names.length || hash.startsWith('#clubrequests')) return null;
-  const text = names.length === 1 ? `המועדון "${names[0]}" מחכה לאישור שלך` : `${names.length} מועדונים מחכים לאישור שלך`;
+  const text = names.length === 1 ? tx('components.AdminPendingBanner.0', { v0: names[0] }) : tx('components.AdminPendingBanner.1', { v0: names.length });
   return (
     <a href="#clubrequests" role="alert" className={dark ? 'ip-admin-alert ip-admin-alert--dark' : 'ip-admin-alert'}>
       <b>{text}</b>
-      <span>לטיפול ←</span>
+      <span>{tx('components.AdminPendingBanner.2')}</span>
     </a>
   );
 }

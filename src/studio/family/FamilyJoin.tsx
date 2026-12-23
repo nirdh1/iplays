@@ -7,6 +7,7 @@ import { myBusinesses, acceptInvite, addChild, book, claimTrainee, familySession
 import { initials } from '../StudioApp';
 import { useAuth } from '../../auth/AuthContext';
 import { venueText } from '../venue';
+import { tx } from '../../i18n';
 
 /** A parent opens the coach's link: pick the child, join, book a first session. Three taps. */
 export function FamilyJoin({ token }: { token: string }) {
@@ -52,7 +53,7 @@ export function FamilyJoin({ token }: { token: string }) {
     window.location.hash = 'studio/family/home';
   };
   const child = kids?.find((k) => k.player_id === kid);
-  const name = claimName || (child ? (child.is_self ? 'אותי' : `את ${child.first_name}`) : '');
+  const name = claimName || (child ? (child.is_self ? tx('studio.family.FamilyJoin.0') : tx('studio.family.FamilyJoin.1', { v0: child.first_name })) : '');
 
   const afterJoin = async (player: string) => {
     clearPendingCoachInvite();
@@ -69,10 +70,10 @@ export function FamilyJoin({ token }: { token: string }) {
     try {
       const id = await claimTrainee(token, self);
       setKid(id);
-      setClaimName(self ? 'אותי' : `את ${claim.first_name}`);
+      setClaimName(self ? tx('studio.family.FamilyJoin.0') : tx('studio.family.FamilyJoin.1', { v0: claim.first_name }));
       await afterJoin(id);
     } catch (e) {
-      setError(friendly(e) === 'משהו השתבש. נסו שוב.' ? 'הקישור כבר נוצל או שפג תוקפו. בקשו מהמאמן קישור חדש.' : friendly(e));
+      setError(friendly(e) === tx('studio.data.109') ? tx('studio.family.FamilyJoin.2') : friendly(e));
     } finally {
       setBusy(false);
     }
@@ -85,7 +86,7 @@ export function FamilyJoin({ token }: { token: string }) {
       await acceptInvite(token, kid);
       await afterJoin(kid);
     } catch (e) {
-      setError(friendly(e) === 'משהו השתבש. נסו שוב.' ? 'לא ניתן לאשר. יש לוודא שאתם הורי הילד ושההזמנה בתוקף.' : friendly(e));
+      setError(friendly(e) === tx('studio.data.109') ? tx('studio.family.FamilyJoin.3') : friendly(e));
     } finally {
       setBusy(false);
     }
@@ -115,23 +116,23 @@ export function FamilyJoin({ token }: { token: string }) {
   if (biz === undefined || !kids) return <Flow><Loading /></Flow>;
   if (own && !joined)
     return (
-      <Flow back="#studio/coach" label="הקישור שלך">
-        <h1>זה קישור ההרשמה שלך</h1>
+      <Flow back="#studio/coach" label={tx('studio.family.FamilyJoin.39')}>
+        <h1>{tx('studio.family.FamilyJoin.40')}</h1>
         <p className="st-mut" style={{ fontSize: 16 }}>
-          כך ההורים של "{biz}" נרשמים: הם בוחרים את הילד ומצטרפים לאימונים שלך. אין צורך שתירשם בעצמך.
+          {tx('studio.family.FamilyJoin.41')}{biz}{tx('studio.family.FamilyJoin.42')}
         </p>
         <span className="fill" />
-        <a className="st-btn big" href="#studio/coach">למסך המאמן</a>
-        <a className="st-btn line" href="#studio/coach/share">שליחת הקישור להורים</a>
+        <a className="st-btn big" href="#studio/coach">{tx('studio.family.FamilyJoin.43')}</a>
+        <a className="st-btn line" href="#studio/coach/share">{tx('studio.family.FamilyJoin.44')}</a>
       </Flow>
     );
   if (biz === null)
     return (
-      <Flow label="הזמנה">
-        <h1>ההזמנה לא זמינה</h1>
-        <p className="st-mut" style={{ fontSize: 16 }}>ייתכן שפג תוקפה. בקשו מהמאמן קישור חדש.</p>
+      <Flow label={tx('studio.family.FamilyJoin.4')}>
+        <h1>{tx('studio.family.FamilyJoin.5')}</h1>
+        <p className="st-mut" style={{ fontSize: 16 }}>{tx('studio.family.FamilyJoin.6')}</p>
         <span className="fill" />
-        <button type="button" className="st-btn big" onClick={home}>לדף הבית</button>
+        <button type="button" className="st-btn big" onClick={home}>{tx('studio.family.FamilyJoin.7')}</button>
       </Flow>
     );
 
@@ -141,7 +142,7 @@ export function FamilyJoin({ token }: { token: string }) {
         <div className="st-hero vio" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span className="st-jersey lg" style={{ borderRadius: 18, background: 'linear-gradient(135deg, var(--st-vio), var(--st-sky))', border: 0, width: 58, height: 58, fontFamily: 'Rubik', fontSize: 20, fontWeight: 800 }}>{initials(biz)}</span>
           <div style={{ display: 'grid', gap: 2 }}>
-            <small>הוזמנתם לאימון אישי</small>
+            <small>{tx('studio.family.FamilyJoin.8')}</small>
             <b style={{ fontSize: 20 }}>{biz}</b>
           </div>
         </div>
@@ -149,56 +150,56 @@ export function FamilyJoin({ token }: { token: string }) {
       <div className="st-flow" style={{ minHeight: 0, paddingTop: 18 }}>
         {!joined && claim ? (
           <>
-            <span className="st-k">שלב 1 מתוך 2 · אישור</span>
+            <span className="st-k">{tx('studio.family.FamilyJoin.9')}</span>
             <div className="st-card" style={{ display: 'grid', gap: 6 }}>
               <b style={{ fontSize: 20 }}>{claim.first_name}{claim.birth_year ? ` · ${claim.birth_year}` : ''}</b>
               <span className="st-mut">{claim.relation === 'self'
-                ? 'המאמן הזמין אותך. אשר, ותראה את האימונים, המדדים והמשימות שלך.'
-                : `המאמן כבר רשם את ${claim.first_name}. אשרו, והכרטיס, האימונים וההתקדמות יופיעו בחשבון שלכם.`}</span>
+                ? tx('studio.family.FamilyJoin.10')
+                : tx('studio.family.FamilyJoin.11', { v0: claim.first_name })}</span>
             </div>
             <div className="st-card" style={{ display: 'grid', gap: 8, padding: '12px 14px' }}>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>חינם להורים ולשחקנים</span>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>המאמן רואה רק את השם, ההרשמות והנוכחות אצלו</span>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>{tx('studio.family.FamilyJoin.12')}</span>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>{tx('studio.family.FamilyJoin.13')}</span>
             </div>
             <ErrorLine text={error} />
             <span className="fill" />
             {claim.relation === 'self' ? (
-              <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(true)}>{busy ? 'מאשר…' : `זה אני, ${claim.first_name}`}</button>
+              <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(true)}>{busy ? tx('studio.family.FamilyJoin.14') : tx('studio.family.FamilyJoin.15', { v0: claim.first_name })}</button>
             ) : (
-              <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(false)}>{busy ? 'מאשר…' : `כן, אני ההורה של ${claim.first_name}`}</button>
+              <button type="button" className="st-btn big" disabled={busy} onClick={() => void takeOver(false)}>{busy ? tx('studio.family.FamilyJoin.14') : tx('studio.family.FamilyJoin.16', { v0: claim.first_name })}</button>
             )}
-            <button type="button" className="st-btn plain" disabled={busy} onClick={leave}>לא עכשיו · לדף הבית</button>
-            {!claim.relation && <button type="button" className="st-btn plain" disabled={busy} onClick={() => void takeOver(true)}>זה אני, השחקן</button>}
+            <button type="button" className="st-btn plain" disabled={busy} onClick={leave}>{tx('studio.family.FamilyJoin.45')}</button>
+            {!claim.relation && <button type="button" className="st-btn plain" disabled={busy} onClick={() => void takeOver(true)}>{tx('studio.family.FamilyJoin.17')}</button>}
           </>
         ) : !joined ? (
           <>
-            <span className="st-k">שלב 1 מתוך 2 · מי מתאמן?</span>
+            <span className="st-k">{tx('studio.family.FamilyJoin.18')}</span>
             {kids.length > 0 && (
               <div className="st-chips" style={{ flexWrap: 'wrap' }}>
                 {kids.map((k) => (
                   <button key={k.player_id} type="button" className={kid === k.player_id ? 'st-chip on' : 'st-chip'} aria-pressed={kid === k.player_id} onClick={() => { setKid(k.player_id); setAdding(false); }}>
-                    {k.is_self ? 'אני' : `${k.first_name}${k.birth_year ? ` · ${k.birth_year}` : ''}`}
+                    {k.is_self ? tx('studio.family.FamilyJoin.19') : `${k.first_name}${k.birth_year ? ` · ${k.birth_year}` : ''}`}
                   </button>
                 ))}
-                <button type="button" className="st-chip add" onClick={() => { setAdding(true); setKid(''); }}>+ ילד נוסף</button>
+                <button type="button" className="st-chip add" onClick={() => { setAdding(true); setKid(''); }}>{tx('studio.family.FamilyJoin.20')}</button>
               </div>
             )}
             {adding && (
               <QuickChild onAdded={(c) => { setKids((o) => [...(o ?? []), c]); setKid(c.player_id); setAdding(false); }} />
             )}
             <div className="st-card" style={{ display: 'grid', gap: 8, padding: '12px 14px' }}>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>חינם להורים ולשחקנים</span>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>המאמן רואה רק את השם, ההרשמות והנוכחות אצלו</span>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>{tx('studio.family.FamilyJoin.12')}</span>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><span style={{ color: 'var(--st-sky)' }}><Icon name="check" size={16} /></span>{tx('studio.family.FamilyJoin.13')}</span>
             </div>
             <ErrorLine text={error} />
             <span className="fill" />
-            <button type="button" className="st-btn big" disabled={!kid || busy} onClick={() => void join()}>{busy ? 'מצטרף…' : kid ? `הצטרפות עם ${child?.is_self ? 'הפרופיל שלי' : child?.first_name}` : 'בחרו מי מתאמן'}</button>
-            <button type="button" className="st-btn plain" disabled={busy} onClick={leave}>לא עכשיו · לדף הבית</button>
+            <button type="button" className="st-btn big" disabled={!kid || busy} onClick={() => void join()}>{busy ? tx('studio.family.FamilyJoin.21') : kid ? tx('studio.family.FamilyJoin.22', { v0: child?.is_self ? tx('studio.family.FamilyJoin.38') : child?.first_name }) : tx('studio.family.FamilyJoin.23')}</button>
+            <button type="button" className="st-btn plain" disabled={busy} onClick={leave}>{tx('studio.family.FamilyJoin.45')}</button>
           </>
         ) : (
           <>
-            <span className="st-k">שלב 2 מתוך 2 · אימון ראשון</span>
-            {!sessions ? <Loading /> : sessions.length === 0 ? <Empty>המאמן עוד לא פתח אימונים. נעדכן כשייפתחו.</Empty> : sessions.map((s) => {
+            <span className="st-k">{tx('studio.family.FamilyJoin.24')}</span>
+            {!sessions ? <Loading /> : sessions.length === 0 ? <Empty>{tx('studio.family.FamilyJoin.25')}</Empty> : sessions.map((s) => {
               const left = s.capacity - s.booked;
               const full = left <= 0;
               const on = pick === s.session_id;
@@ -210,16 +211,16 @@ export function FamilyJoin({ token }: { token: string }) {
                     <b className="st-num" style={{ fontSize: 28 }}>{fmtTime(s.starts_at)}</b>
                     <span className="st-mut">{s.title} · {venueText(s.venue)}</span>
                   </span>
-                  <span className={full ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag sky'}>{full ? 'מלא' : `נשארו ${left}`}</span>
+                  <span className={full ? 'st-tag muted' : left <= 2 ? 'st-tag amber' : 'st-tag sky'}>{full ? tx('studio.family.FamilyJoin.26') : tx('studio.family.FamilyJoin.27', { v0: left })}</span>
                 </button>
               );
             })}
             <ErrorLine text={error} />
             <span className="fill" />
             {sessions && sessions.length > 0 && (
-              <button type="button" className="st-btn big" disabled={!pick || busy} onClick={() => void confirm()}>{busy ? 'רושם…' : `רשמו ${name}${pick ? ` · ${(() => { const x = sessions.find((q) => q.session_id === pick); return x ? `${fmtDay(x.starts_at)} ${fmtTime(x.starts_at)}` : ''; })()}` : ''}`}</button>
+              <button type="button" className="st-btn big" disabled={!pick || busy} onClick={() => void confirm()}>{busy ? tx('studio.family.FamilyJoin.28') : tx('studio.family.FamilyJoin.29', { v0: name, v1: pick ? ` · ${(() => { const x = sessions.find((q) => q.session_id === pick); return x ? `${fmtDay(x.starts_at)} ${fmtTime(x.starts_at)}` : ''; })()}` : '' })}</button>
             )}
-            <button type="button" className="st-btn plain" onClick={home}>{sessions?.length ? 'אחר כך' : 'לדף הבית'}</button>
+            <button type="button" className="st-btn plain" onClick={home}>{sessions?.length ? tx('studio.family.FamilyJoin.30') : tx('studio.family.FamilyJoin.7')}</button>
           </>
         )}
       </div>
@@ -236,7 +237,7 @@ export function QuickChild({ onAdded }: { onAdded: (c: Child) => void }) {
       e.preventDefault();
       const y = f.year ? Number(f.year) : null;
       if (!f.first.trim() || (y !== null && (!Number.isInteger(y) || y < 2000 || y > new Date().getFullYear()))) {
-        setError('צריך שם פרטי ושנת לידה תקינה');
+        setError(tx('studio.family.FamilyJoin.31'));
         return;
       }
       setBusy(true);
@@ -245,16 +246,16 @@ export function QuickChild({ onAdded }: { onAdded: (c: Child) => void }) {
         const id = await addChild(f.first.trim(), f.last.trim(), y);
         onAdded({ player_id: id, first_name: f.first.trim(), last_name: f.last.trim(), birth_year: y, team_names: [], is_self: false, shirt_number: null, position: '' });
       } catch {
-        setError('השמירה נכשלה');
+        setError(tx('studio.family.FamilyJoin.32'));
         setBusy(false);
       }
     }}>
       <div className="st-grid2">
-        <label>שם פרטי<input maxLength={40} value={f.first} onChange={(e) => setF({ ...f, first: e.target.value })} /></label>
-        <label>שנת לידה<input inputMode="numeric" maxLength={4} placeholder="2014" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })} /></label>
+        <label>{tx('studio.family.FamilyJoin.33')}<input maxLength={40} value={f.first} onChange={(e) => setF({ ...f, first: e.target.value })} /></label>
+        <label>{tx('studio.family.FamilyJoin.34')}<input inputMode="numeric" maxLength={4} placeholder="2014" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })} /></label>
       </div>
-      <label>שם משפחה<input maxLength={40} value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} /></label>
-      <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'הוספה'}</button>
+      <label>{tx('studio.family.FamilyJoin.35')}<input maxLength={40} value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} /></label>
+      <button className="st-btn" disabled={busy}>{busy ? tx('studio.family.FamilyJoin.36') : tx('studio.family.FamilyJoin.37')}</button>
       <ErrorLine text={error} />
     </form>
   );

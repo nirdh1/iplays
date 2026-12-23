@@ -25,6 +25,7 @@ import {
 } from '../lib/clubApi';
 import '../theme/club.css';
 import { FEDERATION } from '../lib/features';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => clubError(e) ?? friendlyError(e);
 
@@ -47,7 +48,7 @@ export function ClubRequestsScreen({ onBack }: { onBack: () => void }) {
   }, [load]);
 
   const review = async (r: AccessRequest, approve: boolean) => {
-    const note = approve ? '' : window.prompt('סיבה (לא חובה, תישלח למבקש/ת):') ?? '';
+    const note = approve ? '' : window.prompt(tx('screens.ClubRequestsScreen.0')) ?? '';
     setError(null);
     try {
       await reviewClubAccess(r.id, approve, note);
@@ -60,19 +61,19 @@ export function ClubRequestsScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="ip-stack ip-club">
       <div className="ip-backbar">
-        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.ClubRequestsScreen.1')} onClick={onBack}>
           <Icon name="back" size={20} />
         </button>
-        <h1>בקשות מועדונים</h1>
+        <h1>{tx('screens.ClubRequestsScreen.2')}</h1>
         <span />
       </div>
       <Err error={error} />
-      <SectionHeader title={requests ? `ממתינות לאישור · ${requests.length}` : 'ממתינות לאישור'} icon="shield" />
+      <SectionHeader title={requests ? tx('screens.ClubRequestsScreen.3', { v0: requests.length }) : tx('screens.ClubRequestsScreen.4')} icon="shield" />
       {requests === null ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.ClubRequestsScreen.5')}</p>
       ) : requests.length === 0 ? (
         <Card>
-          <EmptyState icon="check" title="אין בקשות ממתינות" text="בקשות לנהל מועדון או להצטרף לצוות יופיעו כאן." />
+          <EmptyState icon="check" title={tx('screens.ClubRequestsScreen.6')} text={tx('screens.ClubRequestsScreen.7')} />
         </Card>
       ) : (
         <Card padded={false}>
@@ -80,7 +81,7 @@ export function ClubRequestsScreen({ onBack }: { onBack: () => void }) {
             <div key={r.id} className="ip-club-row ip-club-request">
               <span className="ip-list-row-text">
                 <span className="ip-list-row-title">
-                  {r.requester} · {r.kind === 'club_admin' ? 'רוצה לנהל את ' : `${teamRoleLabel[r.team_role]} ב`}
+                  {r.requester} · {r.kind === 'club_admin' ? tx('screens.ClubRequestsScreen.8') : tx('screens.ClubRequestsScreen.9', { v0: teamRoleLabel[r.team_role] })}
                   {r.club_name}
                 </span>
                 <span className="ip-club-tags">
@@ -98,14 +99,14 @@ export function ClubRequestsScreen({ onBack }: { onBack: () => void }) {
                   </a>
                 )}
                 {!r.managed && r.kind === 'club_admin' && (
-                  <span className="ip-list-row-sub">למועדון אין עדיין מנהל: אמתו את הזהות (למשל בטלפון) לפני האישור. המאשר הראשון הופך לבעלים.</span>
+                  <span className="ip-list-row-sub">{tx('screens.ClubRequestsScreen.10')}</span>
                 )}
               </span>
               <Button variant="primary" size="sm" onClick={() => review(r, true)}>
-                אישור
+                {tx('screens.ClubRequestsScreen.11')}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => review(r, false)}>
-                דחייה
+                {tx('screens.ClubRequestsScreen.12')}
               </Button>
             </div>
           ))}
@@ -142,13 +143,13 @@ function PendingClubs() {
   };
   return (
     <>
-      <SectionHeader title={rows ? `מועדונים חדשים לאישור · ${rows.length}` : 'מועדונים חדשים לאישור'} icon="shield" />
+      <SectionHeader title={rows ? tx('screens.ClubRequestsScreen.13', { v0: rows.length }) : tx('screens.ClubRequestsScreen.14')} icon="shield" />
       <Err error={error} />
       {rows === null ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.ClubRequestsScreen.5')}</p>
       ) : rows.length === 0 ? (
         <Card>
-          <EmptyState icon="check" title="אין מועדונים שממתינים" text="מועדון או אקדמיה שנפתחים בהרשמה יופיעו כאן לאישור." />
+          <EmptyState icon="check" title={tx('screens.ClubRequestsScreen.15')} text={tx('screens.ClubRequestsScreen.16')} />
         </Card>
       ) : (
         <Card padded={false}>
@@ -158,17 +159,17 @@ function PendingClubs() {
                 <span className="ip-list-row-title">{c.name}</span>
                 <span className="ip-club-tags">
                   {c.city && <span className="ip-list-row-sub">{c.city}</span>}
-                  <Tag tone={c.kind === 'academy' ? 'blue' : 'navy'}>{c.kind === 'academy' ? 'אקדמיה פרטית' : 'מועדון'}</Tag>
-                  {FEDERATION && c.ifa_registered && <Tag tone="lime">רשום בהתאחדות</Tag>}
-                  <span className="ip-list-row-sub">{c.teams} קבוצות</span>
+                  <Tag tone={c.kind === 'academy' ? 'blue' : 'navy'}>{c.kind === 'academy' ? tx('screens.ClubRequestsScreen.17') : tx('screens.ClubRequestsScreen.18')}</Tag>
+                  {FEDERATION && c.ifa_registered && <Tag tone="lime">{tx('screens.ClubRequestsScreen.19')}</Tag>}
+                  <span className="ip-list-row-sub">{c.teams}{' '}{tx('screens.ClubRequestsScreen.20')}</span>
                 </span>
-                <span className="ip-list-row-sub">נפתח על ידי {c.opened_by || 'ללא שם'}{c.opened_email ? ` · ${c.opened_email}` : ''}</span>
+                <span className="ip-list-row-sub">{tx('screens.ClubRequestsScreen.21')}{' '}{c.opened_by || tx('screens.ClubRequestsScreen.22')}{c.opened_email ? ` · ${c.opened_email}` : ''}</span>
               </span>
               <Button variant="primary" size="sm" onClick={() => decide(c, true)}>
-                אישור
+                {tx('screens.ClubRequestsScreen.11')}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => decide(c, false)}>
-                דחייה
+                {tx('screens.ClubRequestsScreen.12')}
               </Button>
             </div>
           ))}
@@ -200,7 +201,7 @@ function IfaCatalogImpl() {
   if (!open) {
     return (
       <Button variant="secondary" icon="grid" onClick={() => setOpen(true)}>
-        מאגר מועדונים מנתוני ההתאחדות
+        {tx('screens.ClubRequestsScreen.23')}
       </Button>
     );
   }
@@ -209,16 +210,16 @@ function IfaCatalogImpl() {
 
   return (
     <section className="ip-stack">
-      <SectionHeader title={rows ? `קבוצות התאחדות בלי מועדון · ${rows.length}` : 'קבוצות התאחדות בלי מועדון'} icon="grid" />
+      <SectionHeader title={rows ? tx('screens.ClubRequestsScreen.24', { v0: rows.length }) : tx('screens.ClubRequestsScreen.25')} icon="grid" />
       <p className="ip-muted ip-club-hint">
-        הקבוצות קובצו לפי שם המועדון (בלי תגית החסות). בדקו שם ועיר ולחצו "הוספה למאגר". המועדון נוצר בלי בעלים, ומופיע בחיפוש לפי עיר עד שמישהו יאושר לנהל אותו.
+        {tx('screens.ClubRequestsScreen.26')}
       </p>
       <Err error={error} />
       {rows === null ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.ClubRequestsScreen.5')}</p>
       ) : rows.length === 0 ? (
         <Card>
-          <EmptyState icon="check" title="הכול משויך" text="כל קבוצות ההתאחדות שיובאו כבר שייכות למועדון." />
+          <EmptyState icon="check" title={tx('screens.ClubRequestsScreen.27')} text={tx('screens.ClubRequestsScreen.28')} />
         </Card>
       ) : (
         <Card padded={false}>
@@ -232,21 +233,21 @@ function IfaCatalogImpl() {
                       className="ip-input"
                       value={v.name}
                       maxLength={80}
-                      aria-label="שם המועדון"
+                      aria-label={tx('screens.ClubRequestsScreen.29')}
                       onChange={(e) => setEdits((x) => ({ ...x, [r.base_name]: { ...v, name: e.target.value } }))}
                     />
                     <input
                       className="ip-input"
                       value={v.city}
                       maxLength={60}
-                      aria-label="עיר"
-                      placeholder="עיר"
+                      aria-label={tx('screens.ClubRequestsScreen.30')}
+                      placeholder={tx('screens.ClubRequestsScreen.30')}
                       onChange={(e) => setEdits((x) => ({ ...x, [r.base_name]: { ...v, city: e.target.value } }))}
                     />
                   </span>
                   <span className="ip-list-row-sub">
                     {r.team_names.join(' · ')}
-                    {r.venue_hint ? ` · מגרש בית: ${r.venue_hint}` : ''}
+                    {r.venue_hint ? tx('screens.ClubRequestsScreen.31', { v0: r.venue_hint }) : ''}
                   </span>
                 </span>
                 <Button
@@ -259,7 +260,7 @@ function IfaCatalogImpl() {
                       .catch((e) => setError(errText(e)))
                   }
                 >
-                  {r.existing_club ? 'צירוף למועדון הקיים' : 'הוספה למאגר'}
+                  {r.existing_club ? tx('screens.ClubRequestsScreen.32') : tx('screens.ClubRequestsScreen.33')}
                 </Button>
               </div>
             );

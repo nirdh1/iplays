@@ -5,9 +5,11 @@ import {
   ago, cardLabel, familyAccount, familyPayOptions, familyPrices, friendly, money, perSession, reportPayment, withdrawPayment,
   type FamilyAccount, type FamilyPrices, type PayOptions, type ReportMethod,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
-const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL');
-const methodName: Record<ReportMethod, string> = { bit: 'ביט', paybox: 'PayBox', cash: 'מזומן' };
+const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale());
+const methodName: Record<ReportMethod, string> = { bit: tx('studio.family.Cards.0'), paybox: 'PayBox', cash: tx('studio.family.Cards.1') };
 
 /**
  * Punch cards and balance with each coach, as the coach recorded them, and how to pay the coach
@@ -30,7 +32,7 @@ export function FamilyCards({ playerId }: { playerId: string }) {
   if (!names.length) return null;
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-      <b style={{ fontSize: 16 }}>כרטיסייה ותשלומים</b>
+      <b style={{ fontSize: 16 }}>{tx('studio.family.Cards.2')}</b>
       {names.map((name) => {
         const a = list.find((x) => x.business_name === name);
         const p = pay.find((x) => x.business_name === name);
@@ -43,21 +45,21 @@ export function FamilyCards({ playerId }: { playerId: string }) {
                 {a && (
                   <span className="st-mut">
                     {a.cards_open > 0
-                      ? <>נשארו <b className="st-num" style={{ color: 'var(--st-ink)' }}>{a.sessions_left}</b>{a.card_total && a.cards_open === 1 ? ` מתוך ${a.card_total}` : ''} אימונים{a.next_expiry ? ` · עד ${dayLabel(a.next_expiry)}` : ''}</>
-                      : 'אין כרטיסייה פעילה'}
+                      ? <>{tx('studio.family.Cards.3')}{' '}<b className="st-num" style={{ color: 'var(--st-ink)' }}>{a.sessions_left}</b>{a.card_total && a.cards_open === 1 ? tx('studio.family.Cards.4', { v0: a.card_total }) : ''}{' '}{tx('studio.family.Cards.5')}{a.next_expiry ? tx('studio.family.Cards.6', { v0: dayLabel(a.next_expiry) }) : ''}</>
+                      : tx('studio.family.Cards.7')}
                   </span>
                 )}
               </span>
-              {a && (a.balance >= 0.5 ? <span className="st-tag red">לתשלום <bdi dir="ltr">{money(a.balance)}</bdi></span>
-                : a.balance <= -0.5 ? <span className="st-tag sky">זכות <bdi dir="ltr">{money(-a.balance)}</bdi></span>
-                : <span className="st-tag sky">הכל שולם</span>)}
+              {a && (a.balance >= 0.5 ? <span className="st-tag red">{tx('studio.family.Cards.8')}{' '}<bdi dir="ltr">{money(a.balance)}</bdi></span>
+                : a.balance <= -0.5 ? <span className="st-tag sky">{tx('studio.family.Cards.9')}{' '}<bdi dir="ltr">{money(-a.balance)}</bdi></span>
+                : <span className="st-tag sky">{tx('studio.family.Cards.10')}</span>)}
             </div>
             {pr && <PriceLines prices={pr} />}
             {p && <PayCoach playerId={playerId} opts={p} due={a && a.balance >= 0.5 ? a.balance : null} onChange={load} />}
           </div>
         );
       })}
-      <small className="st-mut">לפי מה שהמאמן רשם. התשלום עצמו נעשה ישירות מול המאמן, ו-iPlays לא רואה ולא גובה כסף.</small>
+      <small className="st-mut">{tx('studio.family.Cards.11')}</small>
     </section>
   );
 }
@@ -65,13 +67,13 @@ export function FamilyCards({ playerId }: { playerId: string }) {
 /** The coach's price list: one session and the punch cards he offers. */
 function PriceLines({ prices }: { prices: FamilyPrices }) {
   return (
-    <div style={{ display: 'grid', gap: 4 }} aria-label={`המחירון של ${prices.business_name}`}>
-      <span className="st-mut" style={{ fontWeight: 700 }}>מחירון</span>
-      {prices.single != null && <span className="st-mut">אימון בודד · <bdi dir="ltr">{money(prices.single)}</bdi></span>}
+    <div style={{ display: 'grid', gap: 4 }} aria-label={tx('studio.family.Cards.12', { v0: prices.business_name })}>
+      <span className="st-mut" style={{ fontWeight: 700 }}>{tx('studio.family.Cards.13')}</span>
+      {prices.single != null && <span className="st-mut">{tx('studio.family.Cards.14')}{' '}<bdi dir="ltr">{money(prices.single)}</bdi></span>}
       {prices.cards.map((c) => (
-        <span key={c.id} className="st-mut">כרטיסייה: {cardLabel(c)} · {perSession(c)} לאימון</span>
+        <span key={c.id} className="st-mut">{tx('studio.family.Cards.15')}{' '}{cardLabel(c)} · {perSession(c)}{' '}{tx('studio.family.Cards.16')}</span>
       ))}
-      {prices.cards.length > 0 && <small className="st-mut">רוצים כרטיסייה? כתבו למאמן, והוא יפתח אותה עבורכם.</small>}
+      {prices.cards.length > 0 && <small className="st-mut">{tx('studio.family.Cards.17')}</small>}
     </div>
   );
 }
@@ -99,24 +101,24 @@ function PayCoach({ playerId, opts, due, onChange }: { playerId: string; opts: P
     <div style={{ display: 'grid', gap: 8 }}>
       {pending.map((r) => (
         <div key={r.id} className="st-row" style={{ alignItems: 'center' }}>
-          <span className="grow st-mut">דיווחתם על <bdi dir="ltr">{money(Number(r.amount))}</bdi> ב{methodName[r.method]} · {ago(r.reported_at)}</span>
-          <span className="st-tag amber">מחכה לאישור המאמן</span>
+          <span className="grow st-mut">{tx('studio.family.Cards.18')}{' '}<bdi dir="ltr">{money(Number(r.amount))}</bdi>{' '}{tx('studio.family.Cards.19')}{methodName[r.method]} · {ago(r.reported_at)}</span>
+          <span className="st-tag amber">{tx('studio.family.Cards.20')}</span>
           <button type="button" className="st-btn plain" style={{ minHeight: 34 }}
-            onClick={async () => { await withdrawPayment(r.id).catch(() => undefined); onChange(); }}>ביטול הדיווח</button>
+            onClick={async () => { await withdrawPayment(r.id).catch(() => undefined); onChange(); }}>{tx('studio.family.Cards.21')}</button>
         </div>
       ))}
-      {sent && !open && <span className="st-tag sky" style={{ justifySelf: 'start' }}><Icon name="check" size={14} /> נשלח למאמן. כשהוא יאשר תקבלו הודעה.</span>}
+      {sent && !open && <span className="st-tag sky" style={{ justifySelf: 'start' }}><Icon name="check" size={14} />{' '}{tx('studio.family.Cards.22')}</span>}
       {!open ? (
         methods.length > 0 && (
           <button type="button" className="st-btn line" onClick={() => { setOpen(true); setSent(false); if (methods.length === 1) setMethod(methods[0]); }}>
-            <Icon name="wallet" size={16} /> תשלום למאמן
+            <Icon name="wallet" size={16} />{' '}{tx('studio.family.Cards.23')}
           </button>
         )
       ) : (
         <form className="st-form" onSubmit={async (e) => {
           e.preventDefault();
-          if (!method) return setError('בחרו איך שילמתם');
-          if (!amountOk) return setError('סכום לא תקין');
+          if (!method) return setError(tx('studio.family.Cards.24'));
+          if (!amountOk) return setError(tx('studio.family.Cards.25'));
           setBusy(true);
           setError('');
           try {
@@ -130,8 +132,8 @@ function PayCoach({ playerId, opts, due, onChange }: { playerId: string; opts: P
             setBusy(false);
           }
         }}>
-          <label>סכום (₪)<input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ fontFamily: 'var(--st-fig)', fontSize: 22, fontWeight: 700 }} /></label>
-          <div role="radiogroup" aria-label="איך משלמים" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <label>{tx('studio.family.Cards.26')}<input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ fontFamily: 'var(--st-fig)', fontSize: 22, fontWeight: 700 }} /></label>
+          <div role="radiogroup" aria-label={tx('studio.family.Cards.27')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {methods.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={method === m} className={method === m ? 'st-toggle on' : 'st-toggle'}
                 onClick={() => { setMethod(m); setCopied(false); }}>{methodName[m]}</button>
@@ -139,27 +141,27 @@ function PayCoach({ playerId, opts, due, onChange }: { playerId: string; opts: P
           </div>
           {method === 'bit' && opts.bit_phone && (
             <div className="st-row" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-              <span className="grow">שלחו בביט למספר <b dir="ltr" className="st-num" style={{ whiteSpace: 'nowrap' }}>{opts.bit_phone}</b></span>
+              <span className="grow">{tx('studio.family.Cards.28')}{' '}<b dir="ltr" className="st-num" style={{ whiteSpace: 'nowrap' }}>{opts.bit_phone}</b></span>
               <button type="button" className="st-btn plain" style={{ minHeight: 34 }}
                 onClick={() => navigator.clipboard?.writeText(opts.bit_phone!.replace(/[^0-9+]/g, '')).then(() => setCopied(true)).catch(() => undefined)}>
-                {copied ? 'הועתק' : 'העתקת המספר'}
+                {copied ? tx('studio.family.Cards.29') : tx('studio.family.Cards.30')}
               </button>
             </div>
           )}
           {method === 'paybox' && opts.paybox_url && (
-            <a className="st-btn line" href={opts.paybox_url} target="_blank" rel="noopener noreferrer">פתיחת PayBox של המאמן</a>
+            <a className="st-btn line" href={opts.paybox_url} target="_blank" rel="noopener noreferrer">{tx('studio.family.Cards.31')}</a>
           )}
-          {method === 'cash' && <span className="st-mut">תנו את הכסף למאמן ביד, ואז דווחו כאן.</span>}
+          {method === 'cash' && <span className="st-mut">{tx('studio.family.Cards.32')}</span>}
           {method && (
             <>
-              <label>הערה למאמן (לא חובה)<input maxLength={200} placeholder="למשל: על חודש נובמבר" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-              <span className="st-mut">אחרי ששילמתם לחצו "שילמתי". המאמן יקבל התראה ויאשר כשיראה שהכסף הגיע.</span>
+              <label>{tx('studio.family.Cards.33')}<input maxLength={200} placeholder={tx('studio.family.Cards.34')} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+              <span className="st-mut">{tx('studio.family.Cards.35')}</span>
             </>
           )}
           <ErrorLine text={error} />
           <div className="st-actions">
-            <button className="st-btn" disabled={busy || !method}>{busy ? 'שולח…' : 'שילמתי'}</button>
-            <button type="button" className="st-btn plain" onClick={close}>ביטול</button>
+            <button className="st-btn" disabled={busy || !method}>{busy ? tx('studio.family.Cards.36') : tx('studio.family.Cards.37')}</button>
+            <button type="button" className="st-btn plain" onClick={close}>{tx('studio.family.Cards.38')}</button>
           </div>
         </form>
       )}

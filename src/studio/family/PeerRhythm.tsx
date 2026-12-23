@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { peerRhythm, type Child, type PeerRhythm as Rhythm } from '../data';
+import { tx } from '../../i18n';
 
 const HIDE_KEY = 'iplays.studio.rhythm.hide';
 /** Sunday of this week (Israel), as a key: "not now" hides the card until next week. */
@@ -25,9 +26,9 @@ function hide(player: string) {
 }
 
 const BAND: Record<string, string> = {
-  top10: 'בין ה-10% שמתאמנים הכי הרבה בגיל',
-  top25: 'ב-25% שמתאמנים הכי הרבה בגיל',
-  top50: 'מתאמנים יותר מחצי מהשכבה',
+  top10: tx('studio.family.PeerRhythm.0'),
+  top25: tx('studio.family.PeerRhythm.1'),
+  top50: tx('studio.family.PeerRhythm.2'),
 };
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -55,38 +56,38 @@ export function PeerRhythmCard({ child, canBook }: { child: Child; canBook: bool
   const extraGap = r.typical_extra > 0 ? Math.max(0, Math.ceil(r.typical_extra - r.mine_extra - 0.25)) : 0;
   const ahead = mine > 0 && mine >= target - 0.25;
   const name = child.is_self ? '' : child.first_name;
-  const typical = `${times(r.typical_team, 'אימון קבוצה אחד', 'אימוני קבוצה')}${r.typical_extra > 0 ? ` + ${times(r.typical_extra, 'אימון פרטי או נוסף', 'אימונים פרטיים או נוספים')}` : ''} בשבוע`;
+  const typical = tx('studio.family.PeerRhythm.3', { v0: times(r.typical_team, tx('studio.family.PeerRhythm.36'), tx('studio.family.PeerRhythm.37')), v1: r.typical_extra > 0 ? ` + ${times(r.typical_extra, tx('studio.family.PeerRhythm.38'), tx('studio.family.PeerRhythm.39'))}` : '' });
   const pips = Math.max(target, week, 1);
 
   return (
-    <section className="st-card st-rhythm" aria-label="הקצב מול בני הגיל" style={{ display: 'grid', gap: 12 }}>
+    <section className="st-card st-rhythm" aria-label={tx('studio.family.PeerRhythm.4')} style={{ display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span className="st-tag gold"><Icon name="bolt" size={13} /> בני {r.birth_year}</span>
-        <b style={{ flex: 1, fontSize: 16 }}>{name ? `הקצב של ${name} מול בני הגיל` : 'הקצב שלך מול בני הגיל'}</b>
+        <span className="st-tag gold"><Icon name="bolt" size={13} />{' '}{tx('studio.family.PeerRhythm.5')}{' '}{r.birth_year}</span>
+        <b style={{ flex: 1, fontSize: 16 }}>{name ? tx('studio.family.PeerRhythm.6', { v0: name }) : tx('studio.family.PeerRhythm.7')}</b>
         <button type="button" className="st-btn plain" style={{ minHeight: 32, padding: '0 6px', fontSize: 13 }}
-          onClick={() => { hide(child.player_id); setOff(true); }}>הסתרה לשבוע</button>
+          onClick={() => { hide(child.player_id); setOff(true); }}>{tx('studio.family.PeerRhythm.8')}</button>
       </div>
 
       <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.4 }}>
         {r.source === 'data'
-          ? <>שחקנים בני {r.birth_year} עושים בדרך כלל <span style={{ color: 'var(--st-gold)' }}>{typical}</span></>
-          : <>היעד המומלץ לגיל: <span style={{ color: 'var(--st-gold)' }}>{typical}</span></>}
+          ? <>{tx('studio.family.PeerRhythm.9')}{' '}{r.birth_year}{' '}{tx('studio.family.PeerRhythm.10')}{' '}<span style={{ color: 'var(--st-gold)' }}>{typical}</span></>
+          : <>{tx('studio.family.PeerRhythm.11')}{' '}<span style={{ color: 'var(--st-gold)' }}>{typical}</span></>}
       </div>
       {r.source === 'data' && r.extra_share != null && r.extra_share > 0 && (
-        <span className="st-mut">{r.extra_share}% מהם מוסיפים אימון פרטי או אימון נוסף משלהם.</span>
+        <span className="st-mut">{r.extra_share}{tx('studio.family.PeerRhythm.12')}</span>
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: '8px 10px', alignItems: 'center' }}>
-        <Bar label="קבוצה" color="var(--st-sky)" mine={r.mine_team} typical={r.typical_team} />
-        <Bar label="פרטי ונוסף" color="var(--st-vio)" mine={r.mine_extra} typical={r.typical_extra} />
+        <Bar label={tx('studio.family.PeerRhythm.13')} color="var(--st-sky)" mine={r.mine_team} typical={r.typical_team} />
+        <Bar label={tx('studio.family.PeerRhythm.14')} color="var(--st-vio)" mine={r.mine_extra} typical={r.typical_extra} />
       </div>
       <span className="st-mut" style={{ fontSize: 12 }}>
-        ממוצע לשבוע ב-4 השבועות האחרונים{name ? ` של ${name}` : ''}. הסימון הצהוב הוא {r.source === 'data' ? 'מה שבני הגיל עושים' : 'היעד המומלץ'}.
+        {tx('studio.family.PeerRhythm.15')}{name ? tx('studio.family.PeerRhythm.16', { v0: name }) : ''}{tx('studio.family.PeerRhythm.17')}{' '}{r.source === 'data' ? tx('studio.family.PeerRhythm.18') : tx('studio.family.PeerRhythm.19')}.
       </span>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <span className="st-k">השבוע</span>
-        <span style={{ display: 'flex', gap: 5 }} role="img" aria-label={`השבוע ${week} אימונים, ${r.week_done} כבר בוצעו`}>
+        <span className="st-k">{tx('studio.family.PeerRhythm.20')}</span>
+        <span style={{ display: 'flex', gap: 5 }} role="img" aria-label={tx('studio.family.PeerRhythm.21', { v0: week, v1: r.week_done })}>
           {Array.from({ length: pips }, (_, i) => (
             <span key={i} style={{
               width: 14, height: 14, borderRadius: 5,
@@ -95,45 +96,45 @@ export function PeerRhythmCard({ child, canBook }: { child: Child; canBook: bool
             }} />
           ))}
         </span>
-        <span><b className="st-num" style={{ fontSize: 18 }}>{week}</b> <span className="st-mut">מתוך {target}</span></span>
-        {week >= target && target > 0 && <span className="st-tag green"><Icon name="check" size={13} /> השבוע בקצב</span>}
+        <span><b className="st-num" style={{ fontSize: 18 }}>{week}</b> <span className="st-mut">{tx('studio.family.PeerRhythm.22')}{' '}{target}</span></span>
+        {week >= target && target > 0 && <span className="st-tag green"><Icon name="check" size={13} />{' '}{tx('studio.family.PeerRhythm.23')}</span>}
         <span className="st-mut" style={{ fontSize: 12, flexBasis: '100%' }}>
-          <span style={{ color: 'var(--st-gold)' }}>■</span> בוצע · <span style={{ color: 'var(--st-gold)' }}>□</span> מתוכנן ביומן
+          <span style={{ color: 'var(--st-gold)' }}>■</span>{' '}{tx('studio.family.PeerRhythm.24')}{' '}<span style={{ color: 'var(--st-gold)' }}>□</span>{' '}{tx('studio.family.PeerRhythm.25')}
         </span>
       </div>
 
       {ahead ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <Icon name="trophy" size={18} />
-          <b>{name ? `${name} בקצב של השכבה ואפילו מעליו. כל הכבוד!` : 'בקצב של השכבה ואפילו מעליו. כל הכבוד!'}</b>
+          <b>{name ? tx('studio.family.PeerRhythm.26', { v0: name }) : tx('studio.family.PeerRhythm.27')}</b>
           {r.band && BAND[r.band] && <span className="st-tag gold">{BAND[r.band]}</span>}
         </div>
       ) : (
         <div style={{ display: 'grid', gap: 10 }}>
           <b style={{ fontSize: 15 }}>
             {week >= target
-              ? 'השבוע כבר בקצב. ככה כל שבוע, והממוצע יעלה.'
+              ? tx('studio.family.PeerRhythm.28')
               : mine === 0
-                ? 'כל אימון נספר. מתחילים השבוע?'
+                ? tx('studio.family.PeerRhythm.29')
                 : gap >= 2
-                  ? `רוצים לעלות רמה? מתחילים מעוד אימון אחד בשבוע${extraGap > 0 ? ', למשל אימון פרטי' : ''}.`
-                  : `רוצים לעלות רמה? עוד אימון אחד בשבוע${extraGap > 0 ? ', למשל אימון פרטי,' : ''} ${r.source === 'data' ? 'וזה הקצב של השכבה' : 'וזה היעד המומלץ'}.`}
+                  ? tx('studio.family.PeerRhythm.30', { v0: extraGap > 0 ? tx('studio.family.PeerRhythm.40') : '' })
+                  : tx('studio.family.PeerRhythm.31', { v0: extraGap > 0 ? tx('studio.family.PeerRhythm.41') : '', v1: r.source === 'data' ? tx('studio.family.PeerRhythm.42') : tx('studio.family.PeerRhythm.43') })}
           </b>
           <div className="st-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {canBook && (
               <a className="st-btn" href="#open-sessions" onClick={(e) => { e.preventDefault(); document.getElementById('open-sessions')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
-                <Icon name="whistle" size={17} /> הרשמה לאימון פרטי
+                <Icon name="whistle" size={17} />{' '}{tx('studio.family.PeerRhythm.32')}
               </a>
             )}
             <a className={canBook ? 'st-btn line' : 'st-btn'} href="#studio/family/calendar">
-              <Icon name="calendar" size={17} /> הוספת אימון ליומן
+              <Icon name="calendar" size={17} />{' '}{tx('studio.family.PeerRhythm.33')}
             </a>
           </div>
         </div>
       )}
       {r.source === 'data' && r.cohort != null && (
         <span className="st-mut" style={{ fontSize: 12 }}>
-          לפי {r.cohort} שחקנים בני {r.birth_year} ב-iPlays, בלי שמות. נספרים אימונים בלבד, לא יכולות ולא מדדי גוף.
+          {tx('studio.family.PeerRhythm.34')}{' '}{r.cohort}{' '}{tx('studio.family.PeerRhythm.9')}{' '}{r.birth_year}{' '}{tx('studio.family.PeerRhythm.35')}
         </span>
       )}
     </section>

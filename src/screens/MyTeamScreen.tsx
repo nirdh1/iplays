@@ -39,6 +39,7 @@ import { IfaUpdateIcon } from '../components/IfaSteps';
 import { GallerySection } from './GallerySection';
 import { TeamDirectorySection } from './ContactsSection';
 import { FEDERATION } from '../lib/features';
+import { tx } from '../i18n';
 
 type TeamTab = 'team' | 'contacts' | 'gallery';
 const tabOf = (t?: string): TeamTab => (t === 'gallery' || t === 'contacts' ? t : 'team');
@@ -98,11 +99,11 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
 
   // Staff take a player off the team. History is kept (assignment ended, not deleted).
   async function removePlayer(p: Player) {
-    if (!window.confirm(`להוציא את ${p.first_name} ${p.last_name} מהקבוצה? ההיסטוריה של השחקן נשמרת.`)) return;
+    if (!window.confirm(tx('screens.MyTeamScreen.0', { v0: p.first_name, v1: p.last_name }))) return;
     setRemoving(p.id);
     setError(null);
     try {
-      await endAssignment(p.id, teamId, 'הוצא מהסגל על ידי צוות הקבוצה');
+      await endAssignment(p.id, teamId, tx('screens.MyTeamScreen.1'));
       await load();
     } catch (e) {
       setError(friendlyError(e));
@@ -114,8 +115,8 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
   if (!team) {
     return (
       <div className="ip-stack">
-        <BackBar onBack={onBack} title="הקבוצה" />
-        <EmptyState icon="team" title="הקבוצה לא נמצאה" text="ייתכן שיצאת מהקבוצה או שהקישור שגוי." />
+        <BackBar onBack={onBack} title={tx('screens.MyTeamScreen.2')} />
+        <EmptyState icon="team" title={tx('screens.MyTeamScreen.3')} text={tx('screens.MyTeamScreen.4')} />
       </div>
     );
   }
@@ -126,7 +127,7 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
 
   return (
     <div className="ip-stack">
-      <BackBar onBack={onBack} title="ניהול הקבוצה" />
+      <BackBar onBack={onBack} title={tx('screens.MyTeamScreen.5')} />
 
       <Card tone="navy" className="ip-team-hero">
         <div className="ip-team-hero-id">
@@ -135,13 +136,13 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
             <h1>{team.name}</h1>
             {team.club && <p>{team.club}</p>}
             <p className="ip-on-navy-muted">
-              {sportLabel[team.sport]} · עונת {team.season} · {roleLabel[team.role]}
+              {sportLabel[team.sport]}{' '}{tx('screens.MyTeamScreen.6')}{' '}{team.season} · {roleLabel[team.role]}
             </p>
             {FEDERATION && coaches.length > 0 && (
-              <p className="ip-team-coach" title="השם כפי שמופיע באתר ההתאחדות">
-                {coaches[0].role.includes('מאמן הקבוצה') ? 'מאמן' : coaches[0].role}: <strong>{coaches[0].name}</strong>
+              <p className="ip-team-coach" title={tx('screens.MyTeamScreen.7')}>
+                {coaches[0].role.includes('מאמן הקבוצה') ? tx('screens.MyTeamScreen.8') : coaches[0].role}: <strong>{coaches[0].name}</strong>
                 {coaches.length > 1 && <span className="ip-on-navy-muted"> · {coaches.slice(1, 3).map((c) => `${c.role.split(',')[0]}: ${c.name}`).join(' · ')}</span>}
-                <span className="ip-on-navy-muted"> (לפי ההתאחדות)</span>
+                <span className="ip-on-navy-muted">{' '}{tx('screens.MyTeamScreen.9')}</span>
               </p>
             )}
             <IfaTeamLink teamId={teamId} />
@@ -150,11 +151,11 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
       </Card>
 
       <Segmented<TeamTab>
-        label="עמוד הקבוצה"
+        label={tx('screens.MyTeamScreen.10')}
         items={[
-          { id: 'team', label: 'הקבוצה' },
-          { id: 'contacts', label: 'אלפון הקבוצה' },
-          { id: 'gallery', label: 'גלריה' },
+          { id: 'team', label: tx('screens.MyTeamScreen.2') },
+          { id: 'contacts', label: tx('screens.MyTeamScreen.11') },
+          { id: 'gallery', label: tx('screens.MyTeamScreen.12') },
         ]}
         value={tab}
         onChange={changeTab}
@@ -172,17 +173,17 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
 
       {requests.length > 0 && (
         <section>
-          <SectionHeader title={`בקשות הצטרפות · ${requests.length}`} icon="bell" />
+          <SectionHeader title={tx('screens.MyTeamScreen.13', { v0: requests.length })} icon="bell" />
           <Card padded={false}>
             {requests.map((r) => (
               <div key={r.id} className="ip-member ip-request">
-                <InitialsAvatar name={r.requester || 'הורה'} size={40} tone="blue" />
+                <InitialsAvatar name={r.requester || tx('screens.MyTeamScreen.14')} size={40} tone="blue" />
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    {r.requester || 'הורה'} · הורה של {r.child_name}
+                    {r.requester || tx('screens.MyTeamScreen.14')}{' '}{tx('screens.MyTeamScreen.15')}{' '}{r.child_name}
                   </span>
                   <span className="ip-list-row-sub">
-                    {[r.birth_year && `שנתון ${r.birth_year}`, r.player_id ? 'ילד מהסגל' : 'ילד חדש', 'הצהיר/ה שהוא ההורה', r.message].filter(Boolean).join(' · ')}
+                    {[r.birth_year && tx('screens.MyTeamScreen.16', { v0: r.birth_year }), r.player_id ? tx('screens.MyTeamScreen.17') : tx('screens.MyTeamScreen.18'), tx('screens.MyTeamScreen.19'), r.message].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <span className="ip-find-actions">
@@ -195,7 +196,7 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
                         .catch((e) => setError(joinError(e) ?? friendlyError(e)))
                     }
                   >
-                    אישור
+                    {tx('screens.MyTeamScreen.20')}
                   </Button>
                   <Button
                     variant="ghost"
@@ -206,7 +207,7 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
                         .catch((e) => setError(joinError(e) ?? friendlyError(e)))
                     }
                   >
-                    דחייה
+                    {tx('screens.MyTeamScreen.21')}
                   </Button>
                 </span>
               </div>
@@ -217,7 +218,7 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
 
       {staff && code && (
         <section>
-          <SectionHeader title="הזמנת הורים" icon="plus" />
+          <SectionHeader title={tx('screens.MyTeamScreen.22')} icon="plus" />
           <Card>
             <InviteShare code={code} teamName={team.name} />
           </Card>
@@ -229,21 +230,21 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
       <section>
         {collapse && (
           <>
-            <SectionHeader title={mineCount > 1 ? 'הילדים שלי' : 'הילד שלי'} icon="user" />
+            <SectionHeader title={mineCount > 1 ? tx('screens.MyTeamScreen.23') : tx('screens.MyTeamScreen.24')} icon="user" />
             <Card padded={false}>
               <ul className="ip-roster">
                 {roster!.filter((p) => p.guardians.includes(me)).map((p) => (
                   <li key={p.id} className="is-mine">
                     <MyChildOpen p={p} />
                     <Button variant="secondary" size="sm" icon="user" onClick={() => setDetails(p)}>
-                      ציוד
+                      {tx('screens.MyTeamScreen.25')}
                     </Button>
                   </li>
                 ))}
               </ul>
             </Card>
             <button type="button" className="ip-link" onClick={() => setShowRoster((v) => !v)} aria-expanded={showRoster}>
-              {showRoster ? 'הסתרת שאר הסגל' : `שאר הסגל · ${roster!.length - mineCount} שחקנים`}
+              {showRoster ? tx('screens.MyTeamScreen.26') : tx('screens.MyTeamScreen.27', { v0: roster!.length - mineCount })}
             </button>
           </>
         )}
@@ -251,16 +252,16 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
         <>
         {!collapse && (
           <SectionHeader
-            title={roster ? `סגל · ${roster.length} שחקנים` : 'סגל'}
+            title={roster ? tx('screens.MyTeamScreen.28', { v0: roster.length }) : tx('screens.MyTeamScreen.29')}
             icon="team"
-            extra={staff ? <IfaUpdateIcon label="עדכון הסגל מההתאחדות" onClick={() => setSheet('rosterFile')} /> : undefined}
+            extra={staff ? <IfaUpdateIcon label={tx('screens.MyTeamScreen.30')} onClick={() => setSheet('rosterFile')} /> : undefined}
           />
         )}
         <Card padded={false}>
           {roster === null ? (
-            <p className="ip-muted ip-pad">טוען…</p>
+            <p className="ip-muted ip-pad">{tx('screens.MyTeamScreen.31')}</p>
           ) : roster.length === 0 ? (
-            <EmptyState icon="team" title="עוד אין שחקנים" text={staff ? 'הוסיפו שחקנים או חכו שההורים יוסיפו את הילדים שלהם.' : 'הוסיפו את הילד שלכם כדי שיופיע בסגל.'} />
+            <EmptyState icon="team" title={tx('screens.MyTeamScreen.32')} text={staff ? tx('screens.MyTeamScreen.33') : tx('screens.MyTeamScreen.34')} />
           ) : (
             <ul className="ip-roster">
               {/* When "my child" is already shown above, the expanded list holds only the rest of the squad. */}
@@ -278,33 +279,33 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
                           <span className="ip-list-row-title">
                             {p.first_name} {p.last_name}
                           </span>
-                          <span className="ip-list-row-sub">{[p.position, p.birth_year && `שנתון ${p.birth_year}`].filter(Boolean).join(' · ') || ' '}</span>
+                          <span className="ip-list-row-sub">{[p.position, p.birth_year && tx('screens.MyTeamScreen.16', { v0: p.birth_year })].filter(Boolean).join(' · ') || ' '}</span>
                         </span>
                       </>
                     )}
                     {mine ? (
                       <Button variant="secondary" size="sm" icon="user" onClick={() => setDetails(p)}>
-                        ציוד
+                        {tx('screens.MyTeamScreen.25')}
                       </Button>
                     ) : staff ? (
                       <>
                         <Button variant="secondary" size="sm" icon="career" onClick={() => (window.location.hash = `career/${p.id}`)}>
-                          קריירה
+                          {tx('screens.MyTeamScreen.35')}
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
                           icon="close"
-                          aria-label={`הוצאת ${p.first_name} מהקבוצה`}
+                          aria-label={tx('screens.MyTeamScreen.36', { v0: p.first_name })}
                           disabled={removing === p.id}
                           onClick={() => void removePlayer(p)}
                         >
-                          {removing === p.id ? 'מוציא…' : 'הוצאה'}
+                          {removing === p.id ? tx('screens.MyTeamScreen.37') : tx('screens.MyTeamScreen.38')}
                         </Button>
                       </>
                     ) : p.guardians.length === 0 ? (
                       <Button variant="secondary" size="sm" onClick={() => setClaim(p)}>
-                        זה הילד שלי
+                        {tx('screens.MyTeamScreen.39')}
                       </Button>
                     ) : null}
                   </li>
@@ -318,24 +319,24 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
         <div className="ip-btn-row">
           {staff && (
             <Button variant="primary" icon="plus" onClick={() => setSheet('player')}>
-              הוספת שחקן
+              {tx('screens.MyTeamScreen.40')}
             </Button>
           )}
           <Button variant={staff ? 'secondary' : 'primary'} icon="user" onClick={() => setSheet('child')}>
-            {mineCount ? 'הוספת ילד נוסף' : 'הוספת הילד שלי'}
+            {mineCount ? tx('screens.MyTeamScreen.41') : tx('screens.MyTeamScreen.42')}
           </Button>
         </div>
       </section>
 
       <section>
-        <SectionHeader title="שליחת דף הקבוצה להורים" icon="chat" />
+        <SectionHeader title={tx('screens.MyTeamScreen.43')} icon="chat" />
         <Card>
           <TeamLinkShare teamId={teamId} teamName={team.name} />
         </Card>
       </section>
 
       <section>
-        <SectionHeader title={`חברי הקבוצה · ${members.length}`} icon="family" />
+        <SectionHeader title={tx('screens.MyTeamScreen.44', { v0: members.length })} icon="family" />
         <Card padded={false}>
           {members.map((m) => (
             <div key={m.user_id} className="ip-member">
@@ -343,7 +344,7 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
               <span className="ip-list-row-text">
                 <span className="ip-list-row-title">
                   {m.full_name}
-                  {m.user_id === me && <span className="ip-muted"> (אני)</span>}
+                  {m.user_id === me && <span className="ip-muted">{' '}{tx('screens.MyTeamScreen.45')}</span>}
                 </span>
                 <span className="ip-list-row-sub">{roleLabel[m.role]}</span>
               </span>
@@ -358,13 +359,13 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
             <Icon name={sportProfile(team.sport).hasMatches ? 'ball' : 'check'} size={20} />
           </span>
           <span className="ip-list-row-text">
-            <span className="ip-list-row-title">{sportProfile(team.sport).hasMatches ? 'משחקים והרכבים' : 'נוכחות'}</span>
+            <span className="ip-list-row-title">{sportProfile(team.sport).hasMatches ? tx('screens.MyTeamScreen.46') : tx('screens.MyTeamScreen.47')}</span>
             <span className="ip-list-row-sub">
               {sportProfile(team.sport).hasMatches
                 ? staff
-                  ? 'הוספת משחקים, בניית הרכבים, נוכחות ותוצאות'
-                  : 'לוח משחקים, הרכבים שפורסמו ותוצאות'
-                : 'נוכחות באימונים לאורך זמן'}
+                  ? tx('screens.MyTeamScreen.48')
+                  : tx('screens.MyTeamScreen.49')
+                : tx('screens.MyTeamScreen.50')}
             </span>
           </span>
           <Icon name="chevron" size={18} className="ip-muted" />
@@ -374,8 +375,8 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
             <Icon name="wallet" size={20} />
           </span>
           <span className="ip-list-row-text">
-            <span className="ip-list-row-title">קופת הקבוצה</span>
-            <span className="ip-list-row-sub">גביות, מי שילם והוצאות מהקופה</span>
+            <span className="ip-list-row-title">{tx('screens.MyTeamScreen.51')}</span>
+            <span className="ip-list-row-sub">{tx('screens.MyTeamScreen.52')}</span>
           </span>
           <Icon name="chevron" size={18} className="ip-muted" />
         </button>
@@ -384,8 +385,8 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
             <Icon name="whistle" size={20} />
           </span>
           <span className="ip-list-row-text">
-            <span className="ip-list-row-title">לוח המאמן</span>
-            <span className="ip-list-row-sub">{staff ? 'פרסום הודעות, ניהול ימי אימון ודיווחי היעדרות' : 'הודעות מהמאמן, ימי אימון ודיווח איחור / אי־הגעה'}</span>
+            <span className="ip-list-row-title">{tx('screens.MyTeamScreen.53')}</span>
+            <span className="ip-list-row-sub">{staff ? tx('screens.MyTeamScreen.54') : tx('screens.MyTeamScreen.55')}</span>
           </span>
           <Icon name="chevron" size={18} className="ip-muted" />
         </button>
@@ -437,7 +438,7 @@ function MyChildOpen({ p }: { p: Player }) {
       type="button"
       className="ip-roster-open"
       onClick={() => (window.location.hash = `career/${p.id}`)}
-      aria-label={`פתיחת הכרטיס של ${p.first_name} ${p.last_name}`}
+      aria-label={tx('screens.MyTeamScreen.56', { v0: p.first_name, v1: p.last_name })}
     >
       <span className="ip-roster-no">{p.shirt_number ?? '–'}</span>
       <InitialsAvatar name={`${p.first_name} ${p.last_name}`} size={40} tone="lime" />
@@ -445,7 +446,7 @@ function MyChildOpen({ p }: { p: Player }) {
         <span className="ip-list-row-title">
           {p.first_name} {p.last_name}
         </span>
-        <span className="ip-list-row-sub">{[p.position, p.birth_year && `שנתון ${p.birth_year}`].filter(Boolean).join(' · ') || ' '}</span>
+        <span className="ip-list-row-sub">{[p.position, p.birth_year && tx('screens.MyTeamScreen.16', { v0: p.birth_year })].filter(Boolean).join(' · ') || ' '}</span>
       </span>
       <Icon name="chevron" size={18} className="ip-roster-open-chev" />
     </button>
@@ -455,7 +456,7 @@ function MyChildOpen({ p }: { p: Player }) {
 function BackBar({ onBack, title }: { onBack: () => void; title: string }) {
   return (
     <div className="ip-backbar">
-      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.MyTeamScreen.57')} onClick={onBack}>
         <Icon name="back" size={20} />
       </button>
       <h1>{title}</h1>
@@ -500,26 +501,26 @@ function PlayerSheet({
   }
 
   return (
-    <BottomSheet open={mode !== null} onClose={onClose} title={mode === 'child' ? 'הוספת הילד שלי' : 'הוספת שחקן לסגל'}>
+    <BottomSheet open={mode !== null} onClose={onClose} title={mode === 'child' ? tx('screens.MyTeamScreen.42') : tx('screens.MyTeamScreen.58')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
         <div className="ip-field-row">
-          <Field label="שם פרטי">
+          <Field label={tx('screens.MyTeamScreen.59')}>
             <input id="pl-first" className="ip-input" value={f.first} onChange={(e) => setF({ ...f, first: e.target.value })} required />
           </Field>
-          <Field label="שם משפחה">
+          <Field label={tx('screens.MyTeamScreen.60')}>
             <input id="pl-last" className="ip-input" value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} />
           </Field>
         </div>
         <div className="ip-field-row">
-          <Field label="מספר חולצה">
+          <Field label={tx('screens.MyTeamScreen.61')}>
             <input id="pl-number" className="ip-input" inputMode="numeric" dir="ltr" value={f.number} onChange={(e) => setF({ ...f, number: e.target.value.replace(/\D/g, '').slice(0, 2) })} />
           </Field>
-          <Field label="שנת לידה">
+          <Field label={tx('screens.MyTeamScreen.62')}>
             <input id="pl-year" className="ip-input" inputMode="numeric" dir="ltr" value={f.birthYear} onChange={(e) => setF({ ...f, birthYear: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
           </Field>
         </div>
-        <Field label="תפקיד">
-          <input id="pl-pos" className="ip-input" value={f.position} onChange={(e) => setF({ ...f, position: e.target.value })} placeholder="לא חובה" />
+        <Field label={tx('screens.MyTeamScreen.63')}>
+          <input id="pl-pos" className="ip-input" value={f.position} onChange={(e) => setF({ ...f, position: e.target.value })} placeholder={tx('screens.MyTeamScreen.64')} />
         </Field>
         {mode === 'child' && (
           <label className="ip-declare">
@@ -529,7 +530,7 @@ function PlayerSheet({
         )}
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy || !f.first.trim() || (mode === 'child' && !declared)}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.MyTeamScreen.65') : tx('screens.MyTeamScreen.66')}
         </Button>
       </form>
     </BottomSheet>
@@ -546,12 +547,12 @@ function DeclareSheet({ player, onClose, onConfirm }: { player: Player | null; o
     setError(null);
   }, [player]);
   return (
-    <BottomSheet open={player !== null} onClose={onClose} title="זה הילד שלי">
+    <BottomSheet open={player !== null} onClose={onClose} title={tx('screens.MyTeamScreen.39')}>
       <div className="ip-form ip-form--sheet">
         {player && (
           <p className="ip-muted">
             {player.first_name} {player.last_name}
-            {player.birth_year ? ` · שנתון ${player.birth_year}` : ''}
+            {player.birth_year ? tx('screens.MyTeamScreen.67', { v0: player.birth_year }) : ''}
           </p>
         )}
         <label className="ip-declare">
@@ -575,7 +576,7 @@ function DeclareSheet({ player, onClose, onConfirm }: { player: Player | null; o
             }
           }}
         >
-          אישור
+          {tx('screens.MyTeamScreen.20')}
         </Button>
       </div>
     </BottomSheet>
@@ -585,24 +586,24 @@ function DeclareSheet({ player, onClose, onConfirm }: { player: Player | null; o
 /** Invite code + link with copy and native share. */
 export function InviteShare({ code, teamName }: { code: string; teamName: string }) {
   const link = inviteLink(code);
-  const text = `הצטרפו לקבוצה ${teamName} ב-iPlays: ${link}`;
+  const text = tx('screens.MyTeamScreen.68', { v0: teamName, v1: link });
 
 
   return (
     <div className="ip-invite">
-      <span className="ip-invite-label">קוד הזמנה</span>
+      <span className="ip-invite-label">{tx('screens.MyTeamScreen.69')}</span>
       <strong className="ip-invite-code" dir="ltr">
         {code}
       </strong>
-      <input className="ip-input ip-invite-link" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="קישור הזמנה" />
+      <input className="ip-input ip-invite-link" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} aria-label={tx('screens.MyTeamScreen.70')} />
       <div className="ip-btn-row">
         <a className="ip-btn ip-btn--lime ip-btn--md" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
           <Icon name="chat" size={20} />
-          <span>שליחה בוואטסאפ</span>
+          <span>{tx('screens.MyTeamScreen.71')}</span>
         </a>
         {typeof navigator !== 'undefined' && !!navigator.share && (
           <Button variant="ghost" onClick={() => void navigator.share({ title: 'iPlays', text: text }).catch(() => undefined)}>
-            שיתוף…
+            {tx('screens.MyTeamScreen.72')}
           </Button>
         )}
       </div>

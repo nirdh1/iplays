@@ -3,6 +3,8 @@
  * one tap to personal details, the account, club/admin panels, help and sign-out.
  */
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LanguagePicker } from '../i18n/LanguagePicker';
 import { BottomSheet } from './shell';
 import { InitialsAvatar } from './Avatar';
 import { Button, Card, ListRow } from './ui';
@@ -10,9 +12,9 @@ import { useAuth } from '../auth/AuthContext';
 import { isPlatformAdmin } from '../lib/ifaApi';
 import type { AccountType } from '../lib/api';
 
-const kindLabel: Record<AccountType, string> = { parent: 'הורה', player: 'שחקן/ית', club: 'מנהל/ת מועדון' };
 
 export function UserMenuSheet({ open, onClose, name }: { open: boolean; onClose: () => void; name: string }) {
+  const { t } = useTranslation();
   const auth = useAuth();
   const signedIn = !!auth.session;
   const [superAdmin, setSuperAdmin] = useState(false);
@@ -27,11 +29,11 @@ export function UserMenuSheet({ open, onClose, name }: { open: boolean; onClose:
   };
 
   const kinds: AccountType[] = auth.profile?.account_types?.length ? auth.profile.account_types : ['parent'];
-  const roles = [...kinds.map((k) => kindLabel[k]), ...(superAdmin ? ['מנהל/ת מערכת'] : [])].join(' · ');
+  const roles = [...kinds.map((k) => t(`userMenu.kind.${k}`)), ...(superAdmin ? [t('userMenu.kind.admin')] : [])].join(' · ');
   const contact = auth.profile?.phone ? `+${auth.profile.phone.replace(/^\+/, '')}` : auth.profile?.email ?? auth.session?.user.email ?? '';
 
   return (
-    <BottomSheet open={open} onClose={onClose} title="החשבון שלי">
+    <BottomSheet open={open} onClose={onClose} title={t('userMenu.title')}>
       <div className="ip-stack">
         <Card>
           <div className="ip-account">
@@ -48,7 +50,7 @@ export function UserMenuSheet({ open, onClose, name }: { open: boolean; onClose:
                   )}
                 </>
               ) : (
-                <span className="ip-list-row-sub">מצב הדגמה</span>
+                <span className="ip-list-row-sub">{t('userMenu.demo')}</span>
               )}
             </span>
           </div>
@@ -56,19 +58,21 @@ export function UserMenuSheet({ open, onClose, name }: { open: boolean; onClose:
 
         {signedIn ? (
           <Card padded={false}>
-            <ListRow icon="user" iconTone="blue" title="הפרטים שלי" subtitle="טלפון, WhatsApp, דוא״ל וכתובת, ומה הורים אחרים רואים" onClick={() => go('me')} />
-            <ListRow icon="family" iconTone="blue" title="החשבון והמשפחה" subtitle="ילדים, בני משפחה, קבוצות וסיסמה" onClick={() => go('family')} />
-            {kinds.includes('club') && <ListRow icon="shield" iconTone="navy" title="ניהול מועדון" subtitle="קבוצות, שחקנים וצוות" onClick={() => go('club')} />}
-            <ListRow icon="calendar" iconTone="blue" title="האימונים האישיים שלי" subtitle="הרשמה לאימונים אצל מאמן פרטי" onClick={() => go('private-coach/parent')} />
-            <ListRow icon="whistle" iconTone="navy" title="אני מאמן · ניהול העסק שלי" subtitle="מתאמנים, אימונים ונוכחות" onClick={() => go('private-coach')} />
-            {superAdmin && <ListRow icon="shield" iconTone="lime" title="פאנל ניהול על" subtitle="מנהלי מערכת בלבד" onClick={() => go('admin')} />}
-            <ListRow icon="chat" iconTone="lime" title="צור קשר · דיווח על תקלה" subtitle="או הצעת ייעול. התשובה תגיע להתראות" onClick={() => go('feedback')} />
+            <ListRow icon="user" iconTone="blue" title={t('userMenu.me')} subtitle={t('userMenu.meSub')} onClick={() => go('me')} />
+            <ListRow icon="family" iconTone="blue" title={t('userMenu.family')} subtitle={t('userMenu.familySub')} onClick={() => go('family')} />
+            {kinds.includes('club') && <ListRow icon="shield" iconTone="navy" title={t('userMenu.club')} subtitle={t('userMenu.clubSub')} onClick={() => go('club')} />}
+            <ListRow icon="calendar" iconTone="blue" title={t('userMenu.private')} subtitle={t('userMenu.privateSub')} onClick={() => go('private-coach/parent')} />
+            <ListRow icon="whistle" iconTone="navy" title={t('userMenu.coach')} subtitle={t('userMenu.coachSub')} onClick={() => go('private-coach')} />
+            {superAdmin && <ListRow icon="shield" iconTone="lime" title={t('userMenu.admin')} subtitle={t('userMenu.adminSub')} onClick={() => go('admin')} />}
+            <ListRow icon="chat" iconTone="lime" title={t('userMenu.contact')} subtitle={t('userMenu.contactSub')} onClick={() => go('feedback')} />
           </Card>
         ) : (
           <Card padded={false}>
-            <ListRow icon="chat" iconTone="lime" title="צור קשר · דיווח על תקלה" subtitle="או הצעת ייעול" onClick={() => go('feedback')} />
+            <ListRow icon="chat" iconTone="lime" title={t('userMenu.contact')} subtitle={t('userMenu.contactSubGuest')} onClick={() => go('feedback')} />
           </Card>
         )}
+
+        <LanguagePicker />
 
         {signedIn ? (
           <Button
@@ -79,7 +83,7 @@ export function UserMenuSheet({ open, onClose, name }: { open: boolean; onClose:
               void auth.signOut();
             }}
           >
-            יציאה מהחשבון
+            {t('userMenu.signOut')}
           </Button>
         ) : (
           auth.enabled && (
@@ -91,7 +95,7 @@ export function UserMenuSheet({ open, onClose, name }: { open: boolean; onClose:
                 auth.setDemo(false);
               }}
             >
-              כניסה או הרשמה
+              {t('userMenu.signIn')}
             </Button>
           )
         )}

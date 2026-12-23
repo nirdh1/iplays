@@ -17,6 +17,7 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { isNativeApp, siteBase } from '../lib/native';
 import { googleError } from './oauthReturn';
+import { tx } from '../i18n';
 
 const FLAG = (import.meta.env.VITE_GOOGLE_LOGIN as string | undefined)?.trim() === '1';
 
@@ -26,7 +27,7 @@ export function googleLoginAvailable(): boolean {
 }
 
 export async function signInWithGoogle(): Promise<string | null> {
-  if (!supabase) return 'אין חיבור לשרת.';
+  if (!supabase) return tx('auth.google.0');
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
@@ -40,7 +41,7 @@ export async function signInWithGoogle(): Promise<string | null> {
 
 /** Connect Google to the signed-in account (for a Google address that differs from the iPlays email). */
 export async function linkGoogle(): Promise<string | null> {
-  if (!supabase) return 'אין חיבור לשרת.';
+  if (!supabase) return tx('auth.google.0');
   const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: { redirectTo: siteBase() } });
   return error ? googleError(error) : null;
 }

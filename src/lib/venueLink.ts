@@ -1,3 +1,4 @@
+import { tx } from '../i18n';
 /*
  * A place is stored as one text column. A coach (or parent) can add a Waze / Google Maps link to it:
  * it stays in the same text, after the place name ("מגרש הדר יוסף https://waze.com/ul/..."), so no
@@ -39,7 +40,7 @@ export const joinVenue = (text: string, link: string) => [text.trim(), link.trim
 /** The place as people read it: the name, without the link. */
 export function venueText(venue: string | null | undefined): string {
   const { text, link } = splitVenue(venue);
-  return text || (link ? 'מיקום ב-Waze' : '');
+  return text || (link ? tx('lib.venueLink.0') : '');
 }
 
 /** Where the navigate button goes: the coach's own link, else a Waze search for the place. */
@@ -58,8 +59,8 @@ export function cleanLink(pasted: string): string {
 /** Checks a pasted link; returns an error line or ''. */
 export function linkError(link: string, text: string): string {
   if (!link.trim()) return '';
-  if (!isNavLink(link)) return 'הקישור צריך להיות מ-Waze או Google Maps';
-  if (joinVenue(text, link).length > 250) return 'המקום והקישור ארוכים מדי';
+  if (!isNavLink(link)) return tx('lib.venueLink.1');
+  if (joinVenue(text, link).length > 250) return tx('lib.venueLink.2');
   return '';
 }
 

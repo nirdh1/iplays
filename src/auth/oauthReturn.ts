@@ -1,3 +1,4 @@
+import { tx } from '../i18n';
 /**
  * Errors that come back in the address bar from Google sign-in (or an old-style email link).
  * No Supabase import here: lib/supabase.ts reads the error before the client starts.
@@ -6,16 +7,16 @@ export function googleError(e: unknown): string {
   const msg = ((e as { message?: string })?.message ?? String(e)).toLowerCase();
   const code = (e as { code?: string })?.code ?? '';
   if (code === 'provider_disabled' || msg.includes('provider is not enabled') || msg.includes('unsupported provider'))
-    return 'הכניסה עם Google עוד לא פעילה. היכנסו עם המייל והסיסמה.';
+    return tx('auth.oauthReturn.0');
   if (code === 'manual_linking_disabled' || msg.includes('manual linking'))
-    return 'חיבור Google לחשבון קיים עוד לא פעיל. אם המייל ב-Google זהה למייל ב-iPlays, פשוט היכנסו עם Google.';
+    return tx('auth.oauthReturn.1');
   if (code === 'identity_already_exists' || msg.includes('already linked') || msg.includes('identity is already'))
-    return 'חשבון ה-Google הזה כבר מחובר למשתמש אחר ב-iPlays. פנו לתמיכה ונאחד את החשבונות.';
+    return tx('auth.oauthReturn.2');
   if (code === 'otp_expired' || msg.includes('otp_expired'))
-    return 'הקישור כבר נוצל או שפג תוקפו. היכנסו עם המייל והסיסמה, או בקשו קישור חדש.';
-  if (msg.includes('access_denied') || msg.includes('cancel')) return 'הכניסה עם Google בוטלה.';
-  if (msg.includes('failed to fetch')) return 'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.';
-  return 'הכניסה עם Google לא הצליחה. נסו שוב, או היכנסו עם המייל והסיסמה.';
+    return tx('auth.oauthReturn.3');
+  if (msg.includes('access_denied') || msg.includes('cancel')) return tx('auth.oauthReturn.4');
+  if (msg.includes('failed to fetch')) return tx('auth.oauthReturn.5');
+  return tx('auth.oauthReturn.6');
 }
 
 /**

@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { parseDiagram, type Diagram, type DiagramSport, type PitchPreset } from './pitch/model';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -156,13 +157,13 @@ export async function setFavorite(id: string, on: boolean): Promise<void> {
 }
 
 /** Studio wording: three levels (the 4th Club OS level counts as advanced). */
-export const levelLabel = (d: number) => (d <= 1 ? 'בסיסית' : d === 2 ? 'בינונית' : 'מתקדמת');
+export const levelLabel = (d: number) => (d <= 1 ? tx('os.exercisesApi.0') : d === 2 ? tx('os.exercisesApi.1') : tx('os.exercisesApi.2'));
 export const ageGroups: { id: string; label: string; from: number; to: number }[] = [
   { id: '6-8', label: '6–8', from: 6, to: 8 },
   { id: '9-12', label: '9–12', from: 9, to: 12 },
   { id: '13-15', label: '13–15', from: 13, to: 15 },
   { id: '16-18', label: '16–18', from: 16, to: 18 },
-  { id: 'adult', label: 'בוגרים', from: 19, to: 99 },
+  { id: 'adult', label: tx('os.exercisesApi.3'), from: 19, to: 99 },
 ];
 
 export async function myExerciseClubs(): Promise<ExerciseClub[]> {
@@ -188,8 +189,8 @@ export async function archiveExercise(id: string, archived = true): Promise<void
   if (error) throw error;
 }
 
-export const scopeLabel: Record<ExerciseScope, string> = { iplays: 'ספריית iPlays', club: 'ספריית המועדון', personal: 'התרגילים שלי' };
-export const difficultyLabel = ['', 'קל', 'בינוני', 'מאתגר', 'מתקדם'];
+export const scopeLabel: Record<ExerciseScope, string> = { iplays: tx('os.exercisesApi.4'), club: tx('os.exercisesApi.5'), personal: tx('os.exercisesApi.6') };
+export const difficultyLabel = ['', tx('os.exercisesApi.7'), tx('os.exercisesApi.8'), tx('os.exercisesApi.9'), tx('os.exercisesApi.10')];
 
 export const blankExercise = (category: string): ExerciseInput => ({
   status: 'active',

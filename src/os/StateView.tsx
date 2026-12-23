@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { statusLabel, type ModuleStatus, type OsModule } from './modules';
+import { tx } from '../i18n';
 
 /** Small pill: פעיל / חלקי / עוד לא מומש. */
 export function StatusBadge({ status }: { status: ModuleStatus }) {
@@ -8,12 +9,12 @@ export function StatusBadge({ status }: { status: ModuleStatus }) {
 
 export type DataSource = 'db' | 'coach' | 'parent' | 'self' | 'ifa' | 'synthetic';
 const sourceLabel: Record<DataSource, string> = {
-  db: 'מהמסד',
-  coach: 'דיווח מאמן',
-  parent: 'דיווח הורה',
-  self: 'דיווח עצמי',
-  ifa: 'ייבוא',
-  synthetic: 'נתון בדוי (Staging)',
+  db: tx('os.StateView.0'),
+  coach: tx('os.StateView.1'),
+  parent: tx('os.StateView.2'),
+  self: tx('os.StateView.3'),
+  ifa: tx('os.StateView.4'),
+  synthetic: tx('os.StateView.5'),
 };
 
 /** Where a number came from. Every number on a Club OS screen carries one. */
@@ -28,18 +29,18 @@ export function NotBuilt({ module }: { module: OsModule }) {
       <StatusBadge status="planned" />
       <h2>{module.label}</h2>
       <p>{module.summary}</p>
-      <p className="os-muted">המסך הזה עוד לא מומש (מתוכנן ליום {module.day} של ה-MVP). אין כאן נתונים, ולכן לא מוצג שום מספר.</p>
+      <p className="os-muted">{tx('os.StateView.6')}{' '}{module.day}{' '}{tx('os.StateView.7')}</p>
     </section>
   );
 }
 
 /** A real query that returned nothing useful. Never shows 0 in place of "unknown". */
 export function NoData({ children }: { children?: ReactNode }) {
-  return <p className="os-state os-state--empty">{children ?? 'אין מספיק נתונים'}</p>;
+  return <p className="os-state os-state--empty">{children ?? tx('os.StateView.8')}</p>;
 }
 
 export function Loading() {
-  return <p className="os-state os-muted" aria-busy="true">טוען…</p>;
+  return <p className="os-state os-muted" aria-busy="true">{tx('os.StateView.9')}</p>;
 }
 
 export function ErrorNote({ message }: { message: string }) {

@@ -17,72 +17,73 @@ import { Icon } from '../components/Icon';
 import { startStudioDemo } from '../lib/supabase';
 import type { DemoMode } from '../studio/demo/backend';
 import '../theme/landing.css';
+import { tx } from '../i18n';
 
 type IconName = Parameters<typeof Icon>[0]['name'];
 
 const COPY = {
-  skip: 'דילוג לתוכן הראשי',
-  nav: { login: 'כניסה', signup: 'הרשמה' },
+  skip: tx('screens.LandingPage.0'),
+  nav: { login: tx('screens.LandingPage.1'), signup: tx('screens.LandingPage.2') },
   hero: {
-    kicker: 'למאמנים פרטיים, להורים ולשחקנים',
-    title: 'כל האימונים, ההתקדמות והמשפחה. במקום אחד.',
-    lead: 'iPlays מסדרת למאמן את הלוח, הנוכחות והתשלומים, נותנת להורים יומן אחד לכל הילדים, ולשחקן כרטיס שחקן משלו שמראה איך הוא משתפר.',
-    tryDemo: 'לנסות בלי הרשמה',
-    signup: 'הרשמה חינם',
-    note: 'חינם. בלי כרטיס אשראי.',
-    sports: 'כדורגל וכדורסל, וגם ענפים נוספים',
+    kicker: tx('screens.LandingPage.3'),
+    title: tx('screens.LandingPage.4'),
+    lead: tx('screens.LandingPage.5'),
+    tryDemo: tx('screens.LandingPage.6'),
+    signup: tx('screens.LandingPage.7'),
+    note: tx('screens.LandingPage.8'),
+    sports: tx('screens.LandingPage.9'),
   },
   demos: {
-    title: 'לנסות עכשיו, בלי הרשמה',
-    lead: 'בחרו תפקיד ותיכנסו לאפליקציה עצמה. כל הנתונים בהדגמה בדויים, ושום דבר לא נשמר.',
-    open: 'פתיחת ההדגמה',
+    title: tx('screens.LandingPage.10'),
+    lead: tx('screens.LandingPage.11'),
+    open: tx('screens.LandingPage.12'),
     cards: [
-      { mode: 'coach', icon: 'whistle', title: 'אני מאמן', text: 'לוח אימונים שהמתאמנים נרשמים אליו לבד, נוכחות בלחיצה, כרטיסיות ותשלומים, הודעות ותוכניות אימון.', img: 'coach' },
-      { mode: 'parent', icon: 'family', title: 'אני הורה', text: 'שני ילדים, שני ענפים, יומן אחד. הרשמה לאימונים, טרמפים, הצהרת בריאות ודיווח תשלום.', img: 'parent' },
-      { mode: 'player', icon: 'star', title: 'אני שחקן', text: 'כרטיס שחקן עם מספר וסטטיסטיקה, מדידות ויעדים, משימות מהמאמן והתקדמות לאורך העונה.', img: 'player' },
+      { mode: 'coach', icon: 'whistle', title: tx('screens.LandingPage.13'), text: tx('screens.LandingPage.14'), img: 'coach' },
+      { mode: 'parent', icon: 'family', title: tx('screens.LandingPage.15'), text: tx('screens.LandingPage.16'), img: 'parent' },
+      { mode: 'player', icon: 'star', title: tx('screens.LandingPage.17'), text: tx('screens.LandingPage.18'), img: 'player' },
     ] as { mode: DemoMode; icon: IconName; title: string; text: string; img: string }[],
   },
   coach: {
-    title: 'למאמן: פחות וואטסאפ, יותר אימון',
+    title: tx('screens.LandingPage.19'),
     items: [
-      { icon: 'calendar', title: 'לוח אימונים והרשמה עצמית', text: 'מפרסמים אימונים קבוצתיים, אישיים וקבועים. המתאמנים נרשמים לבד, עם מגבלת מקומות ורשימת המתנה.' },
-      { icon: 'check', title: 'נוכחות בלחיצה', text: 'מסמנים מי הגיע תוך כדי אימון, ורואים רצף ונוכחות לכל שחקן.' },
-      { icon: 'wallet', title: 'כרטיסיות ותשלומים', text: 'כרטיסיות שמתעדכנות לבד, יתרות, ודיווחי תשלום מההורים לאישור שלכם.' },
-      { icon: 'message', title: 'הודעות ותזכורות', text: 'הודעה לכל המתאמנים, לקבוצה או לאימון אחד, ותזכורות שיוצאות לבד.' },
-      { icon: 'clipboard', title: 'תרגילים ותוכניות אימון', text: 'ספריית תרגילים עם שרטוט על מגרש, ותוכנית אימון שמצמידים לאימון.' },
-      { icon: 'external', title: 'עמוד מאמן ציבורי', text: 'עמוד משלכם עם קישור לשיתוף, שבו הורים מבקשים אימון ניסיון.' },
+      { icon: 'calendar', title: tx('screens.LandingPage.20'), text: tx('screens.LandingPage.21') },
+      { icon: 'check', title: tx('screens.LandingPage.22'), text: tx('screens.LandingPage.23') },
+      { icon: 'wallet', title: tx('screens.LandingPage.24'), text: tx('screens.LandingPage.25') },
+      { icon: 'message', title: tx('screens.LandingPage.26'), text: tx('screens.LandingPage.27') },
+      { icon: 'clipboard', title: tx('screens.LandingPage.28'), text: tx('screens.LandingPage.29') },
+      { icon: 'external', title: tx('screens.LandingPage.30'), text: tx('screens.LandingPage.31') },
     ] as { icon: IconName; title: string; text: string }[],
   },
   parent: {
-    title: 'להורה: כל הילדים, יומן אחד',
+    title: tx('screens.LandingPage.32'),
     items: [
-      { icon: 'team', title: 'כל הילדים במקום אחד', text: 'עוברים בין הילדים בלחיצה, גם כשכל אחד בענף אחר ואצל מאמן אחר.' },
-      { icon: 'calendar', title: 'אימונים ומשחקים ביחד', text: 'אימונים אישיים, אימוני קבוצה ומשחקים באותו יומן, עם ניווט למגרש.' },
-      { icon: 'car', title: 'טרמפים', text: 'מבקשים טרמף או מציעים מקום ברכב להורים אחרים באותו אימון.' },
-      { icon: 'heart', title: 'הצהרת בריאות', text: 'חותמים פעם בשנה. המאמן רואה שהיא חתומה, ואת התשובות רק אם סומן "כן".' },
+      { icon: 'team', title: tx('screens.LandingPage.33'), text: tx('screens.LandingPage.34') },
+      { icon: 'calendar', title: tx('screens.LandingPage.35'), text: tx('screens.LandingPage.36') },
+      { icon: 'car', title: tx('screens.LandingPage.37'), text: tx('screens.LandingPage.38') },
+      { icon: 'heart', title: tx('screens.LandingPage.39'), text: tx('screens.LandingPage.40') },
     ] as { icon: IconName; title: string; text: string }[],
   },
   player: {
-    title: 'לשחקן: להרגיש מקצוען',
+    title: tx('screens.LandingPage.41'),
     items: [
-      { icon: 'card', title: 'כרטיס שחקן', text: 'מספר, עמדה, קבוצה ונוכחות, בעיצוב של כרטיס שחקן אמיתי.' },
-      { icon: 'career', title: 'רואים את ההתקדמות', text: 'מדידות כמו ספרינט וג׳אגלינג לאורך זמן, ויעדים שמסמנים כשמגיעים אליהם.' },
-      { icon: 'bolt', title: 'משימות מהמאמן', text: 'תרגילים לבית עם מספר חזרות, ומשוב אחרי האימון.' },
+      { icon: 'card', title: tx('screens.LandingPage.42'), text: tx('screens.LandingPage.43') },
+      { icon: 'career', title: tx('screens.LandingPage.44'), text: tx('screens.LandingPage.45') },
+      { icon: 'bolt', title: tx('screens.LandingPage.46'), text: tx('screens.LandingPage.47') },
     ] as { icon: IconName; title: string; text: string }[],
   },
   privacy: {
-    title: 'ההורה שומר על המידע של הילד',
+    title: tx('screens.LandingPage.48'),
     items: [
-      'חשבון של ילד נפתח בידי הורה או באישורו.',
-      'מדידות הגוף נשארות במשפחה, אלא אם בוחרים לשתף אותן עם המאמן.',
+      tx('screens.LandingPage.49'),
+      tx('screens.LandingPage.50'),
     ],
   },
-  final: { title: 'מוכנים להתחיל?', text: 'פותחים חשבון בדקה, או מציצים קודם בהדגמה.', signup: 'הרשמה חינם', login: 'כבר יש לי חשבון' },
-  footer: { terms: 'תנאי שימוש', privacy: 'מדיניות פרטיות', tagline: 'המשחק שלהם. העולם שלך.' },
+  final: { title: tx('screens.LandingPage.51'), text: tx('screens.LandingPage.52'), signup: tx('screens.LandingPage.7'), login: tx('screens.LandingPage.53') },
+  footer: { terms: tx('screens.LandingPage.54'), privacy: tx('screens.LandingPage.55'), tagline: tx('screens.LandingPage.56') },
   shotAlt: {
-    coach: 'מסך הבית של המאמן בהדגמה: האימון של היום, מתאמנים רשומים ונוכחות',
-    parent: 'מסך הבית של ההורה בהדגמה: השבוע של הילד, אימונים ומשחקים',
-    player: 'כרטיס השחקן בהדגמה: מספר חולצה, עמדה ונוכחות',
+    coach: tx('screens.LandingPage.57'),
+    parent: tx('screens.LandingPage.58'),
+    player: tx('screens.LandingPage.59'),
   } as Record<string, string>,
 };
 
@@ -93,7 +94,7 @@ const goAuth = (to: 'login' | 'signup') => {
 export function LandingPage() {
   useEffect(() => {
     const prev = document.title;
-    document.title = 'iPlays · אימונים, התקדמות ומשפחה במקום אחד';
+    document.title = tx('screens.LandingPage.60');
     return () => {
       document.title = prev;
     };
@@ -104,7 +105,7 @@ export function LandingPage() {
       <a className="lp-skip" href="#lp-main" onClick={(e) => { e.preventDefault(); document.getElementById('lp-main')?.focus(); }}>{COPY.skip}</a>
       <header className="lp-top">
         <Logo height={34} tone="white" />
-        <nav aria-label="חשבון" className="lp-top-nav">
+        <nav aria-label={tx('screens.LandingPage.61')} className="lp-top-nav">
           <button type="button" className="lp-btn ghost" onClick={() => goAuth('login')}>{COPY.nav.login}</button>
           <button type="button" className="lp-btn primary small" onClick={() => goAuth('signup')}>{COPY.nav.signup}</button>
         </nav>
@@ -174,7 +175,7 @@ export function LandingPage() {
       <footer className="lp-foot">
         <Logo height={24} tone="white" />
         <p>{COPY.footer.tagline}</p>
-        <nav aria-label="מידע משפטי">
+        <nav aria-label={tx('screens.LandingPage.62')}>
           <a href="#terms">{COPY.footer.terms}</a>
           <a href="#privacy">{COPY.footer.privacy}</a>
         </nav>

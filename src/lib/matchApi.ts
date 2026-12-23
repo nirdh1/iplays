@@ -4,6 +4,8 @@ import { splitVenue } from './venueLink';
  * Server side: supabase/migrations/20261101500000_matches_lineups_attendance.sql
  */
 import { supabase } from './supabase';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -16,13 +18,13 @@ export type EventKind = 'training' | 'match';
 export type MarkStatus = 'present' | 'absent' | 'late' | 'excused';
 export type Effective = 'coming' | MarkStatus;
 
-export const competitionLabel: Record<Competition, string> = { league: 'ליגה', cup: 'גביע', friendly: 'ידידות', tournament: 'טורניר' };
+export const competitionLabel: Record<Competition, string> = { league: tx('lib.matchApi.0'), cup: tx('lib.matchApi.1'), friendly: tx('lib.matchApi.2'), tournament: tx('lib.matchApi.3') };
 export const markLabel: Record<Effective, string> = {
-  coming: 'מגיע/ה',
-  present: 'נוכח/ת',
-  absent: 'חסר/ה',
-  late: 'איחור',
-  excused: 'מוצדק',
+  coming: tx('lib.matchApi.4'),
+  present: tx('lib.matchApi.5'),
+  absent: tx('lib.matchApi.6'),
+  late: tx('lib.matchApi.7'),
+  excused: tx('lib.matchApi.8'),
 };
 
 export interface Match {
@@ -47,13 +49,13 @@ export interface Match {
   venue_hint?: string | null;
 }
 
-export const TIME_TBD = 'שעה טרם נקבעה';
-export const VENUE_TBD = 'מיקום טרם נקבע';
+export const TIME_TBD = tx('lib.matchApi.9');
+export const VENUE_TBD = tx('lib.matchApi.10');
 
 /** "18:30", or "שעה טרם נקבעה" for an IFA game without a confirmed time. */
 export function matchTimeLabel(m: Pick<Match, 'starts_at' | 'time_confirmed'>): string {
   if (m.time_confirmed === false) return TIME_TBD;
-  return new Date(m.starts_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+  return new Date(m.starts_at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 /** When the match counts as over: 3 h after kickoff, or the end of the day while the time is not set yet. */
@@ -70,7 +72,7 @@ export function matchEndsAt(m: Pick<Match, 'starts_at' | 'time_confirmed'>): num
 /** Venue line: the official venue, else "מיקום טרם נקבע · כנראה: X". */
 export function matchVenueLabel(m: Pick<Match, 'venue' | 'venue_hint' | 'source'>): string | null {
   if (m.venue) return m.venue;
-  if (m.venue_hint) return `${VENUE_TBD} · כנראה: ${m.venue_hint}`;
+  if (m.venue_hint) return tx('lib.matchApi.11', { v0: VENUE_TBD, v1: m.venue_hint });
   return m.source === 'ifa' ? VENUE_TBD : null;
 }
 
@@ -124,13 +126,13 @@ export interface GameUpdate {
 }
 
 export const changeFieldLabel: Record<string, string> = {
-  date: 'תאריך',
-  time: 'שעה',
-  venue: 'מגרש',
-  address: 'כתובת',
-  status: 'סטטוס',
-  result: 'תוצאה',
-  ifa_game_id: 'מזהה משחק',
+  date: tx('lib.matchApi.12'),
+  time: tx('lib.matchApi.13'),
+  venue: tx('lib.matchApi.14'),
+  address: tx('lib.matchApi.15'),
+  status: tx('lib.matchApi.16'),
+  result: tx('lib.matchApi.17'),
+  ifa_game_id: tx('lib.matchApi.18'),
 };
 
 /** IFA game change history: one team, a whole club (club admin) or everything (Super Admin). */
@@ -186,15 +188,15 @@ export interface SummaryRow {
 
 export function matchError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('match_lineup_players_match_idx')) return 'אותו שחקן לא יכול להיות בשני הרכבים של אותו משחק.';
-  if (msg.includes('match_lineup_players_slot_idx')) return 'שני שחקנים באותה עמדה.';
-  if (msg.includes('slot outside')) return 'יש יותר שחקנים מגודל ההרכב.';
-  if (msg.includes('unpublish the lineup')) return 'קודם מבטלים את פרסום ההרכב.';
-  if (msg.includes('too many lineups')) return 'אפשר עד 6 הרכבים למשחק.';
-  if (msg.includes('no lineups')) return 'בענף הזה אין הרכבים.';
-  if (msg.includes('set by the team staff')) return 'את הכתובת קבע צוות הקבוצה. אפשר לבקש מהמאמן לעדכן.';
-  if (msg.includes('address or a map point')) return 'צריך למלא כתובת.';
-  if (msg.includes('not allowed') || msg.includes('row-level security')) return 'אין לך הרשאה לפעולה הזו.';
+  if (msg.includes('match_lineup_players_match_idx')) return tx('lib.matchApi.19');
+  if (msg.includes('match_lineup_players_slot_idx')) return tx('lib.matchApi.20');
+  if (msg.includes('slot outside')) return tx('lib.matchApi.21');
+  if (msg.includes('unpublish the lineup')) return tx('lib.matchApi.22');
+  if (msg.includes('too many lineups')) return tx('lib.matchApi.23');
+  if (msg.includes('no lineups')) return tx('lib.matchApi.24');
+  if (msg.includes('set by the team staff')) return tx('lib.matchApi.25');
+  if (msg.includes('address or a map point')) return tx('lib.matchApi.26');
+  if (msg.includes('not allowed') || msg.includes('row-level security')) return tx('lib.matchApi.27');
   return null;
 }
 
@@ -323,11 +325,11 @@ export type EventKind2 = 'goal' | 'yellow' | 'red';
 
 export type GoalType = 'free_kick' | 'penalty' | 'header' | 'own_goal' | 'other';
 export const goalTypeLabel: Record<GoalType, string> = {
-  free_kick: 'בעיטה חופשית',
-  penalty: 'פנדל',
-  header: 'נגיחה',
-  own_goal: 'שער עצמי',
-  other: 'אחר',
+  free_kick: tx('lib.matchApi.28'),
+  penalty: tx('lib.matchApi.29'),
+  header: tx('lib.matchApi.30'),
+  own_goal: tx('lib.matchApi.31'),
+  other: tx('lib.matchApi.32'),
 };
 
 export interface MatchEvent {
@@ -435,19 +437,19 @@ export function subscribeMatchEvents(matchId: string, onChange: () => void): () 
 
 export function liveError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('match not live')) return 'אפשר לדווח רק סביב מועד המשחק (משעתיים לפני ועד יום אחרי).';
-  if (msg.includes('match canceled')) return 'המשחק בוטל.';
-  if (msg.includes('too many reports')) return 'יותר מדי דיווחים למשחק הזה.';
-  if (msg.includes('report not found')) return 'הדיווח כבר טופל או הוסר.';
-  if (msg.includes('reporter taken')) return 'מישהו אחר כבר מדווח. אפשר להצטרף לתור.';
-  if (msg.includes('offer pending')) return 'התפקיד הוצע כרגע להורה אחר בתור. אפשר להצטרף לתור.';
-  if (msg.includes('offer expired')) return 'עברו 60 השניות והתפקיד עבר להורה הבא בתור.';
-  if (msg.includes('not the reporter')) return 'רק המדווח/ת הראשי/ת יכול/ה לעשות את זה.';
-  if (msg.includes('already final')) return 'התוצאה הסופית כבר אושרה. תיקון: דרך המאמן.';
-  if (msg.includes('finish the match first')) return 'קודם מסיימים את המשחק.';
-  if (msg.includes('clock action not possible')) return 'השעון כבר עודכן ממכשיר אחר.';
-  if (msg.includes('choose the team')) return 'צריך לבחור לאיזו קבוצה.';
-  if (/submit_match_report|match_live_state|report_match_goal|match_events/.test(msg)) return 'הדיווח בזמן אמת עוד לא הופעל בשרת (צריך להריץ את קובץ ה־SQL).';
+  if (msg.includes('match not live')) return tx('lib.matchApi.33');
+  if (msg.includes('match canceled')) return tx('lib.matchApi.34');
+  if (msg.includes('too many reports')) return tx('lib.matchApi.35');
+  if (msg.includes('report not found')) return tx('lib.matchApi.36');
+  if (msg.includes('reporter taken')) return tx('lib.matchApi.37');
+  if (msg.includes('offer pending')) return tx('lib.matchApi.38');
+  if (msg.includes('offer expired')) return tx('lib.matchApi.39');
+  if (msg.includes('not the reporter')) return tx('lib.matchApi.40');
+  if (msg.includes('already final')) return tx('lib.matchApi.41');
+  if (msg.includes('finish the match first')) return tx('lib.matchApi.42');
+  if (msg.includes('clock action not possible')) return tx('lib.matchApi.43');
+  if (msg.includes('choose the team')) return tx('lib.matchApi.44');
+  if (/submit_match_report|match_live_state|report_match_goal|match_events/.test(msg)) return tx('lib.matchApi.45');
   return null;
 }
 
@@ -616,10 +618,10 @@ export async function myMatchConflicts(): Promise<MatchConflict[]> {
 }
 
 export const OVERRIDE_FIELD_LABEL: Record<OverrideField, string> = {
-  starts_at: 'מועד',
-  venue: 'מגרש',
-  status: 'סטטוס',
-  score: 'תוצאה',
+  starts_at: tx('lib.matchApi.46'),
+  venue: tx('lib.matchApi.14'),
+  status: tx('lib.matchApi.16'),
+  score: tx('lib.matchApi.17'),
 };
 
 /** A stored override value as text, e.g. "12/12 · 10:00", "3 : 1". */
@@ -629,11 +631,11 @@ export function overrideValueLabel(field: OverrideField, v: unknown): string {
     const o = v as { starts_at?: string; time_confirmed?: boolean };
     if (!o.starts_at) return '—';
     const d = new Date(o.starts_at);
-    const date = d.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
-    return o.time_confirmed === false ? `${date} · ${TIME_TBD}` : `${date} · ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`;
+    const date = d.toLocaleDateString(intlLocale(), { day: '2-digit', month: '2-digit' });
+    return o.time_confirmed === false ? `${date} · ${TIME_TBD}` : `${date} · ${d.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })}`;
   }
   if (field === 'venue') return (v as string) || VENUE_TBD;
-  if (field === 'status') return ({ scheduled: 'מתוכנן', played: 'שוחק', canceled: 'בוטל' } as Record<string, string>)[v as string] ?? String(v);
+  if (field === 'status') return ({ scheduled: tx('lib.matchApi.47'), played: tx('lib.matchApi.48'), canceled: tx('lib.matchApi.49') } as Record<string, string>)[v as string] ?? String(v);
   const [a, b] = v as [number | null, number | null];
-  return a == null || b == null ? 'ללא תוצאה' : `${a} : ${b}`;
+  return a == null || b == null ? tx('lib.matchApi.50') : `${a} : ${b}`;
 }

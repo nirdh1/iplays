@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ModalFrame } from '../components/ModalFrame';
 import { Icon } from '../components/Icon';
 import { addDays, fmtTime, sameDay, startOfWeek } from './data';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 export type GridItem = {
   id: string; at: string; end?: string; title: string; sub?: string;
@@ -97,37 +99,37 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
   const slots = Array.from({ length: (to - from) / SLOT }, (_, i) => from + i * SLOT);
   const now = new Date();
   const end = addDays(start, 6);
-  const label = `${start.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} – ${end.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}`;
+  const label = `${start.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })} – ${end.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })}`;
   return (
     <section className="st-card st-tg-card" style={{ display: 'grid', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button type="button" className="st-btn line" style={{ minHeight: 36, width: 40, padding: 0 }} aria-label="השבוע הקודם" onClick={() => onStart(addDays(start, -7))}><span style={{ display: 'inline-flex', transform: 'scaleX(-1)' }}><Icon name="chevron" size={18} /></span></button>
-        <b style={{ flex: 1, textAlign: 'center' }}>{thisWeek ? 'השבוע' : label}{thisWeek && <span className="st-mut" style={{ fontWeight: 400 }}> · {label}</span>}</b>
-        <button type="button" className="st-btn line" style={{ minHeight: 36, width: 40, padding: 0 }} aria-label="השבוע הבא" onClick={() => onStart(addDays(start, 7))}><Icon name="chevron" size={18} /></button>
+        <button type="button" className="st-btn line" style={{ minHeight: 36, width: 40, padding: 0 }} aria-label={tx('studio.TimeGrid.0')} onClick={() => onStart(addDays(start, -7))}><span style={{ display: 'inline-flex', transform: 'scaleX(-1)' }}><Icon name="chevron" size={18} /></span></button>
+        <b style={{ flex: 1, textAlign: 'center' }}>{thisWeek ? tx('studio.TimeGrid.1') : label}{thisWeek && <span className="st-mut" style={{ fontWeight: 400 }}> · {label}</span>}</b>
+        <button type="button" className="st-btn line" style={{ minHeight: 36, width: 40, padding: 0 }} aria-label={tx('studio.TimeGrid.2')} onClick={() => onStart(addDays(start, 7))}><Icon name="chevron" size={18} /></button>
       </div>
-      {!thisWeek && <button type="button" className="st-btn plain" style={{ minHeight: 30, justifySelf: 'center' }} onClick={() => onStart(startOfWeek())}>חזרה להשבוע</button>}
+      {!thisWeek && <button type="button" className="st-btn plain" style={{ minHeight: 30, justifySelf: 'center' }} onClick={() => onStart(startOfWeek())}>{tx('studio.TimeGrid.3')}</button>}
       {!wide && (
-        <div className="st-tg-strip" role="tablist" aria-label="בחירת יום">
+        <div className="st-tg-strip" role="tablist" aria-label={tx('studio.TimeGrid.4')}>
           {days.map((d, i) => {
             const n = inWeek.filter((x) => sameDay(new Date(x.at), d)).length;
             return (
               <button key={i} type="button" role="tab" aria-selected={day === i} className={`${day === i ? 'on' : ''}${sameDay(d, now) ? ' today' : ''}`} onClick={() => setDay(i)}>
-                <small>{d.toLocaleDateString('he-IL', { weekday: 'short' })}</small>
+                <small>{d.toLocaleDateString(intlLocale(), { weekday: 'short' })}</small>
                 <b>{d.getDate()}</b>
-                <i className={n ? 'dot' : 'dot none'} aria-label={n ? `${n} פריטים` : 'ריק'} />
+                <i className={n ? 'dot' : 'dot none'} aria-label={n ? tx('studio.TimeGrid.5', { v0: n }) : tx('studio.TimeGrid.6')} />
               </button>
             );
           })}
         </div>
       )}
-      {onSlot && <span className="st-mut" style={{ fontSize: 13, textAlign: 'center' }}>לחיצה על שעה פנויה מוסיפה, לחיצה על פריט פותחת אותו</span>}
+      {onSlot && <span className="st-mut" style={{ fontSize: 13, textAlign: 'center' }}>{tx('studio.TimeGrid.7')}</span>}
       <div className="st-tg" style={{ ['--cols' as string]: shown.length }}>
         {wide && (
           <div className="st-tg-head">
             <span />
             {shown.map((d) => (
               <span key={d.toISOString()} className={sameDay(d, now) ? 'on' : ''}>
-                <small>{d.toLocaleDateString('he-IL', { weekday: 'short' })}</small> <b>{d.getDate()}</b>
+                <small>{d.toLocaleDateString(intlLocale(), { weekday: 'short' })}</small> <b>{d.getDate()}</b>
               </span>
             ))}
           </div>
@@ -139,7 +141,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
           {shown.map((d) => {
             const list = inWeek.filter((x) => sameDay(new Date(x.at), d));
             const lane = lanes(list);
-            const dayName = d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
+            const dayName = d.toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric' });
             return (
               <div key={d.toISOString()} className={sameDay(d, now) ? 'st-tg-col on' : 'st-tg-col'}>
                 {hours.map((h) => <i key={h} className="st-tg-line" style={{ top: ((h - from) / 60) * HOUR }} />)}
@@ -152,7 +154,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
                   if (covered(list, m)) return null;
                   return (
                     <button key={m} type="button" className="st-tg-slot" style={{ top: ((m - from) / 60) * HOUR, height: (SLOT / 60) * HOUR }}
-                      aria-label={`הוספה ב${dayName} בשעה ${hhmm(m)}`} onClick={() => onSlot(at)}>
+                      aria-label={tx('studio.TimeGrid.8', { v0: dayName, v1: hhmm(m) })} onClick={() => onSlot(at)}>
                       <span>+ {hhmm(m)}</span>
                     </button>
                   );
@@ -173,12 +175,12 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
                       {len > 60 && x.sub && <small>{x.sub}</small>}
                       {(x.fixed || x.cancelled || x.badge) && len > 44 && (
                         <span style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-                          {x.fixed && <span className="st-wk-tag">קבוע</span>}
-                          {x.cancelled && <span className="st-wk-tag red">בוטל</span>}
+                          {x.fixed && <span className="st-wk-tag">{tx('studio.TimeGrid.10')}</span>}
+                          {x.cancelled && <span className="st-wk-tag red">{tx('studio.TimeGrid.11')}</span>}
                           {x.badge && <span className="st-wk-tag">{x.badge}</span>}
                         </span>
                       )}
-                      {x.cancelled && len <= 44 && <span className="st-sr">בוטל</span>}
+                      {x.cancelled && len <= 44 && <span className="st-sr">{tx('a11y.cancelled')}</span>}
                     </button>
                   );
                 })}
@@ -199,7 +201,7 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
       <div className="st-tg-sheet" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <b className="grow" style={{ fontSize: 17 }}>{title}</b>
-          <button type="button" className="st-btn plain" aria-label="סגירה" onClick={onClose}><Icon name="close" size={18} /></button>
+          <button type="button" className="st-btn plain" aria-label={tx('studio.TimeGrid.12')} onClick={onClose}><Icon name="close" size={18} /></button>
         </div>
         {children}
       </div>

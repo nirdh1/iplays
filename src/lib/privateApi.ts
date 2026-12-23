@@ -6,6 +6,7 @@
  * Server side: supabase/migrations/20261102500000_body_goals_nutrition.sql
  */
 import { supabase } from './supabase';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -19,13 +20,13 @@ const n = (v: unknown) => (v == null || v === '' ? null : Number(v));
 export type BodyKey = 'height_cm' | 'weight_kg' | 'waist_cm' | 'thigh_cm' | 'chest_cm' | 'arm_cm' | 'calf_cm';
 
 export const bodyFields: { key: BodyKey; label: string; unit: string }[] = [
-  { key: 'height_cm', label: 'גובה', unit: 'ס״מ' },
-  { key: 'weight_kg', label: 'משקל', unit: 'ק״ג' },
-  { key: 'waist_cm', label: 'היקף מותן', unit: 'ס״מ' },
-  { key: 'thigh_cm', label: 'היקף ירך', unit: 'ס״מ' },
-  { key: 'chest_cm', label: 'היקף חזה', unit: 'ס״מ' },
-  { key: 'arm_cm', label: 'היקף זרוע', unit: 'ס״מ' },
-  { key: 'calf_cm', label: 'היקף שוק', unit: 'ס״מ' },
+  { key: 'height_cm', label: tx('lib.privateApi.0'), unit: tx('lib.privateApi.1') },
+  { key: 'weight_kg', label: tx('lib.privateApi.2'), unit: tx('lib.privateApi.3') },
+  { key: 'waist_cm', label: tx('lib.privateApi.4'), unit: tx('lib.privateApi.1') },
+  { key: 'thigh_cm', label: tx('lib.privateApi.5'), unit: tx('lib.privateApi.1') },
+  { key: 'chest_cm', label: tx('lib.privateApi.6'), unit: tx('lib.privateApi.1') },
+  { key: 'arm_cm', label: tx('lib.privateApi.7'), unit: tx('lib.privateApi.1') },
+  { key: 'calf_cm', label: tx('lib.privateApi.8'), unit: tx('lib.privateApi.1') },
 ];
 
 export interface CustomMeasure {
@@ -43,21 +44,21 @@ export type GoalStatus = 'active' | 'achieved' | 'paused' | 'dropped';
 export type MetricKind = 'percent' | 'number';
 
 export const goalCategories: { id: GoalCategory; label: string }[] = [
-  { id: 'speed', label: 'שיפור מהירות' },
-  { id: 'endurance', label: 'שיפור סיבולת' },
-  { id: 'ball_control', label: 'שליטה בכדור' },
-  { id: 'weak_foot', label: 'שיפור רגל חלשה' },
-  { id: 'shooting', label: 'דיוק בעיטות' },
-  { id: 'fitness', label: 'כושר גופני' },
-  { id: 'other', label: 'אחר' },
+  { id: 'speed', label: tx('lib.privateApi.9') },
+  { id: 'endurance', label: tx('lib.privateApi.10') },
+  { id: 'ball_control', label: tx('lib.privateApi.11') },
+  { id: 'weak_foot', label: tx('lib.privateApi.12') },
+  { id: 'shooting', label: tx('lib.privateApi.13') },
+  { id: 'fitness', label: tx('lib.privateApi.14') },
+  { id: 'other', label: tx('lib.privateApi.15') },
 ];
-export const categoryLabel = (c: GoalCategory) => goalCategories.find((x) => x.id === c)?.label ?? 'אחר';
+export const categoryLabel = (c: GoalCategory) => goalCategories.find((x) => x.id === c)?.label ?? tx('lib.privateApi.15');
 
 export const goalStatuses: { id: GoalStatus; label: string }[] = [
-  { id: 'active', label: 'פעיל' },
-  { id: 'achieved', label: 'הושג' },
-  { id: 'paused', label: 'מושהה' },
-  { id: 'dropped', label: 'בוטל' },
+  { id: 'active', label: tx('lib.privateApi.16') },
+  { id: 'achieved', label: tx('lib.privateApi.17') },
+  { id: 'paused', label: tx('lib.privateApi.18') },
+  { id: 'dropped', label: tx('lib.privateApi.19') },
 ];
 export const statusLabel = (s: GoalStatus) => goalStatuses.find((x) => x.id === s)?.label ?? s;
 
@@ -101,21 +102,21 @@ export type Allergy = 'milk' | 'eggs' | 'peanuts' | 'tree_nuts' | 'sesame' | 'gl
 export type Restriction = 'kosher' | 'vegetarian' | 'vegan' | 'gluten_free' | 'lactose_free';
 
 export const allergyOptions: { id: Allergy; label: string }[] = [
-  { id: 'milk', label: 'חלב' },
-  { id: 'eggs', label: 'ביצים' },
-  { id: 'peanuts', label: 'בוטנים' },
-  { id: 'tree_nuts', label: 'אגוזים' },
-  { id: 'sesame', label: 'שומשום' },
-  { id: 'gluten', label: 'גלוטן' },
-  { id: 'soy', label: 'סויה' },
-  { id: 'fish', label: 'דגים' },
+  { id: 'milk', label: tx('lib.privateApi.20') },
+  { id: 'eggs', label: tx('lib.privateApi.21') },
+  { id: 'peanuts', label: tx('lib.privateApi.22') },
+  { id: 'tree_nuts', label: tx('lib.privateApi.23') },
+  { id: 'sesame', label: tx('lib.privateApi.24') },
+  { id: 'gluten', label: tx('lib.privateApi.25') },
+  { id: 'soy', label: tx('lib.privateApi.26') },
+  { id: 'fish', label: tx('lib.privateApi.27') },
 ];
 export const restrictionOptions: { id: Restriction; label: string }[] = [
-  { id: 'kosher', label: 'כשרות' },
-  { id: 'vegetarian', label: 'צמחוני' },
-  { id: 'vegan', label: 'טבעוני' },
-  { id: 'gluten_free', label: 'ללא גלוטן' },
-  { id: 'lactose_free', label: 'ללא לקטוז' },
+  { id: 'kosher', label: tx('lib.privateApi.28') },
+  { id: 'vegetarian', label: tx('lib.privateApi.29') },
+  { id: 'vegan', label: tx('lib.privateApi.30') },
+  { id: 'gluten_free', label: tx('lib.privateApi.31') },
+  { id: 'lactose_free', label: tx('lib.privateApi.32') },
 ];
 
 export interface Nutrition {

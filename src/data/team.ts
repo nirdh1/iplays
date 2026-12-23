@@ -1,3 +1,4 @@
+// i18n-ignore-file (parser or demo data: Hebrew here is data)
 /**
  * Fictional team-level demo data, keyed by child id. In the real app this
  * comes from the team endpoints (fixtures, trainings, fund, roster).

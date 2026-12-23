@@ -9,29 +9,30 @@ import { Button, Card, SectionHeader } from '../components/ui';
 import { friendlyError } from '../lib/api';
 import { decideRosterChanges, myRosterReviewCounts, teamRosterReview, type RosterReviewRow } from '../lib/ifaApi';
 import { FEDERATION } from '../lib/features';
+import { tx } from '../i18n';
 
 const KIND_LABEL: Record<RosterReviewRow['kind'], string> = {
-  added: 'שחקן חדש בסגל ההתאחדות',
-  missing: 'לא מופיע בסגל ההתאחדות',
-  returned: 'חזר לסגל ההתאחדות',
-  renamed: 'שם שונה באתר ההתאחדות',
+  added: tx('screens.RosterReview.0'),
+  missing: tx('screens.RosterReview.1'),
+  returned: tx('screens.RosterReview.2'),
+  renamed: tx('screens.RosterReview.3'),
 };
 
 function rowTitle(r: RosterReviewRow): string {
   if (r.kind === 'renamed') return `${r.old_value ?? ''} ← ${r.new_value ?? ''}`;
-  return r.player_name || r.new_value || r.old_value || 'שחקן';
+  return r.player_name || r.new_value || r.old_value || tx('screens.RosterReview.4');
 }
 
 function rowHint(r: RosterReviewRow): string {
   switch (r.kind) {
     case 'added':
-      return 'אישור יוסיף אותו לסגל';
+      return tx('screens.RosterReview.5');
     case 'missing':
-      return 'ייתכן שעזב, וייתכן שהאתר עוד לא עודכן. אישור יוציא אותו מהסגל, וההיסטוריה שלו נשמרת';
+      return tx('screens.RosterReview.6');
     case 'returned':
-      return 'אישור יחזיר אותו לסגל';
+      return tx('screens.RosterReview.7');
     case 'renamed':
-      return 'אישור יעדכן את השם, אלא אם ההורה כבר ערך אותו';
+      return tx('screens.RosterReview.8');
   }
 }
 
@@ -56,9 +57,9 @@ function RosterReviewHomeCardImpl() {
           </span>
           <span className="ip-list-row-text">
             <span className="ip-list-row-title">
-              עדכוני סגל מההתאחדות · {t.pending}
+              {tx('screens.RosterReview.9')}{' '}{t.pending}
             </span>
-            <span className="ip-list-row-sub">{t.team_name} · ממתינים לאישורך</span>
+            <span className="ip-list-row-sub">{t.team_name}{' '}{tx('screens.RosterReview.10')}</span>
           </span>
           <Icon name="chevron" size={18} className="ip-muted" />
         </button>
@@ -112,9 +113,9 @@ function RosterReviewSectionImpl({ teamId, onChanged }: { teamId: string; onChan
 
   return (
     <section>
-      <SectionHeader title={`עדכוני סגל מההתאחדות · ${rows.length}`} icon="bell" />
+      <SectionHeader title={tx('screens.RosterReview.11', { v0: rows.length })} icon="bell" />
       <Card padded={false}>
-        <p className="ip-muted ip-pad">נמצאו הבדלים בין דף הסגל באתר ההתאחדות לבין הסגל כאן. עד שתאשר, הסגל נשאר כמו שהוא.</p>
+        <p className="ip-muted ip-pad">{tx('screens.RosterReview.12')}</p>
         {rows.map((r) => (
           <div key={r.id} className="ip-member ip-request">
             <label className="ip-check" style={{ flex: 1, minWidth: 0 }}>
@@ -131,10 +132,10 @@ function RosterReviewSectionImpl({ teamId, onChanged }: { teamId: string; onChan
             </label>
             <span className="ip-find-actions">
               <Button variant="primary" size="sm" disabled={busy} onClick={() => void decide([r.id], true)}>
-                אשר
+                {tx('screens.RosterReview.13')}
               </Button>
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => void decide([r.id], false)}>
-                השאר
+                {tx('screens.RosterReview.14')}
               </Button>
             </span>
           </div>
@@ -143,10 +144,10 @@ function RosterReviewSectionImpl({ teamId, onChanged }: { teamId: string; onChan
         {rows.length > 1 && (
           <div className="ip-btn-row ip-pad">
             <Button variant="primary" icon="check" disabled={busy || !chosen.length} onClick={() => void decide(chosen, true)}>
-              אשר נבחרים ({chosen.length})
+              {tx('screens.RosterReview.15')}{chosen.length})
             </Button>
             <Button variant="secondary" disabled={busy || !chosen.length} onClick={() => void decide(chosen, false)}>
-              השאר את הקיים לנבחרים
+              {tx('screens.RosterReview.16')}
             </Button>
           </div>
         )}

@@ -9,13 +9,14 @@ import { Button } from '../components/ui';
 import { Err, Field } from '../components/form';
 import { friendlyError, type Player } from '../lib/api';
 import { emptyKit, getKit, joinError, setKit, setShirtNumber, type Kit } from '../lib/joinApi';
+import { tx } from '../i18n';
 
 const counts: { key: keyof Kit; label: string }[] = [
-  { key: 'summer_sets', label: 'סטים קיץ' },
-  { key: 'winter_sets', label: 'סטים חורף' },
-  { key: 'home_sets', label: 'סטים בית' },
-  { key: 'away_sets', label: 'סטים חוץ' },
-  { key: 'socks', label: 'זוגות גרביים' },
+  { key: 'summer_sets', label: tx('screens.ChildDetailsSheet.0') },
+  { key: 'winter_sets', label: tx('screens.ChildDetailsSheet.1') },
+  { key: 'home_sets', label: tx('screens.ChildDetailsSheet.2') },
+  { key: 'away_sets', label: tx('screens.ChildDetailsSheet.3') },
+  { key: 'socks', label: tx('screens.ChildDetailsSheet.4') },
 ];
 
 export function ChildDetailsSheet({
@@ -65,24 +66,24 @@ export function ChildDetailsSheet({
   const step = (key: keyof Kit, d: number) => setK((k) => ({ ...k, [key]: Math.max(0, Math.min(20, (k[key] as number) + d)) }));
 
   return (
-    <BottomSheet open={player !== null} onClose={onClose} title={player ? `${player.first_name}: ציוד` : 'ציוד'}>
+    <BottomSheet open={player !== null} onClose={onClose} title={player ? tx('screens.ChildDetailsSheet.5', { v0: player.first_name }) : tx('screens.ChildDetailsSheet.6')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="מספר חולצה בקבוצה הזו">
-          <input id="kit-shirt" className="ip-input" inputMode="numeric" dir="ltr" value={shirt} onChange={(e) => setShirt(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="לדוגמה: 10" />
+        <Field label={tx('screens.ChildDetailsSheet.7')}>
+          <input id="kit-shirt" className="ip-input" inputMode="numeric" dir="ltr" value={shirt} onChange={(e) => setShirt(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder={tx('screens.ChildDetailsSheet.8')} />
         </Field>
-        <p className="ip-footnote">אפשר לשנות את מספר החולצה בכל זמן.</p>
+        <p className="ip-footnote">{tx('screens.ChildDetailsSheet.9')}</p>
 
-        <h3 className="ip-club-h3">ציוד שיש לילד</h3>
+        <h3 className="ip-club-h3">{tx('screens.ChildDetailsSheet.10')}</h3>
         <div className="ip-kit-grid">
           {counts.map((c) => (
             <div key={c.key} className="ip-kit-count">
               <span>{c.label}</span>
               <span className="ip-kit-stepper">
-                <button type="button" aria-label={`פחות ${c.label}`} onClick={() => step(c.key, -1)}>
+                <button type="button" aria-label={tx('screens.ChildDetailsSheet.11', { v0: c.label })} onClick={() => step(c.key, -1)}>
                   −
                 </button>
                 <strong>{kit[c.key] as number}</strong>
-                <button type="button" aria-label={`עוד ${c.label}`} onClick={() => step(c.key, 1)}>
+                <button type="button" aria-label={tx('screens.ChildDetailsSheet.12', { v0: c.label })} onClick={() => step(c.key, 1)}>
                   +
                 </button>
               </span>
@@ -90,24 +91,24 @@ export function ChildDetailsSheet({
           ))}
         </div>
 
-        <h3 className="ip-club-h3">מידות</h3>
+        <h3 className="ip-club-h3">{tx('screens.ChildDetailsSheet.13')}</h3>
         <div className="ip-field-row">
-          <Field label="חולצה">
+          <Field label={tx('screens.ChildDetailsSheet.14')}>
             <input id="kit-shirt-size" className="ip-input" dir="ltr" value={kit.shirt_size} onChange={(e) => setK({ ...kit, shirt_size: e.target.value.slice(0, 10) })} placeholder="10 / S / M" />
           </Field>
-          <Field label="מכנס">
+          <Field label={tx('screens.ChildDetailsSheet.15')}>
             <input id="kit-pants-size" className="ip-input" dir="ltr" value={kit.pants_size} onChange={(e) => setK({ ...kit, pants_size: e.target.value.slice(0, 10) })} placeholder="10 / S / M" />
           </Field>
-          <Field label="נעליים">
+          <Field label={tx('screens.ChildDetailsSheet.16')}>
             <input id="kit-shoe-size" className="ip-input" dir="ltr" value={kit.shoe_size} onChange={(e) => setK({ ...kit, shoe_size: e.target.value.slice(0, 10) })} placeholder="33" />
           </Field>
         </div>
-        <Field label="הערות">
-          <input id="kit-notes" className="ip-input" value={kit.notes} onChange={(e) => setK({ ...kit, notes: e.target.value.slice(0, 200) })} placeholder="לא חובה" />
+        <Field label={tx('screens.ChildDetailsSheet.17')}>
+          <input id="kit-notes" className="ip-input" value={kit.notes} onChange={(e) => setK({ ...kit, notes: e.target.value.slice(0, 200) })} placeholder={tx('screens.ChildDetailsSheet.18')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.ChildDetailsSheet.19') : tx('screens.ChildDetailsSheet.20')}
         </Button>
       </form>
     </BottomSheet>

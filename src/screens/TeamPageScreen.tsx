@@ -42,6 +42,7 @@ import {
 } from '../lib/joinApi';
 import { TeamLinkShare } from './TeamLinkShare';
 import { IfaTeamLink } from './IfaTeamLink';
+import { tx } from '../i18n';
 
 export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () => void }) {
   const [team, setTeam] = useState<PublicTeam | null | undefined>(undefined);
@@ -88,18 +89,18 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
     void load();
   }, [load]);
 
-  if (team === undefined) return <p className="ip-muted ip-pad">טוען…</p>;
+  if (team === undefined) return <p className="ip-muted ip-pad">{tx('screens.TeamPageScreen.0')}</p>;
   // Who approves a parent's request (the server decides; same rule for the text, user decision
   // 2026-12-23): the staff; on a team with no staff, a parent already in the team. Only the first
   // parent of a team with no staff joins right away.
   const teamHasParents = roster.some((p) => p.has_parent);
   const approverFor = (player?: RosterName): string | null =>
     team?.has_staff
-      ? 'מאמן הקבוצה או מנהל המועדון'
+      ? tx('screens.TeamPageScreen.1')
       : player?.has_parent
-      ? 'ההורה שכבר רשום לילד'
+      ? tx('screens.TeamPageScreen.2')
       : teamHasParents
-      ? 'הורה שכבר בקבוצה'
+      ? tx('screens.TeamPageScreen.83')
       : null;
   // Who approves "this is me" (the server decides; this is the same rule for the text):
   // under 18 the child's parent, else the team's staff, else the platform admin.
@@ -117,8 +118,8 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
       if (now?.is_member && !team.is_member) await refresh();
       setSent(
         now?.is_member && !team.is_member
-          ? 'נכנסת לקבוצה עם הפרופיל שלך. הקריירה וההיסטוריה עברו איתך.'
-          : 'הבקשה נשלחה למאמן הקבוצה או למנהל המועדון. אחרי האישור תופיע/י ברשימה עם הפרופיל שלך.',
+          ? tx('screens.TeamPageScreen.3')
+          : tx('screens.TeamPageScreen.4'),
       );
       await load();
     } catch (e) {
@@ -132,9 +133,9 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
       <div className="ip-stack">
         <BackBar onBack={onBack} />
         {error && <p className="ip-error" role="alert">{error}</p>}
-        <EmptyState icon="team" title="הקבוצה לא נמצאה" text="ייתכן שהקישור שגוי או שהקבוצה הועברה לארכיון. אפשר לחפש את הילד או את המועדון." />
+        <EmptyState icon="team" title={tx('screens.TeamPageScreen.5')} text={tx('screens.TeamPageScreen.6')} />
         <Button variant="primary" icon="eye" onClick={() => (window.location.hash = 'find')}>
-          חיפוש ילד או מועדון
+          {tx('screens.TeamPageScreen.7')}
         </Button>
       </div>
     );
@@ -150,11 +151,11 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
             <h1>{team.name}</h1>
             {team.club_name && (
               <p>
-                {team.club_name} {team.club_status === 'verified' && <Tag tone="lime" icon="check">מאומת</Tag>}
+                {team.club_name} {team.club_status === 'verified' && <Tag tone="lime" icon="check">{tx('screens.TeamPageScreen.8')}</Tag>}
               </p>
             )}
             <p className="ip-on-navy-muted">
-              {[birthYearsLabel(team.birth_year_from, team.birth_year_to), team.program_kind && programLabel[team.program_kind], team.season && `עונת ${team.season}`, `${team.players} שחקנים`]
+              {[birthYearsLabel(team.birth_year_from, team.birth_year_to), team.program_kind && programLabel[team.program_kind], team.season && tx('screens.TeamPageScreen.9', { v0: team.season }), tx('screens.TeamPageScreen.10', { v0: team.players })]
                 .filter(Boolean)
                 .join(' · ')}
             </p>
@@ -165,18 +166,18 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
 
       {!team.has_staff && !team.is_member && (
         <Card className="ip-find-sent">
-          <Tag tone="warning" icon="clock">עוד אין מאמן</Tag>
+          <Tag tone="warning" icon="clock">{tx('screens.TeamPageScreen.11')}</Tag>
           <p>
             {teamHasParents
-              ? 'אף מאמן או מועדון לא מנהלים את הקבוצה עדיין. הורה שכבר בקבוצה מאשר הורים חדשים.'
-              : 'אף מאמן או מועדון לא מנהלים את הקבוצה עדיין. ההורה הראשון שמצהיר שהוא ההורה נכנס מיד.'}
+              ? tx('screens.TeamPageScreen.84')
+              : tx('screens.TeamPageScreen.85')}
           </p>
         </Card>
       )}
       {error && <p className="ip-error" role="alert">{error}</p>}
       {sent && (
         <Card className="ip-find-sent">
-          <Tag tone="lime" icon="check">{sent.startsWith('נכנסת') ? 'נוספת לקבוצה' : 'נשלח'}</Tag>
+          <Tag tone="lime" icon="check">{(sent === tx('screens.TeamPageScreen.3') || sent === tx('screens.TeamPageScreen.49')) ? tx('screens.TeamPageScreen.13') : tx('screens.TeamPageScreen.14')}</Tag>
           <p>{sent}</p>
         </Card>
       )}
@@ -184,20 +185,20 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
       {myself && (
         <Card className="ip-find-open">
           <p>
-            <strong>עוברים לקבוצה הזו?</strong> מצטרפים עם הפרופיל שלך ({myself.team_names.length ? `כרגע ב${myself.team_names.join(', ')}` : 'לא בקבוצה כרגע'}). הקריירה, ההיסטוריה והציוד עוברים איתך. מהקבוצה הקודמת אפשר לסמן עזיבה בדף הקריירה.
+            <strong>{tx('screens.TeamPageScreen.15')}</strong>{' '}{tx('screens.TeamPageScreen.16')}{myself.team_names.length ? tx('screens.TeamPageScreen.17', { v0: myself.team_names.join(', ') }) : tx('screens.TeamPageScreen.18')}{tx('screens.TeamPageScreen.19')}
           </p>
           <Button variant="primary" icon="user" disabled={moving} onClick={() => void moveWithProfile()}>
-            {moving ? 'שולחים…' : 'להצטרף עם הפרופיל שלי'}
+            {moving ? tx('screens.TeamPageScreen.20') : tx('screens.TeamPageScreen.21')}
           </Button>
         </Card>
       )}
 
       {team.is_member ? (
         <Card>
-          <p className="ip-muted">את/ה כבר בקבוצה הזו. בדף הקבוצה רואים את הילד שמקושר אליך (מסומן בירוק), ואפשר לסמן "זה הילד שלי" או להוסיף ילד נוסף.</p>
+          <p className="ip-muted">{tx('screens.TeamPageScreen.22')}</p>
           <div className="ip-btn-row">
             <Button variant="primary" icon="team" onClick={() => (window.location.hash = `myteam/${team.team_id}`)}>
-              לדף הקבוצה: הילדים שלי
+              {tx('screens.TeamPageScreen.23')}
             </Button>
           </div>
         </Card>
@@ -205,27 +206,27 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
         <>
           {mine.length > 0 && (
             <section>
-              <SectionHeader title="הבקשות שלך לקבוצה" icon="clock" />
+              <SectionHeader title={tx('screens.TeamPageScreen.24')} icon="clock" />
               <Card padded={false}>
                 {mine.map((r) => (
                   <div key={r.id} className="ip-member">
                     <span className="ip-list-row-text">
                       <span className="ip-list-row-title">{r.child_name}</span>
                       <span className="ip-list-row-sub">
-                        {r.relation === 'parent' ? `בקשת הורה · ממתינה לאישור ${team.has_staff ? 'מאמן הקבוצה או מנהל המועדון' : 'הורה שכבר בקבוצה'}` : 'בקשת מעקב · ממתינה לאישור ההורה'}
+                        {r.relation === 'parent' ? tx('screens.TeamPageScreen.25', { v0: team.has_staff ? tx('screens.TeamPageScreen.1') : tx('screens.TeamPageScreen.83') }) : tx('screens.TeamPageScreen.26')}
                       </span>
                     </span>
-                    <Tag tone="warning">ממתין</Tag>
+                    <Tag tone="warning">{tx('screens.TeamPageScreen.27')}</Tag>
                   </div>
                 ))}
               </Card>
             </section>
           )}
           <section>
-            <SectionHeader title={playerOnly ? 'אני ברשימת הקבוצה' : 'הילד שלי בקבוצה'} icon="user" />
+            <SectionHeader title={playerOnly ? tx('screens.TeamPageScreen.28') : tx('screens.TeamPageScreen.29')} icon="user" />
             <Card padded={false}>
               {roster.length === 0 ? (
-                <p className="ip-muted ip-pad">עוד אין שחקנים ברשימה.</p>
+                <p className="ip-muted ip-pad">{tx('screens.TeamPageScreen.30')}</p>
               ) : (
                 <ul className="ip-roster">
                   {roster.map((p) => (
@@ -235,32 +236,32 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
                         <span className="ip-list-row-title">
                           {p.first_name} {p.last_name}
                         </span>
-                        <span className="ip-list-row-sub">{p.birth_year ? `שנתון ${p.birth_year}` : ' '}</span>
+                        <span className="ip-list-row-sub">{p.birth_year ? tx('screens.TeamPageScreen.31', { v0: p.birth_year }) : ' '}</span>
                       </span>
                       {isAdmin && (
                         <Button variant="ghost" size="sm" onClick={() => (window.location.hash = `career/${p.player_id}`)}>
-                          פרטים
+                          {tx('screens.TeamPageScreen.32')}
                         </Button>
                       )}
                       {p.linked ? (
-                        <Tag tone="lime">מקושר אליך</Tag>
+                        <Tag tone="lime">{tx('screens.TeamPageScreen.33')}</Tag>
                       ) : selfPending.includes(p.player_id) ? (
-                        <Tag tone="warning">ממתין לאישור</Tag>
+                        <Tag tone="warning">{tx('screens.TeamPageScreen.34')}</Tag>
                       ) : (
                         <span className="ip-find-actions">
                           {isPlayer && !hasSelf && (
                             <Button variant={playerOnly ? 'secondary' : 'ghost'} size="sm" onClick={() => setSelfSheet(p)}>
-                              זה אני
+                              {tx('screens.TeamPageScreen.35')}
                             </Button>
                           )}
                           {!playerOnly && (
                             <Button variant="secondary" size="sm" onClick={() => setSheet({ relation: 'parent', player: p })}>
-                              זה הילד שלי
+                              {tx('screens.TeamPageScreen.36')}
                             </Button>
                           )}
                           {p.has_parent && !playerOnly && (
                             <Button variant="ghost" size="sm" onClick={() => setSheet({ relation: 'family', player: p })}>
-                              לעקוב
+                              {tx('screens.TeamPageScreen.37')}
                             </Button>
                           )}
                         </span>
@@ -272,20 +273,20 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
             </Card>
             {playerOnly ? (
               <p className="ip-footnote">
-                לא מוצא/ת את עצמך? אולי את/ה בקבוצה אחרת: חפשו לפי שם ושנתון. אם את/ה לא רשום/ה באף קבוצה, ההורה או המאמן מוסיפים אותך לרשימה, ואז לוחצים "זה אני".
+                {tx('screens.TeamPageScreen.38')}
               </p>
             ) : (
             <div className="ip-btn-row">
               <Button variant="primary" icon="plus" onClick={() => setSheet({ relation: 'parent' })}>
-                הילד שלי לא ברשימה
+                {tx('screens.TeamPageScreen.39')}
               </Button>
             </div>
             )}
             <p className="ip-footnote">
               {team.has_staff
-                ? 'הורה מצהיר שהוא ההורה, ומאמן הקבוצה או מנהל המועדון מאשרים. '
-                : 'לקבוצה אין עדיין מאמן: ההורה הראשון נכנס מיד, ואת ההורים הבאים מאשר הורה שכבר בקבוצה. '}
-              בני משפחה אחרים (סבא, סבתא, דודים) מבקשים לעקוב, וההורה הרשום מאשר.
+                ? tx('screens.TeamPageScreen.86')
+                : tx('screens.TeamPageScreen.87')}
+              {tx('screens.TeamPageScreen.42')}
             </p>
           </section>
         </>
@@ -295,15 +296,15 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
         <Card className="ip-find-open">
           {claim === 'pending' ? (
             <p>
-              <Tag tone="warning" icon="clock">ממתין</Tag> ביקשת לנהל את הקבוצה כמאמן. מנהל המועדון או מנהל המערכת יאשרו.
+              <Tag tone="warning" icon="clock">{tx('screens.TeamPageScreen.27')}</Tag>{' '}{tx('screens.TeamPageScreen.43')}
             </p>
           ) : (
             <>
               <p>
-                <strong>את/ה המאמן של הקבוצה?</strong> בקשו לנהל אותה. אחרי אישור של המועדון (או של מנהל המערכת, אם אין מועדון) תקבלו את ניהול הקבוצה, וההורים שכבר הצטרפו יישארו.
+                <strong>{tx('screens.TeamPageScreen.44')}</strong>{' '}{tx('screens.TeamPageScreen.45')}
               </p>
               <Button variant="secondary" icon="whistle" onClick={() => setClaim('sheet')}>
-                אני המאמן של הקבוצה
+                {tx('screens.TeamPageScreen.46')}
               </Button>
             </>
           )}
@@ -311,7 +312,7 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
       )}
 
       <section>
-        <SectionHeader title="שליחת הקבוצה להורים אחרים" icon="chat" />
+        <SectionHeader title={tx('screens.TeamPageScreen.47')} icon="chat" />
         <Card>
           <TeamLinkShare teamId={team.team_id} teamName={team.name} />
         </Card>
@@ -336,7 +337,7 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
           await requestPlayerSelf(selfSheet!.player_id, message);
           markOnboarded();
           await refresh();
-          setSent(`הבקשה נשלחה ל${selfApproverLabel[selfApprover(selfSheet!)]}. אחרי האישור הפרופיל שלך יופיע אצלך, עם הקבוצה, הלוח והקריירה.`);
+          setSent(tx('screens.TeamPageScreen.48', { v0: selfApproverLabel[selfApprover(selfSheet!)] }));
           setSelfSheet(null);
           await load();
         }}
@@ -358,10 +359,10 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
           if (now?.is_member && !team.is_member) await refresh();
           setSent(
             now?.is_member && !team.is_member
-              ? 'נכנסת לקבוצה. אפשר כבר למלא מספר חולצה וציוד ולשלוח את הקישור להורים נוספים.'
+              ? tx('screens.TeamPageScreen.49')
               : sheet?.relation === 'family'
-              ? 'בקשת המעקב נשלחה להורה של הילד. אחרי האישור הקבוצה תופיע אצלך.'
-              : `הבקשה נשלחה ל${approverFor(sheet?.player) ?? 'צוות הקבוצה'}. אחרי האישור הקבוצה תופיע אצלך, ואפשר יהיה למלא מספר חולצה וציוד.`,
+              ? tx('screens.TeamPageScreen.50')
+              : tx('screens.TeamPageScreen.51', { v0: approverFor(sheet?.player) ?? tx('screens.TeamPageScreen.82') }),
           );
           setSheet(null);
           await load();
@@ -374,10 +375,10 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
 function BackBar({ onBack }: { onBack: () => void }) {
   return (
     <div className="ip-backbar">
-      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.TeamPageScreen.52')} onClick={onBack}>
         <Icon name="back" size={20} />
       </button>
-      <h1>דף הקבוצה</h1>
+      <h1>{tx('screens.TeamPageScreen.53')}</h1>
       <span />
     </div>
   );
@@ -445,7 +446,7 @@ export function RequestSheet({
     }
   }
 
-  const title = relation === 'family' ? 'בקשה לעקוב אחרי הילד' : isNew ? 'הוספת הילד שלי לקבוצה' : 'זה הילד שלי';
+  const title = relation === 'family' ? tx('screens.TeamPageScreen.54') : isNew ? tx('screens.TeamPageScreen.55') : tx('screens.TeamPageScreen.36');
   return (
     <BottomSheet open={open} onClose={onClose} title={title}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
@@ -455,37 +456,37 @@ export function RequestSheet({
           </p>
         )}
         {canBring && (
-          <Field label="איזה ילד/ה?">
+          <Field label={tx('screens.TeamPageScreen.56')}>
             <select id="rq-child" className="ip-input" value={existing} onChange={(e) => setExisting(e.target.value)}>
               {myKids.map((k) => (
                 <option key={k.player_id} value={k.player_id}>
                   {`${k.first_name} ${k.last_name}`.trim()}
-                  {k.team_names.length ? ` (כרגע ב${k.team_names.join(', ')})` : ' (לא בקבוצה כרגע)'}
+                  {k.team_names.length ? tx('screens.TeamPageScreen.57', { v0: k.team_names.join(', ') }) : tx('screens.TeamPageScreen.58')}
                 </option>
               ))}
-              <option value="">ילד/ה אחר/ת, שעוד לא רשום/ה אצלי</option>
+              <option value="">{tx('screens.TeamPageScreen.59')}</option>
             </select>
           </Field>
         )}
-        {bringing && <p className="ip-footnote">הילד/ה מצטרף/ת עם הפרופיל הקיים: הקריירה, ההיסטוריה ופרטי הציוד עוברים איתו/ה. אם הוא/היא עדיין בקבוצה אחרת, שם זה לא משתנה.</p>}
+        {bringing && <p className="ip-footnote">{tx('screens.TeamPageScreen.60')}</p>}
         {isNew && (
           <>
             <div className="ip-field-row">
-              <Field label="שם פרטי">
+              <Field label={tx('screens.TeamPageScreen.61')}>
                 <input id="rq-first" className="ip-input" value={f.first} onChange={(e) => setF({ ...f, first: e.target.value })} required />
               </Field>
-              <Field label="שם משפחה">
+              <Field label={tx('screens.TeamPageScreen.62')}>
                 <input id="rq-last" className="ip-input" value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} />
               </Field>
             </div>
-            <Field label="שנת לידה">
-              <input id="rq-year" className="ip-input" inputMode="numeric" dir="ltr" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder="לדוגמה: 2016" />
+            <Field label={tx('screens.TeamPageScreen.63')}>
+              <input id="rq-year" className="ip-input" inputMode="numeric" dir="ltr" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder={tx('screens.TeamPageScreen.64')} />
             </Field>
           </>
         )}
         {!autoJoin && (
-          <Field label={relation === 'family' ? 'מי את/ה לילד? (יוצג להורה)' : `הודעה ל${approver} (לא חובה)`}>
-            <input id="rq-msg" className="ip-input" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value.slice(0, 300) })} placeholder={relation === 'family' ? 'לדוגמה: סבתא של נועם' : ''} required={relation === 'family'} />
+          <Field label={relation === 'family' ? tx('screens.TeamPageScreen.65') : tx('screens.TeamPageScreen.66', { v0: approver })}>
+            <input id="rq-msg" className="ip-input" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value.slice(0, 300) })} placeholder={relation === 'family' ? tx('screens.TeamPageScreen.67') : ''} required={relation === 'family'} />
           </Field>
         )}
         {relation === 'parent' && !bringing && (
@@ -497,14 +498,14 @@ export function RequestSheet({
         {relation === 'parent' && (
           <p className="ip-footnote">
             {autoJoin
-              ? 'לקבוצה אין עדיין מאמן, ולכן אחרי ההצהרה תתווספו לקבוצה מיד, בלי לחכות לאישור.'
-              : `הבקשה תגיע ל${approver}. אחרי האישור הקבוצה תופיע אצלך.`}
+              ? tx('screens.TeamPageScreen.68')
+              : tx('screens.TeamPageScreen.69', { v0: approver })}
           </p>
         )}
-        {relation === 'family' && <p className="ip-footnote">ההורה הרשום של הילד יקבל את הבקשה ויאשר אותה. עוקבים רואים את הילד ואת לוח הקבוצה, בלי לערוך ובלי לדווח היעדרות.</p>}
+        {relation === 'family' && <p className="ip-footnote">{tx('screens.TeamPageScreen.70')}</p>}
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy || (relation === 'parent' && !declared && !bringing) || (isNew && !f.first.trim())}>
-          {busy ? (autoJoin ? 'מצטרפים…' : 'שולחים…') : autoJoin ? 'הצטרפות לקבוצה' : 'שליחת בקשה'}
+          {busy ? (autoJoin ? tx('screens.TeamPageScreen.71') : tx('screens.TeamPageScreen.20')) : autoJoin ? tx('screens.TeamPageScreen.72') : tx('screens.TeamPageScreen.73')}
         </Button>
       </form>
     </BottomSheet>
@@ -549,26 +550,26 @@ function SelfClaimSheet({
   }
 
   return (
-    <BottomSheet open={player !== null} onClose={onClose} title="זה אני">
+    <BottomSheet open={player !== null} onClose={onClose} title={tx('screens.TeamPageScreen.35')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
         {player && (
           <p className="ip-muted">
             {player.first_name} {player.last_name}
-            {player.birth_year ? ` · שנתון ${player.birth_year}` : ''} · {teamName}
+            {player.birth_year ? tx('screens.TeamPageScreen.74', { v0: player.birth_year }) : ''} · {teamName}
           </p>
         )}
         <p>
-          אחרי האישור את/ה בעל/ת הפרופיל: רואה את הקבוצה, הלוח וההודעות, מדווח/ת היעדרות ומעדכן/ת את הקריירה (עמדות, גולים ובישולים). אפשר גם לעזוב קבוצה ולעבור לקבוצה אחרת עם כל ההיסטוריה.
+          {tx('screens.TeamPageScreen.75')}
         </p>
-        <Field label={`הודעה ל${selfApproverLabel[approver]} (לא חובה)`}>
-          <input id="self-msg" className="ip-input" value={message} onChange={(e) => setMessage(e.target.value.slice(0, 300))} placeholder="לדוגמה: אמא, זה אני, תאשרי" />
+        <Field label={tx('screens.TeamPageScreen.66', { v0: selfApproverLabel[approver] })}>
+          <input id="self-msg" className="ip-input" value={message} onChange={(e) => setMessage(e.target.value.slice(0, 300))} placeholder={tx('screens.TeamPageScreen.76')} />
         </Field>
         <p className="ip-footnote">
-          הבקשה תגיע ל{selfApproverLabel[approver]}. ההורים נשארים מחוברים כמו קודם, ומדדי גוף, תשלומים וניהול המשפחה נשארים אצלם.
+          {tx('screens.TeamPageScreen.77')}{selfApproverLabel[approver]}{tx('screens.TeamPageScreen.78')}
         </p>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שולחים…' : 'שליחת בקשה'}
+          {busy ? tx('screens.TeamPageScreen.20') : tx('screens.TeamPageScreen.73')}
         </Button>
       </form>
     </BottomSheet>
@@ -595,15 +596,15 @@ function ClaimSheet({ open, teamName, onClose, onSend }: { open: boolean; teamNa
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} title="בקשה לנהל את הקבוצה">
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.TeamPageScreen.79')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
         <p className="ip-muted">{teamName}</p>
-        <Field label="פרטים למאשר (תפקיד, טלפון במועדון)">
-          <input id="claim-msg" className="ip-input" value={message} onChange={(e) => setMessage(e.target.value.slice(0, 300))} placeholder="לדוגמה: מאמן ראשי, עונה שנייה בקבוצה" />
+        <Field label={tx('screens.TeamPageScreen.80')}>
+          <input id="claim-msg" className="ip-input" value={message} onChange={(e) => setMessage(e.target.value.slice(0, 300))} placeholder={tx('screens.TeamPageScreen.81')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שולחים…' : 'שליחת בקשה'}
+          {busy ? tx('screens.TeamPageScreen.20') : tx('screens.TeamPageScreen.73')}
         </Button>
       </form>
     </BottomSheet>

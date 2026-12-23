@@ -14,6 +14,7 @@ function goBack(home: string) {
 import { Icon, type IconName } from '../components/Icon';
 import { Bell } from './Bell';
 import { AdminPendingBanner } from '../components/AdminPendingBanner';
+import { tx } from '../i18n';
 import { SkipLink } from '../components/SkipLink';
 
 export type NavItem = { id: string; label: string; icon: IconName; /** shorter label for the phone's bottom bar */ short?: string };
@@ -30,8 +31,8 @@ export function Shell({
   return (
     <div className={dark ? 'st dark' : 'st'} dir="rtl">
       <SkipLink />
-      <nav className="st-nav" aria-label="ניווט ראשי">
-        <a className="brand" href={`#${base}`} aria-label="iPlays, למסך הראשי"><Logo height={34} tone="white" /></a>
+      <nav className="st-nav" aria-label={tx('studio.ui.0')}>
+        <a className="brand" href={`#${base}`} aria-label={tx('studio.ui.1')}><Logo height={34} tone="white" /></a>
         {nav.map((n) => (
           <a key={n.id} href={`#${base}/${n.id}`} className={n.id === active ? 'on' : ''} aria-current={n.id === active ? 'page' : undefined}>
             <Icon name={n.icon} size={24} />
@@ -42,11 +43,11 @@ export function Shell({
           <div className="st-nav-foot">
             {footer.settings && (
               <a href={`#${base}/${footer.settings}`} className={active === footer.settings ? 'on' : ''} aria-current={active === footer.settings ? 'page' : undefined}>
-                <Icon name="settings" size={22} /><span>הגדרות</span>
+                <Icon name="settings" size={22} /><span>{tx('studio.ui.2')}</span>
               </a>
             )}
             {footer.onSignOut && (
-              <button type="button" onClick={footer.onSignOut}><Icon name="logout" size={22} /><span>התנתקות</span></button>
+              <button type="button" onClick={footer.onSignOut}><Icon name="logout" size={22} /><span>{tx('studio.ui.3')}</span></button>
             )}
           </div>
         )}
@@ -54,7 +55,7 @@ export function Shell({
       <div className="st-body">
         <header className="st-top">
           {(steps > 0 || active !== nav[0]?.id) && (
-            <button type="button" className="st-bell st-back" onClick={() => goBack(`#${base}`)} aria-label="חזרה">
+            <button type="button" className="st-bell st-back" onClick={() => goBack(`#${base}`)} aria-label={tx('studio.ui.4')}>
               <Icon name="back" size={22} />
             </button>
           )}
@@ -63,7 +64,7 @@ export function Shell({
             {title}
           </h1>
           <Bell />
-          <button type="button" className="st-av" onClick={onAvatar} aria-label="תפריט">
+          <button type="button" className="st-av" onClick={onAvatar} aria-label={tx('studio.ui.5')}>
             <span aria-hidden="true" className="st-av-txt" data-t={avatar} />
           </button>
         </header>
@@ -84,7 +85,7 @@ export function Flow({ back, label, right, dark, wide, heading, children }: { ba
       <div className={wide ? 'st-flow wide' : 'st-flow'} role="main">
         <div className="bar">
           {back ? (
-            <a className="back" href={back} aria-label="חזרה"><Icon name="back" size={22} /></a>
+            <a className="back" href={back} aria-label={tx('studio.ui.4')}><Icon name="back" size={22} /></a>
           ) : <span style={{ width: 44 }} />}
           {label && <span className="st-mut">{label}</span>}
           {right ?? <span style={{ width: 44 }} />}
@@ -97,7 +98,7 @@ export function Flow({ back, label, right, dark, wide, heading, children }: { ba
 }
 
 export function Loading() {
-  return <div className="st-empty" aria-busy="true">טוען…</div>;
+  return <div className="st-empty" aria-busy="true">{tx('studio.ui.6')}</div>;
 }
 export function ErrorLine({ text }: { text: string }) {
   return text ? <p className="st-err" role="alert">{text}</p> : null;
@@ -108,7 +109,7 @@ export function Empty({ children }: { children: ReactNode }) {
 export function Fill({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
-    <div className="st-bar" role="img" aria-label={`${value} מתוך ${max}`}>
+    <div className="st-bar" role="img" aria-label={tx('studio.ui.7', { v0: value, v1: max })}>
       <i style={{ width: `${pct}%` }} />
     </div>
   );

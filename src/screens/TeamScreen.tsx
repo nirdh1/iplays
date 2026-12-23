@@ -10,17 +10,19 @@ import { Button, Card, ListRow, LiveBadge, MetaRow, SectionHeader, Segmented, Ta
 import { useLive } from '../data/liveStore';
 import { teams, type Fixture, type TrainingEvent } from '../data/team';
 import type { Child } from '../data/demo';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 type Section = 'overview' | 'matches' | 'training' | 'fund' | 'roster';
 const sections: { id: Section; label: string }[] = [
-  { id: 'overview', label: 'סקירה' },
-  { id: 'matches', label: 'משחקים' },
-  { id: 'training', label: 'אימונים' },
-  { id: 'fund', label: 'קופה' },
-  { id: 'roster', label: 'סגל' },
+  { id: 'overview', label: tx('screens.TeamScreen.0') },
+  { id: 'matches', label: tx('screens.TeamScreen.1') },
+  { id: 'training', label: tx('screens.TeamScreen.2') },
+  { id: 'fund', label: tx('screens.TeamScreen.3') },
+  { id: 'roster', label: tx('screens.TeamScreen.4') },
 ];
 
-const shekel = (n: number) => `${n.toLocaleString('he-IL')} ₪`;
+const shekel = (n: number) => `${n.toLocaleString(intlLocale())} ₪`;
 
 export function TeamScreen({ child, onOpenMatch, onOpenCoach }: { child: Child; onOpenMatch: () => void; onOpenCoach: () => void }) {
   const [section, setSection] = useState<Section>('overview');
@@ -30,7 +32,7 @@ export function TeamScreen({ child, onOpenMatch, onOpenCoach }: { child: Child; 
       <TeamHero child={child} />
       <CoachEntry onClick={onOpenCoach} coach={team.coach} />
       <div className="ip-sticky-seg">
-        <Segmented items={sections} value={section} onChange={setSection} label="אזורי הקבוצה" />
+        <Segmented items={sections} value={section} onChange={setSection} label={tx('screens.TeamScreen.5')} />
       </div>
       {section === 'overview' && <Overview child={child} onOpenMatch={onOpenMatch} onSection={setSection} />}
       {section === 'matches' && <Matches child={child} fixtures={team.fixtures} onOpenMatch={onOpenMatch} />}
@@ -57,19 +59,19 @@ function TeamHero({ child }: { child: Child }) {
       <div className="ip-team-hero-stats">
         <div>
           <strong className="ip-lime-text">{usRow ? usRow.pos : '—'}</strong>
-          <span>מקום בטבלה</span>
+          <span>{tx('screens.TeamScreen.6')}</span>
         </div>
         <div>
           <strong>{t.record.w}</strong>
-          <span>ניצחונות</span>
+          <span>{tx('screens.TeamScreen.7')}</span>
         </div>
         <div>
           <strong>{t.record.d}</strong>
-          <span>תיקו</span>
+          <span>{tx('screens.TeamScreen.8')}</span>
         </div>
         <div>
           <strong>{t.record.l}</strong>
-          <span>הפסדים</span>
+          <span>{tx('screens.TeamScreen.9')}</span>
         </div>
       </div>
     </Card>
@@ -84,8 +86,8 @@ function CoachEntry({ onClick, coach }: { onClick: () => void; coach: string }) 
         <Icon name="whistle" size={20} />
       </span>
       <span className="ip-list-row-text">
-        <span className="ip-list-row-title">לוח המאמן</span>
-        <span className="ip-list-row-sub">הודעות מ{coach}, ימי אימון ודיווח איחור / אי־הגעה</span>
+        <span className="ip-list-row-title">{tx('screens.TeamScreen.10')}</span>
+        <span className="ip-list-row-sub">{tx('screens.TeamScreen.11')}{coach}{tx('screens.TeamScreen.12')}</span>
       </span>
       <Icon name="chevron" size={18} className="ip-muted" />
     </button>
@@ -104,12 +106,12 @@ function Overview({ child, onOpenMatch, onSection }: { child: Child; onOpenMatch
   return (
     <>
       <section>
-        <SectionHeader title="מרכז המשחק" icon="live" />
+        <SectionHeader title={tx('screens.TeamScreen.13')} icon="live" />
         <button type="button" className={`ip-card ip-card--padded ip-match-entry ${isLive ? 'ip-card--live' : ''}`} onClick={onOpenMatch}>
           {live ? (
             <>
               <div className="ip-match-meta">
-                <span className="ip-muted">{isLive ? 'משחק חי עכשיו' : 'המשחק האחרון'}</span>
+                <span className="ip-muted">{isLive ? tx('screens.TeamScreen.14') : tx('screens.TeamScreen.15')}</span>
                 {isLive ? <LiveBadge label={`LIVE · ${live.period}`} /> : <Tag>{live.period}</Tag>}
               </div>
               <div className="ip-match-entry-score">
@@ -122,26 +124,26 @@ function Overview({ child, onOpenMatch, onSection }: { child: Child; onOpenMatch
                 <span>{live.away}</span>
               </div>
               <span className="ip-match-entry-cta">
-                {isLive ? 'לצפייה ולדיווח על שער / סל' : 'לסיכום המשחק'}
+                {isLive ? tx('screens.TeamScreen.16') : tx('screens.TeamScreen.17')}
                 <Icon name="chevron" size={18} />
               </span>
             </>
           ) : (
             <>
               <div className="ip-match-meta">
-                <span className="ip-muted">אין משחק חי כרגע</span>
+                <span className="ip-muted">{tx('screens.TeamScreen.18')}</span>
               </div>
-              <p className="ip-match-entry-empty">מרכז המשחק נפתח אוטומטית בשריקת הפתיחה, ותקבלו התראה על כל שער.</p>
+              <p className="ip-match-entry-empty">{tx('screens.TeamScreen.19')}</p>
             </>
           )}
         </button>
       </section>
 
       <section>
-        <SectionHeader title="בקרוב" icon="calendar" action="כל המשחקים" onAction={() => onSection('matches')} />
+        <SectionHeader title={tx('screens.TeamScreen.20')} icon="calendar" action={tx('screens.TeamScreen.21')} onAction={() => onSection('matches')} />
         <Card padded={false}>
           {next && (
-            <ListRow icon="ball" iconTone="navy" title={`${next.home ? 'בית' : 'חוץ'} מול ${next.opponent}`} subtitle={`${next.date} · ${next.time} · ${next.venue}`} onClick={() => onSection('matches')} />
+            <ListRow icon="ball" iconTone="navy" title={tx('screens.TeamScreen.22', { v0: next.home ? tx('screens.TeamScreen.38') : tx('screens.TeamScreen.39'), v1: next.opponent })} subtitle={`${next.date} · ${next.time} · ${next.venue}`} onClick={() => onSection('matches')} />
           )}
           {nextTraining && (
             <ListRow icon="whistle" title={nextTraining.title} subtitle={`${nextTraining.day} · ${nextTraining.time}`} trailing={<RsvpTag rsvp={nextTraining.rsvp} gender={child.gender} />} onClick={() => onSection('training')} />
@@ -150,7 +152,7 @@ function Overview({ child, onOpenMatch, onSection }: { child: Child; onOpenMatch
             <ListRow
               icon="trophy"
               iconTone="lime"
-              title={`${lastResult.result.us > lastResult.result.them ? 'ניצחון' : lastResult.result.us < lastResult.result.them ? 'הפסד' : 'תיקו'} ${lastResult.result.us}–${lastResult.result.them} מול ${lastResult.opponent}`}
+              title={tx('screens.TeamScreen.23', { v0: lastResult.result.us > lastResult.result.them ? tx('screens.TeamScreen.40') : lastResult.result.us < lastResult.result.them ? tx('screens.TeamScreen.41') : tx('screens.TeamScreen.8'), v1: lastResult.result.us, v2: lastResult.result.them, v3: lastResult.opponent })}
               subtitle={lastResult.date}
               onClick={() => onSection('matches')}
             />
@@ -160,13 +162,13 @@ function Overview({ child, onOpenMatch, onSection }: { child: Child; onOpenMatch
 
       {openFund && (
         <section>
-          <SectionHeader title="קופת הקבוצה" icon="wallet" action="לקופה" onAction={() => onSection('fund')} />
+          <SectionHeader title={tx('screens.TeamScreen.24')} icon="wallet" action={tx('screens.TeamScreen.25')} onAction={() => onSection('fund')} />
           <FundCard item={openFund} compact />
         </section>
       )}
 
       <section>
-        <SectionHeader title="קהילה" icon="chat" />
+        <SectionHeader title={tx('screens.TeamScreen.26')} icon="chat" />
         <Card padded={false}>
           {child.community.map((p, i) => (
             <article key={p.id} className={`ip-post ${i > 0 ? 'ip-post--sep' : ''}`}>
@@ -182,13 +184,13 @@ function Overview({ child, onOpenMatch, onSection }: { child: Child; onOpenMatch
               <p>{p.text}</p>
               <div className="ip-post-foot ip-muted">
                 <span>👏 {p.reactions}</span>
-                <span>{p.comments} תגובות</span>
+                <span>{p.comments}{' '}{tx('screens.TeamScreen.27')}</span>
               </div>
             </article>
           ))}
           <div className="ip-post-compose">
             <Button variant="secondary" block icon="chat">
-              כתיבת הודעה לקבוצה
+              {tx('screens.TeamScreen.28')}
             </Button>
           </div>
         </Card>
@@ -206,7 +208,7 @@ function Matches({ child, fixtures, onOpenMatch }: { child: Child; fixtures: Fix
   return (
     <>
       <section>
-        <SectionHeader title="משחקים קרובים" icon="calendar" />
+        <SectionHeader title={tx('screens.TeamScreen.29')} icon="calendar" />
         <Card padded={false}>
           {upcoming.map((f, i) => {
             const isLiveNow = i === 0 && live?.status === 'live';
@@ -215,7 +217,7 @@ function Matches({ child, fixtures, onOpenMatch }: { child: Child; fixtures: Fix
         </Card>
       </section>
       <section>
-        <SectionHeader title="תוצאות" icon="trophy" />
+        <SectionHeader title={tx('screens.TeamScreen.30')} icon="trophy" />
         <Card padded={false}>
           {played.map((f, i) => (
             <FixtureRow key={f.id} f={f} club={child.club} onClick={i === 0 && live?.status === 'final' ? onOpenMatch : undefined} />
@@ -224,15 +226,15 @@ function Matches({ child, fixtures, onOpenMatch }: { child: Child; fixtures: Fix
       </section>
       {t.standings.length > 0 && (
         <section>
-          <SectionHeader title="טבלה" icon="career" />
+          <SectionHeader title={tx('screens.TeamScreen.31')} icon="career" />
           <Card padded={false}>
             <table className="ip-table">
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>קבוצה</th>
-                  <th>מש׳</th>
-                  <th>נק׳</th>
+                  <th>{tx('screens.TeamScreen.32')}</th>
+                  <th>{tx('screens.TeamScreen.33')}</th>
+                  <th>{tx('screens.TeamScreen.34')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -257,7 +259,7 @@ function Matches({ child, fixtures, onOpenMatch }: { child: Child; fixtures: Fix
 
 function FixtureRow({ f, club, live, onClick }: { f: Fixture; club: string; live?: boolean; onClick?: () => void }) {
   const outcome = f.result ? (f.result.us > f.result.them ? 'win' : f.result.us < f.result.them ? 'loss' : 'draw') : undefined;
-  const outcomeLabel = { win: 'נ', draw: 'ת', loss: 'ה' };
+  const outcomeLabel = { win: tx('screens.TeamScreen.35'), draw: tx('screens.TeamScreen.36'), loss: tx('screens.TeamScreen.37') };
   const [homeName, awayName] = f.home ? [club, f.opponent] : [f.opponent, club];
   const [hs, as] = f.result ? (f.home ? [f.result.us, f.result.them] : [f.result.them, f.result.us]) : [];
   const Tag_ = onClick ? 'button' : 'div';
@@ -265,7 +267,7 @@ function FixtureRow({ f, club, live, onClick }: { f: Fixture; club: string; live
     <Tag_ type={onClick ? 'button' : undefined} className="ip-fixture" onClick={onClick}>
       <span className="ip-fixture-date">
         <span>{f.date}</span>
-        <span className="ip-muted">{f.home ? 'בית' : 'חוץ'}</span>
+        <span className="ip-muted">{f.home ? tx('screens.TeamScreen.38') : tx('screens.TeamScreen.39')}</span>
       </span>
       <span className="ip-fixture-teams">
         <span className={f.home ? 'is-us' : ''}>{homeName}</span>
@@ -277,7 +279,7 @@ function FixtureRow({ f, club, live, onClick }: { f: Fixture; club: string; live
             <span>{hs}</span>
             <span>{as}</span>
           </span>
-          <span className={`ip-outcome ip-outcome--${outcome}`} aria-label={{ win: 'ניצחון', draw: 'תיקו', loss: 'הפסד' }[outcome!]}>
+          <span className={`ip-outcome ip-outcome--${outcome}`} aria-label={{ win: tx('screens.TeamScreen.40'), draw: tx('screens.TeamScreen.8'), loss: tx('screens.TeamScreen.41') }[outcome!]}>
             {outcomeLabel[outcome!]}
           </span>
         </span>
@@ -291,12 +293,12 @@ function FixtureRow({ f, club, live, onClick }: { f: Fixture; club: string; live
 }
 
 /* ---------- Training ---------- */
-const going = (g: Child['gender']) => (g === 'f' ? 'מגיעה' : 'מגיע');
+const going = (g: Child['gender']) => (g === 'f' ? tx('screens.TeamScreen.42') : tx('screens.TeamScreen.43'));
 
 function RsvpTag({ rsvp, gender }: { rsvp: TrainingEvent['rsvp']; gender: Child['gender'] }) {
   if (rsvp === 'yes') return <Tag tone="lime" icon="check">{going(gender)}</Tag>;
-  if (rsvp === 'no') return <Tag>לא {going(gender)}</Tag>;
-  return <Tag tone="warning">ממתין לאישור</Tag>;
+  if (rsvp === 'no') return <Tag>{tx('screens.TeamScreen.44')}{' '}{going(gender)}</Tag>;
+  return <Tag tone="warning">{tx('screens.TeamScreen.45')}</Tag>;
 }
 
 function Trainings({ initial, child }: { initial: TrainingEvent[]; child: Child }) {
@@ -311,13 +313,13 @@ function Trainings({ initial, child }: { initial: TrainingEvent[]; child: Child 
     );
   return (
     <section>
-      <SectionHeader title="אימונים השבוע" icon="whistle" />
+      <SectionHeader title={tx('screens.TeamScreen.46')} icon="whistle" />
       <div className="ip-stack ip-stack--tight">
         {items.map((x) => (
           <Card key={x.id} className="ip-training-event">
             <div className="ip-carpool-head">
               <strong>{x.title}</strong>
-              <Tag tone={x.kind === 'team' ? 'blue' : 'lime'}>{x.kind === 'team' ? 'אימון קבוצתי' : 'אימון אישי'}</Tag>
+              <Tag tone={x.kind === 'team' ? 'blue' : 'lime'}>{x.kind === 'team' ? tx('screens.TeamScreen.47') : tx('screens.TeamScreen.48')}</Tag>
             </div>
             <MetaRow icon="clock">
               {x.day} · {x.time}
@@ -329,16 +331,16 @@ function Trainings({ initial, child }: { initial: TrainingEvent[]; child: Child 
                   <div className="ip-progress-fill" style={{ width: `${(x.going / x.squad) * 100}%` }} />
                 </div>
                 <span className="ip-muted">
-                  {x.going} מתוך {x.squad} אישרו הגעה
+                  {x.going}{' '}{tx('screens.TeamScreen.49')}{' '}{x.squad}{' '}{tx('screens.TeamScreen.50')}
                 </span>
               </div>
             )}
-            <div className="ip-rsvp" role="group" aria-label={`אישור הגעה של ${child.firstName}: ${x.title} ${x.day}`}>
+            <div className="ip-rsvp" role="group" aria-label={tx('screens.TeamScreen.51', { v0: child.firstName, v1: x.title, v2: x.day })}>
               <button type="button" className={x.rsvp === 'yes' ? 'is-yes' : ''} aria-pressed={x.rsvp === 'yes'} onClick={() => setRsvp(x.id, 'yes')}>
                 <Icon name="check" size={18} /> {going(child.gender)}
               </button>
               <button type="button" className={x.rsvp === 'no' ? 'is-no' : ''} aria-pressed={x.rsvp === 'no'} onClick={() => setRsvp(x.id, 'no')}>
-                <Icon name="close" size={18} /> לא {going(child.gender)}
+                <Icon name="close" size={18} />{' '}{tx('screens.TeamScreen.44')}{' '}{going(child.gender)}
               </button>
             </div>
           </Card>
@@ -355,11 +357,11 @@ function FundCard({ item, compact }: { item: (typeof teams)[string]['fund'][numb
     <Card>
       <div className="ip-carpool-head">
         <strong>{item.title}</strong>
-        {item.paid ? <Tag tone="lime" icon="check">שילמתם</Tag> : <Tag tone="warning">עד {item.due}</Tag>}
+        {item.paid ? <Tag tone="lime" icon="check">{tx('screens.TeamScreen.52')}</Tag> : <Tag tone="warning">{tx('screens.TeamScreen.53')}{' '}{item.due}</Tag>}
       </div>
       <div className="ip-fund-amounts">
         <strong>{shekel(item.raised)}</strong>
-        <span className="ip-muted">מתוך {shekel(item.goal)}</span>
+        <span className="ip-muted">{tx('screens.TeamScreen.49')}{' '}{shekel(item.goal)}</span>
       </div>
       <div className="ip-progress-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${item.title}: ${pct}%`}>
         <div className="ip-progress-fill" style={{ width: `${pct}%` }} />
@@ -367,9 +369,9 @@ function FundCard({ item, compact }: { item: (typeof teams)[string]['fund'][numb
       {!item.paid && (
         <div className="ip-btn-row">
           <Button variant="primary" icon="wallet">
-            תשלום {shekel(item.perFamily)}
+            {tx('screens.TeamScreen.54')}{' '}{shekel(item.perFamily)}
           </Button>
-          {!compact && <Button variant="ghost">תזכורת</Button>}
+          {!compact && <Button variant="ghost">{tx('screens.TeamScreen.55')}</Button>}
         </div>
       )}
     </Card>
@@ -385,22 +387,22 @@ function Fund({ child }: { child: Child }) {
       <div className="ip-stats ip-stats--compact">
         <div className="ip-stat">
           <span className="ip-stat-value">{shekel(total)}</span>
-          <span className="ip-stat-label">נאסף בקופה</span>
+          <span className="ip-stat-label">{tx('screens.TeamScreen.56')}</span>
         </div>
         <div className={`ip-stat ${owed ? 'ip-stat--accent' : ''}`}>
           <span className="ip-stat-value">{owed ? shekel(owed) : '✓'}</span>
-          <span className="ip-stat-label">{owed ? 'לתשלום שלכם' : 'אין חוב פתוח'}</span>
+          <span className="ip-stat-label">{owed ? tx('screens.TeamScreen.57') : tx('screens.TeamScreen.58')}</span>
         </div>
       </div>
       <section>
-        <SectionHeader title="איסופים פעילים" icon="wallet" />
+        <SectionHeader title={tx('screens.TeamScreen.59')} icon="wallet" />
         <div className="ip-stack ip-stack--tight">
           {t.fund.map((f) => (
             <FundCard key={f.id} item={f} />
           ))}
         </div>
       </section>
-      <p className="ip-footnote">הקופה מנוהלת על ידי ועד ההורים · כל תנועה גלויה לכל ההורים בקבוצה</p>
+      <p className="ip-footnote">{tx('screens.TeamScreen.60')}</p>
     </>
   );
 }
@@ -412,14 +414,14 @@ function Roster({ child }: { child: Child }) {
   return (
     <>
       <section>
-        <SectionHeader title="צוות מקצועי" icon="whistle" />
+        <SectionHeader title={tx('screens.TeamScreen.61')} icon="whistle" />
         <Card padded={false}>
-          <ListRow icon="whistle" iconTone="navy" title={t.coach} subtitle="מאמן ראשי" trailing={<Button variant="secondary" size="sm" icon="chat">הודעה</Button>} />
-          <ListRow icon="whistle" title={t.assistant} subtitle="עוזר מאמן" trailing={<Button variant="secondary" size="sm" icon="chat">הודעה</Button>} />
+          <ListRow icon="whistle" iconTone="navy" title={t.coach} subtitle={tx('screens.TeamScreen.62')} trailing={<Button variant="secondary" size="sm" icon="chat">{tx('screens.TeamScreen.63')}</Button>} />
+          <ListRow icon="whistle" title={t.assistant} subtitle={tx('screens.TeamScreen.64')} trailing={<Button variant="secondary" size="sm" icon="chat">{tx('screens.TeamScreen.63')}</Button>} />
         </Card>
       </section>
       <section>
-        <SectionHeader title={`שחקנים · ${players.length}`} icon="team" />
+        <SectionHeader title={tx('screens.TeamScreen.65', { v0: players.length })} icon="team" />
         <Card padded={false}>
           <ul className="ip-roster">
             {players.map((p) => {
@@ -436,7 +438,7 @@ function Roster({ child }: { child: Child }) {
                     <span className="ip-list-row-title">{p.name}</span>
                     <span className="ip-list-row-sub">{p.position}</span>
                   </span>
-                  {mine && <Tag tone="lime">{child.gender === 'f' ? 'הבת שלי' : 'הבן שלי'}</Tag>}
+                  {mine && <Tag tone="lime">{child.gender === 'f' ? tx('screens.TeamScreen.66') : tx('screens.TeamScreen.67')}</Tag>}
                 </li>
               );
             })}

@@ -8,6 +8,8 @@ import {
   sendMessage, sessionsBetween, updateSession, type Audience, type Business, type Group, type Session, type Trainee,
 } from '../data';
 import { joinVenue, linkError, splitVenue, venueText } from '../venue';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 /*
  * The coach's assistant: the coach writes (or dictates) a free-text command, e.g.
@@ -38,12 +40,12 @@ type Draft = {
 };
 
 const errors: Record<string, string> = {
-  not_configured: 'העוזר עוד לא הופעל בשרת.',
-  daily_limit: 'הגעת למכסת הפקודות להיום. אפשר להמשיך מחר, או ליצור ידנית ביומן.',
-  forbidden: 'רק בעל העסק יכול להשתמש בעוזר.',
-  auth: 'צריך להתחבר מחדש.',
-  busy: 'העוזר עמוס כרגע. נסו שוב בעוד דקה.',
-  no_answer: 'לא הצלחתי להבין את הבקשה. נסו לנסח אחרת.',
+  not_configured: tx('studio.coach.Assistant.0'),
+  daily_limit: tx('studio.coach.Assistant.1'),
+  forbidden: tx('studio.coach.Assistant.2'),
+  auth: tx('studio.coach.Assistant.3'),
+  busy: tx('studio.coach.Assistant.4'),
+  no_answer: tx('studio.coach.Assistant.5'),
 };
 
 async function ask(business: string, text: string, history: { text: string; reply: string }[]): Promise<Answer> {
@@ -56,7 +58,7 @@ async function ask(business: string, text: string, history: { text: string; repl
     try { code = res ? ((await res.json()) as { error?: string }).error ?? '' : ''; } catch { /* not json */ }
     // the code in brackets helps support find the cause in the function's logs
     const tag = code || (res?.status ? String(res.status) : 'network');
-    throw new Error(errors[code] ?? (res?.status === 404 ? errors.not_configured : `העוזר לא זמין כרגע. נסו שוב. (${tag})`));
+    throw new Error(errors[code] ?? (res?.status === 404 ? errors.not_configured : tx('studio.coach.Assistant.6', { v0: tag })));
   }
   return data as Answer;
 }
@@ -106,20 +108,20 @@ function parsePrice(v: string): number | null | undefined {
 function problem(d: Draft, hasNew: boolean): string {
   if (!d.on) return '';
   if (d.kind === 'create_session' || d.kind === 'update_session') {
-    if (!d.title.trim()) return 'חסר שם לאימון';
+    if (!d.title.trim()) return tx('studio.coach.Assistant.7');
     const s = startOf(d);
-    if (!s) return 'חסרים תאריך ושעה';
-    if (s.getTime() < Date.now()) return 'התאריך כבר עבר';
-    if (!joinVenue(d.venue, d.venueLink)) return 'חסר מקום';
+    if (!s) return tx('studio.coach.Assistant.8');
+    if (s.getTime() < Date.now()) return tx('studio.coach.Assistant.9');
+    if (!joinVenue(d.venue, d.venueLink)) return tx('studio.coach.Assistant.10');
     const bad = linkError(d.venueLink, d.venue);
     if (bad) return bad;
-    if (parsePrice(d.price) === undefined) return 'מחיר לא תקין';
-    if (d.capacity < 1 || d.capacity > 200) return 'מספר מקומות לא תקין';
-    if (d.players.length > d.capacity) return 'יש יותר מתאמנים ממקומות';
+    if (parsePrice(d.price) === undefined) return tx('studio.coach.Assistant.11');
+    if (d.capacity < 1 || d.capacity > 200) return tx('studio.coach.Assistant.12');
+    if (d.players.length > d.capacity) return tx('studio.coach.Assistant.13');
   }
   if (d.kind === 'send_message') {
-    if (!d.body.trim()) return 'חסר תוכן להודעה';
-    if (d.audience !== 'all' && !d.target && !(d.audience === 'session' && d.targetNew && hasNew)) return 'חסר למי לשלוח';
+    if (!d.body.trim()) return tx('studio.coach.Assistant.14');
+    if (d.audience !== 'all' && !d.target && !(d.audience === 'session' && d.targetNew && hasNew)) return tx('studio.coach.Assistant.15');
   }
   return '';
 }
@@ -129,8 +131,8 @@ export function CoachAssistant({ business }: { business: Business }) {
   if (!assistantEnabled) return null;
   return (
     <>
-      <button type="button" className="st-assist-fab" aria-label="עוזר: כתבו מה לעשות" onClick={() => setOpen(true)}>
-        <Icon name="bolt" size={22} /><span>עוזר</span>
+      <button type="button" className="st-assist-fab" aria-label={tx('studio.coach.Assistant.16')} onClick={() => setOpen(true)}>
+        <Icon name="bolt" size={22} /><span>{tx('studio.coach.Assistant.17')}</span>
       </button>
       {open && <AssistantSheet business={business} onClose={() => setOpen(false)} />}
     </>
@@ -144,10 +146,10 @@ const SpeechApi = (typeof window !== 'undefined'
   : undefined);
 
 const examples = [
-  'קבע לי אימון ליום שני בשעה 15:30 במיכה ושלח על זה התראה לכל המתאמנים שלי',
-  'תבטל את האימון של מחר בגלל גשם',
-  'תזיז את האימון של יום רביעי לשעה 18:00',
-  'שלח לכולם שבשבוע הבא אין אימונים בגלל החג',
+  tx('studio.coach.Assistant.18'),
+  tx('studio.coach.Assistant.19'),
+  tx('studio.coach.Assistant.20'),
+  tx('studio.coach.Assistant.21'),
 ];
 
 function AssistantSheet({ business, onClose }: { business: Business; onClose: () => void }) {
@@ -173,7 +175,7 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
     if (!SpeechApi) return;
     if (listening) { rec.current?.stop(); return; }
     const r = new SpeechApi();
-    r.lang = 'he-IL';
+    r.lang = intlLocale();
     r.interimResults = true;
     r.continuous = false;
     const before = text ? text.trim() + ' ' : '';
@@ -199,7 +201,7 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
       setHistory((h) => [...h, { text: t, reply: [a.reply, a.question].filter(Boolean).join(' ') }].slice(-3));
       setText('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'העוזר לא זמין כרגע.');
+      setError(e instanceof Error ? e.message : tx('studio.coach.Assistant.22'));
     } finally {
       setBusy(false);
     }
@@ -223,7 +225,7 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
           if (d.weeks > 1) {
             await createSeries({ business: business.id, title: d.title.trim(), first: start.toISOString(), minutes: d.minutes, venue,
               capacity: d.capacity, price, weeks: d.weeks, group: d.group || null, players: d.players });
-            out.push({ key: d.key, ok: true, text: `נקבע אימון קבוע ל-${d.weeks} שבועות: ${d.title}` });
+            out.push({ key: d.key, ok: true, text: tx('studio.coach.Assistant.23', { v0: d.weeks, v1: d.title }) });
           } else {
             const s = await createSession({
               business_id: business.id, group_id: d.group || null, title: d.title.trim(), venue, capacity: d.capacity, price,
@@ -232,25 +234,25 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
             });
             newSession = s.id;
             for (const p of d.players) await coachBook(s.id, p, true);
-            out.push({ key: d.key, ok: true, text: `נקבע: ${d.title} · ${fmtDay(s.starts_at)} ${fmtTime(s.starts_at)}` });
+            out.push({ key: d.key, ok: true, text: tx('studio.coach.Assistant.24', { v0: d.title, v1: fmtDay(s.starts_at), v2: fmtTime(s.starts_at) }) });
           }
         } else if (d.kind === 'update_session' && d.session && start) {
           await updateSession(d.session.id, {
             title: d.title.trim(), starts_at: start.toISOString(), ends_at: new Date(start.getTime() + d.minutes * 60000).toISOString(),
             venue, capacity: d.capacity, price,
           });
-          out.push({ key: d.key, ok: true, text: `עודכן: ${d.title} · ${fmtDay(start.toISOString())} ${d.time}` });
+          out.push({ key: d.key, ok: true, text: tx('studio.coach.Assistant.25', { v0: d.title, v1: fmtDay(start.toISOString()), v2: d.time }) });
         } else if (d.kind === 'cancel_session' && d.session) {
           await cancelSession(d.session.id, d.reason.trim());
-          out.push({ key: d.key, ok: true, text: `בוטל: ${d.session.title} · ${fmtDay(d.session.starts_at)}` });
+          out.push({ key: d.key, ok: true, text: tx('studio.coach.Assistant.26', { v0: d.session.title, v1: fmtDay(d.session.starts_at) }) });
         } else if (d.kind === 'send_message') {
           const target = d.audience === 'all' ? null : d.audience === 'session' && d.targetNew ? newSession : d.target;
-          if (d.audience !== 'all' && !target) throw new Error('אין למי לשלוח');
+          if (d.audience !== 'all' && !target) throw new Error(tx('studio.coach.Assistant.27'));
           const r = await sendMessage(business.id, d.audience, target, d.body.trim());
-          out.push({ key: d.key, ok: true, text: `ההודעה נשלחה ל-${r.families} משפחות` });
+          out.push({ key: d.key, ok: true, text: tx('studio.coach.Assistant.28', { v0: r.families }) });
         }
       } catch (e) {
-        out.push({ key: d.key, ok: false, text: e instanceof Error && e.message === 'אין למי לשלוח' ? e.message : friendly(e) });
+        out.push({ key: d.key, ok: false, text: e instanceof Error && e.message === tx('studio.coach.Assistant.27') ? e.message : friendly(e) });
       }
     }
     setResults(out);
@@ -266,7 +268,7 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
   };
 
   return (
-    <Sheet title="עוזר" onClose={onClose}>
+    <Sheet title={tx('studio.coach.Assistant.17')} onClose={onClose}>
       <div className="st-assist" style={{ display: 'grid', gap: 12, maxHeight: '75vh', overflow: 'auto' }}>
         {results ? (
           <>
@@ -277,8 +279,8 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
               </div>
             ))}
             <div className="st-actions">
-              <button type="button" className="st-btn" onClick={openCalendar}>ליומן</button>
-              <button type="button" className="st-btn line" onClick={reset}>פקודה חדשה</button>
+              <button type="button" className="st-btn" onClick={openCalendar}>{tx('studio.coach.Assistant.29')}</button>
+              <button type="button" className="st-btn line" onClick={reset}>{tx('studio.coach.Assistant.30')}</button>
             </div>
           </>
         ) : (
@@ -294,17 +296,17 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
                 {drafts.length > 0 && (
                   <div className="st-actions">
                     <button type="button" className="st-btn" disabled={!ready || busy} onClick={() => void run()}>
-                      {busy ? 'מבצע…' : 'אישור וביצוע'}
+                      {busy ? tx('studio.coach.Assistant.31') : tx('studio.coach.Assistant.32')}
                     </button>
-                    <button type="button" className="st-btn plain" onClick={reset}>ביטול</button>
+                    <button type="button" className="st-btn plain" onClick={reset}>{tx('studio.coach.Assistant.33')}</button>
                   </div>
                 )}
-                {drafts.length > 0 && <small className="st-mut">שום דבר לא נשמר ולא נשלח עד שלוחצים "אישור וביצוע". אפשר לתקן כל שדה.</small>}
+                {drafts.length > 0 && <small className="st-mut">{tx('studio.coach.Assistant.34')}</small>}
               </div>
             )}
             {!answer && (
               <>
-                <span className="st-mut">כתבו או הקליטו מה לעשות. העוזר ממלא את כל הפרטים, ואתם מאשרים לפני שמשהו נשמר.</span>
+                <span className="st-mut">{tx('studio.coach.Assistant.35')}</span>
                 <div className="st-chips" style={{ flexWrap: 'wrap' }}>
                   {examples.map((x) => <button key={x} type="button" className="st-chip" style={{ whiteSpace: 'normal', textAlign: 'start' }} onClick={() => setText(x)}>{x}</button>)}
                 </div>
@@ -312,16 +314,16 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
             )}
             {(!answer || answer.question || drafts.length === 0) && (
               <form className="st-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-                <label>{answer?.question ? 'התשובה שלך' : answer ? 'נסו לנסח אחרת' : 'מה לעשות?'}
+                <label>{answer?.question ? tx('studio.coach.Assistant.36') : answer ? tx('studio.coach.Assistant.37') : tx('studio.coach.Assistant.38')}
                   <textarea rows={3} maxLength={800} autoFocus value={text} onChange={(e) => setText(e.target.value)}
-                    placeholder="קבע לי אימון ליום שני בשעה 15:30 במיכה ושלח התראה לכל המתאמנים"
+                    placeholder={tx('studio.coach.Assistant.39')}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
                 </label>
                 <div className="st-actions">
-                  <button className="st-btn" disabled={!text.trim() || busy}>{busy ? 'חושב…' : 'שליחה'}</button>
+                  <button className="st-btn" disabled={!text.trim() || busy}>{busy ? tx('studio.coach.Assistant.40') : tx('studio.coach.Assistant.41')}</button>
                   {SpeechApi && (
                     <button type="button" className={listening ? 'st-btn' : 'st-btn line'} style={{ flex: 'none' }} onClick={listen}
-                      aria-pressed={listening}>{listening ? 'מקשיב… עצירה' : 'הקלטה'}</button>
+                      aria-pressed={listening}>{listening ? tx('studio.coach.Assistant.42') : tx('studio.coach.Assistant.43')}</button>
                   )}
                 </div>
               </form>
@@ -335,21 +337,21 @@ function AssistantSheet({ business, onClose }: { business: Business; onClose: ()
 }
 
 const kindLabel: Record<Kind, string> = {
-  create_session: 'אימון חדש', update_session: 'שינוי אימון', cancel_session: 'ביטול אימון', send_message: 'הודעה',
+  create_session: tx('studio.coach.Assistant.44'), update_session: tx('studio.coach.Assistant.45'), cancel_session: tx('studio.coach.Assistant.46'), send_message: tx('studio.coach.Assistant.47'),
 };
 const minuteChoices = (cur: number) => [...new Set([30, 45, 60, 75, 90, 120, cur])].sort((a, b) => a - b);
 
 function DraftCard({ d, issue, groups, players, hasNew, onChange }: {
   d: Draft; issue: string; groups: Group[]; players: Trainee[]; hasNew: boolean; onChange: (p: Partial<Draft>) => void;
 }) {
-  const name = (id: string) => { const p = players.find((x) => x.player_id === id); return p ? `${p.first_name} ${p.last_name}`.trim() : 'מתאמן'; };
+  const name = (id: string) => { const p = players.find((x) => x.player_id === id); return p ? `${p.first_name} ${p.last_name}`.trim() : tx('studio.coach.Assistant.48'); };
   const start = startOf(d);
   const autoNotice = d.kind === 'create_session' && start && start.getTime() > Date.now()
     ? d.weeks > 1 || d.capacity > 1
-      ? (d.group ? `חברי הקבוצה "${groups.find((g) => g.id === d.group)?.name ?? ''}" יקבלו התראה אוטומטית.` : 'כל המתאמנים הפעילים יקבלו התראה אוטומטית על האימון.')
-      : d.players.length ? 'המשפחה תקבל התראה שנקבע אימון.' : ''
-    : d.kind === 'update_session' ? 'הנרשמים יקבלו הודעה על שינוי שעה או מקום.'
-    : d.kind === 'cancel_session' ? 'הנרשמים יקבלו הודעה על הביטול.' : '';
+      ? (d.group ? tx('studio.coach.Assistant.49', { v0: groups.find((g) => g.id === d.group)?.name ?? '' }) : tx('studio.coach.Assistant.50'))
+      : d.players.length ? tx('studio.coach.Assistant.51') : ''
+    : d.kind === 'update_session' ? tx('studio.coach.Assistant.52')
+    : d.kind === 'cancel_session' ? tx('studio.coach.Assistant.53') : '';
   const txt = (k: keyof Draft) => (e: { target: { value: string } }) => onChange({ [k]: e.target.value } as Partial<Draft>);
   const num = (k: keyof Draft) => (e: { target: { value: string } }) => onChange({ [k]: Number(e.target.value) } as Partial<Draft>);
 
@@ -362,32 +364,32 @@ function DraftCard({ d, issue, groups, players, hasNew, onChange }: {
       </label>
       {d.on && (d.kind === 'create_session' || d.kind === 'update_session') && (
         <div className="st-form">
-          <label>שם האימון<input maxLength={120} value={d.title} onChange={txt('title')} /></label>
+          <label>{tx('studio.coach.Assistant.54')}<input maxLength={120} value={d.title} onChange={txt('title')} /></label>
           <div className="st-grid2">
-            <label>תאריך<input type="date" value={d.date} onChange={txt('date')} /></label>
-            <label>שעה<input type="time" value={d.time} onChange={txt('time')} /></label>
+            <label>{tx('studio.coach.Assistant.55')}<input type="date" value={d.date} onChange={txt('date')} /></label>
+            <label>{tx('studio.coach.Assistant.56')}<input type="time" value={d.time} onChange={txt('time')} /></label>
           </div>
           <div className="st-grid2">
-            <label>מקום<input maxLength={200} value={d.venue} onChange={txt('venue')} /></label>
-            <label>משך<select value={d.minutes} onChange={num('minutes')}>{minuteChoices(d.minutes).map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
+            <label>{tx('studio.coach.Assistant.57')}<input maxLength={200} value={d.venue} onChange={txt('venue')} /></label>
+            <label>{tx('studio.coach.Assistant.58')}<select value={d.minutes} onChange={num('minutes')}>{minuteChoices(d.minutes).map((m) => <option key={m} value={m}>{m}{' '}{tx('studio.coach.Assistant.59')}</option>)}</select></label>
           </div>
-          {d.venueLink && <small className="st-mut">עם קישור הניווט השמור למקום הזה.</small>}
+          {d.venueLink && <small className="st-mut">{tx('studio.coach.Assistant.60')}</small>}
           <div className="st-grid2">
-            <label>מקומות<input type="number" inputMode="numeric" min={1} max={200} value={d.capacity} onChange={num('capacity')} /></label>
-            <label>מחיר לשחקן (₪)<input inputMode="decimal" value={d.price} onChange={txt('price')} placeholder="לא חובה" /></label>
+            <label>{tx('studio.coach.Assistant.61')}<input type="number" inputMode="numeric" min={1} max={200} value={d.capacity} onChange={num('capacity')} /></label>
+            <label>{tx('studio.coach.Assistant.62')}<input inputMode="decimal" value={d.price} onChange={txt('price')} placeholder={tx('studio.coach.Assistant.63')} /></label>
           </div>
           {d.kind === 'create_session' && (
             <>
               <div className="st-grid2">
-                <label>חוזר<select value={d.weeks} onChange={num('weeks')}>{[...new Set([1, 4, 8, 12, 26, d.weeks])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n === 1 ? 'פעם אחת' : `כל שבוע · ${n} שבועות`}</option>)}</select></label>
-                {groups.length > 0 && <label>למי<select value={d.group} onChange={txt('group')}><option value="">כל השחקנים</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
+                <label>{tx('studio.coach.Assistant.64')}<select value={d.weeks} onChange={num('weeks')}>{[...new Set([1, 4, 8, 12, 26, d.weeks])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n === 1 ? tx('studio.coach.Assistant.65') : tx('studio.coach.Assistant.66', { v0: n })}</option>)}</select></label>
+                {groups.length > 0 && <label>{tx('studio.coach.Assistant.67')}<select value={d.group} onChange={txt('group')}><option value="">{tx('studio.coach.Assistant.68')}</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
               </div>
-              {d.weeks === 1 && <label>הערה למשתתפים<input maxLength={300} value={d.note} onChange={txt('note')} placeholder="לא חובה" /></label>}
+              {d.weeks === 1 && <label>{tx('studio.coach.Assistant.69')}<input maxLength={300} value={d.note} onChange={txt('note')} placeholder={tx('studio.coach.Assistant.63')} /></label>}
               {d.players.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                  <span className="st-mut">נרשמים מראש:</span>
+                  <span className="st-mut">{tx('studio.coach.Assistant.70')}</span>
                   {d.players.map((p) => (
-                    <button key={p} type="button" className="st-toggle on" aria-label={`הסרת ${name(p)}`}
+                    <button key={p} type="button" className="st-toggle on" aria-label={tx('studio.coach.Assistant.71', { v0: name(p) })}
                       onClick={() => onChange({ players: d.players.filter((x) => x !== p) })}>{name(p)} ✕</button>
                   ))}
                 </div>
@@ -397,24 +399,24 @@ function DraftCard({ d, issue, groups, players, hasNew, onChange }: {
         </div>
       )}
       {d.on && d.kind === 'cancel_session' && (
-        <div className="st-form"><label>סיבה (תישלח לנרשמים)<input maxLength={120} value={d.reason} onChange={txt('reason')} /></label></div>
+        <div className="st-form"><label>{tx('studio.coach.Assistant.72')}<input maxLength={120} value={d.reason} onChange={txt('reason')} /></label></div>
       )}
       {d.on && d.kind === 'send_message' && (
         <div className="st-form">
-          <label>למי<select value={d.audience === 'session' && d.targetNew ? 'new' : d.audience === 'all' ? 'all' : `${d.audience}:${d.target}`}
+          <label>{tx('studio.coach.Assistant.67')}<select value={d.audience === 'session' && d.targetNew ? 'new' : d.audience === 'all' ? 'all' : `${d.audience}:${d.target}`}
             onChange={(e) => {
               const v = e.target.value;
               if (v === 'all') onChange({ audience: 'all', target: '', targetNew: false });
               else if (v === 'new') onChange({ audience: 'session', target: '', targetNew: true });
               else { const [a, t] = v.split(':'); onChange({ audience: a as Audience, target: t, targetNew: false }); }
             }}>
-            <option value="all">כל המתאמנים</option>
-            {hasNew && <option value="new">הנרשמים לאימון החדש</option>}
-            {groups.map((g) => <option key={g.id} value={`group:${g.id}`}>קבוצה: {g.name}</option>)}
+            <option value="all">{tx('studio.coach.Assistant.73')}</option>
+            {hasNew && <option value="new">{tx('studio.coach.Assistant.74')}</option>}
+            {groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{tx('studio.coach.Assistant.75')}{' '}{g.name}</option>)}
             {players.map((p) => <option key={p.player_id} value={`player:${p.player_id}`}>{p.first_name} {p.last_name}</option>)}
-            {d.audience === 'session' && d.target && <option value={`session:${d.target}`}>הנרשמים לאימון</option>}
+            {d.audience === 'session' && d.target && <option value={`session:${d.target}`}>{tx('studio.coach.Assistant.76')}</option>}
           </select></label>
-          <label>ההודעה<textarea rows={3} maxLength={1000} value={d.body} onChange={txt('body')} /></label>
+          <label>{tx('studio.coach.Assistant.77')}<textarea rows={3} maxLength={1000} value={d.body} onChange={txt('body')} /></label>
         </div>
       )}
       {d.on && autoNotice && <small className="st-mut"><Icon name="bell" size={14} /> {autoNotice}</small>}

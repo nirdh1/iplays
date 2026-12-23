@@ -11,6 +11,7 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { isNativeApp, siteBase } from '../lib/native';
+import { tx } from '../i18n';
 
 const EMAIL_KEY = 'iplays.lastEmail';
 
@@ -84,10 +85,10 @@ export async function consumeEmailLink(): Promise<{ error: string | null; recove
 
   const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
   if (error) {
-    if (type === 'recovery') return { error: 'קישור האיפוס פג תוקף או שכבר השתמשו בו. בקשו קישור חדש.', recovery: false };
+    if (type === 'recovery') return { error: tx('auth.remember.0'), recovery: false };
     // Already signed in on this device (e.g. the link was opened twice): nothing to report.
     const { data: s } = await supabase.auth.getSession();
-    return { error: s.session ? null : 'הקישור כבר נוצל או שפג תוקפו. היכנסו עם המייל והסיסמה, או בקשו קישור חדש.', recovery: false };
+    return { error: s.session ? null : tx('auth.remember.1'), recovery: false };
   }
   if (data.user?.email) rememberEmail(data.user.email);
   return { error: null, recovery: type === 'recovery' };
@@ -95,9 +96,9 @@ export async function consumeEmailLink(): Promise<{ error: string | null; recove
 
 /** Password rules shown at sign-up and reset. 6 is the lowest Supabase Auth accepts (it raises any lower setting to 6). */
 export const passwordRules: { label: string; ok: (pw: string) => boolean }[] = [
-  { label: 'לפחות 6 תווים', ok: (pw) => pw.length >= 6 },
-  { label: 'לפחות אות אחת באנגלית', ok: (pw) => /[A-Za-z]/.test(pw) },
-  { label: 'לפחות ספרה אחת', ok: (pw) => /\d/.test(pw) },
+  { label: tx('auth.remember.17'), ok: (pw) => pw.length >= 6 },
+  { label: tx('auth.remember.3'), ok: (pw) => /[A-Za-z]/.test(pw) },
+  { label: tx('auth.remember.4'), ok: (pw) => /\d/.test(pw) },
 ];
 export const passwordOk = (pw: string) => passwordRules.every((r) => r.ok(pw));
 
@@ -125,17 +126,17 @@ export function passwordError(e: unknown): string {
   const msg = ((e as { message?: string })?.message ?? String(e)).toLowerCase();
   const code = (e as { code?: string })?.code ?? '';
   if (code === 'invalid_credentials' || msg.includes('invalid login credentials'))
-    return 'המייל או הסיסמה לא נכונים.';
-  if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return 'עוד לא אימתתם את המייל. הקלידו את הקוד ששלחנו, או בקשו קוד חדש.';
-  if (code === 'same_password' || msg.includes('different from the old')) return 'זו כבר הסיסמה שלכם.';
-  if (code === 'weak_password' || msg.includes('password should') || msg.includes('weak')) return 'הסיסמה חלשה מדי. בחרו לפחות 6 תווים, עם אותיות ומספרים.';
-  if (code === 'user_already_exists' || msg.includes('already registered')) return 'אם כבר יש לכם חשבון עם המייל הזה, היכנסו עם הסיסמה או לחצו על "שכחתי סיסמה".';
-  if (code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid') && msg.includes('token')) return 'הקוד שגוי או שפג תוקפו. בקשו קוד חדש.';
-  if (code === 'signup_disabled' || msg.includes('signups not allowed')) return 'ההרשמה סגורה כרגע. פנו לתמיכה.';
-  if (code === 'email_address_invalid' || msg.includes('email address') && msg.includes('invalid')) return 'כתובת המייל לא תקינה.';
+    return tx('auth.remember.5');
+  if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return tx('auth.remember.6');
+  if (code === 'same_password' || msg.includes('different from the old')) return tx('auth.remember.7');
+  if (code === 'weak_password' || msg.includes('password should') || msg.includes('weak')) return tx('auth.remember.18');
+  if (code === 'user_already_exists' || msg.includes('already registered')) return tx('auth.remember.9');
+  if (code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid') && msg.includes('token')) return tx('auth.remember.10');
+  if (code === 'signup_disabled' || msg.includes('signups not allowed')) return tx('auth.remember.11');
+  if (code === 'email_address_invalid' || msg.includes('email address') && msg.includes('invalid')) return tx('auth.remember.12');
   if (code === 'reauthentication_needed' || msg.includes('reauthentication'))
-    return 'מטעמי אבטחה צריך לאמת שוב את המייל: לחצו על "שכחתי סיסמה" ותקבלו קישור להגדרת סיסמה.';
-  if (msg.includes('rate limit') || msg.includes('too many')) return 'יותר מדי ניסיונות. נסו שוב בעוד דקה.';
-  if (msg.includes('failed to fetch')) return 'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.';
-  return 'משהו השתבש. נסו שוב.';
+    return tx('auth.remember.13');
+  if (msg.includes('rate limit') || msg.includes('too many')) return tx('auth.remember.14');
+  if (msg.includes('failed to fetch')) return tx('auth.remember.15');
+  return tx('auth.remember.16');
 }

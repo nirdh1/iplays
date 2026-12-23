@@ -16,6 +16,11 @@ findings are never listed in this repository (see `SECURITY.md`).
   change log.
 - Sign in with Google next to email + password (hidden until `VITE_GOOGLE_LOGIN=1`; setup in
   `docs/google-login.md`). Existing accounts with the same email keep their data and roles.
+- Marketing home page as the signed-out entry, with an interactive parent demo (sample data only).
+- Language infrastructure for 10 languages (Hebrew default; English, Arabic, Spanish, French,
+  German, Portuguese, Russian, Dutch, Italian): the page flips RTL/LTR, dates and numbers follow
+  the language, and all UI text now lives in `src/i18n/locales/he.json` (see `docs/i18n.md`).
+  Only Hebrew is offered until a translation is complete; nothing changes for Hebrew users.
 
 ### Changed
 - Passwords need at least 6 characters (was 8), still with a letter and a digit. 6 is the lowest

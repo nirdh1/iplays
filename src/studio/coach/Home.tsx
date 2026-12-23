@@ -15,6 +15,7 @@ import {
 } from '../data';
 import { wasReported } from './Live';
 import { TrialInbox } from './PublicPage';
+import { tx } from '../../i18n';
 
 type Data = {
   sessions: Session[]; bookings: Booking[]; trainees: Trainee[];
@@ -49,7 +50,7 @@ function useHomeData(business: Business) {
         healthStatus(business.id),
       ]);
       if (live) setData({ sessions, bookings, trainees, ledger, accounts: accs, pays, trials, health });
-    })().catch(() => live && setError('טעינת הנתונים נכשלה. נסו לרענן.'));
+    })().catch(() => live && setError(tx('studio.coach.Home.0')));
     return () => { live = false; };
   }, [business.id, rev]);
   return { data, error, reload: useCallback(() => setRev((r) => r + 1), []) };
@@ -99,22 +100,22 @@ export function CoachHome({ business }: { business: Business }) {
 
   return (
     <div className="st-home">
-      <div className="st-kpis four" aria-label="נתוני העסק">
-        <Kpi icon="team" label="מתאמנים פעילים" value={String(v.active.size)} sub={`מתוך ${data.trainees.length}`} href="#studio/coach/trainees" />
-        <Kpi icon="calendar" label="אימונים השבוע" value={String(v.week)} href="#studio/coach/calendar/week" />
-        <Kpi icon="wallet" label="הכנסות החודש" value={v.income == null ? '–' : money(v.income)} href="#studio/coach/payments" />
-        <Kpi icon="card" label="טרם התקבל" value={v.owed == null ? '–' : money(v.owed)} sub={v.owing?.length ? `${v.owing.length} מתאמנים` : undefined} tone={v.owed ? 'gold' : undefined} href="#studio/coach/payments/debts" />
+      <div className="st-kpis four" aria-label={tx('studio.coach.Home.1')}>
+        <Kpi icon="team" label={tx('studio.coach.Home.2')} value={String(v.active.size)} sub={tx('studio.coach.Home.3', { v0: data.trainees.length })} href="#studio/coach/trainees" />
+        <Kpi icon="calendar" label={tx('studio.coach.Home.4')} value={String(v.week)} href="#studio/coach/calendar/week" />
+        <Kpi icon="wallet" label={tx('studio.coach.Home.5')} value={v.income == null ? '–' : money(v.income)} href="#studio/coach/payments" />
+        <Kpi icon="card" label={tx('studio.coach.Home.6')} value={v.owed == null ? '–' : money(v.owed)} sub={v.owing?.length ? tx('studio.coach.Home.7', { v0: v.owing.length }) : undefined} tone={v.owed ? 'gold' : undefined} href="#studio/coach/payments/debts" />
       </div>
 
       <div className="st-cols">
         <div>
           <section className="st-card" aria-labelledby="h-today">
             <div className="st-card-head">
-              <h2 id="h-today">אימוני היום</h2>
-              <a href="#studio/coach/calendar/day">ליומן</a>
+              <h2 id="h-today">{tx('studio.coach.Home.8')}</h2>
+              <a href="#studio/coach/calendar/day">{tx('studio.coach.Home.9')}</a>
             </div>
             {v.today.length === 0 ? (
-              <p className="st-mut" style={{ margin: 0 }}>אין אימונים היום.</p>
+              <p className="st-mut" style={{ margin: 0 }}>{tx('studio.coach.Home.10')}</p>
             ) : v.today.map((s) => {
               const n = v.booked(s.id).length;
               const past = new Date(s.ends_at) < new Date();
@@ -125,8 +126,8 @@ export function CoachHome({ business }: { business: Business }) {
                     <b>{s.title}</b>
                     <span className="st-mut">{venueText(s.venue)}</span>
                   </span>
-                  {s.status === 'cancelled' ? <span className="st-tag red">בוטל</span>
-                    : past ? <span className="st-tag muted">הסתיים</span>
+                  {s.status === 'cancelled' ? <span className="st-tag red">{tx('studio.coach.Home.11')}</span>
+                    : past ? <span className="st-tag muted">{tx('studio.coach.Home.12')}</span>
                     : <span className={n >= s.capacity ? 'st-tag gold' : 'st-tag'}>{n}/{s.capacity}</span>}
                 </a>
               );
@@ -134,77 +135,77 @@ export function CoachHome({ business }: { business: Business }) {
           </section>
 
           {v.next ? (
-            <section className="st-hero vio" aria-label="האימון הקרוב">
-              <span className="st-k" style={{ color: '#c3aeff' }}>האימון הקרוב</span>
+            <section className="st-hero vio" aria-label={tx('studio.coach.Home.13')}>
+              <span className="st-k" style={{ color: '#c3aeff' }}>{tx('studio.coach.Home.13')}</span>
               <b style={{ fontSize: 20, fontWeight: 800, display: 'block', margin: '4px 0' }}>
                 <span className="st-num" style={{ fontSize: 26 }}>{fmtTime(v.next.starts_at)}</span> · {v.next.title}
               </b>
               <span className="st-mut" style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-                <Icon name="calendar" size={15} /> {sameDay(new Date(v.next.starts_at), new Date()) ? 'היום' : fmtDay(v.next.starts_at)}
+                <Icon name="calendar" size={15} /> {sameDay(new Date(v.next.starts_at), new Date()) ? tx('studio.coach.Home.14') : fmtDay(v.next.starts_at)}
                 <Icon name="pin" size={15} /> {venueText(v.next.venue)}
               </span>
-              <div className="st-stack" style={{ marginTop: 12 }} aria-label={`${v.booked(v.next.id).length} נרשמו מתוך ${v.next.capacity}`}>
+              <div className="st-stack" style={{ marginTop: 12 }} aria-label={tx('studio.coach.Home.15', { v0: v.booked(v.next.id).length, v1: v.next.capacity })}>
                 {v.booked(v.next.id).slice(0, 8).map((b) => <span key={b.player_id} className="st-jersey in" title={nm(b.player_id)}>{who(b.player_id)?.shirt_number ?? initials(nm(b.player_id))}</span>)}
-                <span className="st-k" style={{ alignSelf: 'center' }}>{v.booked(v.next.id).length}/{v.next.capacity} נרשמו</span>
+                <span className="st-k" style={{ alignSelf: 'center' }}>{v.booked(v.next.id).length}/{v.next.capacity}{' '}{tx('studio.coach.Home.16')}</span>
               </div>
               <div className="st-actions" style={{ marginTop: 12 }}>
-                <a className="st-btn" href={`#studio/coach/live/${v.next.id}`}><Icon name="bolt" size={18} /> נוכחות</a>
-                <a className="st-btn ghost" href={`#studio/coach/run/${v.next.id}`}>מערך האימון</a>
+                <a className="st-btn" href={`#studio/coach/live/${v.next.id}`}><Icon name="bolt" size={18} />{' '}{tx('studio.coach.Home.17')}</a>
+                <a className="st-btn ghost" href={`#studio/coach/run/${v.next.id}`}>{tx('studio.coach.Home.18')}</a>
               </div>
             </section>
           ) : (
             <section className="st-hero vio">
-              <b style={{ fontSize: 18 }}>אין אימונים קרובים</b>
-              <p className="st-mut" style={{ margin: '6px 0 12px' }}>צרו אימון ביומן, ושלחו להורים קישור הרשמה.</p>
-              <a className="st-btn" href="#studio/coach/calendar/new"><Icon name="plus" size={18} /> אימון חדש</a>
+              <b style={{ fontSize: 18 }}>{tx('studio.coach.Home.19')}</b>
+              <p className="st-mut" style={{ margin: '6px 0 12px' }}>{tx('studio.coach.Home.20')}</p>
+              <a className="st-btn" href="#studio/coach/calendar/new"><Icon name="plus" size={18} />{' '}{tx('studio.coach.Home.21')}</a>
             </section>
           )}
 
           <section aria-labelledby="h-quick">
-            <h2 id="h-quick" className="st-sec-h">פעולות מהירות</h2>
+            <h2 id="h-quick" className="st-sec-h">{tx('studio.coach.Home.22')}</h2>
             <div className="st-quick">
-              <Quick icon="plus" label="יצירת אימון" href="#studio/coach/calendar/new" />
-              <Quick icon="user" label="הוספת מתאמן" href="#studio/coach/trainees/add" />
-              <Quick icon="whatsapp" label="הזמנת מתאמן או הורה" href="#studio/coach/share" />
-              <Quick icon="wallet" label="רישום תשלום" href="#studio/coach/payments/new" />
-              <Quick icon="message" label="שליחת הודעה" href="#studio/coach/messages" />
-              <Quick icon="clipboard" label="מערך אימון חדש" href="#studio/coach/plans/new" />
+              <Quick icon="plus" label={tx('studio.coach.Home.23')} href="#studio/coach/calendar/new" />
+              <Quick icon="user" label={tx('studio.coach.Home.24')} href="#studio/coach/trainees/add" />
+              <Quick icon="whatsapp" label={tx('studio.coach.Home.25')} href="#studio/coach/share" />
+              <Quick icon="wallet" label={tx('studio.coach.Home.26')} href="#studio/coach/payments/new" />
+              <Quick icon="message" label={tx('studio.coach.Home.27')} href="#studio/coach/messages" />
+              <Quick icon="clipboard" label={tx('studio.coach.Home.28')} href="#studio/coach/plans/new" />
             </div>
           </section>
         </div>
 
         <div>
           <section className="st-sec" aria-labelledby="h-todo">
-            <h2 id="h-todo" className="st-sec-h">דורש טיפול {tasks > 0 && <span className="st-tag gold">{tasks}</span>}</h2>
-            {tasks === 0 && <div className="st-card st-mut" style={{ textAlign: 'center' }}>הכול מסודר. אין משימות פתוחות.</div>}
+            <h2 id="h-todo" className="st-sec-h">{tx('studio.coach.Home.29')}{' '}{tasks > 0 && <span className="st-tag gold">{tasks}</span>}</h2>
+            {tasks === 0 && <div className="st-card st-mut" style={{ textAlign: 'center' }}>{tx('studio.coach.Home.30')}</div>}
             {v.pays.length > 0 && (
-              <Todo icon="wallet" tone="gold" title={v.pays.length === 1 ? 'דיווח תשלום ממתין לאישור' : `${v.pays.length} דיווחי תשלום ממתינים לאישור`}
+              <Todo icon="wallet" tone="gold" title={v.pays.length === 1 ? tx('studio.coach.Home.31') : tx('studio.coach.Home.32', { v0: v.pays.length })}
                 sub={v.pays.slice(0, 3).map((p) => `${p.first_name} ${money(p.amount)}`).join(' · ')} href="#studio/coach/payments" />
             )}
             {v.unmarked.slice(0, 3).map((s) => (
-              <Todo key={'u' + s.id} icon="check" tone="red" title="נוכחות לא סומנה" sub={`${s.title} · ${fmtDay(s.starts_at)} ${fmtTime(s.starts_at)}`} href={`#studio/coach/live/${s.id}`} />
+              <Todo key={'u' + s.id} icon="check" tone="red" title={tx('studio.coach.Home.33')} sub={`${s.title} · ${fmtDay(s.starts_at)} ${fmtTime(s.starts_at)}`} href={`#studio/coach/live/${s.id}`} />
             ))}
             {v.toReport.slice(0, 2).map((s) => (
-              <Todo key={'r' + s.id} icon="star" tone="gold" title={`דוח אימון · ${s.title}`} sub={`${fmtDay(s.starts_at)} · כדקה וחצי`} href={`#studio/coach/report/${s.id}`} />
+              <Todo key={'r' + s.id} icon="star" tone="gold" title={tx('studio.coach.Home.34', { v0: s.title })} sub={tx('studio.coach.Home.35', { v0: fmtDay(s.starts_at) })} href={`#studio/coach/report/${s.id}`} />
             ))}
             {v.ending && v.ending.length > 0 && (
-              <Todo icon="card" tone="gold" title={v.ending.length === 1 ? 'כרטיסייה עומדת להסתיים' : `${v.ending.length} כרטיסיות עומדות להסתיים`}
-                sub={v.ending.slice(0, 3).map((a) => `${nm(a.player_id).split(' ')[0]} (${a.sessions_left} נותרו)`).join(' · ')} href="#studio/coach/payments/cards" />
+              <Todo icon="card" tone="gold" title={v.ending.length === 1 ? tx('studio.coach.Home.36') : tx('studio.coach.Home.37', { v0: v.ending.length })}
+                sub={v.ending.slice(0, 3).map((a) => tx('studio.coach.Home.38', { v0: nm(a.player_id).split(' ')[0], v1: a.sessions_left })).join(' · ')} href="#studio/coach/payments/cards" />
             )}
             {v.owing && v.owing.length > 0 && (
-              <Todo icon="wallet" title={`${v.owing.length} מתאמנים עם יתרה פתוחה`} sub={`סה״כ ${money(v.owed ?? 0)}`} href="#studio/coach/payments/debts" />
+              <Todo icon="wallet" title={tx('studio.coach.Home.39', { v0: v.owing.length })} sub={tx('studio.coach.Home.40', { v0: money(v.owed ?? 0) })} href="#studio/coach/payments/debts" />
             )}
             {v.healthYes.map((h) => (
-              <Todo key={'h' + h.player_id} icon="shield" tone="red" title={`הצהרת בריאות: ${nm(h.player_id)}`} sub="סומנה בעיה. כדאי לקרוא לפני האימון" href={`#studio/coach/trainees/${h.player_id}`} />
+              <Todo key={'h' + h.player_id} icon="shield" tone="red" title={tx('studio.coach.Home.41', { v0: nm(h.player_id) })} sub={tx('studio.coach.Home.42')} href={`#studio/coach/trainees/${h.player_id}`} />
             ))}
             {v.fresh.length > 0 && (
-              <Todo icon="user" tone="sky" title={v.fresh.length === 1 ? 'הרשמה חדשה לאימון' : `${v.fresh.length} הרשמות חדשות לאימונים`}
+              <Todo icon="user" tone="sky" title={v.fresh.length === 1 ? tx('studio.coach.Home.43') : tx('studio.coach.Home.44', { v0: v.fresh.length })}
                 sub={v.fresh.slice(0, 3).map((b) => nm(b.player_id).split(' ')[0]).filter(Boolean).join(', ')} href="#studio/coach/calendar/week" />
             )}
             {v.often.map((t) => (
-              <Todo key={'a' + t.player_id} icon="bell" title={`${t.first_name} לא הגיע/ה פעמיים ויותר`} sub="בשבועיים האחרונים" href={`#studio/coach/trainees/${t.player_id}`} />
+              <Todo key={'a' + t.player_id} icon="bell" title={tx('studio.coach.Home.45', { v0: t.first_name })} sub={tx('studio.coach.Home.46')} href={`#studio/coach/trainees/${t.player_id}`} />
             ))}
-            {data.trainees.length === 0 && <Todo icon="plus" title="הזמינו את המתאמנים הראשונים" sub="קישור אחד לקבוצת הוואטסאפ של ההורים" href="#studio/coach/share" />}
+            {data.trainees.length === 0 && <Todo icon="plus" title={tx('studio.coach.Home.47')} sub={tx('studio.coach.Home.48')} href="#studio/coach/share" />}
           </section>
           <TrialInbox business={business} />
         </div>

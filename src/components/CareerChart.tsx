@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Career } from '../data/demo';
+import { tx } from '../i18n';
 
 /**
  * Grouped bars per month. Colors validated for CVD separation (blue-700 /
@@ -68,7 +69,7 @@ export function BarChart({ data, series }: { data: { month: string; values: numb
 }
 
 /** Sample-data chart: goals and assists per month. */
-export function CareerChart({ data, goalsLabel = 'שערים', assistsLabel = 'בישולים' }: { data: Career['monthly']; goalsLabel?: string; assistsLabel?: string }) {
+export function CareerChart({ data, goalsLabel = tx('components.CareerChart.0'), assistsLabel = tx('components.CareerChart.1') }: { data: Career['monthly']; goalsLabel?: string; assistsLabel?: string }) {
   return (
     <BarChart
       data={data.map((d) => ({ month: d.month, values: [d.goals, d.assists] }))}

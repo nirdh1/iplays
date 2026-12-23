@@ -1,3 +1,4 @@
+// i18n-ignore-file (parser or demo data: Hebrew here is data)
 /**
  * A child's numbers from their IFA player page, loaded from a file the family
  * saved (screenshot / PDF / Excel). Read for free in the browser (see

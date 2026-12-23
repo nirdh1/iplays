@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { frameAt, planAnimation, stepLabel } from './animate';
 import { areaOf, type Diagram, type PitchPreset } from './model';
 import { Pitch } from './Pitch';
+import { tx } from '../../i18n';
 
 /**
  * Read-only pitch with a play button: the arrows play in the order they were
@@ -85,24 +86,24 @@ export function AnimatedPitch({ preset, areaW, areaL, diagram, className, sport 
         lineClass={t === null ? undefined : (i) => (active.includes(i) ? 'is-active' : i > doneAt ? 'is-future' : 'is-done')}
       />
       <div className="os-anim__bar">
-        <button type="button" className="os-btn os-btn--sm" onClick={playing ? () => setPlaying(false) : go} aria-label={playing ? 'עצירה' : 'הפעלת התנועה'}>
-          {playing ? '⏸ עצור' : ended ? '↻ שוב' : t === null ? '▶ הפעל תנועה' : '▶ המשך'}
+        <button type="button" className="os-btn os-btn--sm" onClick={playing ? () => setPlaying(false) : go} aria-label={playing ? tx('os.pitch.AnimatedPitch.0') : tx('os.pitch.AnimatedPitch.1')}>
+          {playing ? tx('os.pitch.AnimatedPitch.2') : ended ? tx('os.pitch.AnimatedPitch.3') : t === null ? tx('os.pitch.AnimatedPitch.4') : tx('os.pitch.AnimatedPitch.5')}
         </button>
-        <button type="button" className="os-btn os-btn--ghost os-btn--sm" onClick={() => jump(-1)} disabled={step <= 0} aria-label="שלב קודם">
+        <button type="button" className="os-btn os-btn--ghost os-btn--sm" onClick={() => jump(-1)} disabled={step <= 0} aria-label={tx('os.pitch.AnimatedPitch.6')}>
           ›
         </button>
-        <button type="button" className="os-btn os-btn--ghost os-btn--sm" onClick={() => jump(1)} disabled={step >= plan.steps.length - 1} aria-label="שלב הבא">
+        <button type="button" className="os-btn os-btn--ghost os-btn--sm" onClick={() => jump(1)} disabled={step >= plan.steps.length - 1} aria-label={tx('os.pitch.AnimatedPitch.7')}>
           ‹
         </button>
         {t !== null && (
           <button type="button" className="os-btn os-btn--ghost os-btn--sm" onClick={() => { setPlaying(false); setT(null); }}>
-            שרטוט מלא
+            {tx('os.pitch.AnimatedPitch.8')}
           </button>
         )}
         <span className="os-muted os-small" aria-live="polite">
           {step >= 0
-            ? `שלב ${step + 1} מתוך ${plan.steps.length}: ${plan.steps[step].lines.map((i) => stepLabel[diagram.lines[i].type]).join(' + ')}`
-            : `${plan.steps.length} שלבים`}
+            ? tx('os.pitch.AnimatedPitch.9', { v0: step + 1, v1: plan.steps.length, v2: plan.steps[step].lines.map((i) => stepLabel[diagram.lines[i].type]).join(' + ') })
+            : tx('os.pitch.AnimatedPitch.10', { v0: plan.steps.length })}
         </span>
       </div>
     </div>

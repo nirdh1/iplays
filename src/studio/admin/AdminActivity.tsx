@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Loading, ErrorLine, Empty } from '../ui';
 import { supabase } from '../../lib/supabase';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 /**
  * Platform admin: who is behind each "פעילות" tile of the overview
@@ -11,12 +13,12 @@ import { supabase } from '../../lib/supabase';
 export type ActivityKind = 'online' | 'today' | 'week' | 'month' | 'coaches_week' | 'teaching';
 
 const kinds: Record<ActivityKind, { title: string; explain: (p: string) => string; coaches?: boolean }> = {
-  online: { title: 'מחוברים עכשיו', explain: () => 'משתמשים שהאפליקציה פתוחה אצלם, פעילות ב-5 הדקות האחרונות.' },
-  today: { title: 'פעילים היום', explain: () => 'משתמשים שנכנסו לאפליקציה היום (לפי שעון ישראל).' },
-  week: { title: 'פעילים השבוע', explain: () => 'משתמשים שנכנסו לפחות פעם אחת ב-7 הימים האחרונים.' },
-  month: { title: 'פעילים בחודש', explain: () => 'משתמשים שנכנסו לפחות פעם אחת ב-30 הימים האחרונים.' },
-  coaches_week: { title: 'מאמנים פעילים השבוע', explain: () => 'מאמנים שנכנסו לאפליקציה ב-7 הימים האחרונים.', coaches: true },
-  teaching: { title: 'מאמנים שהעבירו אימון', explain: (p) => `מאמנים שהיה להם לפחות אימון אחד שהתקיים ב-${p} האחרונים.`, coaches: true },
+  online: { title: tx('studio.admin.AdminActivity.0'), explain: () => tx('studio.admin.AdminActivity.1') },
+  today: { title: tx('studio.admin.AdminActivity.2'), explain: () => tx('studio.admin.AdminActivity.3') },
+  week: { title: tx('studio.admin.AdminActivity.4'), explain: () => tx('studio.admin.AdminActivity.5') },
+  month: { title: tx('studio.admin.AdminActivity.6'), explain: () => tx('studio.admin.AdminActivity.7') },
+  coaches_week: { title: tx('studio.admin.AdminActivity.8'), explain: () => tx('studio.admin.AdminActivity.9'), coaches: true },
+  teaching: { title: tx('studio.admin.AdminActivity.10'), explain: (p) => tx('studio.admin.AdminActivity.11', { v0: p }), coaches: true },
 };
 
 export const activityHref = (kind: ActivityKind, days: number) => `#studio/admin/activity/${kind}/${days}`;
@@ -25,8 +27,8 @@ type UserRow = { id: string; name: string; email: string | null; created_at: str
 type CoachRow = { business_id: string; business: string; owner_id: string; owner: string; email: string | null; last_seen: string | null; active_days_7d: number; trainees: number; sessions_period: number; last_session: string | null };
 type Result = { kind: ActivityKind; total: number; users?: UserRow[]; coaches?: CoachRow[] };
 
-const n = (x: number) => x.toLocaleString('he-IL');
-const periodText = (days: number) => (days === 7 ? '7 ימים' : days === 90 ? '3 חודשים' : '30 יום');
+const n = (x: number) => x.toLocaleString(intlLocale());
+const periodText = (days: number) => (days === 7 ? tx('studio.admin.AdminActivity.12') : days === 90 ? tx('studio.admin.AdminActivity.13') : tx('studio.admin.AdminActivity.14'));
 const windowDays: Partial<Record<ActivityKind, number>> = { week: 7, month: 30 };
 
 export function ActivityList({ kind: raw, days }: { kind: string; days: number }) {
@@ -41,7 +43,7 @@ export function ActivityList({ kind: raw, days }: { kind: string; days: number }
     setError('');
     void supabase.rpc('studio_admin_activity_list', { p_kind: kind, p_days: days }).then(({ data, error: e }) => {
       if (!live) return;
-      if (e) setError(e.code === 'PGRST202' || e.code === '42883' ? 'קובץ ה-SQL של פירוט הפעילות עוד לא הורץ ב-Supabase.' : 'טעינת הפירוט נכשלה');
+      if (e) setError(e.code === 'PGRST202' || e.code === '42883' ? tx('studio.admin.AdminActivity.15') : tx('studio.admin.AdminActivity.16'));
       else setRes(data as Result);
     });
     return () => {
@@ -49,7 +51,7 @@ export function ActivityList({ kind: raw, days }: { kind: string; days: number }
     };
   }, [kind, days]);
 
-  if (!kind) return <Empty>הפירוט הזה לא קיים.</Empty>;
+  if (!kind) return <Empty>{tx('studio.admin.AdminActivity.17')}</Empty>;
   const k = kinds[kind];
   const needle = q.trim().toLowerCase();
   const users = (res?.users ?? []).filter((u) => !needle || `${u.name} ${u.email ?? ''}`.toLowerCase().includes(needle));
@@ -58,7 +60,7 @@ export function ActivityList({ kind: raw, days }: { kind: string; days: number }
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <a href="#studio/admin/overview" className="st-k" style={{ fontWeight: 700 }}>חזרה למבט על</a>
+      <a href="#studio/admin/overview" className="st-k" style={{ fontWeight: 700 }}>{tx('studio.admin.AdminActivity.18')}</a>
       <section className="st-hero vio" style={{ display: 'grid', gap: 6 }}>
         <span style={{ color: '#e6deff' }}>{k.title}</span>
         <b className="st-num" style={{ fontSize: 40, lineHeight: 1 }}><bdi dir="ltr">{res ? n(res.total) : '…'}</bdi></b>
@@ -66,55 +68,55 @@ export function ActivityList({ kind: raw, days }: { kind: string; days: number }
       </section>
       <ErrorLine text={error} />
       {!res ? (!error && <Loading />) : res.total === 0 ? (
-        <Empty>אין כרגע אף אחד בריבוע הזה.</Empty>
+        <Empty>{tx('studio.admin.AdminActivity.19')}</Empty>
       ) : (
         <>
           {res.total > 8 && (
-            <div className="st-form"><input type="search" style={{ width: '100%' }} placeholder="חיפוש לפי שם או אימייל" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש ברשימה" /></div>
+            <div className="st-form"><input type="search" style={{ width: '100%' }} placeholder={tx('studio.admin.AdminActivity.20')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={tx('studio.admin.AdminActivity.21')} /></div>
           )}
           <section className="st-card">
             {k.coaches ? (
-              coaches.length === 0 ? <span className="st-mut">אין תוצאות</span> : coaches.map((c) => (
+              coaches.length === 0 ? <span className="st-mut">{tx('studio.admin.AdminActivity.22')}</span> : coaches.map((c) => (
                 <a key={c.business_id} href={`#studio/admin/coach/${c.business_id}`} className="st-row" style={{ alignItems: 'flex-start' }}>
                   <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
                     <b>{c.business}</b>
                     <span className="st-mut" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{[c.owner, c.email].filter(Boolean).join(' · ')}</span>
                     <span className="st-k">
-                      נראה לאחרונה {c.last_seen ? agoText(c.last_seen) : 'אף פעם'}
-                      {c.last_session ? ` · אימון אחרון ${dateText(c.last_session)}` : ''}
-                      {kind === 'coaches_week' ? ` · נכנס ${c.active_days_7d} ${c.active_days_7d === 1 ? 'יום' : 'ימים'} השבוע` : ''}
+                      {tx('studio.admin.AdminActivity.23')}{' '}{c.last_seen ? agoText(c.last_seen) : tx('studio.admin.AdminActivity.24')}
+                      {c.last_session ? tx('studio.admin.AdminActivity.25', { v0: dateText(c.last_session) }) : ''}
+                      {kind === 'coaches_week' ? tx('studio.admin.AdminActivity.26', { v0: c.active_days_7d, v1: c.active_days_7d === 1 ? tx('studio.admin.AdminActivity.46') : tx('studio.admin.AdminActivity.47') }) : ''}
                     </span>
                   </span>
                   <span style={{ display: 'grid', gap: 2, textAlign: 'center', minWidth: 56 }}>
-                    <b className="st-num" style={{ fontSize: 22 }}>{c.trainees}</b><small className="st-mut">מתאמנים</small>
+                    <b className="st-num" style={{ fontSize: 22 }}>{c.trainees}</b><small className="st-mut">{tx('studio.admin.AdminActivity.27')}</small>
                   </span>
                   <span style={{ display: 'grid', gap: 2, textAlign: 'center', minWidth: 56 }}>
-                    <b className="st-num" style={{ fontSize: 22 }}>{c.sessions_period}</b><small className="st-mut">אימונים ב-{periodText(days)}</small>
+                    <b className="st-num" style={{ fontSize: 22 }}>{c.sessions_period}</b><small className="st-mut">{tx('studio.admin.AdminActivity.28')}{periodText(days)}</small>
                   </span>
                 </a>
               ))
             ) : (
-              users.length === 0 ? <span className="st-mut">אין תוצאות</span> : users.map((u) => (
+              users.length === 0 ? <span className="st-mut">{tx('studio.admin.AdminActivity.22')}</span> : users.map((u) => (
                 <a key={u.id} href={`#studio/admin/user/${u.id}`} className="st-row" style={{ alignItems: 'flex-start' }}>
                   <span className="grow" style={{ display: 'grid', gap: 2, minWidth: 0 }}>
-                    <b>{u.name || u.email || 'ללא שם'}</b>
+                    <b>{u.name || u.email || tx('studio.admin.AdminActivity.29')}</b>
                     {u.name && u.email && <span className="st-mut" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{u.email}</span>}
                     <span className="st-k">
-                      נראה לאחרונה {u.last_seen ? agoText(u.last_seen) : 'לא ידוע'} · נרשם {dateText(u.created_at)}
-                      {windowDays[kind] ? ` · נכנס ${u.active_days} ${u.active_days === 1 ? 'יום' : 'ימים'} מתוך ${windowDays[kind]}` : ''}
+                      {tx('studio.admin.AdminActivity.23')}{' '}{u.last_seen ? agoText(u.last_seen) : tx('studio.admin.AdminActivity.30')}{' '}{tx('studio.admin.AdminActivity.31')}{' '}{dateText(u.created_at)}
+                      {windowDays[kind] ? tx('studio.admin.AdminActivity.32', { v0: u.active_days, v1: u.active_days === 1 ? tx('studio.admin.AdminActivity.46') : tx('studio.admin.AdminActivity.47'), v2: windowDays[kind] }) : ''}
                     </span>
                   </span>
                   <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end', maxWidth: 140 }}>
-                    {u.is_coach && <span className="st-tag gold">מאמן</span>}
-                    {u.kids > 0 && <span className="st-tag sky">{u.kids === 1 ? 'הורה' : `הורה ל-${u.kids}`}</span>}
-                    {u.is_player && <span className="st-tag vio">שחקן</span>}
-                    {!u.is_coach && !u.kids && !u.is_player && <span className="st-tag muted">בלי תפקיד</span>}
+                    {u.is_coach && <span className="st-tag gold">{tx('studio.admin.AdminActivity.33')}</span>}
+                    {u.kids > 0 && <span className="st-tag sky">{u.kids === 1 ? tx('studio.admin.AdminActivity.34') : tx('studio.admin.AdminActivity.35', { v0: u.kids })}</span>}
+                    {u.is_player && <span className="st-tag vio">{tx('studio.admin.AdminActivity.36')}</span>}
+                    {!u.is_coach && !u.kids && !u.is_player && <span className="st-tag muted">{tx('studio.admin.AdminActivity.37')}</span>}
                   </span>
                 </a>
               ))
             )}
           </section>
-          {res.total > shown && <span className="st-k">מוצגים {n(shown)} מתוך {n(res.total)}, אלה שנראו לאחרונה.</span>}
+          {res.total > shown && <span className="st-k">{tx('studio.admin.AdminActivity.38')}{' '}{n(shown)}{' '}{tx('studio.admin.AdminActivity.39')}{' '}{n(res.total)}{tx('studio.admin.AdminActivity.40')}</span>}
         </>
       )}
     </div>
@@ -122,14 +124,14 @@ export function ActivityList({ kind: raw, days }: { kind: string; days: number }
 }
 
 function dateText(s: string) {
-  return new Date(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+  return new Date(s).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 }
 function agoText(s: string) {
   const min = Math.round((Date.now() - new Date(s).getTime()) / 60000);
-  if (min < 5) return 'עכשיו';
-  if (min < 60) return `לפני ${min} דק׳`;
+  if (min < 5) return tx('studio.admin.AdminActivity.41');
+  if (min < 60) return tx('studio.admin.AdminActivity.42', { v0: min });
   const h = Math.round(min / 60);
-  if (h < 24) return `לפני ${h} שע׳`;
+  if (h < 24) return tx('studio.admin.AdminActivity.43', { v0: h });
   const days = Math.round(h / 24);
-  return days === 1 ? 'אתמול' : `לפני ${days} ימים`;
+  return days === 1 ? tx('studio.admin.AdminActivity.44') : tx('studio.admin.AdminActivity.45', { v0: days });
 }

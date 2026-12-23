@@ -7,9 +7,11 @@ import {
   addDays, bookingsFor, fmtDay, fmtTime, sameDay, ledgerBetween, ledgerCategories, money, sessionsBetween,
   type Booking, type Business, type LedgerEntry, type Session,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 type Period = 30 | 90 | 365;
-const periods: [Period, string][] = [[30, '30 יום'], [90, '3 חודשים'], [365, 'שנה']];
+const periods: [Period, string][] = [[30, tx('studio.coach.Dashboard.0')], [90, tx('studio.coach.Dashboard.1')], [365, tx('studio.coach.Dashboard.2')]];
 
 /** The coach's opening screen: how the business is doing, in one look. */
 export function CoachDashboard({ business }: { business: Business }) {
@@ -28,7 +30,7 @@ export function CoachDashboard({ business }: { business: Business }) {
       ]);
       const bookings = await bookingsFor(business.id, sessions.map((s) => s.id));
       if (live) setData({ sessions, bookings, ledger });
-    })().catch(() => live && setError('טעינת הנתונים נכשלה'));
+    })().catch(() => live && setError(tx('studio.coach.Dashboard.3')));
     return () => {
       live = false;
     };
@@ -40,7 +42,7 @@ export function CoachDashboard({ business }: { business: Business }) {
   return (
     <div className="st-cols">
       <div>
-        <div className="st-seg" role="tablist" aria-label="תקופה">
+        <div className="st-seg" role="tablist" aria-label={tx('studio.coach.Dashboard.4')}>
           {periods.map(([p, l]) => (
             <button key={p} type="button" role="tab" aria-selected={period === p} className={period === p ? 'on' : ''} onClick={() => setPeriod(p)}>{l}</button>
           ))}
@@ -49,13 +51,13 @@ export function CoachDashboard({ business }: { business: Business }) {
         {next && (
           <a className="st-todo" href={`#studio/coach/live/${next.id}`} style={{ borderColor: 'rgba(138,92,255,.45)' }}>
             <span className="ic"><Icon name="bolt" size={22} /></span>
-            <span className="grow"><b>האימון הבא · <span className="st-num" style={{ fontSize: 18 }}>{fmtTime(next.starts_at)}</span> {next.title}</b><span className="sub">{sameDay(new Date(next.starts_at), new Date()) ? 'היום' : fmtDay(next.starts_at)} · {venueText(next.venue)}</span></span>
+            <span className="grow"><b>{tx('studio.coach.Dashboard.5')}{' '}<span className="st-num" style={{ fontSize: 18 }}>{fmtTime(next.starts_at)}</span> {next.title}</b><span className="sub">{sameDay(new Date(next.starts_at), new Date()) ? tx('studio.coach.Dashboard.6') : fmtDay(next.starts_at)} · {venueText(next.venue)}</span></span>
             <Icon name="chevron" size={18} />
           </a>
         )}
         <a className="st-todo" href="#studio/coach/messages">
           <span className="ic sky"><Icon name="chat" size={22} /></span>
-          <span className="grow"><b>הודעה למתאמנים</b><span className="sub">לכולם, לקבוצה או למתאמן אחד · מגיעה להורים באפליקציה</span></span>
+          <span className="grow"><b>{tx('studio.coach.Dashboard.7')}</b><span className="sub">{tx('studio.coach.Dashboard.8')}</span></span>
           <Icon name="chevron" size={18} />
         </a>
         <TrialInbox business={business} />
@@ -64,35 +66,35 @@ export function CoachDashboard({ business }: { business: Business }) {
             <section className="st-hero vio" style={{ display: 'grid', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                 <div style={{ display: 'grid', gap: 2 }}>
-                  <small>רווח נקי · {periods.find(([p]) => p === period)![1]} אחרונים</small>
+                  <small>{tx('studio.coach.Dashboard.9')}{' '}{periods.find(([p]) => p === period)![1]}{' '}{tx('studio.coach.Dashboard.10')}</small>
                   <b className="st-num" style={{ fontSize: 44, color: m.net < 0 ? 'var(--st-red)' : '#fff' }}>{money(m.net)}</b>
                 </div>
-                <Delta now={m.income} before={m.incomePrev} label="הכנסות" />
+                <Delta now={m.income} before={m.incomePrev} label={tx('studio.coach.Dashboard.11')} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 14, padding: '10px 12px', display: 'grid', gap: 2 }}>
-                  <span className="st-k" style={{ color: 'var(--st-sky)' }}>הכנסות</span>
+                  <span className="st-k" style={{ color: 'var(--st-sky)' }}>{tx('studio.coach.Dashboard.11')}</span>
                   <b className="st-num" style={{ fontSize: 24 }}>{money(m.income)}</b>
                 </div>
                 <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 14, padding: '10px 12px', display: 'grid', gap: 2 }}>
-                  <span className="st-k" style={{ color: '#ff8f9a' }}>הוצאות</span>
+                  <span className="st-k" style={{ color: '#ff8f9a' }}>{tx('studio.coach.Dashboard.12')}</span>
                   <b className="st-num" style={{ fontSize: 24 }}>{money(m.expense)}</b>
                 </div>
               </div>
               {m.ledgerEmpty && (
-                <a className="st-btn line" href="#studio/coach/payments/new"><Icon name="plus" size={18} /> רישום הכנסה או הוצאה ראשונה</a>
+                <a className="st-btn line" href="#studio/coach/payments/new"><Icon name="plus" size={18} />{' '}{tx('studio.coach.Dashboard.13')}</a>
               )}
             </section>
 
             <div className="st-kpis">
-              <Kpi label="אימונים שהתקיימו" value={String(m.held)} delta={<Delta now={m.held} before={m.heldPrev} />} />
-              <Kpi label="מתאמנים פעילים" value={String(m.active)} delta={<Delta now={m.active} before={m.activePrev} unit="" abs />} />
-              <Kpi label="מתאמנים חדשים" value={m.fresh ? `+${m.fresh}` : '0'} delta={<Delta now={m.fresh} before={m.freshPrev} unit="" abs />} />
+              <Kpi label={tx('studio.coach.Dashboard.14')} value={String(m.held)} delta={<Delta now={m.held} before={m.heldPrev} />} />
+              <Kpi label={tx('studio.coach.Dashboard.15')} value={String(m.active)} delta={<Delta now={m.active} before={m.activePrev} unit="" abs />} />
+              <Kpi label={tx('studio.coach.Dashboard.16')} value={m.fresh ? `+${m.fresh}` : '0'} delta={<Delta now={m.fresh} before={m.freshPrev} unit="" abs />} />
             </div>
             <div className="st-kpis">
-              <Kpi label="נוכחות" value={m.rate != null ? `${m.rate}%` : '–'} extra={m.rate != null && <Fill value={m.rate} max={100} />} />
-              <Kpi label="ממוצע לאימון" value={m.held ? (m.attendances / m.held).toFixed(1) : '–'} sub="שחקנים" />
-              <Kpi label="הכנסה לאימון" value={m.held && m.income ? money(m.income / m.held) : '–'} />
+              <Kpi label={tx('studio.coach.Dashboard.17')} value={m.rate != null ? `${m.rate}%` : '–'} extra={m.rate != null && <Fill value={m.rate} max={100} />} />
+              <Kpi label={tx('studio.coach.Dashboard.18')} value={m.held ? (m.attendances / m.held).toFixed(1) : '–'} sub={tx('studio.coach.Dashboard.19')} />
+              <Kpi label={tx('studio.coach.Dashboard.20')} value={m.held && m.income ? money(m.income / m.held) : '–'} />
             </div>
           </>
         )}
@@ -102,31 +104,31 @@ export function CoachDashboard({ business }: { business: Business }) {
           <>
             <section className="st-card" style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <h2 style={{ margin: 0 }}>הרשמה לאימונים</h2>
-                <Delta now={m.regs} before={m.regsPrev} label="הרשמות" />
+                <h2 style={{ margin: 0 }}>{tx('studio.coach.Dashboard.21')}</h2>
+                <Delta now={m.regs} before={m.regsPrev} label={tx('studio.coach.Dashboard.22')} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-                <Mini value={String(m.regs)} label="הרשמות בתקופה" />
-                <Mini value={m.fill != null ? `${m.fill}%` : '–'} label="תפוסה באימונים" />
-                <Mini value={String(m.upcoming)} label="רשומים לשבועיים" />
+                <Mini value={String(m.regs)} label={tx('studio.coach.Dashboard.23')} />
+                <Mini value={m.fill != null ? `${m.fill}%` : '–'} label={tx('studio.coach.Dashboard.24')} />
+                <Mini value={String(m.upcoming)} label={tx('studio.coach.Dashboard.25')} />
               </div>
               {m.fill != null && <Fill value={m.fill} max={100} />}
               <RegBars weeks={m.regWeeks} />
-              <span className="st-k">הרשמות חדשות בכל שבוע, 12 שבועות אחרונים. {trendText(m.regWeeks)}</span>
+              <span className="st-k">{tx('studio.coach.Dashboard.26')}{' '}{trendText(m.regWeeks)}</span>
             </section>
             <section className="st-card" style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 style={{ margin: 0 }}>6 חודשים אחרונים</h2>
-                <span className="st-k" style={{ display: 'flex', gap: 10 }}><span style={{ color: 'var(--st-sky)' }}>● הכנסות</span><span style={{ color: '#ff8f9a' }}>● הוצאות</span></span>
+                <h2 style={{ margin: 0 }}>{tx('studio.coach.Dashboard.27')}</h2>
+                <span className="st-k" style={{ display: 'flex', gap: 10 }}><span style={{ color: 'var(--st-sky)' }}>{tx('studio.coach.Dashboard.28')}</span><span style={{ color: '#ff8f9a' }}>{tx('studio.coach.Dashboard.29')}</span></span>
               </div>
               <MonthBars months={m.months} />
             </section>
             <section className="st-card" style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 style={{ margin: 0 }}>לאן הלך הכסף</h2>
-                <a href="#studio/coach/payments/history" style={{ fontSize: 14, fontWeight: 700 }}>לכל הרישומים</a>
+                <h2 style={{ margin: 0 }}>{tx('studio.coach.Dashboard.30')}</h2>
+                <a href="#studio/coach/payments/history" style={{ fontSize: 14, fontWeight: 700 }}>{tx('studio.coach.Dashboard.31')}</a>
               </div>
-              {m.byCategory.length === 0 ? <span className="st-mut">אין הוצאות בתקופה הזו</span> : m.byCategory.map((c) => (
+              {m.byCategory.length === 0 ? <span className="st-mut">{tx('studio.coach.Dashboard.32')}</span> : m.byCategory.map((c) => (
                 <div key={c.label} style={{ display: 'grid', gap: 4 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{c.label}</span><b className="st-num" style={{ fontSize: 18 }}>{money(c.sum)}</b></div>
                   <Fill value={c.sum} max={m.expense} />
@@ -134,9 +136,9 @@ export function CoachDashboard({ business }: { business: Business }) {
               ))}
             </section>
             <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-              <h2 style={{ margin: 0 }}>מתאמנים לפי שבוע</h2>
+              <h2 style={{ margin: 0 }}>{tx('studio.coach.Dashboard.33')}</h2>
               <WeekBars weeks={m.weeks} />
-              <span className="st-k">כמה שחקנים שונים התאמנו אצלך בכל שבוע, 12 שבועות אחרונים</span>
+              <span className="st-k">{tx('studio.coach.Dashboard.34')}</span>
             </section>
           </>
         )}
@@ -161,11 +163,11 @@ function Kpi({ label, value, delta, sub, extra }: { label: string; value: string
 function Delta({ now, before, label, abs, unit = '%' }: { now: number; before: number; label?: string; abs?: boolean; unit?: string }) {
   if (!before && !now) return null;
   const diff = abs ? now - before : before ? Math.round(((now - before) / before) * 100) : null;
-  if (diff == null) return <span className="st-tag sky">חדש</span>;
+  if (diff == null) return <span className="st-tag sky">{tx('studio.coach.Dashboard.35')}</span>;
   const up = diff > 0, flat = diff === 0;
   return (
-    <span className={flat ? 'st-tag muted' : up ? 'st-tag sky' : 'st-tag red'} title="לעומת התקופה הקודמת" style={{ justifySelf: 'start' }}>
-      {flat ? 'ללא שינוי' : `${up ? '▲' : '▼'} ${Math.abs(diff)}${unit}`}{label ? ` ${label}` : ''}
+    <span className={flat ? 'st-tag muted' : up ? 'st-tag sky' : 'st-tag red'} title={tx('studio.coach.Dashboard.36')} style={{ justifySelf: 'start' }}>
+      {flat ? tx('studio.coach.Dashboard.37') : `${up ? '▲' : '▼'} ${Math.abs(diff)}${unit}`}{label ? ` ${label}` : ''}
     </span>
   );
 }
@@ -175,7 +177,7 @@ function MonthBars({ months }: { months: { label: string; income: number; expens
   const H = 110;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))`, gap: 8, direction: 'ltr' }} role="img"
-      aria-label={months.map((x) => `${x.label}: הכנסות ${money(x.income)}, הוצאות ${money(x.expense)}`).join('. ')}>
+      aria-label={months.map((x) => tx('studio.coach.Dashboard.38', { v0: x.label, v1: money(x.income), v2: money(x.expense) })).join('. ')}>
       {months.map((x) => (
         <div key={x.label} style={{ display: 'grid', gap: 4, justifyItems: 'center' }}>
           <div style={{ height: H, display: 'flex', alignItems: 'flex-end', gap: 3 }}>
@@ -202,15 +204,15 @@ function Mini({ value, label }: { value: string; label: string }) {
 function trendText(w: number[]) {
   const a = w.slice(-4).reduce((n, x) => n + x, 0), b = w.slice(-8, -4).reduce((n, x) => n + x, 0);
   if (!a && !b) return '';
-  if (!b) return 'מגמה: עלייה.';
+  if (!b) return tx('studio.coach.Dashboard.39');
   const pct = Math.round(((a - b) / b) * 100);
-  return pct > 5 ? `מגמה: עלייה של ${pct}% בחודש האחרון.` : pct < -5 ? `מגמה: ירידה של ${-pct}% בחודש האחרון.` : 'מגמה: יציבה.';
+  return pct > 5 ? tx('studio.coach.Dashboard.40', { v0: pct }) : pct < -5 ? tx('studio.coach.Dashboard.41', { v0: -pct }) : tx('studio.coach.Dashboard.42');
 }
 
 function RegBars({ weeks }: { weeks: number[] }) {
   const max = Math.max(1, ...weeks);
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 60, direction: 'ltr' }} role="img" aria-label={`הרשמות לפי שבוע: ${weeks.join(', ')}`}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 60, direction: 'ltr' }} role="img" aria-label={tx('studio.coach.Dashboard.43', { v0: weeks.join(', ') })}>
       {weeks.map((n, k) => (
         <i key={k} style={{ flex: 1, height: `${Math.max(4, (n / max) * 100)}%`, borderRadius: 4, background: k === weeks.length - 1 ? 'var(--st-sky)' : 'rgba(62,197,255,.35)' }} />
       ))}
@@ -221,7 +223,7 @@ function RegBars({ weeks }: { weeks: number[] }) {
 function WeekBars({ weeks }: { weeks: number[] }) {
   const max = Math.max(1, ...weeks);
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 70, direction: 'ltr' }} role="img" aria-label={`שחקנים לפי שבוע: ${weeks.join(', ')}`}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 70, direction: 'ltr' }} role="img" aria-label={tx('studio.coach.Dashboard.44', { v0: weeks.join(', ') })}>
       {weeks.map((n, k) => (
         <i key={k} style={{ flex: 1, height: `${Math.max(4, (n / max) * 100)}%`, borderRadius: 4, background: k === weeks.length - 1 ? 'var(--st-vio)' : 'rgba(138,92,255,.35)' }} />
       ))}
@@ -272,7 +274,7 @@ function compute({ sessions, bookings, ledger }: { sessions: Session[]; bookings
   const months = Array.from({ length: 6 }, (_, k) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (5 - k), 1);
     const list = ledger.filter((e) => { const x = day(e.occurred_on); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth(); });
-    return { label: d.toLocaleDateString('he-IL', { month: 'short' }), income: sum(list, 'income'), expense: sum(list, 'expense') };
+    return { label: d.toLocaleDateString(intlLocale(), { month: 'short' }), income: sum(list, 'income'), expense: sum(list, 'expense') };
   });
   const weeks = Array.from({ length: 12 }, (_, k) => playersIn(addDays(now, -7 * (12 - k)), addDays(now, -7 * (11 - k))).size);
 

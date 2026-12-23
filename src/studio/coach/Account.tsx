@@ -5,15 +5,17 @@ import {
   addCard, addLedger, cardLabel, closeCard, friendly, isoDay, money, payMethods, priceList, punchCard, traineeAccount, traineeDetails,
   type Account, type Business, type Card, type PayMethod, type PriceCard,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
-const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL');
+const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale());
 
 /** A short line on what a trainee owes: "חוב ₪300", "זכות ₪50", "מאוזן". */
 export function BalanceTag({ balance }: { balance: number }) {
-  if (Math.abs(balance) < 0.5) return <span className="st-tag sky">מאוזן</span>;
+  if (Math.abs(balance) < 0.5) return <span className="st-tag sky">{tx('studio.coach.Account.0')}</span>;
   return balance > 0
-    ? <span className="st-tag red">חוב <bdi dir="ltr">{money(balance)}</bdi></span>
-    : <span className="st-tag sky">זכות <bdi dir="ltr">{money(-balance)}</bdi></span>;
+    ? <span className="st-tag red">{tx('studio.coach.Account.1')}{' '}<bdi dir="ltr">{money(balance)}</bdi></span>
+    : <span className="st-tag sky">{tx('studio.coach.Account.2')}{' '}<bdi dir="ltr">{money(-balance)}</bdi></span>;
 }
 
 /** The coach's view of one trainee's punch cards and payments. Marking attendance punches the card. */
@@ -47,18 +49,18 @@ export function AccountCard({ business, playerId, firstName }: { business: Busin
   return (
     <section className="st-card" style={{ display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <h2 style={{ margin: 0, flex: 1 }}>כרטיסייה ותשלומים</h2>
+        <h2 style={{ margin: 0, flex: 1 }}>{tx('studio.coach.Account.3')}</h2>
         {a && <BalanceTag balance={a.balance} />}
       </div>
       {a && (a.charged > 0 || a.paid > 0) && (
         <span className="st-mut">
-          חויב <bdi dir="ltr">{money(a.charged)}</bdi> · שולם <bdi dir="ltr">{money(a.paid)}</bdi>
-          {a.uncovered > 0 && ` · ${a.uncovered === 1 ? 'אימון אחד' : `${a.uncovered} אימונים`} מחוץ לכרטיסייה`}
+          {tx('studio.coach.Account.4')}{' '}<bdi dir="ltr">{money(a.charged)}</bdi>{' '}{tx('studio.coach.Account.5')}{' '}<bdi dir="ltr">{money(a.paid)}</bdi>
+          {a.uncovered > 0 && tx('studio.coach.Account.6', { v0: a.uncovered === 1 ? tx('studio.coach.Account.46') : tx('studio.coach.Account.47', { v0: a.uncovered }) })}
         </span>
       )}
 
       {open.length === 0 && !mode && (
-        <span className="st-mut">אין כרטיסייה פעילה. כשתפתח כרטיסייה, כל סימון "הגיע" ביומן מנקב אימון אחד.</span>
+        <span className="st-mut">{tx('studio.coach.Account.7')}</span>
       )}
       {open.map((c) => <CardRow key={c.id} c={c} onPunch={(add) => act(() => punchCard(c.id, add))} onClose={() => act(() => closeCard(c.id))} />)}
 
@@ -81,8 +83,8 @@ export function AccountCard({ business, playerId, firstName }: { business: Busin
       )}
       {!mode && (
         <div className="st-actions">
-          <button type="button" className="st-btn" onClick={() => setMode('pay')}><Icon name="wallet" size={16} /> רישום תשלום</button>
-          <button type="button" className="st-btn line" style={{ whiteSpace: 'nowrap' }} onClick={() => setMode('card')}><Icon name="plus" size={16} /> כרטיסייה חדשה</button>
+          <button type="button" className="st-btn" onClick={() => setMode('pay')}><Icon name="wallet" size={16} />{' '}{tx('studio.coach.Account.8')}</button>
+          <button type="button" className="st-btn line" style={{ whiteSpace: 'nowrap' }} onClick={() => setMode('card')}><Icon name="plus" size={16} />{' '}{tx('studio.coach.Account.9')}</button>
         </div>
       )}
       <ErrorLine text={error} />
@@ -90,17 +92,17 @@ export function AccountCard({ business, playerId, firstName }: { business: Busin
       {old.length > 0 && (
         <div style={{ display: 'grid', gap: 6 }}>
           <button type="button" className="st-btn plain" style={{ justifySelf: 'start', minHeight: 32, padding: 0 }} onClick={() => setShowOld((v) => !v)}>
-            {showOld ? 'הסתר כרטיסיות קודמות' : `כרטיסיות קודמות (${old.length})`}
+            {showOld ? tx('studio.coach.Account.10') : tx('studio.coach.Account.11', { v0: old.length })}
           </button>
           {showOld && old.map((c) => (
             <div key={c.id} className="st-row">
-              <span className="grow">{c.sessions_total} אימונים · <bdi dir="ltr">{money(c.price)}</bdi><br /><span className="st-mut">מ-{dayLabel(c.started_on)}{c.note ? ` · ${c.note}` : ''}</span></span>
-              <span className="st-tag muted">{c.closed ? 'נסגרה' : 'נוצלה'} · {c.used}/{c.sessions_total}</span>
+              <span className="grow">{c.sessions_total}{' '}{tx('studio.coach.Account.12')}{' '}<bdi dir="ltr">{money(c.price)}</bdi><br /><span className="st-mut">{tx('studio.coach.Account.13')}{dayLabel(c.started_on)}{c.note ? ` · ${c.note}` : ''}</span></span>
+              <span className="st-tag muted">{c.closed ? tx('studio.coach.Account.14') : tx('studio.coach.Account.15')} · {c.used}/{c.sessions_total}</span>
             </div>
           ))}
         </div>
       )}
-      <small className="st-mut">ההורים רואים כמה אימונים נשארו ואת היתרה, לא את הרישומים שלך. שום דבר לא נגבה דרך iPlays.</small>
+      <small className="st-mut">{tx('studio.coach.Account.16')}</small>
     </section>
   );
 }
@@ -113,26 +115,26 @@ function CardRow({ c, onPunch, onClose }: { c: Card; onPunch: (add: boolean) => 
     <div style={{ display: 'grid', gap: 8, padding: 12, borderRadius: 14, border: '1px solid var(--st-line)', background: 'rgba(255,255,255,.03)' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
         <b className="st-num" style={{ fontSize: 26 }}>{left}</b>
-        <span className="grow">נשארו מתוך {c.sessions_total}</span>
+        <span className="grow">{tx('studio.coach.Account.17')}{' '}{c.sessions_total}</span>
         <span className="st-mut"><bdi dir="ltr">{money(c.price)}</bdi></span>
       </div>
-      <div aria-label={`נוקבו ${c.used} מתוך ${c.sessions_total}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+      <div aria-label={tx('studio.coach.Account.18', { v0: c.used, v1: c.sessions_total })} style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
         {Array.from({ length: c.sessions_total }, (_, i) => (
           <span key={i} style={{ width: 18, height: 18, borderRadius: 6, background: i < c.used ? 'var(--st-vio)' : 'transparent', border: '1.5px solid ' + (i < c.used ? 'var(--st-vio)' : 'var(--st-line)') }} />
         ))}
       </div>
       <span className="st-mut">
-        מ-{dayLabel(c.started_on)}
-        {c.expires_on && <> · {expiring ? <b style={{ color: 'var(--st-gold)' }}>בתוקף עד {dayLabel(c.expires_on)}</b> : `בתוקף עד ${dayLabel(c.expires_on)}`}</>}
+        {tx('studio.coach.Account.13')}{dayLabel(c.started_on)}
+        {c.expires_on && <> · {expiring ? <b style={{ color: 'var(--st-gold)' }}>{tx('studio.coach.Account.19')}{' '}{dayLabel(c.expires_on)}</b> : tx('studio.coach.Account.20', { v0: dayLabel(c.expires_on) })}</>}
         {c.note ? ` · ${c.note}` : ''}
       </span>
       <div className="st-actions" style={{ flexWrap: 'wrap' }}>
-        <button type="button" className="st-btn line" style={{ minHeight: 36, whiteSpace: 'nowrap' }} onClick={() => onPunch(true)}>ניקוב ידני</button>
-        {c.manual > 0 && <button type="button" className="st-btn plain" style={{ minHeight: 36, whiteSpace: 'nowrap' }} onClick={() => onPunch(false)}>ביטול ניקוב</button>}
+        <button type="button" className="st-btn line" style={{ minHeight: 36, whiteSpace: 'nowrap' }} onClick={() => onPunch(true)}>{tx('studio.coach.Account.21')}</button>
+        {c.manual > 0 && <button type="button" className="st-btn plain" style={{ minHeight: 36, whiteSpace: 'nowrap' }} onClick={() => onPunch(false)}>{tx('studio.coach.Account.22')}</button>}
         {ask ? (
-          <button type="button" className="st-btn plain" style={{ minHeight: 36, color: '#ff8f9a' }} onClick={onClose}>{c.used ? 'לסגור את הכרטיסייה?' : 'למחוק את הכרטיסייה?'}</button>
+          <button type="button" className="st-btn plain" style={{ minHeight: 36, color: '#ff8f9a' }} onClick={onClose}>{c.used ? tx('studio.coach.Account.23') : tx('studio.coach.Account.24')}</button>
         ) : (
-          <button type="button" className="st-btn plain" style={{ minHeight: 36 }} onClick={() => setAsk(true)}>סגירה</button>
+          <button type="button" className="st-btn plain" style={{ minHeight: 36 }} onClick={() => setAsk(true)}>{tx('studio.coach.Account.25')}</button>
         )}
       </div>
     </div>
@@ -167,9 +169,9 @@ function NewCard({ unit, offers, onCancel, onSave }: {
       e.preventDefault();
       const n = Number(sessions);
       const p = Number(price.replace(',', '.'));
-      if (!Number.isInteger(n) || n < 1 || n > 200) return setError('מספר אימונים בין 1 ל-200');
-      if (price.trim() === '' || !Number.isFinite(p) || p < 0 || p > 100000) return setError('מחיר לא תקין');
-      if (expires && expires < started) return setError('התוקף לפני תאריך ההתחלה');
+      if (!Number.isInteger(n) || n < 1 || n > 200) return setError(tx('studio.coach.Account.26'));
+      if (price.trim() === '' || !Number.isFinite(p) || p < 0 || p > 100000) return setError(tx('studio.coach.Account.27'));
+      if (expires && expires < started) return setError(tx('studio.coach.Account.28'));
       setBusy(true);
       setError('');
       try {
@@ -179,9 +181,9 @@ function NewCard({ unit, offers, onCancel, onSave }: {
         setBusy(false);
       }
     }}>
-      <b>כרטיסייה חדשה</b>
+      <b>{tx('studio.coach.Account.9')}</b>
       {offers.length > 0 ? (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} role="group" aria-label="מהמחירון">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} role="group" aria-label={tx('studio.coach.Account.29')}>
           {offers.map((c) => (
             <button key={c.id} type="button" className={offer === c.id ? 'st-toggle on' : 'st-toggle'} aria-pressed={offer === c.id} onClick={() => choose(c)}>{cardLabel(c)}</button>
           ))}
@@ -189,28 +191,28 @@ function NewCard({ unit, offers, onCancel, onSave }: {
       ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {['4', '5', '8', '10', '12'].map((n) => (
-            <button key={n} type="button" className={sessions === n ? 'st-toggle on' : 'st-toggle'} aria-pressed={sessions === n} onClick={() => pick(n)}>{n} אימונים</button>
+            <button key={n} type="button" className={sessions === n ? 'st-toggle on' : 'st-toggle'} aria-pressed={sessions === n} onClick={() => pick(n)}>{n}{' '}{tx('studio.coach.Account.30')}</button>
           ))}
         </div>
       )}
       <div className="st-grid2">
-        <label>מספר אימונים<input inputMode="numeric" value={sessions} onChange={(e) => { setOffer(null); pick(e.target.value); }} /></label>
-        <label>מחיר הכרטיסייה (₪)<input inputMode="decimal" value={price} onChange={(e) => { setOffer(null); setTouched(true); setPrice(e.target.value); }} /></label>
+        <label>{tx('studio.coach.Account.31')}<input inputMode="numeric" value={sessions} onChange={(e) => { setOffer(null); pick(e.target.value); }} /></label>
+        <label>{tx('studio.coach.Account.32')}<input inputMode="decimal" value={price} onChange={(e) => { setOffer(null); setTouched(true); setPrice(e.target.value); }} /></label>
       </div>
       <div className="st-grid2">
-        <label>מתחילה ב<input type="date" value={started} onChange={(e) => {
+        <label>{tx('studio.coach.Account.33')}<input type="date" value={started} onChange={(e) => {
           setStarted(e.target.value);
           const c = offers.find((x) => x.id === offer);
           if (c?.valid_days && e.target.value) setExpires(plus(e.target.value, c.valid_days));
         }} /></label>
-        <label>בתוקף עד (לא חובה)<input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} /></label>
+        <label>{tx('studio.coach.Account.34')}<input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} /></label>
       </div>
-      <label>הערה (לא חובה)<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <span className="st-mut">אימונים שכבר סומנו "הגיע" מתאריך ההתחלה ינוקבו בכרטיסייה הזו.</span>
+      <label>{tx('studio.coach.Account.35')}<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+      <span className="st-mut">{tx('studio.coach.Account.36')}</span>
       <ErrorLine text={error} />
       <div className="st-actions">
-        <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'פתיחת כרטיסייה'}</button>
-        <button type="button" className="st-btn plain" onClick={onCancel}>ביטול</button>
+        <button className="st-btn" disabled={busy}>{busy ? tx('studio.coach.Account.37') : tx('studio.coach.Account.38')}</button>
+        <button type="button" className="st-btn plain" onClick={onCancel}>{tx('studio.coach.Account.39')}</button>
       </div>
     </form>
   );
@@ -230,7 +232,7 @@ function NewPayment({ suggested, firstName, onCancel, onSave }: {
     <form className="st-form" onSubmit={async (e) => {
       e.preventDefault();
       const n = Number(amount.replace(',', '.'));
-      if (!Number.isFinite(n) || n <= 0 || n > 1000000) return setError('סכום לא תקין');
+      if (!Number.isFinite(n) || n <= 0 || n > 1000000) return setError(tx('studio.coach.Account.40'));
       setBusy(true);
       setError('');
       try {
@@ -240,21 +242,21 @@ function NewPayment({ suggested, firstName, onCancel, onSave }: {
         setBusy(false);
       }
     }}>
-      <b>תשלום שקיבלת על {firstName}</b>
-      <label>סכום (₪)<input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} style={{ fontFamily: 'var(--st-fig)', fontSize: 24, fontWeight: 700 }} /></label>
-      <div role="radiogroup" aria-label="אמצעי תשלום" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <b>{tx('studio.coach.Account.41')}{' '}{firstName}</b>
+      <label>{tx('studio.coach.Account.42')}<input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} style={{ fontFamily: 'var(--st-fig)', fontSize: 24, fontWeight: 700 }} /></label>
+      <div role="radiogroup" aria-label={tx('studio.coach.Account.43')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {payMethods.map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={method === id} className={method === id ? 'st-toggle on' : 'st-toggle'} onClick={() => setMethod(id)}>{label}</button>
         ))}
       </div>
       <div className="st-grid2">
-        <label>תאריך<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label>הערה (לא חובה)<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        <label>{tx('studio.coach.Account.44')}<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <label>{tx('studio.coach.Account.35')}<input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       </div>
       <ErrorLine text={error} />
       <div className="st-actions">
-        <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירת תשלום'}</button>
-        <button type="button" className="st-btn plain" onClick={onCancel}>ביטול</button>
+        <button className="st-btn" disabled={busy}>{busy ? tx('studio.coach.Account.37') : tx('studio.coach.Account.45')}</button>
+        <button type="button" className="st-btn plain" onClick={onCancel}>{tx('studio.coach.Account.39')}</button>
       </div>
     </form>
   );

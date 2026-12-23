@@ -1,30 +1,11 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
 import './theme/tokens.css';
 import './theme/base.css';
 import './theme/components.css';
 import './theme/pro-night.css';
-import { App } from './App';
-import { LiveProvider } from './data/liveStore';
-import { AuthProvider } from './auth/AuthContext';
-import { InstallHint } from './components/InstallHint';
-import { PasswordNudge } from './components/PasswordSetup';
-import { studioDemo } from './lib/supabase';
-import { isNativeApp } from './lib/native';
-import { startA11y } from './lib/a11y';
+import { i18nReady } from './i18n';
 
-startA11y();
-
-if (isNativeApp()) void import('./lib/nativeInit').then((m) => m.initNativeApp());
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AuthProvider>
-      <LiveProvider>
-        <App />
-        {!studioDemo && <InstallHint />}
-        {!studioDemo && <PasswordNudge />}
-      </LiveProvider>
-    </AuthProvider>
-  </StrictMode>,
-);
+/**
+ * The language is loaded before the app's modules, so text kept in module
+ * constants is already in the chosen language. Changing language reloads.
+ */
+void i18nReady.then(() => import('./boot'));

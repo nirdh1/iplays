@@ -3011,4 +3011,20 @@ select.ip-input {
 .ip-initials::before,
 .st-av-txt::before {
   content: attr(data-t);
+/* ---------- Language picker ---------- */
+.ip-lang-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--ip-surface, rgba(255, 255, 255, 0.06));
+  font-weight: 600;
+}
+.ip-lang-picker select {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font: inherit;
 }

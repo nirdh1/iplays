@@ -24,18 +24,19 @@ import { useTopics, TopicChips } from '../../os/TopicChips';
 import { byTopics } from '../../os/topics';
 import '../../os/obsidian.css';
 import { isClubBase, useCoachBase } from './base';
+import { tx } from '../../i18n';
 
-const kindLabel: Record<BlockKind, string> = { exercise: 'תרגיל', stations: 'תחנות', break: 'הפסקה' };
+const kindLabel: Record<BlockKind, string> = { exercise: tx('studio.coach.Plans.0'), stations: tx('studio.coach.Plans.1'), break: tx('studio.coach.Plans.2') };
 
 /** The coach's training tab: plans | exercises (the shared library, with the coach's own). */
 export type TrainingView = 'plans' | 'library' | 'hub' | 'programs' | 'homework';
 const trainingTabs: [TrainingView, string, string][] = [
-  ['hub', 'מרכז', 'training'], ['library', 'ספריית תרגילים', 'library'], ['plans', 'מערכי אימון', 'plans'],
-  ['programs', 'תוכניות', 'programs'], ['homework', 'תרגול בבית', 'homework'],
+  ['hub', tx('studio.coach.Plans.3'), 'training'], ['library', tx('studio.coach.Plans.4'), 'library'], ['plans', tx('studio.coach.Plans.5'), 'plans'],
+  ['programs', tx('studio.coach.Plans.6'), 'programs'], ['homework', tx('studio.coach.Plans.7'), 'homework'],
 ];
 export function CoachTraining({ business, view, param, sub }: { business: Business; view: TrainingView; param: string; sub: string }) {
   const tabs = (
-    <div className="st-seg st-seg--scroll" role="tablist" aria-label="מרכז האימונים">
+    <div className="st-seg st-seg--scroll" role="tablist" aria-label={tx('studio.coach.Plans.8')}>
       {trainingTabs.map(([v, l, h]) => (
         <a key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} href={`#studio/coach/${h}`}>{l}</a>
       ))}
@@ -58,12 +59,12 @@ export function CoachTraining({ business, view, param, sub }: { business: Busine
 /* ------------------------------------------------------------ hub */
 function TrainingHub() {
   const items: { href: string; icon: Parameters<typeof Icon>[0]['name']; title: string; text: string }[] = [
-    { href: '#studio/coach/library', icon: 'whistle', title: 'ספריית תרגילים', text: 'תרגילי iPlays בענף שלך, עם שרטוט, דגשים, טעויות נפוצות והתאמות.' },
-    { href: '#studio/coach/plans', icon: 'clipboard', title: 'מערכי אימון', text: 'בונים אימון משלבים ותרגילים, מצמידים ליומן ומריצים עם שעון.' },
-    { href: '#studio/coach/programs', icon: 'calendar', title: 'תוכניות', text: 'כמה שבועות לקראת מטרה: מערכים, תרגול בבית, נקודת פתיחה, התקדמות והערכת סיום.' },
-    { href: '#studio/coach/homework', icon: 'home', title: 'תרגול בבית', text: 'שולחים תרגיל בטוח לבית, רואים מי ביצע, נותנים משוב ומשימת המשך.' },
-    { href: '#studio/coach/plans/new', icon: 'plus', title: 'מערך חדש', text: 'מתחילים מערך ריק, או משכפלים תבנית או מערך קיים.' },
-    { href: '#studio/coach/library/new', icon: 'edit', title: 'תרגיל משלי', text: 'תרגיל פרטי עם שרטוט משלך. רק אתה רואה אותו.' },
+    { href: '#studio/coach/library', icon: 'whistle', title: tx('studio.coach.Plans.4'), text: tx('studio.coach.Plans.9') },
+    { href: '#studio/coach/plans', icon: 'clipboard', title: tx('studio.coach.Plans.5'), text: tx('studio.coach.Plans.10') },
+    { href: '#studio/coach/programs', icon: 'calendar', title: tx('studio.coach.Plans.6'), text: tx('studio.coach.Plans.11') },
+    { href: '#studio/coach/homework', icon: 'home', title: tx('studio.coach.Plans.7'), text: tx('studio.coach.Plans.12') },
+    { href: '#studio/coach/plans/new', icon: 'plus', title: tx('studio.coach.Plans.13'), text: tx('studio.coach.Plans.14') },
+    { href: '#studio/coach/library/new', icon: 'edit', title: tx('studio.coach.Plans.15'), text: tx('studio.coach.Plans.16') },
   ];
   return (
     <div className="st-hub">
@@ -89,29 +90,29 @@ function PlanList({ business }: { business: Business }) {
     <>
       <ErrorLine text={error} />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <a className="st-btn" href="#studio/coach/plans/new"><Icon name="plus" size={16} /> מערך חדש</a>
+        <a className="st-btn" href="#studio/coach/plans/new"><Icon name="plus" size={16} />{' '}{tx('studio.coach.Plans.13')}</a>
         {all && all.length > 0 && (
-          <div className="st-chips" role="group" aria-label="סינון מערכים">
-            {([['all', 'הכל'], ['templates', 'תבניות'], ['fav', 'מועדפים']] as const).map(([k, l]) => (
+          <div className="st-chips" role="group" aria-label={tx('studio.coach.Plans.17')}>
+            {([['all', tx('studio.coach.Plans.18')], ['templates', tx('studio.coach.Plans.19')], ['fav', tx('studio.coach.Plans.20')]] as const).map(([k, l]) => (
               <button key={k} type="button" aria-pressed={only === k} className={only === k ? 'st-chip on' : 'st-chip'} onClick={() => setOnly(k)}>{l}</button>
             ))}
           </div>
         )}
       </div>
-      {!rows ? <Loading /> : rows.length === 0 && only !== 'all' ? <Empty>אין מערכים בסינון הזה.</Empty> : rows.length === 0 ? (
+      {!rows ? <Loading /> : rows.length === 0 && only !== 'all' ? <Empty>{tx('studio.coach.Plans.21')}</Empty> : rows.length === 0 ? (
         <section className="st-card" style={{ display: 'grid', gap: 8 }}>
-          <b style={{ fontSize: 16 }}>עוד אין מערכי אימון</b>
-          <span className="st-mut">בונים מערך מתרגילים (מהספרייה של iPlays או משלכם), תחנות והפסקות, ומצמידים אותו לאימון ביומן. ביום האימון רואים אותו עם שעון.</span>
+          <b style={{ fontSize: 16 }}>{tx('studio.coach.Plans.22')}</b>
+          <span className="st-mut">{tx('studio.coach.Plans.23')}</span>
         </section>
       ) : rows.map((r) => (
         <a key={r.id} className="st-card" href={`#studio/coach/plans/${r.id}`} style={{ display: 'grid', gap: 4, textDecoration: 'none', color: 'inherit' }}>
           <div className="st-row" style={{ alignItems: 'center', padding: 0, border: 0 }}>
             <b className="grow" style={{ fontSize: 16 }}>{r.favorite ? '♥ ' : ''}{r.title}</b>
-            {r.is_template && <span className="st-tag gold">תבנית</span>}
-            <span className="st-tag sky"><bdi>{r.total_min}</bdi> דק׳</span>
+            {r.is_template && <span className="st-tag gold">{tx('studio.coach.Plans.24')}</span>}
+            <span className="st-tag sky"><bdi>{r.total_min}</bdi>{' '}{tx('studio.coach.Plans.25')}</span>
           </div>
           {r.goal && <span className="st-mut">{r.goal}</span>}
-          <small className="st-mut">{[`${r.blocks} שלבים`, r.age_group && `גיל ${r.age_group}`, r.level ? `רמה ${levelLabel(r.level)}` : '', r.assigned ? `משויך ל-${r.assigned} אימונים` : ''].filter(Boolean).join(' · ')}</small>
+          <small className="st-mut">{[tx('studio.coach.Plans.26', { v0: r.blocks }), r.age_group && tx('studio.coach.Plans.27', { v0: r.age_group }), r.level ? tx('studio.coach.Plans.28', { v0: levelLabel(r.level) }) : '', r.assigned ? tx('studio.coach.Plans.29', { v0: r.assigned }) : ''].filter(Boolean).join(' · ')}</small>
         </a>
       ))}
     </>
@@ -149,7 +150,7 @@ function PlanEditor({ business, id, withExercise }: { business: Business; id: st
   const [dirty, setDirty] = useState(false);
   useEffect(() => { listCategories().then(setCats).catch(() => setCats([])); }, []);
   useEffect(() => {
-    if (id) studioPlan(id).then((p) => (p ? setPlan({ ...p, meta: p.meta ?? emptyMeta }) : setError('המערך לא נמצא'))).catch((e) => setError(friendly(e)));
+    if (id) studioPlan(id).then((p) => (p ? setPlan({ ...p, meta: p.meta ?? emptyMeta }) : setError(tx('studio.coach.Plans.30')))).catch((e) => setError(friendly(e)));
   }, [id]);
   useEffect(() => {
     if (id || !withExercise) return;
@@ -176,7 +177,7 @@ function PlanEditor({ business, id, withExercise }: { business: Business; id: st
     if (k === 'exercise') setPick({ block: plan.blocks.length });
   };
   const dup = (i: number) => {
-    if (plan.blocks.length >= 30) return setError('עד 30 שלבים במערך');
+    if (plan.blocks.length >= 30) return setError(tx('studio.coach.Plans.31'));
     const b = plan.blocks[i];
     const copy: PlanBlock = { ...b, key: newBlock(b.kind).key, stations: b.stations.map((s) => ({ ...s })) };
     set({ blocks: [...plan.blocks.slice(0, i + 1), copy, ...plan.blocks.slice(i + 1)] });
@@ -199,7 +200,7 @@ function PlanEditor({ business, id, withExercise }: { business: Business; id: st
   };
   const duplicate = async () => {
     if (!id) return;
-    if (dirty && !window.confirm('יש שינויים שלא נשמרו. לשכפל את הגרסה השמורה?')) return;
+    if (dirty && !window.confirm(tx('studio.coach.Plans.32'))) return;
     try { const nid = await duplicateStudioPlan(id); window.location.hash = `studio/coach/plans/${nid}`; }
     catch (e) { setError(friendly(e)); }
   };
@@ -208,57 +209,57 @@ function PlanEditor({ business, id, withExercise }: { business: Business; id: st
 
   return (
     <>
-      <a href="#studio/coach/plans" className="st-mut" style={{ justifySelf: 'start' }}>→ כל המערכים</a>
+      <a href="#studio/coach/plans" className="st-mut" style={{ justifySelf: 'start' }}>{tx('studio.coach.Plans.33')}</a>
       <section className="st-card st-form" style={{ display: 'grid', gap: 10 }}>
-        <label>שם המערך<input value={plan.title} maxLength={80} placeholder="למשל: מסירה ראשונה ושליטה" onChange={(e) => set({ title: e.target.value })} /></label>
-        <label>מטרה (המשפחות רואות רק את השם והמטרה)<input value={plan.goal} maxLength={200} placeholder="למשל: פתיחת גוף לפני קבלת הכדור" onChange={(e) => set({ goal: e.target.value })} /></label>
+        <label>{tx('studio.coach.Plans.34')}<input value={plan.title} maxLength={80} placeholder={tx('studio.coach.Plans.35')} onChange={(e) => set({ title: e.target.value })} /></label>
+        <label>{tx('studio.coach.Plans.36')}<input value={plan.goal} maxLength={200} placeholder={tx('studio.coach.Plans.37')} onChange={(e) => set({ goal: e.target.value })} /></label>
         <div className="st-grid2">
-          <label>גיל
+          <label>{tx('studio.coach.Plans.38')}
             <select value={meta.age_group} onChange={(e) => setMeta({ age_group: e.target.value })}>
-              <option value="">לא צוין</option>
+              <option value="">{tx('studio.coach.Plans.39')}</option>
               {ageGroups.map((a) => <option key={a.id} value={a.label}>{a.label}</option>)}
             </select>
           </label>
-          <label>רמה
+          <label>{tx('studio.coach.Plans.40')}
             <select value={meta.level ?? ''} onChange={(e) => setMeta({ level: e.target.value ? Number(e.target.value) : null })}>
-              <option value="">לא צוין</option>
+              <option value="">{tx('studio.coach.Plans.39')}</option>
               {[1, 2, 3].map((l) => <option key={l} value={l}>{levelLabel(l)}</option>)}
             </select>
           </label>
-          <label>משתתפים<input inputMode="numeric" value={meta.participants ?? ''} placeholder="למשל 8"
+          <label>{tx('studio.coach.Plans.41')}<input inputMode="numeric" value={meta.participants ?? ''} placeholder={tx('studio.coach.Plans.42')}
             onChange={(e) => setMeta({ participants: e.target.value.trim() ? Math.min(60, Math.max(1, Math.round(Number(e.target.value) || 1))) : null })} /></label>
-          <label>ציוד (מופרד בפסיקים)<input maxLength={300} value={meta.equipment.join(', ')} placeholder="קונוסים, 6 כדורים"
+          <label>{tx('studio.coach.Plans.43')}<input maxLength={300} value={meta.equipment.join(', ')} placeholder={tx('studio.coach.Plans.44')}
             onChange={(e) => setMeta({ equipment: e.target.value.split(',').map((x) => x.trimStart()).slice(0, 20) })} /></label>
         </div>
-        <label>הערות לעצמך (לא חובה)<textarea value={plan.notes} maxLength={1000} rows={2} onChange={(e) => set({ notes: e.target.value })} /></label>
+        <label>{tx('studio.coach.Plans.45')}<textarea value={plan.notes} maxLength={1000} rows={2} onChange={(e) => set({ notes: e.target.value })} /></label>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <label className="st-check"><input type="checkbox" checked={meta.is_template} onChange={(e) => setMeta({ is_template: e.target.checked })} /> תבנית לשימוש חוזר</label>
-          <label className="st-check"><input type="checkbox" checked={meta.favorite} onChange={(e) => setMeta({ favorite: e.target.checked })} /> מועדף</label>
+          <label className="st-check"><input type="checkbox" checked={meta.is_template} onChange={(e) => setMeta({ is_template: e.target.checked })} />{' '}{tx('studio.coach.Plans.46')}</label>
+          <label className="st-check"><input type="checkbox" checked={meta.favorite} onChange={(e) => setMeta({ favorite: e.target.checked })} />{' '}{tx('studio.coach.Plans.47')}</label>
         </div>
       </section>
 
-      <section className="st-card" style={{ display: 'grid', gap: 8 }} aria-label="ציר זמן">
+      <section className="st-card" style={{ display: 'grid', gap: 8 }} aria-label={tx('studio.coach.Plans.48')}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <b className="grow" style={{ fontSize: 16 }}>ציר זמן</b>
-          <span className="st-tag sky">סה״כ <bdi>{total}</bdi> דק׳</span>
+          <b className="grow" style={{ fontSize: 16 }}>{tx('studio.coach.Plans.48')}</b>
+          <span className="st-tag sky">{tx('studio.coach.Plans.49')}{' '}<bdi>{total}</bdi>{' '}{tx('studio.coach.Plans.25')}</span>
         </div>
         {plan.blocks.length > 0 ? (
           <>
-            <div className="st-timeline" role="img" aria-label={`ציר זמן של ${total} דקות`}>
+            <div className="st-timeline" role="img" aria-label={tx('studio.coach.Plans.50', { v0: total })}>
               {plan.blocks.map((b, i) => {
                 const m = blockMinutes(b);
-                return <span key={b.key} className={`st-ph-${b.kind === 'break' ? 'none' : b.phase ?? 'none'}`} style={{ flex: m }} title={`${i + 1}. ${b.exercise?.title || b.title || kindLabel[b.kind]} · ${m} דק׳`}>{m >= 6 ? i + 1 : ''}</span>;
+                return <span key={b.key} className={`st-ph-${b.kind === 'break' ? 'none' : b.phase ?? 'none'}`} style={{ flex: m }} title={tx('studio.coach.Plans.51', { v0: i + 1, v1: b.exercise?.title || b.title || kindLabel[b.kind], v2: m })}>{m >= 6 ? i + 1 : ''}</span>;
               })}
             </div>
             <div className="st-legend">
               {PHASES.filter((ph) => plan.blocks.some((b) => b.phase === ph.id)).map((ph) => {
                 const m = plan.blocks.filter((b) => b.phase === ph.id).reduce((t, b) => t + blockMinutes(b), 0);
-                return <span key={ph.id}><i className={`st-ph-${ph.id}`} />{ph.label} {m} דק׳</span>;
+                return <span key={ph.id}><i className={`st-ph-${ph.id}`} />{ph.label} {m}{' '}{tx('studio.coach.Plans.25')}</span>;
               })}
             </div>
-            <small className="st-mut">כולל {rests} דק׳ מנוחה בין שלבים{plan.blocks.some((b) => b.kind === 'stations') ? ' וזמני מעבר בין תחנות' : ''}.</small>
+            <small className="st-mut">{tx('studio.coach.Plans.52')}{' '}{rests}{' '}{tx('studio.coach.Plans.53')}{plan.blocks.some((b) => b.kind === 'stations') ? tx('studio.coach.Plans.54') : ''}.</small>
           </>
-        ) : <span className="st-mut">מוסיפים תרגיל, תחנות או הפסקה.</span>}
+        ) : <span className="st-mut">{tx('studio.coach.Plans.55')}</span>}
       </section>
 
       {plan.blocks.map((b, i) => (
@@ -272,19 +273,19 @@ function PlanEditor({ business, id, withExercise }: { business: Business; id: st
           onPick={(station) => setPick({ block: i, station })} />
       ))}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="st-btn line" onClick={() => add('exercise')}><Icon name="plus" size={16} /> תרגיל</button>
-        <button type="button" className="st-btn line" onClick={() => add('stations')}><Icon name="plus" size={16} /> תחנות</button>
-        <button type="button" className="st-btn line" onClick={() => add('break')}><Icon name="plus" size={16} /> הפסקה</button>
+        <button type="button" className="st-btn line" onClick={() => add('exercise')}><Icon name="plus" size={16} />{' '}{tx('studio.coach.Plans.0')}</button>
+        <button type="button" className="st-btn line" onClick={() => add('stations')}><Icon name="plus" size={16} />{' '}{tx('studio.coach.Plans.1')}</button>
+        <button type="button" className="st-btn line" onClick={() => add('break')}><Icon name="plus" size={16} />{' '}{tx('studio.coach.Plans.2')}</button>
       </div>
       <ErrorLine text={error} />
       <div className="st-actions">
-        <button type="button" className="st-btn" disabled={busy} onClick={save}>{busy ? 'שומר…' : 'שמירת המערך'}</button>
-        {id && <button type="button" className="st-btn line" onClick={duplicate}><Icon name="copy" size={16} /> {meta.is_template ? 'מערך חדש מהתבנית' : 'שכפול'}</button>}
+        <button type="button" className="st-btn" disabled={busy} onClick={save}>{busy ? tx('studio.coach.Plans.56') : tx('studio.coach.Plans.57')}</button>
+        {id && <button type="button" className="st-btn line" onClick={duplicate}><Icon name="copy" size={16} /> {meta.is_template ? tx('studio.coach.Plans.58') : tx('studio.coach.Plans.59')}</button>}
         {id && <button type="button" className="st-btn plain" onClick={async () => {
           try { await archiveStudioPlan(id); window.location.hash = 'studio/coach/plans'; } catch (e) { setError(friendly(e)); }
-        }}>העברה לארכיון</button>}
+        }}>{tx('studio.coach.Plans.60')}</button>}
       </div>
-      {id && <small className="st-mut">אימונים שכבר שויך אליהם המערך שומרים את הגרסה שהייתה ביום השיוך. שינוי כאן לא משנה אותם.</small>}
+      {id && <small className="st-mut">{tx('studio.coach.Plans.61')}</small>}
       {pick && <ExercisePicker business={business} cats={cats} onClose={() => setPick(null)} onPick={(r) => {
         const b = plan.blocks[pick.block];
         if (!b) return setPick(null);
@@ -314,18 +315,18 @@ function BlockCard({ b, i, n, cats, dragging, dropOver, onDragStart, onDragEnter
   const cat = (code: string) => cats.find((c) => c.code === code)?.label ?? '';
   const [more, setMore] = useState(!!(b.notes || b.reps || b.sets));
   return (
-    <section className={`st-card st-form st-block${dragging ? ' dragging' : ''}${dropOver ? ' dropover' : ''}`} style={{ display: 'grid', gap: 10 }} aria-label={`שלב ${i + 1}`}
+    <section className={`st-card st-form st-block${dragging ? ' dragging' : ''}${dropOver ? ' dropover' : ''}`} style={{ display: 'grid', gap: 10 }} aria-label={tx('studio.coach.Plans.62', { v0: i + 1 })}
       onDragOver={(e) => { e.preventDefault(); }} onDragEnter={onDragEnter} onDrop={(e) => { e.preventDefault(); onDrop(); }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span className="st-drag" draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); onDragStart(); }}
-          onDragEnd={onDragEnd} aria-hidden="true" title="גרירה לשינוי הסדר">⠿</span>
+          onDragEnd={onDragEnd} aria-hidden="true" title={tx('studio.coach.Plans.63')}>⠿</span>
         <span className="st-tag">{i + 1} · {kindLabel[b.kind]}</span>
         {b.phase && <span className={`st-tag st-ph-${b.phase}`} style={{ color: '#0b1020' }}>{phaseLabel(b.phase)}</span>}
-        <span className="grow st-mut" style={{ fontSize: 13 }}>{blockMinutes(b)} דק׳</span>
-        <button type="button" className="st-btn plain" style={small} disabled={i === 0} aria-label="הזזה למעלה" onClick={() => onMove(-1)}>▲</button>
-        <button type="button" className="st-btn plain" style={small} disabled={i === n - 1} aria-label="הזזה למטה" onClick={() => onMove(1)}>▼</button>
-        <button type="button" className="st-btn plain" style={small} aria-label={`שכפול שלב ${i + 1}`} onClick={onDuplicate}><Icon name="copy" size={16} /></button>
-        <button type="button" className="st-btn plain" style={small} aria-label={`הסרת שלב ${i + 1}`} onClick={onRemove}><Icon name="close" size={16} /></button>
+        <span className="grow st-mut" style={{ fontSize: 13 }}>{blockMinutes(b)}{' '}{tx('studio.coach.Plans.25')}</span>
+        <button type="button" className="st-btn plain" style={small} disabled={i === 0} aria-label={tx('studio.coach.Plans.64')} onClick={() => onMove(-1)}>▲</button>
+        <button type="button" className="st-btn plain" style={small} disabled={i === n - 1} aria-label={tx('studio.coach.Plans.65')} onClick={() => onMove(1)}>▼</button>
+        <button type="button" className="st-btn plain" style={small} aria-label={tx('studio.coach.Plans.66', { v0: i + 1 })} onClick={onDuplicate}><Icon name="copy" size={16} /></button>
+        <button type="button" className="st-btn plain" style={small} aria-label={tx('studio.coach.Plans.67', { v0: i + 1 })} onClick={onRemove}><Icon name="close" size={16} /></button>
       </div>
       {b.kind === 'exercise' && (
         b.exercise ? (
@@ -337,16 +338,16 @@ function BlockCard({ b, i, n, cats, dragging, dropOver, onDragStart, onDragEnter
               <b>{b.exercise.title}</b>
               <small className="st-mut">{cat(b.exercise.category)}</small>
             </span>
-            <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => onPick()}>החלפת תרגיל</button>
+            <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => onPick()}>{tx('studio.coach.Plans.68')}</button>
           </div>
         ) : (
-          <button type="button" className="st-btn line" onClick={() => onPick()}>בחירת תרגיל</button>
+          <button type="button" className="st-btn line" onClick={() => onPick()}>{tx('studio.coach.Plans.69')}</button>
         )
       )}
       {b.kind !== 'break' && (
-        <label>שלב באימון
+        <label>{tx('studio.coach.Plans.70')}
           <select value={b.phase ?? ''} onChange={(e) => onChange({ phase: (e.target.value || null) as Phase | null })}>
-            <option value="">ללא</option>
+            <option value="">{tx('studio.coach.Plans.71')}</option>
             {PHASES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
         </label>
@@ -354,50 +355,50 @@ function BlockCard({ b, i, n, cats, dragging, dropOver, onDragStart, onDragEnter
       {b.kind !== 'stations' && (
         <div className="st-grid2">
           {b.kind === 'break' || !b.exercise ? (
-            <label>{b.kind === 'break' ? 'מה עושים' : 'או כותרת חופשית'}<input value={b.title} maxLength={80} onChange={(e) => onChange({ title: e.target.value })} /></label>
-          ) : <label>דגש לשלב (לא חובה)<input value={b.goal} maxLength={200} onChange={(e) => onChange({ goal: e.target.value })} /></label>}
-          <label>דקות<input inputMode="numeric" value={b.duration_min} onChange={(e) => onChange({ duration_min: num(e.target.value, 1, 120) })} /></label>
+            <label>{b.kind === 'break' ? tx('studio.coach.Plans.72') : tx('studio.coach.Plans.73')}<input value={b.title} maxLength={80} onChange={(e) => onChange({ title: e.target.value })} /></label>
+          ) : <label>{tx('studio.coach.Plans.74')}<input value={b.goal} maxLength={200} onChange={(e) => onChange({ goal: e.target.value })} /></label>}
+          <label>{tx('studio.coach.Plans.75')}<input inputMode="numeric" value={b.duration_min} onChange={(e) => onChange({ duration_min: num(e.target.value, 1, 120) })} /></label>
         </div>
       )}
       {b.kind === 'stations' && (
         <>
           <div className="st-grid2">
-            <label>קבוצות<input inputMode="numeric" value={b.groups} onChange={(e) => onChange({ groups: num(e.target.value, 2, 8) })} /></label>
-            <label>סבבים<input inputMode="numeric" value={b.rounds} onChange={(e) => onChange({ rounds: num(e.target.value, 1, 8) })} /></label>
-            <label>דקות בתחנה<input inputMode="numeric" value={b.station_min} onChange={(e) => onChange({ station_min: num(e.target.value, 1, 60) })} /></label>
-            <label>מעבר (דקות)<input inputMode="numeric" value={b.transition_min} onChange={(e) => onChange({ transition_min: num(e.target.value, 0, 10) })} /></label>
+            <label>{tx('studio.coach.Plans.76')}<input inputMode="numeric" value={b.groups} onChange={(e) => onChange({ groups: num(e.target.value, 2, 8) })} /></label>
+            <label>{tx('studio.coach.Plans.77')}<input inputMode="numeric" value={b.rounds} onChange={(e) => onChange({ rounds: num(e.target.value, 1, 8) })} /></label>
+            <label>{tx('studio.coach.Plans.78')}<input inputMode="numeric" value={b.station_min} onChange={(e) => onChange({ station_min: num(e.target.value, 1, 60) })} /></label>
+            <label>{tx('studio.coach.Plans.79')}<input inputMode="numeric" value={b.transition_min} onChange={(e) => onChange({ transition_min: num(e.target.value, 0, 10) })} /></label>
           </div>
           {b.stations.map((s, k) => (
             <div key={k} className="st-row" style={{ alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
               <b style={{ width: 24 }}>{k + 1}</b>
               {s.exercise ? <span className="grow">{s.exercise.title}</span>
-                : <input className="grow" aria-label={`תחנה ${k + 1}: כותרת`} placeholder="כותרת" value={s.title} maxLength={80}
+                : <input className="grow" aria-label={tx('studio.coach.Plans.80', { v0: k + 1 })} placeholder={tx('studio.coach.Plans.81')} value={s.title} maxLength={80}
                     onChange={(e) => onChange({ stations: b.stations.map((x, j) => (j === k ? { ...x, title: e.target.value } : x)) })} />}
-              <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => onPick(k)}>{s.exercise ? 'החלפה' : 'תרגיל'}</button>
-              {b.stations.length > 2 && <button type="button" className="st-btn plain" style={small} aria-label={`הסרת תחנה ${k + 1}`}
+              <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={() => onPick(k)}>{s.exercise ? tx('studio.coach.Plans.82') : tx('studio.coach.Plans.0')}</button>
+              {b.stations.length > 2 && <button type="button" className="st-btn plain" style={small} aria-label={tx('studio.coach.Plans.83', { v0: k + 1 })}
                 onClick={() => onChange({ stations: b.stations.filter((_, j) => j !== k), rounds: Math.min(b.rounds, b.stations.length - 1) })}><Icon name="close" size={14} /></button>}
             </div>
           ))}
           {b.stations.length < 8 && <button type="button" className="st-btn plain" style={{ justifySelf: 'start' }}
-            onClick={() => onChange({ stations: [...b.stations, { exercise: null, title: '', responsible: '' }] })}><Icon name="plus" size={14} /> תחנה</button>}
-          <small className="st-mut">כל הקבוצות מתחלפות יחד: {b.rounds} סבבים × {b.station_min} דק׳ + {Math.max(b.rounds - 1, 0)} מעברים × {b.transition_min} דק׳.</small>
+            onClick={() => onChange({ stations: [...b.stations, { exercise: null, title: '', responsible: '' }] })}><Icon name="plus" size={14} />{' '}{tx('studio.coach.Plans.84')}</button>}
+          <small className="st-mut">{tx('studio.coach.Plans.85')}{' '}{b.rounds}{' '}{tx('studio.coach.Plans.86')}{' '}{b.station_min}{' '}{tx('studio.coach.Plans.87')}{' '}{Math.max(b.rounds - 1, 0)}{' '}{tx('studio.coach.Plans.88')}{' '}{b.transition_min}{' '}{tx('studio.coach.Plans.89')}</small>
         </>
       )}
       {b.kind !== 'break' && (
         <div className="st-grid2">
-          <label>מנוחה אחרי (דקות)<input inputMode="numeric" value={b.rest_min ?? 0} onChange={(e) => onChange({ rest_min: num(e.target.value, 0, 20) })} /></label>
-          {!more && <button type="button" className="st-btn plain" style={{ alignSelf: 'end', minHeight: 40 }} onClick={() => setMore(true)}>חזרות, סטים והערות</button>}
+          <label>{tx('studio.coach.Plans.90')}<input inputMode="numeric" value={b.rest_min ?? 0} onChange={(e) => onChange({ rest_min: num(e.target.value, 0, 20) })} /></label>
+          {!more && <button type="button" className="st-btn plain" style={{ alignSelf: 'end', minHeight: 40 }} onClick={() => setMore(true)}>{tx('studio.coach.Plans.91')}</button>}
         </div>
       )}
       {more && b.kind !== 'break' && (
         <>
           {b.kind === 'exercise' && (
             <div className="st-grid2">
-              <label>חזרות<input inputMode="numeric" value={b.reps ?? ''} onChange={(e) => onChange({ reps: optNum(e.target.value, 1, 500) })} /></label>
-              <label>סטים<input inputMode="numeric" value={b.sets ?? ''} onChange={(e) => onChange({ sets: optNum(e.target.value, 1, 30) })} /></label>
+              <label>{tx('studio.coach.Plans.92')}<input inputMode="numeric" value={b.reps ?? ''} onChange={(e) => onChange({ reps: optNum(e.target.value, 1, 500) })} /></label>
+              <label>{tx('studio.coach.Plans.93')}<input inputMode="numeric" value={b.sets ?? ''} onChange={(e) => onChange({ sets: optNum(e.target.value, 1, 30) })} /></label>
             </div>
           )}
-          <label>הערות לשלב<input maxLength={300} value={b.notes ?? ''} onChange={(e) => onChange({ notes: e.target.value })} /></label>
+          <label>{tx('studio.coach.Plans.94')}<input maxLength={300} value={b.notes ?? ''} onChange={(e) => onChange({ notes: e.target.value })} /></label>
         </>
       )}
     </section>
@@ -426,26 +427,26 @@ function ExercisePicker({ business, cats, onPick, onClose }: { business: Busines
   const cat = (code: string) => cats.find((c) => c.code === code)?.label ?? '';
   const sportTopics = topics.filter((t) => !('sport' in t) || !(t as { sport?: string }).sport || (t as { sport?: string }).sport === sport);
   return (
-    <ModalFrame label="בחירת תרגיל" onClose={onClose}>
+    <ModalFrame label={tx('studio.coach.Plans.69')} onClose={onClose}>
       <div className="sheet st-pick-sheet" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <b className="grow" style={{ fontSize: 17 }}>בחירת תרגיל</b>
-          <button type="button" className="st-btn plain" aria-label="סגירה" onClick={onClose}><Icon name="close" size={18} /></button>
+          <b className="grow" style={{ fontSize: 17 }}>{tx('studio.coach.Plans.69')}</b>
+          <button type="button" className="st-btn plain" aria-label={tx('studio.coach.Plans.95')} onClick={onClose}><Icon name="close" size={18} /></button>
         </div>
-        <input ref={ref} className="st-pick-q" placeholder="חיפוש תרגיל" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש תרגיל" />
-        {sportTopics.length > 0 && <div className="os os-embed"><TopicChips topics={sportTopics} value={today} onChange={setToday} label="מה מאמנים היום?" /></div>}
-        {!rows ? <Loading /> : shown.length === 0 ? <Empty>לא נמצא תרגיל</Empty> : shown.map((r) => (
+        <input ref={ref} className="st-pick-q" placeholder={tx('studio.coach.Plans.96')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={tx('studio.coach.Plans.96')} />
+        {sportTopics.length > 0 && <div className="os os-embed"><TopicChips topics={sportTopics} value={today} onChange={setToday} label={tx('studio.coach.Plans.97')} /></div>}
+        {!rows ? <Loading /> : shown.length === 0 ? <Empty>{tx('studio.coach.Plans.98')}</Empty> : shown.map((r) => (
           <button key={r.id} type="button" className="st-row st-pick" onClick={() => onPick(r)}>
             <span className="os os-embed os-thumb" style={{ width: 72, flex: 'none' }}>
               <Pitch sport={r.sport} preset={r.pitch_preset} areaW={r.area_w_m} areaL={r.area_l_m} diagram={r.diagram} />
             </span>
             <span className="grow" style={{ display: 'grid', gap: 2, textAlign: 'start' }}>
               <b>{r.title}</b>
-              <small className="st-mut">{cat(r.category)} · {r.duration_min} דק׳ · {r.scope === 'personal' ? 'שלי' : 'iPlays'}</small>
+              <small className="st-mut">{cat(r.category)} · {r.duration_min}{' '}{tx('studio.coach.Plans.99')}{' '}{r.scope === 'personal' ? tx('studio.coach.Plans.100') : 'iPlays'}</small>
             </span>
           </button>
         ))}
-        <a className="st-btn plain" href="#studio/coach/library/new" style={{ justifySelf: 'start' }}><Icon name="plus" size={14} /> תרגיל חדש משלי</a>
+        <a className="st-btn plain" href="#studio/coach/library/new" style={{ justifySelf: 'start' }}><Icon name="plus" size={14} />{' '}{tx('studio.coach.Plans.101')}</a>
       </div>
     </ModalFrame>
   );
@@ -468,37 +469,37 @@ export function SessionPlan({ businessId, s }: { businessId: string; s: Session 
   const open = () => { setChoosing(true); if (!plans) studioPlans(businessId).then(setPlans).catch(() => setPlans([])); };
   if (link === undefined) return null;
   return (
-    <div style={{ display: 'grid', gap: 8 }} aria-label="מערך אימון">
+    <div style={{ display: 'grid', gap: 8 }} aria-label={tx('studio.coach.Plans.102')}>
       {link ? (
         <div className="st-row" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
           <Icon name="ball" size={18} />
           <span className="grow" style={{ display: 'grid' }}>
             <b>{link.snapshot.title}</b>
-            <small className="st-mut">{link.snapshot.total_min} דק׳{link.snapshot.goal ? ` · ${link.snapshot.goal}` : ''}</small>
+            <small className="st-mut">{link.snapshot.total_min}{' '}{tx('studio.coach.Plans.25')}{link.snapshot.goal ? ` · ${link.snapshot.goal}` : ''}</small>
           </span>
-          <a className="st-btn" style={{ minHeight: 38 }} href={`#${base}/run/${s.id}`}>מצב אימון</a>
-          <button type="button" className="st-btn plain" style={{ minHeight: 38 }} onClick={open}>החלפה</button>
+          <a className="st-btn" style={{ minHeight: 38 }} href={`#${base}/run/${s.id}`}>{tx('studio.coach.Plans.103')}</a>
+          <button type="button" className="st-btn plain" style={{ minHeight: 38 }} onClick={open}>{tx('studio.coach.Plans.82')}</button>
           <button type="button" className="st-btn plain" style={{ minHeight: 38 }} onClick={async () => {
             try { await unassignStudioPlan(s.id); setLink(null); } catch (e) { setError(friendly(e)); }
-          }}>הסרה</button>
+          }}>{tx('studio.coach.Plans.104')}</button>
         </div>
       ) : !choosing && (
-        <button type="button" className="st-btn line" onClick={open}><Icon name="ball" size={16} /> מערך אימון</button>
+        <button type="button" className="st-btn line" onClick={open}><Icon name="ball" size={16} />{' '}{tx('studio.coach.Plans.102')}</button>
       )}
       {choosing && (
         <div style={{ display: 'grid', gap: 6 }}>
           {!plans ? <Loading /> : plans.length === 0 ? (
-            isClubBase(base) ? <span className="st-mut">במועדון עוד אין מערכים. בעל המועדון בונה אותם.</span>
-            : <span className="st-mut">עוד אין מערכים. <a href="#studio/coach/plans/new">בניית מערך</a></span>
+            isClubBase(base) ? <span className="st-mut">{tx('studio.coach.Plans.105')}</span>
+            : <span className="st-mut">{tx('studio.coach.Plans.106')}{' '}<a href="#studio/coach/plans/new">{tx('studio.coach.Plans.107')}</a></span>
           ) : plans.map((p) => (
             <button key={p.id} type="button" className="st-row st-pick" onClick={async () => {
               try { await assignStudioPlan(s.id, p.id); setChoosing(false); load(); } catch (e) { setError(friendly(e)); }
             }}>
-              <span className="grow" style={{ textAlign: 'start' }}><b>{p.title}</b><br /><small className="st-mut">{p.total_min} דק׳ · {p.blocks} שלבים</small></span>
+              <span className="grow" style={{ textAlign: 'start' }}><b>{p.title}</b><br /><small className="st-mut">{p.total_min}{' '}{tx('studio.coach.Plans.99')}{' '}{p.blocks}{' '}{tx('studio.coach.Plans.108')}</small></span>
               <Icon name="chevron" size={16} />
             </button>
           ))}
-          <button type="button" className="st-btn plain" style={{ justifySelf: 'start' }} onClick={() => setChoosing(false)}>ביטול</button>
+          <button type="button" className="st-btn plain" style={{ justifySelf: 'start' }} onClick={() => setChoosing(false)}>{tx('studio.coach.Plans.109')}</button>
         </div>
       )}
       <ErrorLine text={error} />
@@ -548,8 +549,8 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
   }, [startedAt]);
 
   const back = `#${coachBase}/today`;
-  if (plan === undefined) return <Flow back={back} heading="ניהול אימון"><Loading /></Flow>;
-  if (!plan || !plan.blocks.length) return <Flow back={back} heading="ניהול אימון"><Empty>לאימון הזה אין מערך. משייכים מערך מתוך האימון ביומן.</Empty></Flow>;
+  if (plan === undefined) return <Flow back={back} heading={tx('a11y.runHeading')}><Loading /></Flow>;
+  if (!plan || !plan.blocks.length) return <Flow back={back} heading={tx('a11y.runHeading')}><Empty>{tx('studio.coach.Plans.110')}</Empty></Flow>;
   const b = plan.blocks[Math.min(i, plan.blocks.length - 1)];
   const elapsed = startedAt == null ? paused : paused + (Date.now() - startedAt) / 1000;
   const total = blockMinutes(b) * 60;
@@ -567,12 +568,12 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
         {b.goal && <span>{b.goal}</span>}
       </div>
       <section className="st-card" style={{ display: 'grid', gap: 6, justifyItems: 'center', textAlign: 'center' }}>
-        <span className="st-mut">{st ? (st.done ? 'סיום התחנות' : st.transition ? `מעבר אחרי סבב ${st.round}` : `סבב ${st.round} מתוך ${b.rounds}`) : over ? 'עבר הזמן' : 'נשאר'}</span>
+        <span className="st-mut">{st ? (st.done ? tx('studio.coach.Plans.111') : st.transition ? tx('studio.coach.Plans.112', { v0: st.round }) : tx('studio.coach.Plans.113', { v0: st.round, v1: b.rounds })) : over ? tx('studio.coach.Plans.114') : tx('studio.coach.Plans.115')}</span>
         <b className="st-num" style={{ fontSize: 56, lineHeight: 1, color: over ? 'var(--st-red)' : undefined }} aria-live="off">{over ? `+${clock(elapsed - total)}` : clock(left)}</b>
         <div style={{ display: 'flex', gap: 8 }}>
           {startedAt == null
-            ? <button type="button" className="st-btn" onClick={() => setStartedAt(Date.now())}>{elapsed > 0 ? 'המשך' : 'התחלה'}</button>
-            : <button type="button" className="st-btn line" onClick={() => { setPaused(elapsed); setStartedAt(null); }}>עצירה</button>}
+            ? <button type="button" className="st-btn" onClick={() => setStartedAt(Date.now())}>{elapsed > 0 ? tx('studio.coach.Plans.116') : tx('studio.coach.Plans.117')}</button>
+            : <button type="button" className="st-btn line" onClick={() => { setPaused(elapsed); setStartedAt(null); }}>{tx('studio.coach.Plans.118')}</button>}
         </div>
       </section>
       {st && !st.done && (
@@ -580,7 +581,7 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
           {Array.from({ length: b.groups }, (_, g) => {
             const k = stationFor(g, st.round, b.stations.length);
             const s = b.stations[k];
-            return <div key={g} className="st-row"><b style={{ width: 70 }}>קבוצה {g + 1}</b><span className="grow">תחנה {k + 1}: {s?.exercise?.title || s?.title}</span></div>;
+            return <div key={g} className="st-row"><b style={{ width: 70 }}>{tx('studio.coach.Plans.119')}{' '}{g + 1}</b><span className="grow">{tx('studio.coach.Plans.84')}{' '}{k + 1}: {s?.exercise?.title || s?.title}</span></div>;
           })}
         </section>
       )}
@@ -591,53 +592,53 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
       )}
       {(b.reps || b.sets || b.rest_min || b.notes) ? (
         <section className="st-card" style={{ display: 'grid', gap: 4 }}>
-          {(b.reps || b.sets) ? <span>{[b.reps && `${b.reps} חזרות`, b.sets && `${b.sets} סטים`].filter(Boolean).join(' × ')}</span> : null}
-          {b.rest_min ? <span className="st-mut">אחרי השלב: {b.rest_min} דק׳ מנוחה</span> : null}
+          {(b.reps || b.sets) ? <span>{[b.reps && tx('studio.coach.Plans.120', { v0: b.reps }), b.sets && tx('studio.coach.Plans.121', { v0: b.sets })].filter(Boolean).join(' × ')}</span> : null}
+          {b.rest_min ? <span className="st-mut">{tx('studio.coach.Plans.122')}{' '}{b.rest_min}{' '}{tx('studio.coach.Plans.123')}</span> : null}
           {b.notes && <span>{b.notes}</span>}
         </section>
       ) : null}
       {ex?.steps && ex.steps.length > 0 && (
-        <section className="st-card"><b>ביצוע</b><ol style={{ margin: '6px 0 0', paddingInlineStart: 20 }}>{ex.steps.map((x, k) => <li key={k}>{x}</li>)}</ol></section>
+        <section className="st-card"><b>{tx('studio.coach.Plans.124')}</b><ol style={{ margin: '6px 0 0', paddingInlineStart: 20 }}>{ex.steps.map((x, k) => <li key={k}>{x}</li>)}</ol></section>
       )}
-      {ex?.coaching_points && <section className="st-card"><b>דגשים</b><p style={{ margin: '6px 0 0', whiteSpace: 'pre-line' }}>{ex.coaching_points}</p></section>}
-      {ex?.safety_notes && <section className="st-card st-safety"><b>בטיחות</b><p style={{ margin: '6px 0 0' }}>{ex.safety_notes}</p></section>}
-      {ex?.equipment && ex.equipment.length > 0 && <span className="st-mut">ציוד: {ex.equipment.join(', ')}</span>}
+      {ex?.coaching_points && <section className="st-card"><b>{tx('studio.coach.Plans.125')}</b><p style={{ margin: '6px 0 0', whiteSpace: 'pre-line' }}>{ex.coaching_points}</p></section>}
+      {ex?.safety_notes && <section className="st-card st-safety"><b>{tx('studio.coach.Plans.126')}</b><p style={{ margin: '6px 0 0' }}>{ex.safety_notes}</p></section>}
+      {ex?.equipment && ex.equipment.length > 0 && <span className="st-mut">{tx('studio.coach.Plans.127')}{' '}{ex.equipment.join(', ')}</span>}
       {canMark && (
         <button type="button" className={done.has(i) ? 'st-btn line' : 'st-btn'} aria-pressed={done.has(i)} onClick={() => mark(i, !done.has(i))}>
-          <Icon name="check" size={16} /> {done.has(i) ? 'בוצע (ביטול סימון)' : 'סימון השלב כבוצע'}
+          <Icon name="check" size={16} /> {done.has(i) ? tx('studio.coach.Plans.128') : tx('studio.coach.Plans.129')}
         </button>
       )}
       {canMark && (
-        <section className="st-card" style={{ display: 'grid', gap: 6 }} aria-label="שלבי האימון">
-          <b>{done.size} מתוך {plan.blocks.length} שלבים בוצעו</b>
+        <section className="st-card" style={{ display: 'grid', gap: 6 }} aria-label={tx('studio.coach.Plans.130')}>
+          <b>{done.size}{' '}{tx('studio.coach.Plans.131')}{' '}{plan.blocks.length}{' '}{tx('studio.coach.Plans.132')}</b>
           {plan.blocks.map((x, k) => (
             <button key={x.key} type="button" className={`st-plainrow${done.has(k) ? ' st-done-block' : ''}`} onClick={() => go(k)}>
               <span style={{ width: 22 }}>{done.has(k) ? '✓' : k + 1}</span>
               <span className="grow" style={{ fontWeight: k === i ? 800 : 400 }}>{x.exercise?.title || x.title || kindLabel[x.kind]}</span>
-              <span className="st-mut">{blockMinutes(x)} דק׳</span>
+              <span className="st-mut">{blockMinutes(x)}{' '}{tx('studio.coach.Plans.25')}</span>
             </button>
           ))}
         </section>
       )}
       {canMark && i === plan.blocks.length - 1 && (
         <section className="st-card st-form" style={{ display: 'grid', gap: 6 }}>
-          <label>הערות אחרי האימון (רק לך)
-            <textarea rows={3} maxLength={2000} value={notes} onChange={(e) => { setNotes(e.target.value); setNotesSaved(''); }} placeholder="מה עבד, מה לשנות בפעם הבאה" />
+          <label>{tx('studio.coach.Plans.133')}
+            <textarea rows={3} maxLength={2000} value={notes} onChange={(e) => { setNotes(e.target.value); setNotesSaved(''); }} placeholder={tx('studio.coach.Plans.134')} />
           </label>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <button type="button" className="st-btn line" onClick={async () => {
-              try { await runNotes(sessionId, notes); setNotesSaved('נשמר'); } catch (e) { setRunError(friendly(e)); }
-            }}>שמירת ההערות</button>
+              try { await runNotes(sessionId, notes); setNotesSaved(tx('studio.coach.Plans.135')); } catch (e) { setRunError(friendly(e)); }
+            }}>{tx('studio.coach.Plans.136')}</button>
             {notesSaved && <span className="st-mut" role="status">{notesSaved}</span>}
           </div>
         </section>
       )}
       <ErrorLine text={runError} />
       <div className="st-actions">
-        <button type="button" className="st-btn line" disabled={i === 0} onClick={() => go(i - 1)}>הקודם</button>
+        <button type="button" className="st-btn line" disabled={i === 0} onClick={() => go(i - 1)}>{tx('studio.coach.Plans.137')}</button>
         {i < plan.blocks.length - 1
-          ? <button type="button" className="st-btn" onClick={() => go(i + 1)}>השלב הבא: {plan.blocks[i + 1].exercise?.title || plan.blocks[i + 1].title || kindLabel[plan.blocks[i + 1].kind]}</button>
-          : <a className="st-btn" href={`#${coachBase}/report/${sessionId}`}>סיום ודוח אימון</a>}
+          ? <button type="button" className="st-btn" onClick={() => go(i + 1)}>{tx('studio.coach.Plans.138')}{' '}{plan.blocks[i + 1].exercise?.title || plan.blocks[i + 1].title || kindLabel[plan.blocks[i + 1].kind]}</button>
+          : <a className="st-btn" href={`#${coachBase}/report/${sessionId}`}>{tx('studio.coach.Plans.139')}</a>}
       </div>
     </Flow>
   );
