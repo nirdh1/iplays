@@ -20,7 +20,8 @@ export type SignupMeta = {
   phone: string;
   signup_role: SignupRole;
   sport?: CoachSport;
-  has_password: true;
+  /** false for accounts made with Google (no password yet) */
+  has_password: boolean;
   terms_accepted_at: string;
   privacy_accepted_at: string;
 };

@@ -14,6 +14,8 @@ findings are never listed in this repository (see `SECURITY.md`).
 ### Added
 - Procedure files: `CLAUDE.md` (working rules), `RELEASE_CHECKLIST.md`, `SECURITY.md` and this
   change log.
+- Sign in with Google next to email + password (hidden until `VITE_GOOGLE_LOGIN=1`; setup in
+  `docs/google-login.md`). Existing accounts with the same email keep their data and roles.
 
 ## History before versioning
 
