@@ -29,6 +29,7 @@ findings are never listed in this repository (see `SECURITY.md`).
 - Turkish: the whole app in Turkish, offered in the language picker. No SQL.
 - Korean: the whole app in Korean, offered in the language picker. No SQL.
 - Polish: the whole app in Polish, offered in the language picker. No SQL.
+- Ukrainian: the whole app in Ukrainian, offered in the language picker. No SQL.
 - Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
   when a new user signs up or a new coach opens a business; a banner lists everything waiting
   (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
