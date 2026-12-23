@@ -53,13 +53,17 @@ import { PrivateCoachParent } from './screens/PrivateCoachParent';
 import { isStudioHash, STUDIO_OPEN, useStudioAccess } from './studio/access';
 import { AdminPendingBanner } from './components/AdminPendingBanner';
 import { InboxToast } from './components/InboxToast';
-import { coachInviteFromHash, pendingCoachInvite, savePendingCoachInvite } from './lib/coachInvite';
+import { coachInviteFromHash, markCoachInviteLogin, pendingCoachInvite, savePendingCoachInvite, takeCoachInviteReturn } from './lib/coachInvite';
+import { studioDemo } from './lib/supabase';
 import { FEDERATION } from './lib/features';
 import { tx } from './i18n';
 
 // Club OS is a separate chunk: V1 users (everyone outside the pilot) never download it.
 const OsApp = lazy(() => import('./os/OsApp').then((m) => ({ default: m.OsApp })));
 const StudioApp = lazy(() => import('./studio/StudioApp').then((m) => ({ default: m.StudioApp })));
+const InviteLanding = lazy(() => import('./studio/family/InviteLanding').then((m) => ({ default: m.InviteLanding })));
+/** The coach invite in the address bar. The demo ignores invites: it always opens its own screens. */
+const inviteInHash = () => (studioDemo ? '' : coachInviteFromHash(window.location.hash) ?? '');
 
 type Route = TabId | 'brand' | 'match' | 'myteam' | 'coach' | 'club' | 'clubrequests' | 'find' | 't' | 'matches' | 'ifa' | 'admin' | 'adminparents' | 'fund' | 'costs' | 'pay' | 'feedback' | 'adminfeedback' | 'me' | 'adminmetrics';
 const routes: Route[] = ['home', 'team', 'calendar', 'career', 'family', 'brand', 'match', 'myteam', 'coach', 'club', 'clubrequests', 'find', 't', 'matches', 'ifa', 'admin', 'adminparents', 'fund', 'costs', 'pay', 'feedback', 'adminfeedback', 'me', 'adminmetrics'];
@@ -87,7 +91,8 @@ function captureInviteFromHash() {
   // Family invites (second parent, grandparents): #fam/ABCDE23456
   // Private-coach invites: #private-coach/join/<uuid>. Kept on the device so the
   // invite survives the email login link; the hash stays so this tab continues.
-  const coach = coachInviteFromHash(window.location.hash);
+  // Never in the demo tab: the demo must not touch the real account's invite.
+  const coach = studioDemo ? null : coachInviteFromHash(window.location.hash);
   if (coach) savePendingCoachInvite(coach);
   const f = window.location.hash.match(/^#fam\/([A-Za-z0-9]{10})$/);
   if (f) {
@@ -155,16 +160,16 @@ function AppGate() {
   const [onboarding, setOnboarding] = useState(false);
   const [hashRoute, setHashRoute] = useState(readHash().route);
   const [osRoute, setOsRoute] = useState(isOsHash());
-  const [privateCoachRoute, setPrivateCoachRoute] = useState(window.location.hash.startsWith('#private-coach'));
+  const [privateCoachRoute, setPrivateCoachRoute] = useState(!studioDemo && window.location.hash.startsWith('#private-coach'));
   const [coachParent, setCoachParent] = useState(window.location.hash === '#private-coach/parent');
-  const [coachInvite, setCoachInvite] = useState(() => window.location.hash.match(/^#private-coach\/join\/([0-9a-f-]{36})$/i)?.[1] ?? '');
+  const [coachInvite, setCoachInvite] = useState(inviteInHash);
   useEffect(() => {
     const onHash = () => {
       setHashRoute(readHash().route);
       setOsRoute(isOsHash());
-      setPrivateCoachRoute(window.location.hash.startsWith('#private-coach'));
+      setPrivateCoachRoute(!studioDemo && window.location.hash.startsWith('#private-coach'));
       setCoachParent(window.location.hash === '#private-coach/parent');
-      setCoachInvite(window.location.hash.match(/^#private-coach\/join\/([0-9a-f-]{36})$/i)?.[1] ?? '');
+      setCoachInvite(inviteInHash());
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -250,11 +255,12 @@ function AppGate() {
       .catch((e) => setJoinError(clubError(e) ?? friendlyError(e)));
   }, [auth]);
 
-  // Back from the email login link (no hash): continue a saved coach invite.
+  // Back from the email or Google sign-in (it opens the bare address, often in a new tab): return
+  // to the invite whose "continue" started this sign-in. Once, and never in the demo.
   useEffect(() => {
-    if (!ready) return;
-    const t = pendingCoachInvite();
-    if (t && coachInviteFromHash(window.location.hash) !== t) window.location.hash = `private-coach/join/${t}`;
+    if (!ready || studioDemo) return;
+    const t = takeCoachInviteReturn(window.location.hash);
+    if (t) window.location.hash = `private-coach/join/${t}`;
   }, [ready]);
 
   if (auth.enabled && !auth.demo) {
@@ -265,7 +271,7 @@ function AppGate() {
         </div>
       );
     }
-    if (!auth.session) return <SignedOutEntry />;
+    if (!auth.session) return <SignedOutEntry coachInvite={coachInvite} />;
     // opened from a password-reset link or code: set the new password first
     if (auth.recovery) return <ResetPasswordScreen />;
     // new account from "Sign up with Google": the sign-up questions (role, phone, terms) once
@@ -342,8 +348,10 @@ function AppGate() {
  * home page.
  */
 const LANDING_HASHES = ['', '#', '#home', '#welcome'];
-function SignedOutEntry() {
+function SignedOutEntry({ coachInvite }: { coachInvite: string }) {
   const [hash, setHash] = useState(window.location.hash);
+  // Signed out on a coach's invite: the invite shows first; sign-in only after "continue".
+  const [inviteLogin, setInviteLogin] = useState<{ token: string; coach: string } | null>(null);
   useEffect(() => {
     const on = () => setHash(window.location.hash);
     window.addEventListener('hashchange', on);
@@ -353,6 +361,20 @@ function SignedOutEntry() {
   // a sign-in error coming back from an email link or Google is shown on the sign-in screen
   const { linkError } = useAuth();
   const landing = LANDING_HASHES.includes(hash) && !invited && !linkError && !isNativeApp() && !rememberedEmail();
+  if (coachInvite && inviteLogin?.token === coachInvite)
+    return <AuthScreen startMode={rememberedEmail() ? 'login' : 'signup'} coachInvite={{ coach: inviteLogin.coach, onBack: () => setInviteLogin(null) }} />;
+  if (coachInvite)
+    return (
+      <Suspense fallback={<div className="ip-splash" aria-busy="true"><Logo height={48} /></div>}>
+        <InviteLanding
+          token={coachInvite}
+          onContinue={(coach) => {
+            markCoachInviteLogin(coachInvite);
+            setInviteLogin({ token: coachInvite, coach });
+          }}
+        />
+      </Suspense>
+    );
   if (landing) return <LandingPage />;
   return <AuthScreen key={hash === '#signup' ? 'signup' : 'login'} startMode={hash === '#signup' ? 'signup' : 'login'} />;
 }
