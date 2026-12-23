@@ -17,6 +17,7 @@ import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
 import { Button } from '../components/ui';
 import { startStudioDemo, supabase } from '../lib/supabase';
+import { isNativeApp } from '../lib/native';
 import { readPendingInvite, readFamilyInvite, useAuth } from '../auth/AuthContext';
 import { pendingCoachInvite } from '../lib/coachInvite';
 import { emailRedirectUrl, forgetEmail, isStandaloneApp, passwordError, passwordOk, passwordRules, preferPassword, rememberEmail, rememberedEmail } from '../auth/remember';
@@ -32,14 +33,16 @@ type Mode = 'login' | 'signup' | 'verify' | 'forgot' | 'forgot-sent' | 'code' | 
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 export const phoneOk = (v: string) => { const d = v.replace(/\D/g, '').replace(/^972/, '0'); return /^05\d{8}$/.test(d) || /^0[2-9]\d{7}$/.test(d); };
 
-export function AuthScreen() {
+export function AuthScreen({ startMode = 'login' }: { startMode?: 'login' | 'signup' } = {}) {
   const { linkError } = useAuth();
   const invited = !!readPendingInvite() || !!pendingCoachInvite() || !!readFamilyInvite();
-  const [mode, setMode] = useState<Mode>(linkError && /איפוס/.test(linkError) ? 'forgot' : 'login');
+  const [mode, setMode] = useState<Mode>(linkError && /איפוס/.test(linkError) ? 'forgot' : startMode);
   const [email, setEmail] = useState(rememberedEmail() ?? '');
   const [error, setError] = useState<string | null>(linkError);
   const [info, setInfo] = useState<string | null>(null);
   const go = (m: Mode) => { setMode(m); setError(null); setInfo(null); };
+  // opened from the marketing home page: a way back there
+  const showHomeLink = !invited && !isNativeApp() && (window.location.hash === '#login' || window.location.hash === '#signup');
 
   let body: ReactNode;
   if (mode === 'signup') body = <SignupForm email={email} setEmail={setEmail} invited={invited} onSent={() => go('verify')} onLogin={() => go('login')} />;
@@ -55,6 +58,7 @@ export function AuthScreen() {
   return (
     <div className="ip-auth">
       <div className="ip-auth-hero">
+        {showHomeLink && <a className="ip-auth-home" href="#"><span aria-hidden="true">→</span> לעמוד הבית של iPlays</a>}
         <Logo height={44} tone="white" />
         <p className="ip-auth-tagline">המשחק שלהם. העולם שלך.</p>
         {invited && (
@@ -69,6 +73,7 @@ export function AuthScreen() {
           <span>רק רוצים להציץ? הדגמה עם נתונים בדויים:</span>
           <div>
             <button type="button" onClick={() => startStudioDemo('coach')}>איך זה נראה למאמן</button>
+            <button type="button" onClick={() => startStudioDemo('parent')}>איך זה נראה להורה</button>
             <button type="button" onClick={() => startStudioDemo('player')}>איך זה נראה לשחקן</button>
           </div>
         </div>

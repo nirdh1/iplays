@@ -109,7 +109,7 @@ function leaveSharedPage() {
 function DemoBar() {
   return (
     <div className="st-demobar" dir="rtl" role="status">
-      <span><b>הדגמה</b> · {studioDemo === 'coach' ? 'כך נראית האפליקציה למאמן' : 'כך נראית האפליקציה לשחקן'}. הנתונים בדויים ושום דבר לא נשמר.</span>
+      <span><b>הדגמה</b> · {studioDemo === 'coach' ? 'כך נראית האפליקציה למאמן' : studioDemo === 'parent' ? 'כך נראית האפליקציה להורה' : 'כך נראית האפליקציה לשחקן'}. הנתונים בדויים ושום דבר לא נשמר.</span>
       <button type="button" onClick={endStudioDemo}>יציאה מההדגמה</button>
     </div>
   );
