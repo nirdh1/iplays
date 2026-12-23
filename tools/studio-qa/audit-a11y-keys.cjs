@@ -22,8 +22,8 @@ async function open(b, who, width, r) {
   const demo = who.startsWith('demo-') ? who.slice(5) : null;
   const p = await page(b, demo || who === 'visitor' ? null : who, width);
   if (demo) await p.context().addInitScript((m) => sessionStorage.setItem('iplays.studioDemo', m), demo);
-  await p.goto('http://localhost:4201/#' + r); await p.waitForTimeout(1800);
-  const later = p.getByRole('button', { name: /^לא עכשיו/ }); if (await later.count()) { await later.first().click().catch(() => undefined); await p.waitForTimeout(300); }
+  await p.goto((process.env.QA_LANG ? 'http://localhost:4201/?lang=' + process.env.QA_LANG + '#' : 'http://localhost:4201/#') + r); await p.waitForTimeout(1800);
+  const later = p.getByRole('button', { name: /^לא עכשיו|^Not now/ }); if (await later.count()) { await later.first().click().catch(() => undefined); await p.waitForTimeout(300); }
   return p;
 }
 async function axe(p) {
@@ -65,7 +65,7 @@ async function keys(p, where) {
 }
 
 async function dialogs(p, where) {
-  for (const name of [/^תפריט$|^החשבון שלי/, /^התראות/]) {
+  for (const name of [/^תפריט$|^החשבון שלי|^Menu$|^My account/, /^התראות|^Notifications/]) {
     const btn = p.getByRole('button', { name }).first();
     if (!(await btn.count())) continue;
     await btn.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(600);

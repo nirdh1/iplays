@@ -409,6 +409,8 @@
 .st-tg-slot { position: absolute; inset-inline: 0; border: 0; background: transparent; padding: 0 6px; cursor: pointer; color: transparent; font: inherit; font-size: 12px; text-align: start; }
 .st-tg-slot:hover, .st-tg-slot:focus-visible { background: var(--st-vio-soft); color: var(--st-vio-ink); outline: none; border-radius: 6px; }
 .st-tg-slot:focus-visible { outline: 2px solid var(--st-vio-ink); outline-offset: -2px; }
+/* the studio header sticks to the top: Tab and anchors scroll focused items clear of it (WCAG 2.4.11) */
+html:has(.st-top) { scroll-padding-block-start: 96px; }
 /* a focused slot or item scrolls clear of the sticky week header and day strip (WCAG 2.4.11) */
 .st-tg-slot, .st-tg-ev { scroll-margin-block: 180px 24px; }
 .st-tg-now { position: absolute; inset-inline: 0; height: 0; border-top: 2px solid var(--st-red); pointer-events: none; z-index: 2; }

@@ -51,8 +51,8 @@ async function axe(p) {
     for (const r of list) {
       const name = `${width}-${who}-${r.replace(/[/]/g, '_').replace(/[0-9a-f-]{36}/, 'id').slice(0, 50) || 'root'}`;
       if (ONLY && !name.includes(ONLY)) continue;
-      await p.goto('about:blank'); await p.goto('http://localhost:4201/#' + r); await p.waitForTimeout(1800);
-      const later = p.getByRole('button', { name: /^לא עכשיו/ }); if (await later.count()) await later.first().click().catch(() => undefined);
+      await p.goto('about:blank'); await p.goto((process.env.QA_LANG ? 'http://localhost:4201/?lang=' + process.env.QA_LANG + '#' : 'http://localhost:4201/#') + r); await p.waitForTimeout(1800);
+      const later = p.getByRole('button', { name: /^לא עכשיו|^Not now/ }); if (await later.count()) await later.first().click().catch(() => undefined);
       await p.waitForTimeout(300);
       const res = await axe(p);
       rows.push({ name, url: p.url().split('#')[1] || '', ...res });
