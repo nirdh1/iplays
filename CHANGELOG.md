@@ -18,6 +18,7 @@ findings are never listed in this repository (see `SECURITY.md`).
 - Spanish: the whole app in Spanish, offered in the language picker. No SQL.
 - French: the whole app in French, offered in the language picker. No SQL.
 - German: the whole app in German, offered in the language picker. No SQL.
+- Portuguese (Brazilian): the whole app in Portuguese, offered in the language picker. No SQL.
 - Admin alerts: the platform admin gets a bell notification (and a phone push, where push is on)
   when a new user signs up or a new coach opens a business; a banner lists everything waiting
   (clubs, team-management requests, account deletions, new feedback); a short pop-up appears in the
