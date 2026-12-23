@@ -52,7 +52,7 @@ export function AuthScreen() {
   );
 
   return (
-    <div className="ip-auth">
+    <div className="ip-auth" role="main">
       <div className="ip-auth-hero">
         <Logo height={44} tone="white" />
         <p className="ip-auth-tagline">המשחק שלהם. העולם שלך.</p>
@@ -469,7 +469,7 @@ export function ResetPasswordScreen() {
     setDone(true);
   }
   return (
-    <div className="ip-auth">
+    <div className="ip-auth" role="main">
       <div className="ip-auth-hero"><Logo height={44} tone="white" /></div>
       <div className="ip-auth-card">
         {done ? (

@@ -103,7 +103,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   const title = kind === 'terms' ? 'תנאי שימוש' : kind === 'privacy' ? 'מדיניות פרטיות' : 'מחיקת חשבון iPlays';
   const back = () => (window.history.length > 1 ? window.history.back() : (window.location.hash = ''));
   return (
-    <div className="ip-auth ip-legal" dir="rtl">
+    <div className="ip-auth ip-legal" dir="rtl" role="main">
       <div className="ip-auth-hero" style={{ paddingBottom: 32 }}>
         <Logo height={36} tone="white" />
       </div>

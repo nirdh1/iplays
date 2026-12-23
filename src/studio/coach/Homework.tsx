@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ModalFrame } from '../../components/ModalFrame';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
 import { Empty, ErrorLine, Loading } from '../ui';
@@ -32,7 +33,7 @@ function HomePicker({ rows, onPick, onClose }: { rows: Exercise[] | null; onPick
   const [q, setQ] = useState('');
   const shown = (rows ?? []).filter((r) => !q.trim() || r.title.includes(q.trim()));
   return (
-    <div className="st-menu" role="dialog" aria-modal="true" aria-label="תרגיל לבית" onClick={onClose}>
+    <ModalFrame label="תרגיל לבית" onClose={onClose}>
       <div className="sheet st-pick-sheet" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <b className="grow" style={{ fontSize: 17 }}>תרגיל לבית מהספרייה</b>
@@ -52,7 +53,7 @@ function HomePicker({ rows, onPick, onClose }: { rows: Exercise[] | null; onPick
           </button>
         ))}
       </div>
-    </div>
+    </ModalFrame>
   );
 }
 

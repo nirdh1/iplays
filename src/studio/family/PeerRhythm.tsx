@@ -86,7 +86,7 @@ export function PeerRhythmCard({ child, canBook }: { child: Child; canBook: bool
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <span className="st-k">השבוע</span>
-        <span style={{ display: 'flex', gap: 5 }} aria-label={`השבוע ${week} אימונים, ${r.week_done} כבר בוצעו`}>
+        <span style={{ display: 'flex', gap: 5 }} role="img" aria-label={`השבוע ${week} אימונים, ${r.week_done} כבר בוצעו`}>
           {Array.from({ length: pips }, (_, i) => (
             <span key={i} style={{
               width: 14, height: 14, borderRadius: 5,

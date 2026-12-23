@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ModalFrame } from '../../components/ModalFrame';
 import { Icon } from '../../components/Icon';
 import { Empty, ErrorLine, Flow, Loading } from '../ui';
 import {
@@ -425,7 +426,7 @@ function ExercisePicker({ business, cats, onPick, onClose }: { business: Busines
   const cat = (code: string) => cats.find((c) => c.code === code)?.label ?? '';
   const sportTopics = topics.filter((t) => !('sport' in t) || !(t as { sport?: string }).sport || (t as { sport?: string }).sport === sport);
   return (
-    <div className="st-menu" role="dialog" aria-modal="true" aria-label="בחירת תרגיל" onClick={onClose}>
+    <ModalFrame label="בחירת תרגיל" onClose={onClose}>
       <div className="sheet st-pick-sheet" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <b className="grow" style={{ fontSize: 17 }}>בחירת תרגיל</b>
@@ -446,7 +447,7 @@ function ExercisePicker({ business, cats, onPick, onClose }: { business: Busines
         ))}
         <a className="st-btn plain" href="#studio/coach/library/new" style={{ justifySelf: 'start' }}><Icon name="plus" size={14} /> תרגיל חדש משלי</a>
       </div>
-    </div>
+    </ModalFrame>
   );
 }
 
@@ -547,8 +548,8 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
   }, [startedAt]);
 
   const back = `#${coachBase}/today`;
-  if (plan === undefined) return <Flow back={back}><Loading /></Flow>;
-  if (!plan || !plan.blocks.length) return <Flow back={back}><Empty>לאימון הזה אין מערך. משייכים מערך מתוך האימון ביומן.</Empty></Flow>;
+  if (plan === undefined) return <Flow back={back} heading="ניהול אימון"><Loading /></Flow>;
+  if (!plan || !plan.blocks.length) return <Flow back={back} heading="ניהול אימון"><Empty>לאימון הזה אין מערך. משייכים מערך מתוך האימון ביומן.</Empty></Flow>;
   const b = plan.blocks[Math.min(i, plan.blocks.length - 1)];
   const elapsed = startedAt == null ? paused : paused + (Date.now() - startedAt) / 1000;
   const total = blockMinutes(b) * 60;
@@ -562,7 +563,7 @@ export function CoachRun({ business, sessionId, session }: { business: Business;
     <Flow wide dark back={back} label={`${i + 1} / ${plan.blocks.length}`}>
       <div style={{ display: 'grid', gap: 4 }}>
         <span className="st-mut">{plan.title}{session ? ` · ${fmtDay(session.starts_at)} ${fmtTime(session.starts_at)}` : ''}</span>
-        <b style={{ fontSize: 24, fontWeight: 800 }}>{ex?.title || b.title || kindLabel[b.kind]}</b>
+        <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{ex?.title || b.title || kindLabel[b.kind]}</h1>
         {b.goal && <span>{b.goal}</span>}
       </div>
       <section className="st-card" style={{ display: 'grid', gap: 6, justifyItems: 'center', textAlign: 'center' }}>

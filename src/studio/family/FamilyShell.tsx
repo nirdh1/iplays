@@ -85,9 +85,9 @@ export function FamilyShell({ tab }: { tab: string; param: string }) {
     );
 
   const chips = (
-    <div className="st-chips" role="tablist" aria-label="בחירת שחקן">
+    <div className="st-chips" role="group" aria-label="בחירת שחקן">
       {kids.map((k) => (
-        <button key={k.player_id} type="button" role="tab" aria-selected={child?.player_id === k.player_id}
+        <button key={k.player_id} type="button" aria-pressed={child?.player_id === k.player_id}
           className={child?.player_id === k.player_id ? 'st-chip on' : 'st-chip'}
           onClick={() => { setChildId(k.player_id); saveChild(k.player_id); }}>
           {k.shirt_number != null && <b className="st-num" style={{ fontSize: 18 }}>{k.shirt_number}</b>}

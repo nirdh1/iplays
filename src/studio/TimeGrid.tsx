@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { ModalFrame } from '../components/ModalFrame';
 import { Icon } from '../components/Icon';
 import { addDays, fmtTime, sameDay, startOfWeek } from './data';
 
@@ -30,6 +31,17 @@ function useWide() {
 const mins = (d: Date) => d.getHours() * 60 + d.getMinutes();
 const pad = (n: number) => String(n).padStart(2, '0');
 const hhmm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+
+/** True when an item on the board sits over (part of) the half hour that starts at minute m. */
+function covered(list: GridItem[], m: number) {
+  return list.some((x) => {
+    const s = new Date(x.at);
+    const e = x.end ? new Date(x.end) : new Date(s.getTime() + 3600000);
+    const from = mins(s);
+    const until = Math.max(sameDay(s, e) ? mins(e) : 24 * 60, from + (26 / HOUR) * 60); // items are at least 26px tall
+    return from < m + SLOT && until > m;
+  });
+}
 
 /** Side by side lanes for items that overlap in one day. */
 function lanes(list: GridItem[]) {
@@ -136,6 +148,8 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
                   at.setHours(0, m, 0, 0);
                   const past = at.getTime() + SLOT * 60000 <= now.getTime();
                   if (past && !allowPast) return null;
+                  // a slot under an event can't be clicked or seen: leave it out (WCAG 2.5.8)
+                  if (covered(list, m)) return null;
                   return (
                     <button key={m} type="button" className="st-tg-slot" style={{ top: ((m - from) / 60) * HOUR, height: (SLOT / 60) * HOUR }}
                       aria-label={`הוספה ב${dayName} בשעה ${hhmm(m)}`} onClick={() => onSlot(at)}>
@@ -153,7 +167,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
                   return (
                     <button key={x.id} data-id={x.id} type="button" className={`st-tg-ev ${x.kind}${x.mine ? ' mine' : ''}${x.cancelled ? ' off' : ''}`}
                       style={{ top, height: len, insetInlineStart: `calc(${(l.lane / l.of) * 100}% + 2px)`, width: `calc(${100 / l.of}% - 4px)` }}
-                      onClick={() => onPick(x.id)} aria-label={`${fmtTime(x.at)} ${x.title}${x.cancelled ? ' (בוטל)' : ''}`}>
+                      onClick={() => onPick(x.id)}>
                       <span className="st-num" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name={kindIcon[x.kind]} size={11} />{fmtTime(x.at)}</span>
                       <b>{x.title}</b>
                       {len > 60 && x.sub && <small>{x.sub}</small>}
@@ -164,6 +178,7 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
                           {x.badge && <span className="st-wk-tag">{x.badge}</span>}
                         </span>
                       )}
+                      {x.cancelled && len <= 44 && <span className="st-sr">בוטל</span>}
                     </button>
                   );
                 })}
@@ -179,13 +194,8 @@ export function TimeGrid({ start, items, onStart, onPick, onSlot, allowPast, emp
 
 /** A bottom sheet (a centred dialog on a wide screen). */
 export function Sheet({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
   return (
-    <div className="st-menu" role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={onClose}>
+    <ModalFrame label={typeof title === 'string' ? title : undefined} onClose={onClose}>
       <div className="st-tg-sheet" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <b className="grow" style={{ fontSize: 17 }}>{title}</b>
@@ -193,7 +203,7 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
         </div>
         {children}
       </div>
-    </div>
+    </ModalFrame>
   );
 }
 

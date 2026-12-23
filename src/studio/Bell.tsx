@@ -4,6 +4,7 @@
  * is there even before a server scheduler runs.
  */
 import { useCallback, useEffect, useState } from 'react';
+import { ModalFrame } from '../components/ModalFrame';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '../components/Icon';
 import { ago, inbox, markInboxRead, queueMyReminders, unreadInbox, type InboxRow } from './data';
@@ -72,7 +73,7 @@ export function Bell() {
         {unread > 0 && <i aria-hidden="true">{unread > 9 ? '9+' : unread}</i>}
       </button>
       {open && createPortal(
-        <div className="st-menu" role="dialog" aria-modal="true" aria-label="התראות" onClick={() => setOpen(false)}>
+        <ModalFrame label="התראות" onClose={() => setOpen(false)}>
           <div className="sheet st-inbox" onClick={(e) => e.stopPropagation()}>
             <div className="head">
               <b>התראות</b>
@@ -100,7 +101,7 @@ export function Bell() {
               </ul>
             )}
           </div>
-        </div>,
+        </ModalFrame>,
         // the header has a backdrop filter, which would trap a fixed sheet inside it
         document.querySelector('.st') ?? document.body,
       )}

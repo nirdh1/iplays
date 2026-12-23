@@ -223,7 +223,7 @@ function PlanPrice({ plan, title }: { plan: MyPlan; title: string }) {
 export function CoachLocked({ business, plan, onPlan, onMenu }: { business: Business; plan: MyPlan; onPlan: (p: MyPlan) => void; onMenu: () => void }) {
   const ended = plan.status === 'expired';
   return (
-    <div className="st" dir="rtl">
+    <div className="st" dir="rtl" role="main">
       <div className="st-flow" style={{ gap: 14, paddingTop: 'calc(env(safe-area-inset-top, 0px) + 24px)' }}>
         <h1 style={{ margin: 0 }}>{ended ? 'תקופת ההתנסות הסתיימה' : 'כדי להתחיל, מזינים קוד קופון'}</h1>
         <p className="st-mut" style={{ margin: 0 }}>{ended

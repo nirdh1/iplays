@@ -64,7 +64,7 @@ export function RealChildPill() {
   if (kids === null) return null;
   if (!kids.length) {
     return (
-      <button type="button" className="ip-child-pill ip-child-pill--compact" onClick={goFind} aria-label="הוספת הילד שלי">
+      <button type="button" className="ip-child-pill ip-child-pill--compact" onClick={goFind}>
         <Icon name="plus" size={18} />
         <span className="ip-child-pill-name">הוספת ילד</span>
       </button>

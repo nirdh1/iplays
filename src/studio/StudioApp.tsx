@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { ModalFrame } from '../components/ModalFrame';
+import { SkipLink } from '../components/SkipLink';
 import { useAuth } from '../auth/AuthContext';
 import { lastWorkspace, readStudioHash, rememberWorkspace, setWorkspaceUser, type Workspace } from './access';
 import { CoachShell } from './coach/CoachShell';
@@ -109,6 +111,7 @@ function leaveSharedPage() {
 function DemoBar() {
   return (
     <div className="st-demobar" dir="rtl" role="status">
+      <SkipLink />
       <span><b>הדגמה</b> · {studioDemo === 'coach' ? 'כך נראית האפליקציה למאמן' : 'כך נראית האפליקציה לשחקן'}. הנתונים בדויים ושום דבר לא נשמר.</span>
       <button type="button" onClick={endStudioDemo}>יציאה מההדגמה</button>
     </div>
@@ -124,7 +127,7 @@ function Welcome() {
     window.location.hash = `studio/${w}`;
   };
   return (
-    <div className="st" dir="rtl">
+    <div className="st" dir="rtl" role="main">
       <div className="st-welcome">
         <svg className="field" viewBox="0 0 390 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
           <g stroke="#fff" strokeOpacity="0.07" strokeWidth="2" fill="none">
@@ -199,7 +202,7 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
     window.location.hash = hash;
   };
   return (
-    <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
+    <ModalFrame label="תפריט" onClose={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/staff')}>צוות מאמנים · הוספת מאמן לעסק</button>}
         {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
@@ -213,9 +216,9 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
         <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? 'יציאה מההדגמה' : 'יציאה'}</button>
         {offerFamily && <button type="button" onClick={() => go('studio/family', 'family')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם שחקן או הורה · פתיחת פרופיל שחקן</button>}
         {offerCoach && <button type="button" onClick={() => go('studio/coach', 'coach')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם מאמן · פתיחת עסק</button>}
-        <button type="button" onClick={onClose} style={{ color: '#4a5170' }}>סגירה</button>
+        <button type="button" onClick={onClose} style={{ color: '#9aa3c0' }}>סגירה</button>
       </div>
-    </div>
+    </ModalFrame>
   );
 }
 

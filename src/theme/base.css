@@ -45,6 +45,43 @@ figure {
   outline-offset: 2px;
   border-radius: 8px;
 }
+/* "Skip to content" (src/components/SkipLink.tsx): off screen until it gets keyboard focus */
+.ip-skip {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #0b1f3b;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.ip-skip:focus,
+.ip-skip:focus-visible {
+  transform: none;
+  outline: 3px solid #5b2ef0;
+}
+/* in the demo the skip link sits in the demo bar, above the screen (the screen's own one would hide under the bar) */
+.st-demobar ~ * .ip-skip,
+body:has(.st-demobar) .st .ip-skip {
+  display: none;
+}
+/* text for screen readers only */
+.ip-sr,
+.st-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

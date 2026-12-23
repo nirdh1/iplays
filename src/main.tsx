@@ -11,6 +11,9 @@ import { InstallHint } from './components/InstallHint';
 import { PasswordNudge } from './components/PasswordSetup';
 import { studioDemo } from './lib/supabase';
 import { isNativeApp } from './lib/native';
+import { startA11y } from './lib/a11y';
+
+startA11y();
 
 if (isNativeApp()) void import('./lib/nativeInit').then((m) => m.initNativeApp());
 

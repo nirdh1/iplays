@@ -13,14 +13,20 @@ export function BottomSheet({ open, onClose, title, children }: { open: boolean;
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
+    // remember what opened the sheet, and give focus back to it on close (WCAG 2.4.3)
+    const opener = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     panelRef.current?.focus();
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (opener && document.contains(opener)) opener.focus();
+    };
   }, [open, onClose]);
 
+  // closed sheets stay in the page for the slide animation: inert keeps them out of Tab and screen readers
   return (
-    <div className={`ip-sheet ${open ? 'is-open' : ''}`} aria-hidden={!open}>
+    <div className={`ip-sheet ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open}>
       <div className="ip-sheet-scrim" onClick={onClose} />
       <div className="ip-sheet-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={panelRef}>
         <span className="ip-sheet-handle" aria-hidden />

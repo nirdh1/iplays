@@ -142,3 +142,7 @@ body:has(.st), body:has(.st-skin), body:has(.ip-auth), body:has(.ip-splash) { ba
 .st-skin .ip-segmented::-webkit-scrollbar { display: none; }
 .st-skin .ip-segmented button { flex: 1 0 auto; white-space: nowrap; }
 .st-skin .ip-stat--accent :is(.ip-stat-value, .ip-stat-label) { color: #fff; }
+
+/* violet fills behind white text: #7c4dff keeps 4.8:1 (WCAG AA 1.4.3); #8a5cff gave 4.15:1 */
+.st-skin .ip-initials--navy, .ip-auth .ip-initials--navy,
+.st-skin .ip-segmented button.is-active, .ip-auth .ip-segmented button.is-active { background: #7c4dff; }

@@ -73,7 +73,7 @@ export function LiveCheckin({ business, sessionId }: { business: Business; sessi
         <div className="st-live" style={{ display: 'contents' }}>
           <div style={{ display: 'grid', gap: 4 }}>
             {started ? <span className="st-live-dot">LIVE</span> : <span className="st-tag" style={{ justifySelf: 'start' }}>{fmtDay(s.starts_at)} · {fmtTime(s.starts_at)}</span>}
-            <b style={{ fontSize: 24, fontWeight: 800 }}>{s.title}</b>
+            <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{s.title}</h1>
             <span className="st-mut">לחיצה על שחקן: הגיע, איחר, לא הגיע</span>
           </div>
           {rows.length === 0 ? <Empty>אף אחד לא נרשם לאימון הזה</Empty> : (
@@ -225,6 +225,7 @@ export function TrainingReport({ business, sessionId }: { business: Business; se
 
   return (
     <Flow back={`#${base}/today`} label={`${s.title} · ${fmtDay(s.starts_at)}`} right={<span className="st-k">שחקן <b className="st-num" style={{ color: '#fff', fontSize: 16 }}>{Math.min(done.length + 1, players.length)}/{players.length}</b></span>}>
+      <h1 className="st-sr">{`דוח אימון: ${s.title}`}</h1>
       <div className="st-rail" role="tablist" aria-label="שחקנים">
         {players.map((p, k) => (
           <button key={p.player_id} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : done.includes(p.player_id) ? 'done' : ''}
