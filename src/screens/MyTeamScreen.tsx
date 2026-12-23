@@ -82,9 +82,10 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
       const [r, m] = await Promise.all([getRoster(teamId), getMembers(teamId)]);
       setRoster(r);
       setMembers(m);
+      // join requests: the server returns only what this user may approve (staff, or a parent
+      // already in a team that has no staff); for everyone else the list is empty
+      setRequests(await pendingJoinRequests(teamId).catch(() => []));
       if (staff) {
-        // join requests need the search migration; without it the list stays empty
-        setRequests(await pendingJoinRequests(teamId).catch(() => []));
         setCode((await getInviteCode(teamId)) ?? (await newInviteCode(teamId)));
       }
     } catch (e) {
@@ -170,7 +171,7 @@ export function MyTeamScreen({ teamId, tab: initialTab, onBack }: { teamId: stri
 
       {staff && <RosterReviewSection teamId={teamId} onChanged={() => void load()} />}
 
-      {staff && requests.length > 0 && (
+      {requests.length > 0 && (
         <section>
           <SectionHeader title={tx('screens.MyTeamScreen.13', { v0: requests.length })} icon="bell" />
           <Card padded={false}>

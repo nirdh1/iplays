@@ -90,10 +90,18 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
   }, [load]);
 
   if (team === undefined) return <p className="ip-muted ip-pad">{tx('screens.TeamPageScreen.0')}</p>;
-  // Who approves a parent's request: nobody while the child has no declared parent yet (the parent
-  // joins right away, user decision 2026-12-09); a child who already has one: the staff, else that parent.
+  // Who approves a parent's request (the server decides; same rule for the text, user decision
+  // 2026-12-23): the staff; on a team with no staff, a parent already in the team. Only the first
+  // parent of a team with no staff joins right away.
+  const teamHasParents = roster.some((p) => p.has_parent);
   const approverFor = (player?: RosterName): string | null =>
-    !player?.has_parent ? null : team?.has_staff ? tx('screens.TeamPageScreen.1') : tx('screens.TeamPageScreen.2');
+    team?.has_staff
+      ? tx('screens.TeamPageScreen.1')
+      : player?.has_parent
+      ? tx('screens.TeamPageScreen.2')
+      : teamHasParents
+      ? tx('screens.TeamPageScreen.83')
+      : null;
   // Who approves "this is me" (the server decides; this is the same rule for the text):
   // under 18 the child's parent, else the team's staff, else the platform admin.
   const selfApprover = (p: RosterName): SelfApprover => {
@@ -159,7 +167,11 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
       {!team.has_staff && !team.is_member && (
         <Card className="ip-find-sent">
           <Tag tone="warning" icon="clock">{tx('screens.TeamPageScreen.11')}</Tag>
-          <p>{tx('screens.TeamPageScreen.12')}</p>
+          <p>
+            {teamHasParents
+              ? tx('screens.TeamPageScreen.84')
+              : tx('screens.TeamPageScreen.85')}
+          </p>
         </Card>
       )}
       {error && <p className="ip-error" role="alert">{error}</p>}
@@ -201,7 +213,7 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
                     <span className="ip-list-row-text">
                       <span className="ip-list-row-title">{r.child_name}</span>
                       <span className="ip-list-row-sub">
-                        {r.relation === 'parent' ? tx('screens.TeamPageScreen.25', { v0: team.has_staff ? tx('screens.TeamPageScreen.1') : tx('screens.TeamPageScreen.2') }) : tx('screens.TeamPageScreen.26')}
+                        {r.relation === 'parent' ? tx('screens.TeamPageScreen.25', { v0: team.has_staff ? tx('screens.TeamPageScreen.1') : tx('screens.TeamPageScreen.83') }) : tx('screens.TeamPageScreen.26')}
                       </span>
                     </span>
                     <Tag tone="warning">{tx('screens.TeamPageScreen.27')}</Tag>
@@ -272,8 +284,8 @@ export function TeamPageScreen({ teamId, onBack }: { teamId: string; onBack: () 
             )}
             <p className="ip-footnote">
               {team.has_staff
-                ? tx('screens.TeamPageScreen.40')
-                : tx('screens.TeamPageScreen.41')}
+                ? tx('screens.TeamPageScreen.86')
+                : tx('screens.TeamPageScreen.87')}
               {tx('screens.TeamPageScreen.42')}
             </p>
           </section>
