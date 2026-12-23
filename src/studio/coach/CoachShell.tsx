@@ -338,7 +338,7 @@ function CoachShare({ business }: { business: Business }) {
         {next && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--st-bg)', borderRadius: 14, padding: '12px 14px', gap: 10 }}>
             <div style={{ display: 'grid' }}><b>{fmtDay(next.starts_at)} · {fmtTime(next.starts_at)}</b><span className="st-mut">{next.title} · {next.capacity}{' '}{tx('studio.coach.CoachShell.59')}</span></div>
-            <span className="st-tag" style={{ background: 'var(--st-vio)', color: '#fff', padding: '8px 14px' }}>{tx('studio.coach.CoachShell.79')}</span>
+            <span className="st-tag" style={{ background: 'var(--st-vio-fill)', color: '#fff', padding: '8px 14px' }}>{tx('studio.coach.CoachShell.79')}</span>
           </div>
         )}
       </div>
@@ -1182,6 +1182,6 @@ export function InviteCard() {
 export function RunLoader({ business, sessionId }: { business: Business; sessionId: string }) {
   const [s, setS] = useState<Session | null | undefined>(undefined);
   useEffect(() => { sessionToRun(sessionId).then(setS).catch(() => setS(null)); }, [sessionId]);
-  if (s === undefined) return <Flow><Loading /></Flow>;
+  if (s === undefined) return <Flow heading={tx('a11y.runHeading')}><Loading /></Flow>;
   return <CoachRun business={business} sessionId={sessionId} session={s} />;
 }

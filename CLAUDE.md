@@ -106,7 +106,8 @@ values go there: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key)
    decides otherwise.
 10. **Accessibility and language are part of done.** New UI works with a keyboard and a screen
     reader, has visible focus, labels, enough contrast (WCAG 2.1 AA / IS 5568), and works in both
-    right-to-left and left-to-right layouts. No accessibility overlay plugins.
+    right-to-left and left-to-right layouts. No accessibility overlay plugins. Rules and checks:
+    `docs/accessibility.md`.
 
 ## Live updates for the store app
 

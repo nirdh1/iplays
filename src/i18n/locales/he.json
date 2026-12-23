@@ -7532,6 +7532,12 @@
     "pf": "פאוור פורוורד",
     "c": "סנטר"
   },
+  "a11y": {
+    "skip": "דילוג לתוכן",
+    "runHeading": "ניהול אימון",
+    "reportHeading": "דוח אימון: {{title}}",
+    "cancelled": "בוטל"
+  },
   "adminAttention": {
     "title": "{{count}} דברים מחכים לטיפול שלך",
     "clubs": "מועדונים לאישור: {{count}}",

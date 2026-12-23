@@ -66,7 +66,7 @@ export function RealChildPill() {
   if (kids === null) return null;
   if (!kids.length) {
     return (
-      <button type="button" className="ip-child-pill ip-child-pill--compact" onClick={goFind} aria-label={tx('screens.RealScreens.0')}>
+      <button type="button" className="ip-child-pill ip-child-pill--compact" onClick={goFind}>
         <Icon name="plus" size={18} />
         <span className="ip-child-pill-name">{tx('screens.RealScreens.1')}</span>
       </button>
