@@ -10,6 +10,7 @@ import { Button, Card, LiveBadge, SectionHeader, Scoreline, Tag } from '../compo
 import { useLive } from '../data/liveStore';
 import { teams } from '../data/team';
 import { parent, type Child, type LiveUpdate } from '../data/demo';
+import { tx } from '../i18n';
 
 export function MatchCenterScreen({ child, onBack }: { child: Child; onBack: () => void }) {
   const { live, report, undo } = useLive(child.id);
@@ -19,15 +20,15 @@ export function MatchCenterScreen({ child, onBack }: { child: Child; onBack: () 
   if (!live) {
     return (
       <div className="ip-stack">
-        <BackBar onBack={onBack} title="מרכז המשחק" />
+        <BackBar onBack={onBack} title={tx('screens.MatchCenterScreen.0')} />
         <Card>
           <div className="ip-empty">
             <span className="ip-icon-tile ip-icon-tile--blue ip-icon-tile--lg">
               <Icon name="live" size={26} />
             </span>
-            <strong>אין משחק חי כרגע</strong>
+            <strong>{tx('screens.MatchCenterScreen.1')}</strong>
             <p className="ip-muted">
-              המשחק הבא: {child.nextMatch.dateLabel} · {child.nextMatch.kickoff}. מרכז המשחק ייפתח בשריקת הפתיחה.
+              {tx('screens.MatchCenterScreen.2')}{' '}{child.nextMatch.dateLabel} · {child.nextMatch.kickoff}{tx('screens.MatchCenterScreen.3')}
             </p>
           </div>
         </Card>
@@ -40,7 +41,7 @@ export function MatchCenterScreen({ child, onBack }: { child: Child; onBack: () 
 
   return (
     <div className="ip-stack">
-      <BackBar onBack={onBack} title="מרכז המשחק" trailing={isLive && live.watching ? <span className="ip-watching"><Icon name="eye" size={16} /> {live.watching} צופים</span> : undefined} />
+      <BackBar onBack={onBack} title={tx('screens.MatchCenterScreen.0')} trailing={isLive && live.watching ? <span className="ip-watching"><Icon name="eye" size={16} /> {live.watching}{' '}{tx('screens.MatchCenterScreen.4')}</span> : undefined} />
 
       <Card tone={isLive ? 'live' : 'default'} className="ip-scoreboard">
         <div className="ip-score-status">{isLive ? <LiveBadge label={`LIVE · ${live.period}`} /> : <Tag>{live.period}</Tag>}</div>
@@ -52,14 +53,14 @@ export function MatchCenterScreen({ child, onBack }: { child: Child; onBack: () 
         )}
         {isLive && (
           <Button variant="lime" block icon="goal" onClick={() => setSheet(true)}>
-            דיווח על {isBasketball(child) ? 'סל' : 'שער'}
+            {tx('screens.MatchCenterScreen.5')}{' '}{isBasketball(child) ? tx('screens.MatchCenterScreen.6') : tx('screens.MatchCenterScreen.7')}
           </Button>
         )}
       </Card>
 
       {live.myStats && (
         <section>
-          <SectionHeader title={`${child.firstName} במשחק`} icon="user" />
+          <SectionHeader title={tx('screens.MatchCenterScreen.8', { v0: child.firstName })} icon="user" />
           <div className="ip-stats">
             {live.myStats.map((s, i) => (
               <div key={s.label} className={`ip-stat ${i === 0 ? 'ip-stat--accent' : ''}`}>
@@ -72,7 +73,7 @@ export function MatchCenterScreen({ child, onBack }: { child: Child; onBack: () 
       )}
 
       <section>
-        <SectionHeader title="מהלך המשחק" icon="clock" />
+        <SectionHeader title={tx('screens.MatchCenterScreen.9')} icon="clock" />
         <Card padded={false}>
           <ol className="ip-timeline-live">
             {live.updates.map((u, i) => (
@@ -81,13 +82,13 @@ export function MatchCenterScreen({ child, onBack }: { child: Child; onBack: () 
           </ol>
         </Card>
         {lastReported && (
-          <button type="button" className="ip-undo" onClick={() => { undo(); setToast('הדיווח האחרון בוטל'); }}>
-            <Icon name="undo" size={18} /> ביטול הדיווח האחרון שלי
+          <button type="button" className="ip-undo" onClick={() => { undo(); setToast(tx('screens.MatchCenterScreen.10')); }}>
+            <Icon name="undo" size={18} />{' '}{tx('screens.MatchCenterScreen.11')}
           </button>
         )}
       </section>
 
-      <p className="ip-footnote">דיווחים מהיציע מסומנים בשם המדווח · המאמן יכול לתקן כל דיווח</p>
+      <p className="ip-footnote">{tx('screens.MatchCenterScreen.12')}</p>
 
       <ReportSheet
         open={sheet}
@@ -98,7 +99,7 @@ export function MatchCenterScreen({ child, onBack }: { child: Child; onBack: () 
         onSubmit={(r) => {
           report(r);
           setSheet(false);
-          setToast('הדיווח נשלח לכל ההורים בקבוצה');
+          setToast(tx('screens.MatchCenterScreen.13'));
         }}
       />
       {toast && (
@@ -115,7 +116,7 @@ const isBasketball = (c: Child) => c.sport === 'כדורסל';
 function BackBar({ onBack, title, trailing }: { onBack: () => void; title: string; trailing?: ReactNode }) {
   return (
     <div className="ip-backbar">
-      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.MatchCenterScreen.14')} onClick={onBack}>
         <Icon name="back" size={20} />
       </button>
       <h1>{title}</h1>
@@ -137,7 +138,7 @@ function TimelineItem({ u }: { u: LiveUpdate }) {
           {u.text}
           {u.points && u.points > 1 ? <span className="ip-tl-pts">+{u.points}</span> : null}
         </span>
-        {(u.reporter || u.reported) && <span className="ip-tl-meta">{u.reported ? `דיווח: ${parent.firstName} ${parent.lastName} · עכשיו` : u.reporter}</span>}
+        {(u.reporter || u.reported) && <span className="ip-tl-meta">{u.reported ? tx('screens.MatchCenterScreen.15', { v0: parent.firstName, v1: parent.lastName }) : u.reporter}</span>}
       </span>
     </li>
   );
@@ -168,10 +169,10 @@ function ReportSheet({
   const ours = side === 'home';
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={`דיווח על ${basket ? 'סל' : 'שער'}`}>
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.MatchCenterScreen.16', { v0: basket ? tx('screens.MatchCenterScreen.6') : tx('screens.MatchCenterScreen.7') })}>
       <div className="ip-report">
         <fieldset>
-          <legend>לאיזו קבוצה?</legend>
+          <legend>{tx('screens.MatchCenterScreen.17')}</legend>
           <div className="ip-choice-row">
             <button type="button" className={ours ? 'is-on' : ''} aria-pressed={ours} onClick={() => setSide('home')}>
               {home}
@@ -184,12 +185,12 @@ function ReportSheet({
 
         {basket && (
           <fieldset>
-            <legend>כמה נקודות?</legend>
+            <legend>{tx('screens.MatchCenterScreen.18')}</legend>
             <div className="ip-choice-row ip-choice-row--3">
               {[1, 2, 3].map((p) => (
                 <button key={p} type="button" className={points === p ? 'is-on' : ''} aria-pressed={points === p} onClick={() => setPoints(p)}>
                   <strong>{p}</strong>
-                  <span>{p === 1 ? 'עונשין' : p === 2 ? 'סל' : 'שלשה'}</span>
+                  <span>{p === 1 ? tx('screens.MatchCenterScreen.19') : p === 2 ? tx('screens.MatchCenterScreen.6') : tx('screens.MatchCenterScreen.20')}</span>
                 </button>
               ))}
             </div>
@@ -199,7 +200,7 @@ function ReportSheet({
         {ours && (
           <>
             <fieldset>
-              <legend>מי {basket ? 'קלע' : 'כבש'}?</legend>
+              <legend>{tx('screens.MatchCenterScreen.21')}{' '}{basket ? tx('screens.MatchCenterScreen.22') : tx('screens.MatchCenterScreen.23')}?</legend>
               <div className="ip-player-chips">
                 {roster.map((p) => (
                   <button key={p.name} type="button" className={`${scorer === p.name ? 'is-on' : ''} ${p.childId === child.id ? 'is-mine' : ''}`} aria-pressed={scorer === p.name} onClick={() => setScorer(p.name)}>
@@ -210,10 +211,10 @@ function ReportSheet({
               </div>
             </fieldset>
             <fieldset>
-              <legend>{basket ? 'אסיסט' : 'בישול'} (לא חובה)</legend>
+              <legend>{basket ? tx('screens.MatchCenterScreen.24') : tx('screens.MatchCenterScreen.25')}{' '}{tx('screens.MatchCenterScreen.26')}</legend>
               <div className="ip-player-chips">
                 <button type="button" className={assist === '' ? 'is-on' : ''} aria-pressed={assist === ''} onClick={() => setAssist('')}>
-                  ללא
+                  {tx('screens.MatchCenterScreen.27')}
                 </button>
                 {roster
                   .filter((p) => p.name !== scorer)
@@ -242,9 +243,9 @@ function ReportSheet({
             })
           }
         >
-          שליחת הדיווח
+          {tx('screens.MatchCenterScreen.28')}
         </Button>
-        <p className="ip-footnote ip-center">כל ההורים בקבוצה יקבלו התראה מיידית</p>
+        <p className="ip-footnote ip-center">{tx('screens.MatchCenterScreen.29')}</p>
       </div>
     </BottomSheet>
   );

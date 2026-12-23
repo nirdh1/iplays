@@ -7,6 +7,8 @@ import { DecisionHub, QuickLinks, SetupGuide, TodayPitches } from './Cockpit';
 import { envLabel } from './env';
 import { allInsights, setupSteps, avg, delta, formPpg, heldWeeks, pctOf, topInsights, trend, type Dash, type TeamResult, type TeamRow, type Trends } from './insights';
 import { FEDERATION } from '../lib/features';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 interface DrillRow {
   team_id: string;
@@ -89,12 +91,12 @@ export function DashboardScreen() {
   if (!clubs.length)
     return (
       <section className="os-state">
-        <h2>הדשבורד מיועד להנהלת המועדון</h2>
-        <p className="os-muted">החשבון הזה לא מוגדר כבעלים או מנהל של מועדון, ואין לו הרשאת דוחות ברמת המועדון.</p>
+        <h2>{tx('os.DashboardScreen.0')}</h2>
+        <p className="os-muted">{tx('os.DashboardScreen.1')}</p>
       </section>
     );
   if (dash === undefined) return <Loading />;
-  if (!dash) return <NoData>אין לך הרשאה לדשבורד של המועדון הזה</NoData>;
+  if (!dash) return <NoData>{tx('os.DashboardScreen.2')}</NoData>;
 
   const coachOfTeam = new Map((results ?? []).map((r) => [r.team_id, coachOf(r)]));
   const coaches = coachRows(results ?? [], dash.teams);
@@ -106,11 +108,11 @@ export function DashboardScreen() {
       <header className="os-dash__head">
         <div>
           <span className="os-dash__eyebrow">
-            קוקפיט החלטות {envLabel && <SourceTag source="synthetic" />}
+            {tx('os.DashboardScreen.3')}{' '}{envLabel && <SourceTag source="synthetic" />}
           </span>
           {clubs.length > 1 ? (
             <label className="os-teampick">
-              <span className="os-muted">מועדון</span>
+              <span className="os-muted">{tx('os.DashboardScreen.4')}</span>
               <select value={club ?? ''} onChange={(e) => setClub(e.target.value)}>
                 {clubs.map((c) => (
                   <option key={c.club_id} value={c.club_id}>
@@ -123,10 +125,10 @@ export function DashboardScreen() {
             <h2 className="os-dash__title">{clubs[0].name}</h2>
           )}
         </div>
-        <div className="os-seg" role="group" aria-label="תקופה">
+        <div className="os-seg" role="group" aria-label={tx('os.DashboardScreen.5')}>
           {[7, 30].map((d) => (
             <button key={d} type="button" aria-pressed={days === d} className={days === d ? 'is-on is-present' : ''} onClick={() => setDays(d)}>
-              {d} ימים
+              {d}{' '}{tx('os.DashboardScreen.6')}
             </button>
           ))}
         </div>
@@ -141,7 +143,7 @@ export function DashboardScreen() {
       </div>
 
       <section className="os-cockpit__trends" id="ck-trends" aria-labelledby="ck-trends-h">
-        <h2 id="ck-trends-h" className="os-cockpit__title">מגמות ותוצאות</h2>
+        <h2 id="ck-trends-h" className="os-cockpit__title">{tx('os.DashboardScreen.7')}</h2>
         <Pulse dash={dash} trends={trends} />
       </section>
       <AreaDuel results={results ?? []} work={dash.teams} trends={trends ?? null} days={dash.days} />
@@ -152,15 +154,15 @@ export function DashboardScreen() {
 
       {dash.teams.length === 0 && (
         <p className="os-muted">
-          עדיין אין קבוצות משויכות למועדון.{' '}
+          {tx('os.DashboardScreen.8')}{' '}
           <a className="os-back" href="#club/search">
-            חיפוש ושיוך קבוצות
+            {tx('os.DashboardScreen.9')}
           </a>
         </p>
       )}
       <p className="os-muted os-small">
-        <SourceTag source="db" /> נוכחות מחושבת רק מסימוני צוות; אימון בלי סימון לא נספר כ־100%. אימונים אישיים לא נכללים. עודכן{' '}
-        {new Date(dash.generated_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+        <SourceTag source="db" />{' '}{tx('os.DashboardScreen.10')}{' '}
+        {new Date(dash.generated_at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })}
       </p>
     </div>
   );
@@ -168,11 +170,11 @@ export function DashboardScreen() {
 
 /* ---------- numbers ---------- */
 
-const FORM_HE: Record<string, string> = { W: 'נ', D: 'ת', L: 'ה' };
-const TREND_LABEL = { up: 'במגמת עלייה', down: 'במגמת ירידה', flat: 'יציב' };
+const FORM_HE: Record<string, string> = { W: tx('os.DashboardScreen.11'), D: tx('os.DashboardScreen.12'), L: tx('os.DashboardScreen.13') };
+const TREND_LABEL = { up: tx('os.DashboardScreen.14'), down: tx('os.DashboardScreen.15'), flat: tx('os.DashboardScreen.16') };
 const TREND_MARK = { up: '↑', down: '↓', flat: '→' };
 function coachOf(r: TeamResult): string {
-  return r.app_coaches[0] || (FEDERATION && r.ifa_coach) || 'ללא מאמן';
+  return r.app_coaches[0] || (FEDERATION && r.ifa_coach) || tx('os.DashboardScreen.17');
 }
 const planPct = (w: TeamRow | undefined) => (w && w.held > 0 ? pctOf(w.held - w.held_no_plan, w.held) : null);
 function level(v: number | null, good = 80, ok = 60): 'good' | 'ok' | 'low' | 'none' {
@@ -233,7 +235,7 @@ interface TransferPlan {
  * one uses most that the other has not used.
  */
 function drillTransfer(coaches: CoachRow[], drills: Drills | null, coachOfTeam: Map<string, string>): TransferPlan | null {
-  const real = coaches.filter((c) => c.name !== 'ללא מאמן');
+  const real = coaches.filter((c) => c.name !== tx('os.DashboardScreen.17'));
   if (real.length < 2 || !drills) return null;
   const score = (c: CoachRow) => (c.ppg !== null ? c.ppg * 33 : 0) + (workScore(c) ?? 0);
   const sorted = [...real].sort((a, b) => score(b) - score(a));
@@ -272,12 +274,12 @@ function Spark({ values, label }: { values: (number | null)[]; label: string }) 
 }
 
 function Delta({ d, unit = '' }: { d: number | null; unit?: string }) {
-  if (d === null) return <span className="os-delta">אין עדיין השוואה</span>;
-  if (d === 0) return <span className="os-delta">ללא שינוי</span>;
+  if (d === null) return <span className="os-delta">{tx('os.DashboardScreen.18')}</span>;
+  if (d === 0) return <span className="os-delta">{tx('os.DashboardScreen.19')}</span>;
   return (
     <span className={`os-delta ${d > 0 ? 'is-up' : 'is-down'}`}>
       {d > 0 ? '▲' : '▼'} {Math.abs(d)}
-      {unit} משבועיים קודמים
+      {unit}{' '}{tx('os.DashboardScreen.20')}
     </span>
   );
 }
@@ -296,7 +298,7 @@ function Ring({ value, label }: { value: number | null; label: string }) {
   const c = 2 * Math.PI * r;
   const v = value ?? 0;
   return (
-    <svg className={`os-ring is-${level(value, 80, 60)}`} viewBox="0 0 100 100" role="img" aria-label={`${label}: ${value === null ? 'אין נתונים' : value}`}>
+    <svg className={`os-ring is-${level(value, 80, 60)}`} viewBox="0 0 100 100" role="img" aria-label={`${label}: ${value === null ? tx('os.DashboardScreen.21') : value}`}>
       <circle cx="50" cy="50" r={r} className="os-ring__bg" />
       <circle cx="50" cy="50" r={r} className="os-ring__fg" strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 50 50)" />
       <text x="50" y="50" dominantBaseline="central" textAnchor="middle">
@@ -317,19 +319,19 @@ function Pulse({ dash, trends }: { dash: Dash; trends: Trends | null | undefined
   const prevScore = prev4.length ? avg([avg(prev4.map((w) => w.attendance_pct)), avg(prev4.map((w) => w.plan_pct)), avg(prev4.map((w) => w.report_pct))]) : null;
   const scoreDelta = score !== null && prevScore !== null ? Math.round(score - prevScore) : null;
   const tiles = [
-    { label: 'נוכחות', value: t.attendance_pct === null ? '—' : `${t.attendance_pct}%`, spark: ws.map((w) => w.attendance_pct), d: delta(ws, 'attendance_pct'), warn: (t.attendance_pct ?? 100) < 75 },
-    { label: 'אימונים עם מערך', value: (() => { const p = pctOf(dash.teams.reduce((s, x) => s + x.held - x.held_no_plan, 0), t.held); return p === null ? '—' : `${p}%`; })(), spark: ws.map((w) => w.plan_pct), d: delta(ws, 'plan_pct'), warn: false },
-    { label: 'אימונים עם דוח', value: (() => { const p = pctOf(t.held - t.missing_reports, t.held); return p === null ? '—' : `${p}%`; })(), spark: ws.map((w) => w.report_pct ?? null), d: delta(ws, 'report_pct'), warn: t.missing_reports > 0 },
-    { label: `אימונים קרובים בלי מערך`, value: `${t.upcoming_no_plan}/${t.upcoming}`, spark: null, d: null, warn: t.upcoming_no_plan > 0 },
+    { label: tx('os.DashboardScreen.22'), value: t.attendance_pct === null ? '—' : `${t.attendance_pct}%`, spark: ws.map((w) => w.attendance_pct), d: delta(ws, 'attendance_pct'), warn: (t.attendance_pct ?? 100) < 75 },
+    { label: tx('os.DashboardScreen.23'), value: (() => { const p = pctOf(dash.teams.reduce((s, x) => s + x.held - x.held_no_plan, 0), t.held); return p === null ? '—' : `${p}%`; })(), spark: ws.map((w) => w.plan_pct), d: delta(ws, 'plan_pct'), warn: false },
+    { label: tx('os.DashboardScreen.24'), value: (() => { const p = pctOf(t.held - t.missing_reports, t.held); return p === null ? '—' : `${p}%`; })(), spark: ws.map((w) => w.report_pct ?? null), d: delta(ws, 'report_pct'), warn: t.missing_reports > 0 },
+    { label: tx('os.DashboardScreen.25'), value: `${t.upcoming_no_plan}/${t.upcoming}`, spark: null, d: null, warn: t.upcoming_no_plan > 0 },
   ];
   return (
     <section className="os-card os-pulse">
       <div className="os-pulse__score">
-        <Ring value={score === null ? null : Math.round(score)} label="מדד עבודה מקצועית" />
+        <Ring value={score === null ? null : Math.round(score)} label={tx('os.DashboardScreen.26')} />
         <div>
-          <h2>מדד עבודה מקצועית</h2>
-          <p className="os-muted os-small">ממוצע של נוכחות, אימונים עם מערך ואימונים עם דוח, ב־4 השבועות האחרונים שהיו בהם אימונים.</p>
-          {trends === undefined ? <span className="os-delta">טוען…</span> : trends === null ? <span className="os-delta">המגמות עוד לא הופעלו במסד הנתונים</span> : <Delta d={scoreDelta} />}
+          <h2>{tx('os.DashboardScreen.26')}</h2>
+          <p className="os-muted os-small">{tx('os.DashboardScreen.27')}</p>
+          {trends === undefined ? <span className="os-delta">{tx('os.DashboardScreen.28')}</span> : trends === null ? <span className="os-delta">{tx('os.DashboardScreen.29')}</span> : <Delta d={scoreDelta} />}
         </div>
       </div>
       <div className="os-pulse__tiles">
@@ -337,7 +339,7 @@ function Pulse({ dash, trends }: { dash: Dash; trends: Trends | null | undefined
           <div key={x.label} className={`os-tile${x.warn ? ' is-warn' : ''}`}>
             <span className="os-tile__label">{x.label}</span>
             <strong className="os-tile__value">{x.value}</strong>
-            {x.spark && trends ? <Spark values={x.spark} label={`${x.label}, 8 שבועות`} /> : <span className="os-tile__sub">{dash.days} ימים אחרונים</span>}
+            {x.spark && trends ? <Spark values={x.spark} label={tx('os.DashboardScreen.30', { v0: x.label })} /> : <span className="os-tile__sub">{dash.days}{' '}{tx('os.DashboardScreen.31')}</span>}
             {x.spark && trends ? <Delta d={x.d} /> : null}
           </div>
         ))}
@@ -347,9 +349,9 @@ function Pulse({ dash, trends }: { dash: Dash; trends: Trends | null | undefined
 }
 
 function Form({ form }: { form: string }) {
-  if (!form) return <span className="os-muted os-small">אין משחקים</span>;
+  if (!form) return <span className="os-muted os-small">{tx('os.DashboardScreen.32')}</span>;
   return (
-    <span className="os-wdl os-wdl--lg" aria-label="5 משחקים אחרונים, מהאחרון">
+    <span className="os-wdl os-wdl--lg" aria-label={tx('os.DashboardScreen.33')}>
       {[...form].map((c, i) => (
         <span key={i} className={`os-wdl__${c}`}>
           {FORM_HE[c] ?? c}
@@ -369,11 +371,11 @@ function TeamCards({ results, work, trends, days }: { results: TeamResult[] | nu
   return (
     <section className="os-card">
       <div className="os-card__head">
-        <h2>הקבוצות שלי</h2>
+        <h2>{tx('os.DashboardScreen.34')}</h2>
         <SourceTag source="db" />
       </div>
       {list.length === 0 ? (
-        <p className="os-muted">אין קבוצות משויכות למועדון.</p>
+        <p className="os-muted">{tx('os.DashboardScreen.35')}</p>
       ) : (
         <div className="os-tcards">
           {list.map((r) => {
@@ -389,12 +391,12 @@ function TeamCards({ results, work, trends, days }: { results: TeamResult[] | nu
                 <div className="os-tcard__top">
                   <div>
                     <h3>{r.name}</h3>
-                    <span className="os-muted os-small">{res ? [coachOf(res), res.league_name].filter(Boolean).join(' · ') : 'מאזנים לא זמינים'}</span>
+                    <span className="os-muted os-small">{res ? [coachOf(res), res.league_name].filter(Boolean).join(' · ') : tx('os.DashboardScreen.36')}</span>
                   </div>
                   {res?.pos ? (
-                    <span className="os-tcard__pos" aria-label={`מקום ${res.pos} מתוך ${res.league_teams}`}>
+                    <span className="os-tcard__pos" aria-label={tx('os.DashboardScreen.37', { v0: res.pos, v1: res.league_teams })}>
                       <strong>{res.pos}</strong>
-                      <span>מתוך {res.league_teams}</span>
+                      <span>{tx('os.DashboardScreen.38')}{' '}{res.league_teams}</span>
                     </span>
                   ) : null}
                 </div>
@@ -404,35 +406,35 @@ function TeamCards({ results, work, trends, days }: { results: TeamResult[] | nu
                     <div className="os-tcard__nums">
                       <div>
                         <strong>{res.played ? `${res.won}-${res.drawn}-${res.lost}` : '—'}</strong>
-                        <span>נ-ת-ה</span>
+                        <span>{tx('os.DashboardScreen.39')}</span>
                       </div>
                       <div>
                         <strong>{res.played ? `${res.goals_for}:${res.goals_against}` : '—'}</strong>
-                        <span>שערים</span>
+                        <span>{tx('os.DashboardScreen.40')}</span>
                       </div>
                       <div>
                         <strong className={tr ? `is-${tr}` : ''}>{tr ? TREND_MARK[tr] : '—'}</strong>
-                        <span>{tr ? TREND_LABEL[tr] : 'מגמה'}</span>
+                        <span>{tr ? TREND_LABEL[tr] : tx('os.DashboardScreen.41')}</span>
                       </div>
                     </div>
                   </>
                 )}
                 <div className="os-tcard__bars">
                   <div className="os-tcard__bar">
-                    <span>נוכחות ({days} ימים)</span>
-                    <b>{w?.attendance_pct == null ? 'אין סימונים' : `${w.attendance_pct}%`}</b>
+                    <span>{tx('os.DashboardScreen.42')}{days}{' '}{tx('os.DashboardScreen.43')}</span>
+                    <b>{w?.attendance_pct == null ? tx('os.DashboardScreen.44') : `${w.attendance_pct}%`}</b>
                     <Bar value={w?.attendance_pct ?? null} />
                   </div>
                   <div className="os-tcard__bar">
-                    <span>אימונים עם מערך</span>
+                    <span>{tx('os.DashboardScreen.23')}</span>
                     <b>{p === null ? '—' : `${p}%`}</b>
                     <Bar value={p} />
                   </div>
                 </div>
                 {weeks.some((x) => x.attendance_pct !== null) && (
                   <div className="os-tcard__spark">
-                    <span className="os-muted os-small">נוכחות, 8 שבועות</span>
-                    <Spark values={weeks.map((x) => x.attendance_pct)} label={`נוכחות ${r.name}, 8 שבועות`} />
+                    <span className="os-muted os-small">{tx('os.DashboardScreen.45')}</span>
+                    <Spark values={weeks.map((x) => x.attendance_pct)} label={tx('os.DashboardScreen.46', { v0: r.name })} />
                   </div>
                 )}
               </article>
@@ -441,7 +443,7 @@ function TeamCards({ results, work, trends, days }: { results: TeamResult[] | nu
         </div>
       )}
       <p className="os-muted os-small">
-        תוצאות רק ממה שנטען לאפליקציה{lastResult ? ` (עדכון אחרון ${new Date(lastResult).toLocaleDateString('he-IL')})` : ''}. מגמה: 5 המשחקים האחרונים מול כל העונה.
+        {tx('os.DashboardScreen.47')}{lastResult ? tx('os.DashboardScreen.48', { v0: new Date(lastResult).toLocaleDateString(intlLocale()) }) : ''}{tx('os.DashboardScreen.49')}
       </p>
     </section>
   );
@@ -452,26 +454,26 @@ function CoachBars({ rows, loading }: { rows: CoachRow[]; loading: boolean }) {
   if (!rows.length)
     return (
       <section className="os-card">
-        <h2>השוואת מאמנים</h2>
-        <p className="os-muted">תופיע כשיהיו קבוצות משויכות עם מאמן (רשום באפליקציה).</p>
+        <h2>{tx('os.DashboardScreen.50')}</h2>
+        <p className="os-muted">{tx('os.DashboardScreen.51')}</p>
       </section>
     );
   const metrics: { key: keyof CoachRow; label: string; max: number; fmt: (v: number) => string }[] = [
-    { key: 'ppg', label: 'נקודות למשחק', max: 3, fmt: (v) => v.toFixed(1) },
-    { key: 'attendance', label: 'נוכחות', max: 100, fmt: (v) => `${v}%` },
-    { key: 'plan', label: 'עם מערך', max: 100, fmt: (v) => `${v}%` },
-    { key: 'report', label: 'עם דוח', max: 100, fmt: (v) => `${v}%` },
+    { key: 'ppg', label: tx('os.DashboardScreen.52'), max: 3, fmt: (v) => v.toFixed(1) },
+    { key: 'attendance', label: tx('os.DashboardScreen.22'), max: 100, fmt: (v) => `${v}%` },
+    { key: 'plan', label: tx('os.DashboardScreen.53'), max: 100, fmt: (v) => `${v}%` },
+    { key: 'report', label: tx('os.DashboardScreen.54'), max: 100, fmt: (v) => `${v}%` },
   ];
   return (
     <section className="os-card">
       <div className="os-card__head">
-        <h2>השוואת מאמנים</h2>
+        <h2>{tx('os.DashboardScreen.50')}</h2>
         <SourceTag source="db" />
       </div>
       <div className="os-scroll">
-        <div className="os-cmp" role="table" aria-label="השוואת מאמנים">
+        <div className="os-cmp" role="table" aria-label={tx('os.DashboardScreen.50')}>
           <div className="os-cmp__row os-cmp__row--head" role="row">
-            <span role="columnheader">מאמן</span>
+            <span role="columnheader">{tx('os.DashboardScreen.55')}</span>
             {metrics.map((m) => (
               <span key={m.key} role="columnheader">
                 {m.label}
@@ -482,7 +484,7 @@ function CoachBars({ rows, loading }: { rows: CoachRow[]; loading: boolean }) {
             <div key={c.name} className="os-cmp__row" role="row">
               <span role="cell" className="os-cmp__name">
                 <strong>{c.name}</strong>
-                <span className="os-muted os-small">{c.teams.length > 1 ? `${c.teams.length} קבוצות` : c.teams[0]}</span>
+                <span className="os-muted os-small">{c.teams.length > 1 ? tx('os.DashboardScreen.56', { v0: c.teams.length }) : c.teams[0]}</span>
               </span>
               {metrics.map((m) => {
                 const v = c[m.key] as number | null;
@@ -499,7 +501,7 @@ function CoachBars({ rows, loading }: { rows: CoachRow[]; loading: boolean }) {
         </div>
       </div>
       <p className="os-muted os-small">
-        ההשוואה מעלה שאלות, היא לא פוסקת מי מאמן טוב. בגילאים צעירים התוצאה תלויה גם בליגה ובסגל, ולכן היא מוצגת לצד מדדי העבודה. מאמן: הרשום באפליקציה.
+        {tx('os.DashboardScreen.57')}
       </p>
     </section>
   );
@@ -510,22 +512,22 @@ function TrendChart({ trends }: { trends: Trends | null | undefined }) {
   if (trends === null)
     return (
       <section className="os-card">
-        <h2>מגמות לאורך זמן</h2>
-        <p className="os-muted">החלק הזה עוד לא הופעל במסד הנתונים.</p>
+        <h2>{tx('os.DashboardScreen.58')}</h2>
+        <p className="os-muted">{tx('os.DashboardScreen.59')}</p>
       </section>
     );
   const ws = trends.weeks;
   if (!heldWeeks(ws).length)
     return (
       <section className="os-card">
-        <h2>מגמות, 8 שבועות</h2>
-        <p className="os-muted">עדיין אין אימונים שהתקיימו ב־8 השבועות האחרונים.</p>
+        <h2>{tx('os.DashboardScreen.60')}</h2>
+        <p className="os-muted">{tx('os.DashboardScreen.61')}</p>
       </section>
     );
   const series = [
-    { key: 'attendance_pct' as const, label: 'נוכחות', cls: 'a' },
-    { key: 'plan_pct' as const, label: 'אימונים עם מערך', cls: 'p' },
-    { key: 'report_pct' as const, label: 'אימונים עם דוח', cls: 'r' },
+    { key: 'attendance_pct' as const, label: tx('os.DashboardScreen.22'), cls: 'a' },
+    { key: 'plan_pct' as const, label: tx('os.DashboardScreen.23'), cls: 'p' },
+    { key: 'report_pct' as const, label: tx('os.DashboardScreen.24'), cls: 'r' },
   ];
   const W = 640;
   const H = 220;
@@ -539,7 +541,7 @@ function TrendChart({ trends }: { trends: Trends | null | undefined }) {
   return (
     <section className="os-card">
       <div className="os-card__head">
-        <h2>מגמות, 8 שבועות</h2>
+        <h2>{tx('os.DashboardScreen.60')}</h2>
         <SourceTag source="db" />
       </div>
       <ul className="os-legend">
@@ -549,7 +551,7 @@ function TrendChart({ trends }: { trends: Trends | null | undefined }) {
           </li>
         ))}
       </ul>
-      <svg className="os-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="נוכחות, מערכים ודוחות לפי שבוע" style={{ direction: 'ltr' }}>
+      <svg className="os-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tx('os.DashboardScreen.62')} style={{ direction: 'ltr' }}>
         {[0, 25, 50, 75, 100].map((g) => (
           <g key={g}>
             <line x1={pad.l} x2={W - pad.r} y1={y(g)} y2={y(g)} className="os-chart__grid" />
@@ -575,14 +577,14 @@ function TrendChart({ trends }: { trends: Trends | null | undefined }) {
               <path d={d} fill="none" strokeWidth="2.5" strokeLinejoin="round" />
               {pts.map((p) => (
                 <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r="3.5">
-                  <title>{`${s.label}, שבוע ${label(ws[p.i].start)}: ${p.v}%`}</title>
+                  <title>{tx('os.DashboardScreen.63', { v0: s.label, v1: label(ws[p.i].start), v2: p.v })}</title>
                 </circle>
               ))}
             </g>
           );
         })}
       </svg>
-      <p className="os-muted os-small">עמודות אפורות: מספר האימונים שהתקיימו באותו שבוע. שבוע מתחיל ביום ראשון.</p>
+      <p className="os-muted os-small">{tx('os.DashboardScreen.64')}</p>
     </section>
   );
 }
@@ -592,34 +594,34 @@ function Transfer({ transfer, drills }: { transfer: TransferPlan | null; drills:
   return (
     <section className="os-card">
       <div className="os-card__head">
-        <h2>להעביר ידע ממי שמצליח למי שצריך עזרה</h2>
+        <h2>{tx('os.DashboardScreen.65')}</h2>
         <SourceTag source="db" />
       </div>
       {drills === null ? (
-        <p className="os-muted">החלק הזה עוד לא הופעל במסד הנתונים.</p>
+        <p className="os-muted">{tx('os.DashboardScreen.59')}</p>
       ) : !transfer ? (
         <p className="os-muted">
-          עוד אין מספיק נתונים להשוואה: צריך לפחות שני מאמנים עם תוצאות או מדדי עבודה, ומערכים משויכים לאימונים שהתקיימו ({drills.days} ימים אחרונים).
+          {tx('os.DashboardScreen.66')}{drills.days}{' '}{tx('os.DashboardScreen.67')}
         </p>
       ) : (
         <div className="os-xfer">
           <div className="os-xfer__side is-from">
-            <span className="os-muted os-small">מקור</span>
+            <span className="os-muted os-small">{tx('os.DashboardScreen.68')}</span>
             <strong>{transfer.from.name}</strong>
             <span className="os-small">{transfer.from.teams.join(', ')}</span>
             <CoachLine c={transfer.from} />
           </div>
           <div className="os-xfer__mid">
             {transfer.drills.length === 0 ? (
-              <p className="os-muted">ל{transfer.from.name} אין תרגילים משותפים שעוד לא בשימוש אצל {transfer.to.name}. כדאי לבקש ממנו לשתף תרגילים לספריית המועדון.</p>
+              <p className="os-muted">{tx('os.DashboardScreen.69')}{transfer.from.name}{' '}{tx('os.DashboardScreen.70')}{' '}{transfer.to.name}{tx('os.DashboardScreen.71')}</p>
             ) : (
               <>
-                <span className="os-muted os-small">התרגילים ש{transfer.from.name} משתמש בהם הכי הרבה, ו{transfer.to.name} עוד לא</span>
+                <span className="os-muted os-small">{tx('os.DashboardScreen.72')}{transfer.from.name}{' '}{tx('os.DashboardScreen.73')}{transfer.to.name}{' '}{tx('os.DashboardScreen.74')}</span>
                 {transfer.drills.map((d) => (
                   <a key={d.exercise_id} className="os-xfer__drill" href={`#os/library/${d.exercise_id}`}>
                     <span>
                       <strong>{d.title}</strong>
-                      <span className="os-muted os-small">{[d.topics.slice(0, 2).join(' · '), `${d.sessions} אימונים`].filter(Boolean).join(' · ')}</span>
+                      <span className="os-muted os-small">{[d.topics.slice(0, 2).join(' · '), tx('os.DashboardScreen.75', { v0: d.sessions })].filter(Boolean).join(' · ')}</span>
                     </span>
                     <span aria-hidden="true">‹</span>
                   </a>
@@ -628,7 +630,7 @@ function Transfer({ transfer, drills }: { transfer: TransferPlan | null; drills:
             )}
           </div>
           <div className="os-xfer__side is-to">
-            <span className="os-muted os-small">צריך תמיכה</span>
+            <span className="os-muted os-small">{tx('os.DashboardScreen.76')}</span>
             <strong>{transfer.to.name}</strong>
             <span className="os-small">{transfer.to.teams.join(', ')}</span>
             <CoachLine c={transfer.to} />
@@ -636,15 +638,15 @@ function Transfer({ transfer, drills }: { transfer: TransferPlan | null; drills:
         </div>
       )}
       <p className="os-muted os-small">
-        מבוסס על המערכים ששויכו לאימונים שהתקיימו. מוצגים רק תרגילים מספריית המועדון ומהספרייה של iPlays; תרגילים אישיים של מאמן נשארים שלו ולא מוצגים.
+        {tx('os.DashboardScreen.77')}
       </p>
     </section>
   );
 }
 
 function CoachLine({ c }: { c: CoachRow }) {
-  const parts = [c.ppg !== null ? `${c.ppg.toFixed(1)} נק׳ למשחק` : null, c.attendance !== null ? `נוכחות ${c.attendance}%` : null, c.plan !== null ? `${c.plan}% עם מערך` : null].filter(Boolean);
-  return <span className="os-muted os-small">{parts.join(' · ') || 'אין עדיין נתונים'}</span>;
+  const parts = [c.ppg !== null ? tx('os.DashboardScreen.78', { v0: c.ppg.toFixed(1) }) : null, c.attendance !== null ? tx('os.DashboardScreen.79', { v0: c.attendance }) : null, c.plan !== null ? tx('os.DashboardScreen.80', { v0: c.plan }) : null].filter(Boolean);
+  return <span className="os-muted os-small">{parts.join(' · ') || tx('os.DashboardScreen.81')}</span>;
 }
 
 /* ---------- north vs south (user 2026-11-09: "השוואה בין קבוצות דרום לצפון, לייצר תחרות") ---------- */
@@ -698,31 +700,31 @@ function areaRows(results: TeamResult[], work: TeamRow[], trends: Trends | null)
 function AreaDuel({ results, work, trends, days }: { results: TeamResult[]; work: TeamRow[]; trends: Trends | null; days: number }) {
   const rows = areaRows(results, work, trends);
   if (rows.length < 2) {
-    const other = AREAS.filter((a) => a !== rows[0]?.area).slice(0, 2).join(' או ');
+    const other = AREAS.filter((a) => a !== rows[0]?.area).slice(0, 2).join(tx('os.DashboardScreen.82'));
     return (
       <section className="os-card os-duel" id="ck-duel">
         <div className="os-card__head">
-          <h2>תחרות בין האזורים</h2>
-          <span className="os-badge os-badge--planned">ממתין לקבוצות</span>
+          <h2>{tx('os.DashboardScreen.83')}</h2>
+          <span className="os-badge os-badge--planned">{tx('os.DashboardScreen.84')}</span>
         </div>
         <p>
           {rows.length === 1
-            ? `כרגע משויכות רק קבוצות מ${rows[0].area}. כדי שתתחיל תחרות צריך לשייך למועדון גם קבוצות מ${other}, באותו שנתון.`
-            : 'התחרות משווה בין אזורים לפי המילה בשם הקבוצה (צפון, דרום, מרכז). עדיין אין קבוצות משויכות עם אזור בשם.'}
+            ? tx('os.DashboardScreen.85', { v0: rows[0].area, v1: other })
+            : tx('os.DashboardScreen.86')}
         </p>
-        <p className="os-muted os-small">כשיהיו שני אזורים יופיעו כאן: ניקוד בין האזורים, נוכחות, מערכים, דוחות, שיפור בנוכחות ושיפור בתוצאות. ההורים והילדים יראו גם כרטיס דרבי עם אימונים אישיים.</p>
+        <p className="os-muted os-small">{tx('os.DashboardScreen.87')}</p>
         <a className="os-btn" href="#club/search">
-          לשיוך קבוצות
+          {tx('os.DashboardScreen.88')}
         </a>
       </section>
     );
   }
   const metrics: { key: keyof AreaRow; label: string; fmt: (v: number) => string; max: number }[] = [
-    { key: 'attendance', label: `נוכחות (${days} ימים)`, fmt: (v) => `${v}%`, max: 100 },
-    { key: 'plan', label: 'אימונים עם מערך', fmt: (v) => `${v}%`, max: 100 },
-    { key: 'report', label: 'אימונים עם דוח', fmt: (v) => `${v}%`, max: 100 },
-    { key: 'attDelta', label: 'שיפור בנוכחות', fmt: (v) => `${v > 0 ? '+' : ''}${Math.round(v)}`, max: 20 },
-    { key: 'formGain', label: 'שיפור בתוצאות (5 אחרונים מול העונה)', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`, max: 1.5 },
+    { key: 'attendance', label: tx('os.DashboardScreen.89', { v0: days }), fmt: (v) => `${v}%`, max: 100 },
+    { key: 'plan', label: tx('os.DashboardScreen.23'), fmt: (v) => `${v}%`, max: 100 },
+    { key: 'report', label: tx('os.DashboardScreen.24'), fmt: (v) => `${v}%`, max: 100 },
+    { key: 'attDelta', label: tx('os.DashboardScreen.90'), fmt: (v) => `${v > 0 ? '+' : ''}${Math.round(v)}`, max: 20 },
+    { key: 'formGain', label: tx('os.DashboardScreen.91'), fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`, max: 1.5 },
   ];
   const points = new Map(rows.map((r) => [r.area, 0]));
   const leaders = metrics.map((m) => {
@@ -740,7 +742,7 @@ function AreaDuel({ results, work, trends, days }: { results: TeamResult[]; work
   return (
     <section className="os-card os-duel" id="ck-duel">
       <div className="os-card__head">
-        <h2>{rows.map((r) => r.area).join(' מול ')}</h2>
+        <h2>{rows.map((r) => r.area).join(tx('os.DashboardScreen.92'))}</h2>
         <SourceTag source="db" />
       </div>
       <div className="os-duel__score" aria-live="polite">
@@ -748,11 +750,11 @@ function AreaDuel({ results, work, trends, days }: { results: TeamResult[]; work
           <div key={r.area} className={`os-duel__side${!tie && i === 0 ? ' is-lead' : ''}`}>
             <span className="os-duel__area">{r.area}</span>
             <strong>{points.get(r.area) ?? 0}</strong>
-            <span className="os-muted os-small">{r.teams} קבוצות</span>
+            <span className="os-muted os-small">{r.teams}{' '}{tx('os.DashboardScreen.93')}</span>
           </div>
         ))}
       </div>
-      <p className="os-duel__verdict">{tie ? 'תיקו כרגע. כל מדד שישתפר השבוע יכריע.' : `${top.area} מוביל השבוע`}</p>
+      <p className="os-duel__verdict">{tie ? tx('os.DashboardScreen.94') : tx('os.DashboardScreen.95', { v0: top.area })}</p>
       <div className="os-duel__metrics">
         {metrics.map((m, mi) => (
           <div key={m.key} className="os-duel__metric">
@@ -772,7 +774,7 @@ function AreaDuel({ results, work, trends, days }: { results: TeamResult[]; work
         ))}
       </div>
       <p className="os-muted os-small">
-        כל מדד שמועדון מוביל בו שווה נקודה. התחרות מודדת עבודה מקצועית ושיפור, לא מאזן מוחלט, כך שגם המועדון החלש יותר יכול לנצח בכל שבוע. המאזן עצמו מוצג בכרטיסי הקבוצות. האזור נקבע לפי שם הקבוצה (צפון, דרום, מרכז).
+        {tx('os.DashboardScreen.96')}
       </p>
     </section>
   );

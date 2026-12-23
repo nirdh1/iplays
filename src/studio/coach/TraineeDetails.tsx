@@ -3,6 +3,8 @@ import { Icon } from '../../components/Icon';
 import { ErrorLine, Loading } from '../ui';
 import { friendly, saveTraineeDetails, traineeDetails, traineeFamily, traineeLink, type TraineeDetails } from '../data';
 import { siteBase } from '../../lib/native';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 const empty: TraineeDetails = { contact_name: '', contact_phone: '', price: null, notes: '' };
 const waPhone = (p: string) => {
@@ -33,25 +35,25 @@ export function TraineeDetailsCard({ business, playerId, firstName }: { business
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <h2 style={{ margin: 0, flex: 1 }}>פרטים אצל המאמן</h2>
-        {!edit && <button type="button" className="st-btn line" style={{ minHeight: 36 }} onClick={open}><Icon name="edit" size={16} /> עריכה</button>}
+        <h2 style={{ margin: 0, flex: 1 }}>{tx('studio.coach.TraineeDetails.0')}</h2>
+        {!edit && <button type="button" className="st-btn line" style={{ minHeight: 36 }} onClick={open}><Icon name="edit" size={16} />{' '}{tx('studio.coach.TraineeDetails.1')}</button>}
       </div>
       {!edit ? (
         nothing ? (
-          <span className="st-mut">עוד לא רשמת פרטים. אפשר להוסיף טלפון של הורה, מחיר מוסכם והערות. רק אתה רואה אותם.</span>
+          <span className="st-mut">{tx('studio.coach.TraineeDetails.2')}</span>
         ) : (
           <div style={{ display: 'grid', gap: 8 }}>
             {(x.contact_name || x.contact_phone) && (
               <div className="st-row">
                 <span className="grow" style={{ display: 'grid' }}>
-                  <b>{x.contact_name || 'איש קשר'}</b>
+                  <b>{x.contact_name || tx('studio.coach.TraineeDetails.3')}</b>
                   {x.contact_phone && <span className="st-mut" dir="ltr" style={{ textAlign: 'right' }}>{x.contact_phone}</span>}
                 </span>
-                {x.contact_phone && <a className="st-btn line" style={{ minHeight: 36 }} href={`tel:${x.contact_phone}`} aria-label="חיוג"><Icon name="phone" size={16} /></a>}
-                {x.contact_phone && <a className="st-btn line" style={{ minHeight: 36 }} href={`https://wa.me/${waPhone(x.contact_phone)}`} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ"><Icon name="whatsapp" size={16} /></a>}
+                {x.contact_phone && <a className="st-btn line" style={{ minHeight: 36 }} href={`tel:${x.contact_phone}`} aria-label={tx('studio.coach.TraineeDetails.4')}><Icon name="phone" size={16} /></a>}
+                {x.contact_phone && <a className="st-btn line" style={{ minHeight: 36 }} href={`https://wa.me/${waPhone(x.contact_phone)}`} target="_blank" rel="noopener noreferrer" aria-label={tx('studio.coach.TraineeDetails.5')}><Icon name="whatsapp" size={16} /></a>}
               </div>
             )}
-            {x.price != null && <span>מחיר מוסכם: <b className="st-num">₪{Number(x.price).toLocaleString('he-IL')}</b> לאימון</span>}
+            {x.price != null && <span>{tx('studio.coach.TraineeDetails.6')}{' '}<b className="st-num">₪{Number(x.price).toLocaleString(intlLocale())}</b>{' '}{tx('studio.coach.TraineeDetails.7')}</span>}
             {x.notes && <span style={{ whiteSpace: 'pre-wrap' }}>{x.notes}</span>}
           </div>
         )
@@ -59,7 +61,7 @@ export function TraineeDetailsCard({ business, playerId, firstName }: { business
         <form className="st-form" onSubmit={async (e) => {
           e.preventDefault();
           const price = f.price.trim() === '' ? null : Number(f.price.replace(',', '.'));
-          if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError('מחיר לא תקין');
+          if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError(tx('studio.coach.TraineeDetails.8'));
           setBusy(true);
           setError('');
           const next = { contact_name: f.contact_name.trim(), contact_phone: f.contact_phone.trim(), price, notes: f.notes.trim() };
@@ -74,19 +76,19 @@ export function TraineeDetailsCard({ business, playerId, firstName }: { business
           }
         }}>
           <div className="st-grid2">
-            <label>שם איש קשר<input maxLength={80} placeholder={`אמא של ${firstName}`} value={f.contact_name} onChange={(e) => setF((o) => ({ ...o, contact_name: e.target.value }))} /></label>
-            <label>טלפון<input dir="ltr" type="tel" inputMode="tel" maxLength={30} placeholder="050-0000000" value={f.contact_phone} onChange={(e) => setF((o) => ({ ...o, contact_phone: e.target.value }))} /></label>
+            <label>{tx('studio.coach.TraineeDetails.9')}<input maxLength={80} placeholder={tx('studio.coach.TraineeDetails.10', { v0: firstName })} value={f.contact_name} onChange={(e) => setF((o) => ({ ...o, contact_name: e.target.value }))} /></label>
+            <label>{tx('studio.coach.TraineeDetails.11')}<input dir="ltr" type="tel" inputMode="tel" maxLength={30} placeholder="050-0000000" value={f.contact_phone} onChange={(e) => setF((o) => ({ ...o, contact_phone: e.target.value }))} /></label>
           </div>
-          <label>מחיר מוסכם לאימון (₪)<input inputMode="decimal" value={f.price} onChange={(e) => setF((o) => ({ ...o, price: e.target.value }))} /></label>
-          <label>הערות<textarea rows={3} maxLength={1000} placeholder="רגל חזקה, מה לחזק, הערות על תשלום…" value={f.notes} onChange={(e) => setF((o) => ({ ...o, notes: e.target.value }))} /></label>
+          <label>{tx('studio.coach.TraineeDetails.12')}<input inputMode="decimal" value={f.price} onChange={(e) => setF((o) => ({ ...o, price: e.target.value }))} /></label>
+          <label>{tx('studio.coach.TraineeDetails.13')}<textarea rows={3} maxLength={1000} placeholder={tx('studio.coach.TraineeDetails.14')} value={f.notes} onChange={(e) => setF((o) => ({ ...o, notes: e.target.value }))} /></label>
           <ErrorLine text={error} />
           <div className="st-actions">
-            <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
-            <button type="button" className="st-btn plain" onClick={() => setEdit(false)}>ביטול</button>
+            <button className="st-btn" disabled={busy}>{busy ? tx('studio.coach.TraineeDetails.15') : tx('studio.coach.TraineeDetails.16')}</button>
+            <button type="button" className="st-btn plain" onClick={() => setEdit(false)}>{tx('studio.coach.TraineeDetails.17')}</button>
           </div>
         </form>
       )}
-      <small className="st-mut">גלוי רק לך. ההורים והשחקן לא רואים את הפרטים האלה.</small>
+      <small className="st-mut">{tx('studio.coach.TraineeDetails.18')}</small>
     </section>
   );
 }
@@ -100,12 +102,12 @@ export function FamilyLinkCard({ business, playerId, firstName }: { business: st
   if (!joined || (joined.parent && joined.self)) return null;
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-      <h2 style={{ margin: 0 }}>הזמנה לאפליקציה</h2>
-      <span className="st-mut">שלח קישור אישי. מי שנכנס מגיע לכרטיס של {firstName}, בלי ליצור שחקן כפול. כל קישור טוב לשימוש אחד, ל-14 יום.</span>
-      <LinkRow business={business} playerId={playerId} relation="self" done={joined.self} label={`קישור ל${firstName}`}
-        text={(l) => `היי ${firstName}, זה הקישור שלך לאפליקציית האימונים שלנו. נכנסים ורואים אימונים, מדדים ומשימות: ${l}`} />
-      <LinkRow business={business} playerId={playerId} relation="parent" done={joined.parent} label="קישור להורה"
-        text={(l) => `שלום, זה הקישור להצטרפות לאימונים שלי עם ${firstName}. רואים לו"ז, נרשמים לאימונים ומקבלים עדכונים: ${l}`} />
+      <h2 style={{ margin: 0 }}>{tx('studio.coach.TraineeDetails.19')}</h2>
+      <span className="st-mut">{tx('studio.coach.TraineeDetails.20')}{' '}{firstName}{tx('studio.coach.TraineeDetails.21')}</span>
+      <LinkRow business={business} playerId={playerId} relation="self" done={joined.self} label={tx('studio.coach.TraineeDetails.22', { v0: firstName })}
+        text={(l) => tx('studio.coach.TraineeDetails.23', { v0: firstName, v1: l })} />
+      <LinkRow business={business} playerId={playerId} relation="parent" done={joined.parent} label={tx('studio.coach.TraineeDetails.24')}
+        text={(l) => tx('studio.coach.TraineeDetails.25', { v0: firstName, v1: l })} />
     </section>
   );
 }
@@ -121,7 +123,7 @@ function LinkRow({ business, playerId, relation, done, label, text }: {
     return (
       <div className="st-row">
         <span className="grow"><b>{label}</b></span>
-        <span className="st-tag sky"><Icon name="check" size={14} /> הצטרף</span>
+        <span className="st-tag sky"><Icon name="check" size={14} />{' '}{tx('studio.coach.TraineeDetails.26')}</span>
       </div>
     );
   }
@@ -141,14 +143,14 @@ function LinkRow({ business, playerId, relation, done, label, text }: {
             } finally {
               setBusy(false);
             }
-          }}>{busy ? 'יוצר…' : 'יצירת קישור'}</button>
+          }}>{busy ? tx('studio.coach.TraineeDetails.27') : tx('studio.coach.TraineeDetails.28')}</button>
         )}
       </div>
       {link && (
         <>
           <input readOnly dir="ltr" aria-label={label} value={link} onFocus={(e) => e.currentTarget.select()} style={{ font: 'inherit', fontSize: 14, padding: 10, borderRadius: 12, border: '1px solid var(--st-line)', background: 'rgba(255,255,255,.05)', color: 'var(--st-ink)' }} />
           <div className="st-actions">
-            <a className="st-btn" href={`https://wa.me/?text=${encodeURIComponent(text(link))}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} /> וואטסאפ</a>
+            <a className="st-btn" href={`https://wa.me/?text=${encodeURIComponent(text(link))}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} />{' '}{tx('studio.coach.TraineeDetails.5')}</a>
             <button type="button" className="st-btn line" onClick={async () => {
               try {
                 await navigator.clipboard.writeText(link);
@@ -156,7 +158,7 @@ function LinkRow({ business, playerId, relation, done, label, text }: {
               } catch {
                 setCopied(false);
               }
-            }}>{copied ? 'הועתק' : 'העתקה'}</button>
+            }}>{copied ? tx('studio.coach.TraineeDetails.29') : tx('studio.coach.TraineeDetails.30')}</button>
           </div>
         </>
       )}

@@ -12,6 +12,7 @@ import { passwordError, passwordOk, preferPassword } from '../auth/remember';
 import { Button, Card, SectionHeader } from './ui';
 import { Icon } from './Icon';
 import { googleLoginAvailable, hasGoogle, linkGoogle } from '../auth/google';
+import { tx } from '../i18n';
 
 function usePasswordForm(onDone: () => void) {
   const [pw, setPw] = useState('');
@@ -22,8 +23,8 @@ function usePasswordForm(onDone: () => void) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!passwordOk(pw)) return setError('לפחות 6 תווים, עם אות באנגלית וספרה.');
-    if (pw !== pw2) return setError('הסיסמאות לא זהות.');
+    if (!passwordOk(pw)) return setError(tx('components.PasswordSetup.22'));
+    if (pw !== pw2) return setError(tx('components.PasswordSetup.1'));
     setBusy(true);
     const { error: err } = await supabase!.auth.updateUser({ password: pw, data: { has_password: true } });
     setBusy(false);
@@ -37,11 +38,11 @@ function usePasswordForm(onDone: () => void) {
   const fields = (
     <>
       <label className="ip-field">
-        <span>סיסמה חדשה</span>
+        <span>{tx('components.PasswordSetup.2')}</span>
         <input className="ip-input" type="password" autoComplete="new-password" dir="ltr" value={pw} onChange={(e) => setPw(e.target.value)} />
       </label>
       <label className="ip-field">
-        <span>שוב, לאימות</span>
+        <span>{tx('components.PasswordSetup.3')}</span>
         <input className="ip-input" type="password" autoComplete="new-password" dir="ltr" value={pw2} onChange={(e) => setPw2(e.target.value)} />
       </label>
       {error && (
@@ -72,28 +73,28 @@ export function PasswordCard() {
 
   return (
     <section>
-      <SectionHeader title="כניסה עם סיסמה" icon="shield" />
+      <SectionHeader title={tx('components.PasswordSetup.4')} icon="shield" />
       <Card>
         <p className="ip-muted">
           {has || saved
-            ? 'יש לכם סיסמה. ממחשב או טלפון אחר נכנסים עם המייל והסיסמה, בלי לחכות למייל.'
-            : 'רוצים להיכנס גם ממחשב או טלפון אחר בלי לחכות למייל? הגדירו סיסמה למייל שלכם.'}
+            ? tx('components.PasswordSetup.5')
+            : tx('components.PasswordSetup.6')}
         </p>
-        {saved && <p className="ip-pw-saved">הסיסמה נשמרה.</p>}
+        {saved && <p className="ip-pw-saved">{tx('components.PasswordSetup.7')}</p>}
         {open ? (
           <form className="ip-form" onSubmit={form.submit} noValidate>
             <input type="email" autoComplete="username" value={email} readOnly hidden />
             {form.fields}
             <Button type="submit" variant="primary" block disabled={form.busy || !form.ready}>
-              {form.busy ? 'שומרים…' : 'שמירת סיסמה'}
+              {form.busy ? tx('components.PasswordSetup.8') : tx('components.PasswordSetup.9')}
             </Button>
             <button type="button" className="ip-link" onClick={() => setOpen(false)}>
-              ביטול
+              {tx('components.PasswordSetup.10')}
             </button>
           </form>
         ) : (
           <Button variant={has || saved ? 'ghost' : 'primary'} size="sm" onClick={() => setOpen(true)}>
-            {has || saved ? 'שינוי סיסמה' : 'הגדרת סיסמה'}
+            {has || saved ? tx('components.PasswordSetup.11') : tx('components.PasswordSetup.12')}
           </Button>
         )}
       </Card>
@@ -114,15 +115,14 @@ export function GoogleLinkCard() {
   const linked = hasGoogle(session.user);
   return (
     <section>
-      <SectionHeader title="כניסה עם Google" icon="shield" />
+      <SectionHeader title={tx('components.PasswordSetup.17')} icon="shield" />
       <Card>
         {linked ? (
-          <p className="ip-muted">חשבון Google מחובר. אפשר להיכנס בלחיצה על "המשך עם Google".</p>
+          <p className="ip-muted">{tx('components.PasswordSetup.18')}</p>
         ) : (
           <>
             <p className="ip-muted">
-              אם המייל שלכם ב-Google זהה למייל כאן, אין צורך לעשות כלום: פשוט לוחצים "המשך עם Google" במסך הכניסה. אם הוא שונה, חברו אותו כאן כדי
-              שלא ייפתח חשבון חדש וריק.
+              {tx('components.PasswordSetup.19')}
             </p>
             {error && (
               <p className="ip-error" role="alert">
@@ -138,7 +138,7 @@ export function GoogleLinkCard() {
                 setError(err);
               }
             }}>
-              {busy ? 'עוברים ל-Google…' : 'חיבור חשבון Google'}
+              {busy ? tx('components.PasswordSetup.20') : tx('components.PasswordSetup.21')}
             </Button>
           </>
         )}
@@ -191,22 +191,22 @@ export function PasswordNudge() {
   return (
     <div className="ip-a2hs ip-a2hs--none" role="dialog" aria-labelledby="ip-pw-title">
       <form className="ip-a2hs-card ip-form" onSubmit={form.submit} noValidate>
-        <button type="button" className="ip-a2hs-close" aria-label="סגירה" onClick={close}>
+        <button type="button" className="ip-a2hs-close" aria-label={tx('components.PasswordSetup.13')} onClick={close}>
           <Icon name="close" size={16} />
         </button>
         <div className="ip-a2hs-head">
           <div>
-            <strong id="ip-pw-title">הגדירו סיסמה לחשבון</strong>
-            <span>iPlays עוברת לכניסה עם מייל וסיסמה. החשבון שלכם וכל המידע נשארים כמו שהם; מעכשיו נכנסים עם המייל והסיסמה, בלי לחכות למייל.</span>
+            <strong id="ip-pw-title">{tx('components.PasswordSetup.14')}</strong>
+            <span>{tx('components.PasswordSetup.15')}</span>
           </div>
         </div>
         <input type="email" autoComplete="username" value={session.user.email} readOnly hidden />
         {form.fields}
         <Button type="submit" variant="primary" block disabled={form.busy || !form.ready}>
-          {form.busy ? 'שומרים…' : 'שמירת סיסמה'}
+          {form.busy ? tx('components.PasswordSetup.8') : tx('components.PasswordSetup.9')}
         </Button>
         <button type="button" className="ip-a2hs-later" onClick={close}>
-          לא עכשיו (נזכיר מחר)
+          {tx('components.PasswordSetup.16')}
         </button>
       </form>
     </div>

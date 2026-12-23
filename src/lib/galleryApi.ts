@@ -10,6 +10,8 @@
  */
 import { supabase } from './supabase';
 import { isMissing } from './coachApi';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -40,11 +42,11 @@ export const PROVIDERS: CloudProvider[] = [
     hosts: ['photos.google.com', 'photos.app.goo.gl'],
     createUrl: 'https://photos.google.com/albums',
     steps: [
-      'פותחים את Google Photos ויוצרים אלבום חדש (או פותחים אלבום קיים).',
-      'מוסיפים את התמונות והסרטונים מהמכשיר.',
-      'לוחצים "שיתוף" ואז "יצירת קישור" (Create link).',
-      'מי שמחזיק בקישור יכול לצפות ולהוריד מתוך Google Photos.',
-      'מעתיקים את הקישור וחוזרים לכאן.',
+      tx('lib.galleryApi.0'),
+      tx('lib.galleryApi.1'),
+      tx('lib.galleryApi.2'),
+      tx('lib.galleryApi.3'),
+      tx('lib.galleryApi.4'),
     ],
     example: 'https://photos.app.goo.gl/…',
     autoCreate: false,
@@ -55,11 +57,11 @@ export const PROVIDERS: CloudProvider[] = [
     hosts: ['drive.google.com'],
     createUrl: 'https://drive.google.com/drive/my-drive',
     steps: [
-      'ב־Google Drive יוצרים תיקייה חדשה (לדוגמה: iPlays › שם הקבוצה › שם האירוע).',
-      'מעלים לתיקייה את התמונות והסרטונים.',
-      'לוחצים על התיקייה ← "שיתוף" ← בגישה כללית בוחרים "כל מי שקיבל את הקישור", בהרשאת "צופה".',
-      'צופים יכולים גם להוריד, אלא אם כיביתם זאת בהגדרות השיתוף.',
-      'לוחצים "העתקת הקישור" וחוזרים לכאן.',
+      tx('lib.galleryApi.5'),
+      tx('lib.galleryApi.6'),
+      tx('lib.galleryApi.7'),
+      tx('lib.galleryApi.8'),
+      tx('lib.galleryApi.9'),
     ],
     example: 'https://drive.google.com/drive/folders/…',
     autoCreate: false,
@@ -70,11 +72,11 @@ export const PROVIDERS: CloudProvider[] = [
     hosts: ['www.icloud.com', 'icloud.com', 'share.icloud.com'],
     createUrl: 'https://www.icloud.com/photos/',
     steps: [
-      'באפליקציית התמונות באייפון יוצרים "אלבום משותף" חדש.',
-      'מוסיפים את התמונות והסרטונים.',
-      'בהגדרות האלבום (סמל האנשים) מפעילים "אתר ציבורי" (Public Website).',
-      'מי שפותח את הקישור יכול לצפות ולהוריד מהדפדפן.',
-      'לוחצים "שתף קישור", מעתיקים וחוזרים לכאן.',
+      tx('lib.galleryApi.10'),
+      tx('lib.galleryApi.11'),
+      tx('lib.galleryApi.12'),
+      tx('lib.galleryApi.13'),
+      tx('lib.galleryApi.14'),
     ],
     example: 'https://www.icloud.com/sharedalbum/#…',
     autoCreate: false,
@@ -85,9 +87,9 @@ export const PROVIDERS: CloudProvider[] = [
     hosts: ['1drv.ms', 'onedrive.live.com', '.sharepoint.com'],
     createUrl: 'https://onedrive.live.com/',
     steps: [
-      'ב־OneDrive יוצרים תיקייה ומעלים אליה את התמונות והסרטונים.',
-      'לוחצים "שיתוף" ובוחרים "כל מי שיש לו את הקישור יכול להציג".',
-      'מעתיקים את הקישור וחוזרים לכאן.',
+      tx('lib.galleryApi.15'),
+      tx('lib.galleryApi.16'),
+      tx('lib.galleryApi.4'),
     ],
     example: 'https://1drv.ms/f/…',
     autoCreate: false,
@@ -98,9 +100,9 @@ export const PROVIDERS: CloudProvider[] = [
     hosts: ['www.dropbox.com', 'dropbox.com'],
     createUrl: 'https://www.dropbox.com/home',
     steps: [
-      'ב־Dropbox יוצרים תיקייה ומעלים אליה את התמונות והסרטונים.',
-      'לוחצים "שיתוף" ← "יצירת קישור" עם הרשאת צפייה.',
-      'מעתיקים את הקישור וחוזרים לכאן.',
+      tx('lib.galleryApi.17'),
+      tx('lib.galleryApi.18'),
+      tx('lib.galleryApi.4'),
     ],
     example: 'https://www.dropbox.com/scl/fo/…',
     autoCreate: false,
@@ -108,13 +110,13 @@ export const PROVIDERS: CloudProvider[] = [
 ];
 
 export const providerOf = (id: string) => PROVIDERS.find((p) => p.id === id);
-export const providerLabel = (id: string) => providerOf(id)?.label ?? 'ענן';
+export const providerLabel = (id: string) => providerOf(id)?.label ?? tx('lib.galleryApi.19');
 
 export const categoryLabel: Record<AlbumCategory, string> = {
-  match: 'משחקים',
-  training: 'אימונים',
-  event: 'אירועים',
-  general: 'כללי',
+  match: tx('lib.galleryApi.20'),
+  training: tx('lib.galleryApi.21'),
+  event: tx('lib.galleryApi.22'),
+  general: tx('lib.galleryApi.23'),
 };
 
 /* ------------------------------------------------------------- links */
@@ -146,11 +148,11 @@ export function isSafeLink(provider: string, raw: string): boolean {
 /** Hebrew error for a pasted link, or null when it is fine for the chosen provider. */
 export function linkProblem(provider: ProviderId | null, raw: string): string | null {
   const url = raw.trim();
-  if (!url) return 'הדביקו את קישור השיתוף של האלבום.';
-  if (!/^https:\/\//i.test(url)) return 'הקישור צריך להתחיל ב־https://';
+  if (!url) return tx('lib.galleryApi.24');
+  if (!/^https:\/\//i.test(url)) return tx('lib.galleryApi.25');
   const detected = detectProvider(url);
-  if (!detected) return 'זה לא נראה כמו קישור שיתוף של Google Photos, Google Drive, iCloud, OneDrive או Dropbox. אפשר להדביק רק קישור מאחד מהשירותים האלה.';
-  if (provider && detected !== provider) return `הקישור שייך ל־${providerLabel(detected)} ולא ל־${providerLabel(provider)}.`;
+  if (!detected) return tx('lib.galleryApi.26');
+  if (provider && detected !== provider) return tx('lib.galleryApi.27', { v0: providerLabel(detected), v1: providerLabel(provider) });
   return null;
 }
 
@@ -158,18 +160,18 @@ export function linkProblem(provider: ProviderId | null, raw: string): string | 
 
 /** Bump when the consent text changes; saved with every album. */
 export const CONSENT_VERSION = 'v1-2026-11';
-export const CONSENT_TITLE = 'חשוב לדעת – אחסון ושיתוף תמונות';
+export const CONSENT_TITLE = tx('lib.galleryApi.28');
 export const CONSENT_PARAGRAPHS = [
-  'התמונות והסרטונים באלבום נשמרים בשירות הענן האישי שלך, ולא בשרתים של iPlays.',
-  'נפח האחסון של הקבצים יחושב במסגרת חשבון הענן שלך, בהתאם לתנאי השירות שבו אתה משתמש.',
-  'באמצעות פרסום קישור האלבום, אתה מאפשר לחברי הקבוצה לגשת לתמונות ולסרטונים בהתאם להרשאות שהגדרת בשירות הענן.',
-  'אם אפשרת הורדה, חברי הקבוצה יוכלו גם לשמור עותקים במכשירים האישיים שלהם.',
-  'חשוב לוודא שיש לך הרשאה לשתף את התמונות, במיוחד כאשר מופיעים בהן ילדים.',
+  tx('lib.galleryApi.29'),
+  tx('lib.galleryApi.30'),
+  tx('lib.galleryApi.31'),
+  tx('lib.galleryApi.32'),
+  tx('lib.galleryApi.33'),
 ];
 export const PUBLIC_LINK_WARNING =
-  'שימו לב: ההרשאות של הגלריה ב־iPlays לא מגבילות את הקישור עצמו. אם בשירות הענן בחרתם בקישור ציבורי ("כל מי שיש לו את הקישור"), גם מי שאינו בקבוצה יוכל לפתוח את האלבום אם הקישור יועבר אליו.';
+  tx('lib.galleryApi.34');
 export const CONSENT_CHECKBOX =
-  'אני מבין/ה שהקבצים מאוחסנים בחשבון הענן האישי שלי, שהאחסון הוא באחריותי ושאני מאשר/ת את שיתוף האלבום בהתאם להרשאות שהגדרתי.';
+  tx('lib.galleryApi.35');
 
 /* ------------------------------------------------------------- data */
 
@@ -253,11 +255,11 @@ export async function restoreAlbum(albumId: string): Promise<void> {
 
 export type ReportReason = 'privacy' | 'minor' | 'inappropriate' | 'broken_link' | 'other';
 export const reportReasonLabel: Record<ReportReason, string> = {
-  minor: 'מופיע/ה ילד/ה שלי ואני מבקש/ת להסיר',
-  privacy: 'פגיעה בפרטיות',
-  inappropriate: 'תוכן לא מתאים',
-  broken_link: 'הקישור לא נפתח / מבקש הרשאה',
-  other: 'אחר',
+  minor: tx('lib.galleryApi.36'),
+  privacy: tx('lib.galleryApi.37'),
+  inappropriate: tx('lib.galleryApi.38'),
+  broken_link: tx('lib.galleryApi.39'),
+  other: tx('lib.galleryApi.40'),
 };
 
 export async function reportAlbum(albumId: string, reason: ReportReason, note: string): Promise<void> {
@@ -313,23 +315,23 @@ export async function linkableEvents(teamId: string): Promise<GalleryEvent[]> {
   type M = { id: string; starts_at: string; opponent: string; status: string };
   const trainings = ((tr.data ?? []) as unknown as T[])
     .filter((t) => !t.canceled && (t.audience ?? 'team') === 'team')
-    .map((t): GalleryEvent => ({ kind: 'training', id: t.id, starts_at: t.starts_at, label: t.title || 'אימון' }));
+    .map((t): GalleryEvent => ({ kind: 'training', id: t.id, starts_at: t.starts_at, label: t.title || tx('lib.galleryApi.41') }));
   const matches = ((ma.data ?? []) as unknown as M[])
     .filter((m) => m.status !== 'canceled')
-    .map((m): GalleryEvent => ({ kind: 'match', id: m.id, starts_at: m.starts_at, label: `משחק מול ${m.opponent}` }));
+    .map((m): GalleryEvent => ({ kind: 'match', id: m.id, starts_at: m.starts_at, label: tx('lib.galleryApi.42', { v0: m.opponent }) }));
   return [...trainings, ...matches].sort((a, b) => b.starts_at.localeCompare(a.starts_at));
 }
 
-export const shortDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+export const shortDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 
 export function galleryError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? '';
-  if (isMissing(e)) return 'הגלריה תפעל אחרי עדכון מסד הנתונים (קובץ SQL של הגלריה).';
-  if (msg.includes('consent required')) return 'צריך לסמן את תיבת האישור כדי לפרסם.';
-  if (msg.includes('bad link') || msg.includes('team_albums_link_ok')) return 'הקישור לא תקין לשירות הענן שבחרתם.';
-  if (msg.includes('event not in this team')) return 'האירוע שבחרתם לא שייך לקבוצה.';
-  if (msg.includes('already reported')) return 'כבר דיווחת על האלבום הזה. צוות הקבוצה יבדוק.';
-  if (msg.includes('team_albums_title_check')) return 'שם האלבום צריך להיות באורך 1 עד 80 תווים.';
-  if (msg.includes('not allowed')) return 'אין לך הרשאה לפעולה הזו.';
+  if (isMissing(e)) return tx('lib.galleryApi.43');
+  if (msg.includes('consent required')) return tx('lib.galleryApi.44');
+  if (msg.includes('bad link') || msg.includes('team_albums_link_ok')) return tx('lib.galleryApi.45');
+  if (msg.includes('event not in this team')) return tx('lib.galleryApi.46');
+  if (msg.includes('already reported')) return tx('lib.galleryApi.47');
+  if (msg.includes('team_albums_title_check')) return tx('lib.galleryApi.48');
+  if (msg.includes('not allowed')) return tx('lib.galleryApi.49');
   return null;
 }

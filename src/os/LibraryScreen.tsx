@@ -24,6 +24,7 @@ import { Pitch } from './pitch/Pitch';
 import { presetLabel } from './pitch/model';
 import { ErrorNote, Loading, NoData } from './StateView';
 import { TopicChips, TopicTags, useTopics } from './TopicChips';
+import { tx } from '../i18n';
 
 /** #os/library, #os/library/<id>, #os/library/new, #os/library/<id>/edit */
 export function LibraryScreen({ param, sub }: { param?: string; sub?: string }) {
@@ -48,8 +49,8 @@ export const catLabel = (cats: Category[], code: string) => cats.find((c) => c.c
 export function ReviewBadge({ ex }: { ex: Pick<Exercise, 'review_status'> }) {
   // the club's professional review is a Club OS process; a private coach in the studio has none
   if (useLibraryBase() !== 'os/library') return null;
-  if (ex.review_status === 'pending_review') return <span className="os-chip os-chip--warn">טיוטה, ממתין לאישור מקצועי</span>;
-  if (ex.review_status === 'approved') return <span className="os-chip os-chip--done">אושר מקצועית</span>;
+  if (ex.review_status === 'pending_review') return <span className="os-chip os-chip--warn">{tx('os.LibraryScreen.0')}</span>;
+  if (ex.review_status === 'approved') return <span className="os-chip os-chip--done">{tx('os.LibraryScreen.1')}</span>;
   return null;
 }
 
@@ -99,27 +100,27 @@ function LibraryList({ cats }: { cats: Category[] }) {
     <div className="os-stack">
       <section className="os-card">
         <div className="os-row">
-          <div className="os-seg os-seg--wrap" role="group" aria-label="מקור">
+          <div className="os-seg os-seg--wrap" role="group" aria-label={tx('os.LibraryScreen.2')}>
             {(['all', 'iplays', 'club', 'personal'] as SourceFilter[]).filter((s) => s !== 'club' || base === 'os/library' || count('club') > 0).map((s) => (
               <button key={s} type="button" className={source === s ? 'is-on is-present' : ''} aria-pressed={source === s} onClick={() => setSource(s)}>
-                {s === 'all' ? `הכול (${rows.length})` : `${scopeLabel[s]} (${count(s)})`}
+                {s === 'all' ? tx('os.LibraryScreen.3', { v0: rows.length }) : `${scopeLabel[s]} (${count(s)})`}
               </button>
             ))}
           </div>
           <a className="os-btn" href={`#${base}/new`}>
-            + תרגיל חדש
+            {tx('os.LibraryScreen.4')}
           </a>
         </div>
-        <TopicChips topics={topics} value={today} onChange={setToday} label="מה מאמנים היום?" />
+        <TopicChips topics={topics} value={today} onChange={setToday} label={tx('os.LibraryScreen.5')} />
         <div className="os-form os-form--inline">
           <label>
-            חיפוש
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="שם או תיאור" />
+            {tx('os.LibraryScreen.6')}
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('os.LibraryScreen.7')} />
           </label>
           <label>
-            קטגוריה
+            {tx('os.LibraryScreen.8')}
             <select value={cat} onChange={(e) => setCat(e.target.value)}>
-              <option value="">הכול</option>
+              <option value="">{tx('os.LibraryScreen.9')}</option>
               {cats.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.label}
@@ -128,26 +129,26 @@ function LibraryList({ cats }: { cats: Category[] }) {
             </select>
           </label>
           <label>
-            גיל
-            <input type="number" inputMode="numeric" min={5} max={21} value={age} onChange={(e) => setAge(e.target.value)} placeholder="למשל 10" />
+            {tx('os.LibraryScreen.10')}
+            <input type="number" inputMode="numeric" min={5} max={21} value={age} onChange={(e) => setAge(e.target.value)} placeholder={tx('os.LibraryScreen.11')} />
           </label>
           <label>
-            מספר שחקנים
-            <input type="number" inputMode="numeric" min={1} max={40} value={players} onChange={(e) => setPlayers(e.target.value)} placeholder="למשל 12" />
+            {tx('os.LibraryScreen.12')}
+            <input type="number" inputMode="numeric" min={1} max={40} value={players} onChange={(e) => setPlayers(e.target.value)} placeholder={tx('os.LibraryScreen.13')} />
           </label>
           <label>
-            עד דקות
-            <input type="number" inputMode="numeric" min={1} max={120} value={maxMin} onChange={(e) => setMaxMin(e.target.value)} placeholder="למשל 15" />
+            {tx('os.LibraryScreen.14')}
+            <input type="number" inputMode="numeric" min={1} max={120} value={maxMin} onChange={(e) => setMaxMin(e.target.value)} placeholder={tx('os.LibraryScreen.15')} />
           </label>
         </div>
-        {draftCats && base === 'os/library' && <p className="os-muted os-small">רשימת הקטגוריות היא טיוטה עד אישור המנהל המקצועי של מועדון הפיילוט.</p>}
+        {draftCats && base === 'os/library' && <p className="os-muted os-small">{tx('os.LibraryScreen.16')}</p>}
       </section>
 
       <p className="os-muted os-small" aria-live="polite">
-        {shown.length} תרגילים מוצגים
+        {shown.length}{' '}{tx('os.LibraryScreen.17')}
       </p>
       {shown.length === 0 ? (
-        <NoData>{rows.length === 0 ? 'אין עדיין תרגילים שמותר לך לראות' : 'אין תרגיל שמתאים לסינון'}</NoData>
+        <NoData>{rows.length === 0 ? tx('os.LibraryScreen.18') : tx('os.LibraryScreen.19')}</NoData>
       ) : (
         <ul className="os-ex-grid">
           {shown.map((r) => (
@@ -157,7 +158,7 @@ function LibraryList({ cats }: { cats: Category[] }) {
                 <div className="os-ex-card__body">
                   <strong>{r.title}</strong>
                   <span className="os-muted os-small">
-                    {catLabel(cats, r.category)} · {r.duration_min} דק׳ · {r.players_min}–{r.players_max} שחקנים · גילאי {r.age_from}–{r.age_to}
+                    {catLabel(cats, r.category)} · {r.duration_min}{' '}{tx('os.LibraryScreen.20')}{' '}{r.players_min}–{r.players_max}{' '}{tx('os.LibraryScreen.21')}{' '}{r.age_from}–{r.age_to}
                   </span>
                   <TopicTags topics={topics} codes={r.topics} highlight={today} />
                   <span className="os-ex-card__tags">
@@ -197,7 +198,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
 
   if (error) return <ErrorNote message={error} />;
   if (ex === undefined) return <Loading />;
-  if (ex === null) return <NoData>התרגיל לא נמצא, או שאין לך הרשאה לראות אותו</NoData>;
+  if (ex === null) return <NoData>{tx('os.LibraryScreen.22')}</NoData>;
 
   const writable = canWrite(ex, me, clubs);
   const writeClubs = clubs.filter((c) => c.can_write);
@@ -215,7 +216,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
     }
   };
   const archive = async () => {
-    if (!window.confirm('להעביר את התרגיל לארכיון? אפשר להחזיר אותו אחר כך.')) return;
+    if (!window.confirm(tx('os.LibraryScreen.23'))) return;
     setBusy(true);
     try {
       await archiveExercise(ex.id, true);
@@ -229,7 +230,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
   return (
     <div className="os-stack">
       <a className="os-back" href={`#${base}`}>
-        → לספרייה
+        {tx('os.LibraryScreen.24')}
       </a>
       <section className="os-card">
         <div className="os-card__head">
@@ -240,7 +241,7 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
           </span>
         </div>
         <p className="os-muted">
-          {catLabel(cats, ex.category)} · {ex.duration_min} דקות · {ex.players_min}–{ex.players_max} שחקנים · גילאי {ex.age_from}–{ex.age_to} · רמה: {difficultyLabel[ex.difficulty]}
+          {catLabel(cats, ex.category)} · {ex.duration_min}{' '}{tx('os.LibraryScreen.25')}{' '}{ex.players_min}–{ex.players_max}{' '}{tx('os.LibraryScreen.21')}{' '}{ex.age_from}–{ex.age_to}{' '}{tx('os.LibraryScreen.26')}{' '}{difficultyLabel[ex.difficulty]}
         </p>
         <TopicTags topics={topics} codes={ex.topics} />
         <AnimatedPitch preset={ex.pitch_preset} areaW={ex.area_w_m} areaL={ex.area_l_m} diagram={ex.diagram} className="os-pitch--page" />
@@ -250,21 +251,21 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
           </div>
         )}
         <p className="os-muted os-small">
-          {ex.pitch_preset === 'custom' ? `שטח ${ex.area_l_m}×${ex.area_w_m} מ׳` : presetLabel[ex.pitch_preset]}
+          {ex.pitch_preset === 'custom' ? tx('os.LibraryScreen.27', { v0: ex.area_l_m, v1: ex.area_w_m }) : presetLabel[ex.pitch_preset]}
         </p>
       </section>
 
       <div className="os-grid">
         <section className="os-card">
-          <h2>מהלך התרגיל</h2>
+          <h2>{tx('os.LibraryScreen.28')}</h2>
           <p className="os-pre">{ex.description || '—'}</p>
         </section>
         <section className="os-card">
-          <h2>דגשים למאמן</h2>
+          <h2>{tx('os.LibraryScreen.29')}</h2>
           <p className="os-pre">{ex.coaching_points || '—'}</p>
           {ex.equipment.length > 0 && (
             <>
-              <h2>ציוד</h2>
+              <h2>{tx('os.LibraryScreen.30')}</h2>
               <p>{ex.equipment.join(' · ')}</p>
             </>
           )}
@@ -272,28 +273,28 @@ function ExercisePage({ id, cats, clubs }: { id: string; cats: Category[]; clubs
       </div>
 
       <section className="os-card">
-        <h2>פעולות</h2>
+        <h2>{tx('os.LibraryScreen.31')}</h2>
         <div className="os-row os-row--start">
           {writable && (
             <a className="os-btn" href={`#${base}/${ex.id}/edit`}>
-              עריכה
+              {tx('os.LibraryScreen.32')}
             </a>
           )}
           <button type="button" className="os-btn os-btn--ghost" disabled={busy} onClick={() => copy('personal', null)}>
-            העתק לתרגילים שלי
+            {tx('os.LibraryScreen.33')}
           </button>
           {writeClubs.map((c) => (
             <button key={c.club_id} type="button" className="os-btn os-btn--ghost" disabled={busy} onClick={() => copy('club', c.club_id)}>
-              העתק לספריית {c.name}
+              {tx('os.LibraryScreen.34')}{' '}{c.name}
             </button>
           ))}
           {writable && (
             <button type="button" className="os-btn os-btn--ghost" disabled={busy} onClick={archive}>
-              העבר לארכיון
+              {tx('os.LibraryScreen.35')}
             </button>
           )}
         </div>
-        {ex.scope === 'iplays' && <p className="os-muted os-small">את ספריית iPlays לא עורכים ישירות. מעתיקים לספרייה שלך{base === 'os/library' ? ' או של המועדון' : ''} ועורכים את העותק.</p>}
+        {ex.scope === 'iplays' && <p className="os-muted os-small">{tx('os.LibraryScreen.36')}{base === 'os/library' ? tx('os.LibraryScreen.37') : ''}{' '}{tx('os.LibraryScreen.38')}</p>}
         {note && <ErrorNote message={note} />}
       </section>
     </div>

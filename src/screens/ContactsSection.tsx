@@ -48,6 +48,7 @@ import {
   type ShareField,
   type TeamDirectory,
 } from '../lib/contactsApi';
+import { tx } from '../i18n';
 
 const errText = (e: unknown) => contactsError(e) ?? friendlyError(e);
 const fullName = (p: { first_name: string; last_name: string }) => `${p.first_name} ${p.last_name}`.trim();
@@ -61,22 +62,22 @@ function ContactActions({ person, withAddress = true, name }: { person: Pick<Con
   return (
     <span className="ip-ct-actions">
       {phone && (
-        <a className="ip-ct-action" href={telHref(phone)} aria-label={`חיוג אל ${name}`} title="חיוג">
+        <a className="ip-ct-action" href={telHref(phone)} aria-label={tx('screens.ContactsSection.0', { v0: name })} title={tx('screens.ContactsSection.1')}>
           <Icon name="phone" size={20} />
         </a>
       )}
       {whatsapp && (
-        <a className="ip-ct-action ip-ct-action--wa" href={waHref(whatsapp)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp אל ${name}`} title="WhatsApp">
+        <a className="ip-ct-action ip-ct-action--wa" href={waHref(whatsapp)} target="_blank" rel="noopener noreferrer" aria-label={tx('screens.ContactsSection.2', { v0: name })} title="WhatsApp">
           <Icon name="whatsapp" size={20} />
         </a>
       )}
       {email && (
-        <a className="ip-ct-action" href={mailHref(email)} aria-label={`מייל אל ${name}`} title="מייל">
+        <a className="ip-ct-action" href={mailHref(email)} aria-label={tx('screens.ContactsSection.3', { v0: name })} title={tx('screens.ContactsSection.4')}>
           <Icon name="mail" size={20} />
         </a>
       )}
       {withAddress && address && (
-        <a className="ip-ct-action" href={wazeHref(address)} target="_blank" rel="noopener noreferrer" aria-label={`ניווט ב־Waze אל ${name}`} title="ניווט">
+        <a className="ip-ct-action" href={wazeHref(address)} target="_blank" rel="noopener noreferrer" aria-label={tx('screens.ContactsSection.5', { v0: name })} title={tx('screens.ContactsSection.6')}>
           <Icon name="navigate" size={20} />
         </a>
       )}
@@ -94,7 +95,7 @@ function PersonBlock({ person, label, onEditMe }: { person: ContactPerson; label
         <InitialsAvatar name={person.name} size={40} tone={person.kind === 'extra' ? 'lime' : 'blue'} />
         <span className="ip-list-row-text">
           <span className="ip-list-row-title">
-            {person.name} {person.is_me && <Tag tone="lime">אני</Tag>}
+            {person.name} {person.is_me && <Tag tone="lime">{tx('screens.ContactsSection.7')}</Tag>}
           </span>
           <span className="ip-list-row-sub">{label ?? personRole(person)}</span>
         </span>
@@ -102,10 +103,10 @@ function PersonBlock({ person, label, onEditMe }: { person: ContactPerson; label
       </div>
       {person.is_me && !person.phone ? (
         <p className="ip-ct-hidden">
-          <Icon name="phone" size={16} /> עוד לא הזנת טלפון.{' '}
+          <Icon name="phone" size={16} />{' '}{tx('screens.ContactsSection.8')}{' '}
           {editMe && (
             <button type="button" className="ip-link" onClick={onEditMe}>
-              להוספה
+              {tx('screens.ContactsSection.9')}
             </button>
           )}
         </p>
@@ -113,14 +114,14 @@ function PersonBlock({ person, label, onEditMe }: { person: ContactPerson; label
       {nothing ? (
         !person.is_me && (
           <p className="ip-ct-hidden">
-            <Icon name="lock" size={16} /> לא שותפו פרטי קשר
+            <Icon name="lock" size={16} />{' '}{tx('screens.ContactsSection.10')}
           </p>
         )
       ) : (
         <dl className="ip-ct-details">
           {person.phone && (
             <div>
-              <dt>טלפון</dt>
+              <dt>{tx('screens.ContactsSection.11')}</dt>
               <dd>
                 <a href={telHref(person.phone)} dir="ltr">
                   {person.phone}
@@ -140,7 +141,7 @@ function PersonBlock({ person, label, onEditMe }: { person: ContactPerson; label
           )}
           {person.email && (
             <div>
-              <dt>דוא״ל</dt>
+              <dt>{tx('screens.ContactsSection.12')}</dt>
               <dd>
                 <a href={mailHref(person.email)} dir="ltr">
                   {person.email}
@@ -150,7 +151,7 @@ function PersonBlock({ person, label, onEditMe }: { person: ContactPerson; label
           )}
           {person.address && (
             <div>
-              <dt>כתובת</dt>
+              <dt>{tx('screens.ContactsSection.13')}</dt>
               <dd>
                 {addressText(person.address)}
                 <span className="ip-ct-nav">
@@ -174,7 +175,7 @@ function PersonBlock({ person, label, onEditMe }: { person: ContactPerson; label
 /** Pencil next to the signed-in user's own entry: edit phone, e-mail, address and sharing (same data as #me). */
 function EditMeButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" className="ip-ct-action ip-ct-edit" onClick={onClick} aria-label="עריכת הפרטים שלי" title="עריכת הפרטים שלי">
+    <button type="button" className="ip-ct-action ip-ct-edit" onClick={onClick} aria-label={tx('screens.ContactsSection.14')} title={tx('screens.ContactsSection.14')}>
       <Icon name="edit" size={18} />
     </button>
   );
@@ -186,7 +187,7 @@ function parentLabels(contacts: ContactPerson[]): Map<ContactPerson, string> {
   for (const c of contacts) {
     if (c.kind !== 'parent') continue;
     n += 1;
-    labels.set(c, c.kinship ? `${c.kinship} · הורה ${n}` : `הורה ${n}`);
+    labels.set(c, c.kinship ? tx('screens.ContactsSection.15', { v0: c.kinship, v1: n }) : tx('screens.ContactsSection.16', { v0: n }));
   }
   return labels;
 }
@@ -216,8 +217,8 @@ export function MyCardEditor({ onSaved, onDone, teamSharing = true }: { onSaved?
       });
   }, []);
 
-  if (card === undefined) return <p className="ip-muted">טוען…</p>;
-  if (!card || !form) return <Err error={error ?? 'לא הצלחנו לטעון את הפרטים שלך.'} />;
+  if (card === undefined) return <p className="ip-muted">{tx('screens.ContactsSection.17')}</p>;
+  if (!card || !form) return <Err error={error ?? tx('screens.ContactsSection.18')} />;
 
   const set = (k: keyof MyCard) => (e: { target: { value: string } }) => {
     setSaved(false);
@@ -227,8 +228,8 @@ export function MyCardEditor({ onSaved, onDone, teamSharing = true }: { onSaved?
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!form) return;
-    if (!phoneOk(form.phone) || !phoneOk(form.whatsapp_phone)) return setError('מספר הטלפון לא תקין. ספרות בלבד, אפשר עם + בהתחלה.');
-    if (!emailOk(form.contact_email)) return setError('כתובת הדוא״ל לא תקינה.');
+    if (!phoneOk(form.phone) || !phoneOk(form.whatsapp_phone)) return setError(tx('screens.ContactsSection.19'));
+    if (!emailOk(form.contact_email)) return setError(tx('screens.ContactsSection.20'));
     setBusy(true);
     setError(null);
     try {
@@ -269,49 +270,49 @@ export function MyCardEditor({ onSaved, onDone, teamSharing = true }: { onSaved?
   return (
     <div className="ip-ct-editor">
       <form className="ip-form" onSubmit={submit}>
-        <Field label="שם מלא">
+        <Field label={tx('screens.ContactsSection.21')}>
           <input className="ip-input" value={form.full_name} onChange={set('full_name')} maxLength={80} autoComplete="name" />
         </Field>
-        <Field label="טלפון">
+        <Field label={tx('screens.ContactsSection.11')}>
           <input className="ip-input" type="tel" dir="ltr" inputMode="tel" value={form.phone} onChange={set('phone')} maxLength={20} placeholder="050-0000000" autoComplete="tel" />
         </Field>
-        <Field label="WhatsApp (אם שונה מהטלפון)">
+        <Field label={tx('screens.ContactsSection.22')}>
           <input className="ip-input" type="tel" dir="ltr" inputMode="tel" value={form.whatsapp_phone} onChange={set('whatsapp_phone')} maxLength={20} placeholder={form.phone || '050-0000000'} />
         </Field>
-        <Field label="דוא״ל ליצירת קשר">
+        <Field label={tx('screens.ContactsSection.23')}>
           <input className="ip-input" type="email" dir="ltr" value={form.contact_email} onChange={set('contact_email')} maxLength={120} placeholder={form.login_email} autoComplete="email" />
         </Field>
         <div className="ip-ct-address-row">
-          <Field label="רחוב">
+          <Field label={tx('screens.ContactsSection.24')}>
             <input className="ip-input" value={form.street} onChange={set('street')} maxLength={80} autoComplete="address-line1" />
           </Field>
-          <Field label="מספר">
+          <Field label={tx('screens.ContactsSection.25')}>
             <input className="ip-input" value={form.house_number} onChange={set('house_number')} maxLength={10} inputMode="numeric" />
           </Field>
         </div>
-        <Field label="עיר">
+        <Field label={tx('screens.ContactsSection.26')}>
           <input className="ip-input" value={form.city} onChange={set('city')} maxLength={40} autoComplete="address-level2" />
         </Field>
         <div className="ip-btn-row">
           <Button type="submit" variant="primary" disabled={busy}>
-            {busy ? 'שומר…' : 'שמירת הפרטים'}
+            {busy ? tx('screens.ContactsSection.27') : tx('screens.ContactsSection.28')}
           </Button>
           {saved && (
             <span className="ip-ct-saved" role="status">
-              <Icon name="check" size={18} /> נשמר
+              <Icon name="check" size={18} />{' '}{tx('screens.ContactsSection.29')}
             </span>
           )}
         </div>
       </form>
 
       {teamSharing && <div className="ip-ct-share">
-        <strong>מה הורים אחרים בקבוצה רואים?</strong>
-        <p className="ip-muted">כל פרט מוסתר עד שמפעילים אותו. השינוי נשמר מיד. צוות הקבוצה ומנהלי המועדון רואים תמיד את כל הפרטים.</p>
+        <strong>{tx('screens.ContactsSection.30')}</strong>
+        <p className="ip-muted">{tx('screens.ContactsSection.31')}</p>
         {SHARE_LABELS.map((s) => (
           <label key={s.key} className="ip-check ip-ct-switch">
             <input type="checkbox" role="switch" checked={!!form.sharing[s.key]} disabled={switching === s.key} onChange={(e) => void toggle(s.key, e.target.checked)} />
             <span>
-              {s.label} <span className="ip-muted">· {form.sharing[s.key] ? 'גלוי להורים' : 'מוסתר'}</span>
+              {s.label} <span className="ip-muted">· {form.sharing[s.key] ? tx('screens.ContactsSection.32') : tx('screens.ContactsSection.33')}</span>
             </span>
           </label>
         ))}
@@ -366,11 +367,11 @@ export function TeamDirectorySection({ teamId }: { teamId: string }) {
   if (error) {
     return (
       <Card>
-        <Err error={error.includes('הרשאה') ? 'האלפון פתוח רק להורים ולצוות של הקבוצה.' : error} />
+        <Err error={error === tx('lib.contactsApi.4') ? tx('screens.ContactsSection.34') : error} />
       </Card>
     );
   }
-  if (!dir) return <p className="ip-muted">טוען…</p>;
+  if (!dir) return <p className="ip-muted">{tx('screens.ContactsSection.17')}</p>;
 
   return (
     <div className="ip-stack ip-ct">
@@ -379,16 +380,16 @@ export function TeamDirectorySection({ teamId }: { teamId: string }) {
           <Icon name="shield" size={22} />
           <p>
             {dir.full_access
-              ? 'כמנהל/ת את רואה את כל פרטי הקשר של המשפחות בקבוצה, גם אלה שלא שותפו עם הורים אחרים.'
-              : 'כאן מופיעים רק פרטים שכל משפחה בחרה לשתף עם הורי הקבוצה.'}
+              ? tx('screens.ContactsSection.35')
+              : tx('screens.ContactsSection.36')}
           </p>
         </div>
         {meShared !== null && (
           <div className="ip-ct-intro-row">
             <Icon name="user" size={22} />
-            <p>{meShared ? 'חלק מהפרטים שלך גלויים להורים בקבוצה.' : 'הפרטים שלך מוסתרים מהורים אחרים.'}</p>
+            <p>{meShared ? tx('screens.ContactsSection.37') : tx('screens.ContactsSection.38')}</p>
             <Button variant="secondary" size="sm" icon="edit" onClick={() => setMine(true)}>
-              הפרטים שלי
+              {tx('screens.ContactsSection.39')}
             </Button>
           </div>
         )}
@@ -396,15 +397,15 @@ export function TeamDirectorySection({ teamId }: { teamId: string }) {
 
       <label className="ip-ct-search">
         <Icon name="search" size={20} />
-        <input className="ip-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="חיפוש לפי שם שחקן או הורה" aria-label="חיפוש באלפון" />
+        <input className="ip-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx('screens.ContactsSection.40')} aria-label={tx('screens.ContactsSection.41')} />
       </label>
 
       {!dir.players.length ? (
         <Card>
-          <EmptyState icon="team" title="האלפון עוד ריק" text="כשהורים יצטרפו לקבוצה ויקשרו את הילדים שלהם, הם יופיעו כאן." />
+          <EmptyState icon="team" title={tx('screens.ContactsSection.42')} text={tx('screens.ContactsSection.43')} />
         </Card>
       ) : !list.length ? (
-        <p className="ip-muted">לא נמצאו שחקנים או הורים בשם הזה.</p>
+        <p className="ip-muted">{tx('screens.ContactsSection.44')}</p>
       ) : (
         <Card padded={false}>
           <ul className="ip-ct-list">
@@ -420,7 +421,7 @@ export function TeamDirectorySection({ teamId }: { teamId: string }) {
                         {fullName(p)}
                         {p.shirt_number != null && <span className="ip-muted"> · #{p.shirt_number}</span>}
                       </span>
-                      <span className="ip-list-row-sub">{parents.map((c) => c.name).join(', ') || 'ללא הורים רשומים'}</span>
+                      <span className="ip-list-row-sub">{parents.map((c) => c.name).join(', ') || tx('screens.ContactsSection.45')}</span>
                     </span>
                   </button>
                   {first && <ContactActions person={first} name={first.name} withAddress={false} />}
@@ -433,7 +434,7 @@ export function TeamDirectorySection({ teamId }: { teamId: string }) {
       )}
       {dir.without_family > 0 && (
         <p className="ip-muted ip-ct-foot">
-          {dir.without_family === 1 ? 'שחקן אחד בסגל עוד בלי משפחה רשומה באפליקציה.' : `${dir.without_family} שחקנים בסגל עוד בלי משפחה רשומה באפליקציה.`}
+          {dir.without_family === 1 ? tx('screens.ContactsSection.46') : tx('screens.ContactsSection.47', { v0: dir.without_family })}
         </p>
       )}
 
@@ -449,7 +450,7 @@ export function TeamDirectorySection({ teamId }: { teamId: string }) {
           />
         )}
       </BottomSheet>
-      <BottomSheet open={mine} onClose={() => setMine(false)} title="הפרטים שלי באלפון">
+      <BottomSheet open={mine} onClose={() => setMine(false)} title={tx('screens.ContactsSection.48')}>
         {mine && <MyCardEditor onSaved={() => void load()} onDone={() => setMine(false)} />}
       </BottomSheet>
     </div>
@@ -463,15 +464,15 @@ function PlayerContactCard({ player, kidsOf, onEditMe }: { player: DirectoryPlay
       {player.phone && (
         <PersonBlock
           person={{ kind: 'extra', user_id: null, id: null, name: player.first_name, kinship: '', is_me: false, phone: player.phone, whatsapp: player.phone, email: null, address: null, sharing: null }}
-          label="הטלפון של השחקן"
+          label={tx('screens.ContactsSection.49')}
         />
       )}
       {player.contacts.map((c, i) => {
         const siblings = c.user_id ? (kidsOf.get(c.user_id) ?? []).filter((n) => n !== player.first_name) : [];
         const base = labels.get(c) ?? personRole(c);
-        return <PersonBlock key={c.user_id ?? c.id ?? i} person={c} label={siblings.length ? `${base} · גם של ${siblings.join(', ')}` : base} onEditMe={onEditMe} />;
+        return <PersonBlock key={c.user_id ?? c.id ?? i} person={c} label={siblings.length ? tx('screens.ContactsSection.50', { v0: base, v1: siblings.join(', ') }) : base} onEditMe={onEditMe} />;
       })}
-      {!player.contacts.length && !player.phone && <p className="ip-muted">אין עדיין אנשי קשר לשחקן הזה.</p>}
+      {!player.contacts.length && !player.phone && <p className="ip-muted">{tx('screens.ContactsSection.51')}</p>}
     </div>
   );
 }
@@ -498,7 +499,7 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
         .catch((e) => {
           // the migration not run yet: the area is simply not shown
           setBook(null);
-          if (!contactsError(e)?.includes('מסד הנתונים')) setError(errText(e));
+          if (contactsError(e) !== tx('lib.contactsApi.3')) setError(errText(e));
         }),
     [playerId],
   );
@@ -516,7 +517,7 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
 
   async function savePhone(e: FormEvent) {
     e.preventDefault();
-    if (!phoneOk(phone)) return setError('מספר הטלפון לא תקין. ספרות בלבד, אפשר עם + בהתחלה.');
+    if (!phoneOk(phone)) return setError(tx('screens.ContactsSection.19'));
     setBusy(true);
     setError(null);
     try {
@@ -541,27 +542,27 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
 
   return (
     <section className="ip-ct">
-      <SectionHeader title="אנשי קשר" icon="phone" />
+      <SectionHeader title={tx('screens.ContactsSection.52')} icon="phone" />
       <Card className="ip-ct-card">
         {book.full_access && !book.mine && (
           <p className="ip-ct-note">
-            <Icon name="shield" size={18} /> צפייה כמנהל/ת: כל הפרטים מוצגים. רק ההורים יכולים לערוך.
+            <Icon name="shield" size={18} />{' '}{tx('screens.ContactsSection.53')}
           </p>
         )}
 
         {/* the child's own phone */}
         {book.can_edit ? (
           <form className="ip-ct-kidphone" onSubmit={savePhone}>
-            <Field label={`הטלפון של ${name} (אם יש)`}>
+            <Field label={tx('screens.ContactsSection.54', { v0: name })}>
               <input className="ip-input" type="tel" dir="ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} placeholder="050-0000000" />
             </Field>
             <Button type="submit" variant="secondary" size="sm" disabled={busy || phone.trim() === book.phone}>
-              {busy ? 'שומר…' : 'שמירה'}
+              {busy ? tx('screens.ContactsSection.27') : tx('screens.ContactsSection.55')}
             </Button>
             <label className="ip-check ip-ct-switch">
               <input type="checkbox" role="switch" checked={!!book.share_phone} onChange={(e) => void sharePhone(e.target.checked)} />
               <span>
-                לשתף את הטלפון של {name} עם הורי הקבוצה <span className="ip-muted">· {book.share_phone ? 'גלוי' : 'מוסתר'}</span>
+                {tx('screens.ContactsSection.56')}{' '}{name}{' '}{tx('screens.ContactsSection.57')}{' '}<span className="ip-muted">· {book.share_phone ? tx('screens.ContactsSection.58') : tx('screens.ContactsSection.33')}</span>
               </span>
             </label>
           </form>
@@ -569,19 +570,19 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
           book.phone && (
             <PersonBlock
               person={{ kind: 'extra', user_id: null, id: null, name, kinship: '', is_me: false, phone: book.phone, whatsapp: book.phone, email: null, address: null, sharing: null }}
-              label="הטלפון של השחקן"
+              label={tx('screens.ContactsSection.49')}
             />
           )
         )}
 
         {me && (
           <div className="ip-ct-mine">
-            <PersonBlock person={me} label={`${labels.get(me) ?? personRole(me)} · הפרטים שלך`} onEditMe={() => setMine(true)} />
+            <PersonBlock person={me} label={tx('screens.ContactsSection.59', { v0: labels.get(me) ?? personRole(me) })} onEditMe={() => setMine(true)} />
             <p className="ip-muted ip-ct-small">
-              משותף עם הורים אחרים: {SHARE_LABELS.filter((s) => me.sharing?.[s.key]).map((s) => s.label).join(', ') || 'שום פרט'}. הפרטים שלך משמשים לכל הילדים שלך.
+              {tx('screens.ContactsSection.60')}{' '}{SHARE_LABELS.filter((s) => me.sharing?.[s.key]).map((s) => s.label).join(', ') || tx('screens.ContactsSection.61')}{tx('screens.ContactsSection.62')}
             </p>
             <Button variant="secondary" size="sm" icon="edit" onClick={() => setMine(true)}>
-              עדכון הפרטים והשיתוף שלי
+              {tx('screens.ContactsSection.63')}
             </Button>
           </div>
         )}
@@ -592,7 +593,7 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
 
         {(extras.length > 0 || book.can_edit) && (
           <div className="ip-ct-extras">
-            <strong>אנשי קשר נוספים</strong>
+            <strong>{tx('screens.ContactsSection.64')}</strong>
             {extras.map((c) => (
               <div key={c.id} className="ip-ct-extra">
                 <PersonBlock person={c} />
@@ -614,7 +615,7 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
                       })
                     }
                   >
-                    עריכה
+                    {tx('screens.ContactsSection.65')}
                   </Button>
                 )}
               </div>
@@ -626,7 +627,7 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
                 icon="plus"
                 onClick={() => setExtra({ id: null, name: '', kinship: '', phone: '', email: '', share_phone: false, share_whatsapp: false, share_email: false })}
               >
-                הוספת איש קשר
+                {tx('screens.ContactsSection.66')}
               </Button>
             )}
           </div>
@@ -634,10 +635,10 @@ export function PlayerContactsSection({ playerId, name }: { playerId: string; na
         <Err error={error} />
       </Card>
 
-      <BottomSheet open={mine} onClose={() => setMine(false)} title="הפרטים שלי">
+      <BottomSheet open={mine} onClose={() => setMine(false)} title={tx('screens.ContactsSection.39')}>
         {mine && <MyCardEditor onSaved={() => void load()} onDone={() => setMine(false)} />}
       </BottomSheet>
-      <BottomSheet open={!!extra} onClose={() => setExtra(null)} title={extra?.id ? 'עריכת איש קשר' : 'איש קשר נוסף'}>
+      <BottomSheet open={!!extra} onClose={() => setExtra(null)} title={extra?.id ? tx('screens.ContactsSection.67') : tx('screens.ContactsSection.68')}>
         {extra && (
           <ExtraForm
             playerId={playerId}
@@ -660,9 +661,9 @@ function ExtraForm({ playerId, value, onDone }: { playerId: string; value: Extra
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!x.name.trim()) return setError('צריך למלא שם.');
-    if (!phoneOk(x.phone)) return setError('מספר הטלפון לא תקין. ספרות בלבד, אפשר עם + בהתחלה.');
-    if (!emailOk(x.email)) return setError('כתובת הדוא״ל לא תקינה.');
+    if (!x.name.trim()) return setError(tx('screens.ContactsSection.69'));
+    if (!phoneOk(x.phone)) return setError(tx('screens.ContactsSection.19'));
+    if (!emailOk(x.email)) return setError(tx('screens.ContactsSection.20'));
     setBusy(true);
     setError(null);
     try {
@@ -676,7 +677,7 @@ function ExtraForm({ playerId, value, onDone }: { playerId: string; value: Extra
   }
 
   async function remove() {
-    if (!x.id || !window.confirm(`למחוק את ${x.name} מאנשי הקשר?`)) return;
+    if (!x.id || !window.confirm(tx('screens.ContactsSection.70', { v0: x.name }))) return;
     setBusy(true);
     try {
       await removeExtraContact(x.id);
@@ -689,31 +690,31 @@ function ExtraForm({ playerId, value, onDone }: { playerId: string; value: Extra
 
   return (
     <form className="ip-form" onSubmit={submit}>
-      <Field label="שם מלא">
+      <Field label={tx('screens.ContactsSection.21')}>
         <input className="ip-input" value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} maxLength={80} required />
       </Field>
-      <Field label="קרבה / תפקיד (סבתא, מטפלת…)">
+      <Field label={tx('screens.ContactsSection.71')}>
         <input className="ip-input" value={x.kinship} onChange={(e) => setX({ ...x, kinship: e.target.value })} maxLength={30} />
       </Field>
-      <Field label="טלפון">
+      <Field label={tx('screens.ContactsSection.11')}>
         <input className="ip-input" type="tel" dir="ltr" inputMode="tel" value={x.phone} onChange={(e) => setX({ ...x, phone: e.target.value })} maxLength={20} />
       </Field>
-      <Field label="דוא״ל">
+      <Field label={tx('screens.ContactsSection.12')}>
         <input className="ip-input" type="email" dir="ltr" value={x.email} onChange={(e) => setX({ ...x, email: e.target.value })} maxLength={120} />
       </Field>
       <div className="ip-ct-share">
-        <strong>מה הורים אחרים בקבוצה רואים?</strong>
+        <strong>{tx('screens.ContactsSection.30')}</strong>
         {(
           [
-            ['share_phone', 'טלפון'],
+            ['share_phone', tx('screens.ContactsSection.11')],
             ['share_whatsapp', 'WhatsApp'],
-            ['share_email', 'דוא״ל'],
+            ['share_email', tx('screens.ContactsSection.12')],
           ] as const
         ).map(([k, label]) => (
           <label key={k} className="ip-check ip-ct-switch">
             <input type="checkbox" role="switch" checked={x[k]} onChange={(e) => setX({ ...x, [k]: e.target.checked })} />
             <span>
-              {label} <span className="ip-muted">· {x[k] ? 'גלוי להורים' : 'מוסתר'}</span>
+              {label} <span className="ip-muted">· {x[k] ? tx('screens.ContactsSection.32') : tx('screens.ContactsSection.33')}</span>
             </span>
           </label>
         ))}
@@ -721,11 +722,11 @@ function ExtraForm({ playerId, value, onDone }: { playerId: string; value: Extra
       <Err error={error} />
       <div className="ip-btn-row">
         <Button type="submit" variant="primary" disabled={busy}>
-          {busy ? 'שומר…' : 'שמירה'}
+          {busy ? tx('screens.ContactsSection.27') : tx('screens.ContactsSection.55')}
         </Button>
         {x.id && (
           <Button variant="ghost" disabled={busy} onClick={() => void remove()}>
-            מחיקה
+            {tx('screens.ContactsSection.72')}
           </Button>
         )}
       </div>

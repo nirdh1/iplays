@@ -1,18 +1,19 @@
 import { modules } from './modules';
 import { StatusBadge } from './StateView';
+import { tx } from '../i18n';
 
 /** "What works": the same status board the daily report uses. */
 export function StatusScreen() {
   return (
     <section className="os-card">
-      <p className="os-muted">כל מסך מסומן לפי המצב האמיתי שלו. מסך "עוד לא מומש" לא מציג נתונים, ונתוני דמו מהעיצובים לא מוצגים בשום מקום.</p>
+      <p className="os-muted">{tx('os.StatusScreen.0')}</p>
       <table className="os-table">
         <thead>
           <tr>
-            <th>מסך</th>
-            <th>מצב</th>
-            <th>יום</th>
-            <th>מה כולל / מה חסר</th>
+            <th>{tx('os.StatusScreen.1')}</th>
+            <th>{tx('os.StatusScreen.2')}</th>
+            <th>{tx('os.StatusScreen.3')}</th>
+            <th>{tx('os.StatusScreen.4')}</th>
           </tr>
         </thead>
         <tbody>
@@ -25,7 +26,7 @@ export function StatusScreen() {
               <td>{m.day}</td>
               <td>
                 {m.summary}
-                {m.missing && m.missing.length > 0 && <span className="os-muted"> חסר: {m.missing.join(', ')}</span>}
+                {m.missing && m.missing.length > 0 && <span className="os-muted">{' '}{tx('os.StatusScreen.5')}{' '}{m.missing.join(', ')}</span>}
               </td>
             </tr>
           ))}

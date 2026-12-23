@@ -5,6 +5,7 @@
  */
 import { supabase } from './supabase';
 import { isMissing } from './coachApi';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -15,15 +16,15 @@ export type FeedbackKind = 'bug' | 'suggestion' | 'contact';
 export type FeedbackStatus = 'new' | 'in_progress' | 'done';
 
 export const kindLabel: Record<FeedbackKind, string> = {
-  bug: 'דיווח על תקלה',
-  suggestion: 'הצעת ייעול',
-  contact: 'צור קשר',
+  bug: tx('lib.feedbackApi.0'),
+  suggestion: tx('lib.feedbackApi.1'),
+  contact: tx('lib.feedbackApi.2'),
 };
 
 export const statusLabel: Record<FeedbackStatus, string> = {
-  new: 'חדשה',
-  in_progress: 'בטיפול',
-  done: 'טופלה',
+  new: tx('lib.feedbackApi.3'),
+  in_progress: tx('lib.feedbackApi.4'),
+  done: tx('lib.feedbackApi.5'),
 };
 
 /** Optional public address for a mailto fallback (build-time VITE_SUPPORT_EMAIL). */
@@ -60,12 +61,12 @@ export function lastVisitedPage(): string {
 
 /** Feedback errors in Hebrew, or null when the error is something else. */
 export function feedbackError(e: unknown): string | null {
-  if (isMissing(e)) return 'הטופס עוד לא הופעל בשרת. נסו שוב בקרוב.';
+  if (isMissing(e)) return tx('lib.feedbackApi.6');
   const m = (e as { message?: string } | null)?.message ?? '';
-  if (/too many messages/.test(m)) return 'שלחתם הרבה פניות היום. נסו שוב מחר.';
-  if (/bad link/.test(m)) return 'הקישור צריך להתחיל ב-https://';
-  if (/empty message/.test(m)) return 'כתבו כמה מילים על הפנייה.';
-  if (/not allowed/.test(m)) return 'אין הרשאה לפעולה הזו.';
+  if (/too many messages/.test(m)) return tx('lib.feedbackApi.7');
+  if (/bad link/.test(m)) return tx('lib.feedbackApi.8');
+  if (/empty message/.test(m)) return tx('lib.feedbackApi.9');
+  if (/not allowed/.test(m)) return tx('lib.feedbackApi.10');
   return null;
 }
 

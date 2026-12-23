@@ -4,6 +4,7 @@
  */
 import { supabase } from './supabase';
 import { siteBase } from './native';
+import { tx } from '../i18n';
 
 export type Sport = 'football' | 'basketball' | 'other';
 export type Role = 'admin' | 'coach' | 'assistant_coach' | 'instructor' | 'team_manager' | 'parent';
@@ -52,14 +53,14 @@ export interface Member {
   full_name: string;
 }
 
-export const sportLabel: Record<Sport, string> = { football: 'כדורגל', basketball: 'כדורסל', other: 'ענף אחר' };
+export const sportLabel: Record<Sport, string> = { football: tx('lib.api.0'), basketball: tx('lib.api.1'), other: tx('lib.api.2') };
 export const roleLabel: Record<Role, string> = {
-  admin: 'מנהל/ת קבוצה',
-  coach: 'מאמן/ת',
-  assistant_coach: 'עוזר/ת מאמן',
-  instructor: 'מדריך/ה',
-  team_manager: 'מנהל/ת אדמיניסטרטיבי',
-  parent: 'הורה',
+  admin: tx('lib.api.3'),
+  coach: tx('lib.api.4'),
+  assistant_coach: tx('lib.api.5'),
+  instructor: tx('lib.api.6'),
+  team_manager: tx('lib.api.7'),
+  parent: tx('lib.api.8'),
 };
 
 function db() {
@@ -70,13 +71,13 @@ function db() {
 /** Turn Postgres / Supabase errors into short Hebrew messages. */
 export function friendlyError(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('invalid or expired invite')) return 'קוד ההזמנה לא תקין או שפג תוקפו. בקשו קוד חדש מהמאמן.';
-  if (msg.includes('players_team_id_shirt_number_key')) return 'מספר החולצה הזה כבר תפוס בקבוצה.';
-  if (msg.includes('join the team first')) return 'צריך להצטרף לקבוצה לפני הוספת ילד.';
-  if (msg.includes('Token has expired') || msg.includes('otp_expired') || msg.includes('invalid')) return 'הקוד שגוי או שפג תוקפו. נסו לשלוח קוד חדש.';
-  if (msg.includes('rate limit') || msg.includes('security purposes')) return 'נשלחו יותר מדי קודים. נסו שוב בעוד דקה.';
-  if (msg.includes('Failed to fetch')) return 'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.';
-  return 'משהו השתבש. נסו שוב.';
+  if (msg.includes('invalid or expired invite')) return tx('lib.api.9');
+  if (msg.includes('players_team_id_shirt_number_key')) return tx('lib.api.10');
+  if (msg.includes('join the team first')) return tx('lib.api.11');
+  if (msg.includes('Token has expired') || msg.includes('otp_expired') || msg.includes('invalid')) return tx('lib.api.12');
+  if (msg.includes('rate limit') || msg.includes('security purposes')) return tx('lib.api.13');
+  if (msg.includes('Failed to fetch')) return tx('lib.api.14');
+  return tx('lib.api.15');
 }
 
 export async function getMyProfile(userId: string): Promise<Profile | null> {
@@ -222,7 +223,7 @@ export async function getMembers(teamId: string): Promise<Member[]> {
   const { data: profiles, error: e2 } = await db().from('profiles').select('id, full_name').in('id', ids);
   if (e2) throw e2;
   const names = new Map((profiles ?? []).map((p) => [p.id, p.full_name]));
-  return (rows ?? []).map((r) => ({ user_id: r.user_id, role: r.role as Role, full_name: names.get(r.user_id) || 'ללא שם' }));
+  return (rows ?? []).map((r) => ({ user_id: r.user_id, role: r.role as Role, full_name: names.get(r.user_id) || tx('lib.api.16') }));
 }
 
 export async function getInviteCode(teamId: string): Promise<string | null> {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { friendlyError, getRoster, type MyTeam, type Player } from '../lib/api';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
 import { envLabel } from './env';
+import { tx } from '../i18n';
 
 /** Day 1: the team and its active roster, straight from player_assignments. */
 export function TeamsScreen({ team }: { team: MyTeam; playerId?: string }) {
@@ -31,13 +32,13 @@ export function TeamsScreen({ team }: { team: MyTeam; playerId?: string }) {
           <SourceTag source={envLabel ? 'synthetic' : 'db'} />
         </div>
         <p className="os-muted">
-          {[team.club, team.season].filter(Boolean).join(' · ') || 'בלי מועדון ועונה'}
+          {[team.club, team.season].filter(Boolean).join(' · ') || tx('os.TeamsScreen.0')}
         </p>
         {roster && (
           <div className="os-kpis">
             <div className="os-kpi">
               <strong>{roster.length}</strong>
-              <span>שחקנים פעילים</span>
+              <span>{tx('os.TeamsScreen.1')}</span>
             </div>
             {[...byYear.entries()]
               .filter(([y]) => y != null)
@@ -45,7 +46,7 @@ export function TeamsScreen({ team }: { team: MyTeam; playerId?: string }) {
               .map(([y, n]) => (
                 <div className="os-kpi" key={y}>
                   <strong>{n}</strong>
-                  <span>שנתון {y}</span>
+                  <span>{tx('os.TeamsScreen.2')}{' '}{y}</span>
                 </div>
               ))}
           </div>
@@ -54,12 +55,12 @@ export function TeamsScreen({ team }: { team: MyTeam; playerId?: string }) {
 
       <section className="os-card">
         <div className="os-card__head">
-          <h2>סגל</h2>
-          <span className="os-muted">לחיצה פותחת כרטיס</span>
+          <h2>{tx('os.TeamsScreen.3')}</h2>
+          <span className="os-muted">{tx('os.TeamsScreen.4')}</span>
         </div>
         {error && <ErrorNote message={error} />}
         {!roster && !error && <Loading />}
-        {roster && roster.length === 0 && <NoData>אין שחקנים פעילים בקבוצה</NoData>}
+        {roster && roster.length === 0 && <NoData>{tx('os.TeamsScreen.5')}</NoData>}
         {roster && roster.length > 0 && (
           <ul className="os-roster">
             {roster.map((p) => (
@@ -69,7 +70,7 @@ export function TeamsScreen({ team }: { team: MyTeam; playerId?: string }) {
                 <span className="os-roster__name">
                   {p.first_name} {p.last_name}
                 </span>
-                <span className="os-muted">{p.position || 'ללא עמדה'}</span>
+                <span className="os-muted">{p.position || tx('os.TeamsScreen.6')}</span>
                 <span className="os-muted">{p.birth_year ?? ''}</span>
                 </a>
               </li>

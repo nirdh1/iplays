@@ -22,9 +22,11 @@ import {
   type TodaySession,
 } from './interventionsApi';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
-const LEVEL_HE = { critical: 'דחוף', warn: 'לטיפול השבוע', chance: 'הזדמנות' };
-const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
+const LEVEL_HE = { critical: tx('os.Cockpit.0'), warn: tx('os.Cockpit.1'), chance: tx('os.Cockpit.2') };
+const hhmm = (iso: string) => new Date(iso).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
 
 /** Area A. Only what the calendar says; never a "live" state without a check-in. */
 export function TodayPitches({ club }: { club: string }) {
@@ -43,34 +45,34 @@ export function TodayPitches({ club }: { club: string }) {
   return (
     <section className="os-card os-cockpit__live" aria-labelledby="ck-live">
       <div className="os-card__head">
-        <h2 id="ck-live">מגרשים היום</h2>
-        <span className="os-badge os-badge--planned">מתוכנן בלבד</span>
+        <h2 id="ck-live">{tx('os.Cockpit.3')}</h2>
+        <span className="os-badge os-badge--planned">{tx('os.Cockpit.4')}</span>
       </div>
       <p className="os-muted os-small">
-        לפי היומן. מצב חי (מי על המגרש עכשיו, מאמן שהגיע) יתווסף עם צ'ק־אין מאמנים ומפת מגרשים בשלב C.
+        {tx('os.Cockpit.5')}
       </p>
       {rows === undefined ? (
         <Loading />
       ) : rows === null ? (
-        <NoData>אין נתוני יומן זמינים</NoData>
+        <NoData>{tx('os.Cockpit.6')}</NoData>
       ) : rows.length === 0 ? (
-        <NoData>אין אימונים ביומן להיום</NoData>
+        <NoData>{tx('os.Cockpit.7')}</NoData>
       ) : (
         <ul className="os-today">
           {rows.map((s) => {
             const start = new Date(s.starts_at).getTime();
             const end = start + s.duration_min * 60000;
-            const when = now > end ? 'הסתיים לפי היומן' : now >= start ? 'בשעות האימון לפי היומן' : `מתוכנן ${hhmm(s.starts_at)}`;
+            const when = now > end ? tx('os.Cockpit.8') : now >= start ? tx('os.Cockpit.9') : tx('os.Cockpit.10', { v0: hhmm(s.starts_at) });
             return (
               <li key={s.session_id}>
                 <span className="os-today__time">{hhmm(s.starts_at)}</span>
                 <span className="os-today__team">
                   <strong>{s.team_name}</strong>
-                  <small>{venueText(s.location) || 'מגרש לא צוין'}</small>
+                  <small>{venueText(s.location) || tx('os.Cockpit.11')}</small>
                 </span>
                 <span className="os-today__state">
                   <span className="os-chip os-chip--off">{when}</span>
-                  {!s.has_plan && <span className="os-chip os-chip--warn">בלי מערך</span>}
+                  {!s.has_plan && <span className="os-chip os-chip--warn">{tx('os.Cockpit.12')}</span>}
                 </span>
               </li>
             );
@@ -102,11 +104,11 @@ export function DecisionHub({ club, insights, canManage }: { club: string; insig
   return (
     <section className="os-card os-cockpit__hub" aria-labelledby="ck-hub">
       <div className="os-card__head">
-        <h2 id="ck-hub">מרכז החלטות</h2>
+        <h2 id="ck-hub">{tx('os.Cockpit.13')}</h2>
         <SourceTag source="db" />
       </div>
       {insights.length === 0 ? (
-        <p className="os-muted">אין תובנות פתוחות. כל הקבוצות מסמנות נוכחות, מגישות דוחות ומתכננות אימונים.</p>
+        <p className="os-muted">{tx('os.Cockpit.14')}</p>
       ) : (
         <div className="os-dash__actions">
           {insights.map((x, i) => {
@@ -118,21 +120,21 @@ export function DecisionHub({ club, insights, canManage }: { club: string; insig
                 </span>
                 <h3>{x.title}</h3>
                 <dl className="os-insight__dl">
-                  <dt>מה קרה</dt>
+                  <dt>{tx('os.Cockpit.15')}</dt>
                   <dd>{x.what}</dd>
-                  <dt>למה זה חשוב</dt>
+                  <dt>{tx('os.Cockpit.16')}</dt>
                   <dd>{x.why}</dd>
-                  <dt>מה לעשות</dt>
+                  <dt>{tx('os.Cockpit.17')}</dt>
                   <dd>{x.todo}</dd>
                 </dl>
                 <div className="os-row os-insight__actions">
                   {linked ? (
                     <a className="os-btn" href={`#os/interventions/${linked.id}`}>
-                      התערבות פתוחה · {STATUS_HE[linked.status]}
+                      {tx('os.Cockpit.18')}{' '}{STATUS_HE[linked.status]}
                     </a>
                   ) : canManage ? (
                     <button type="button" className="os-btn" onClick={() => setOpening(x)} disabled={list === undefined}>
-                      פתיחת התערבות
+                      {tx('os.Cockpit.19')}
                     </button>
                   ) : null}
                   <a className="os-btn os-btn--ghost" href={x.href}>
@@ -146,10 +148,10 @@ export function DecisionHub({ club, insights, canManage }: { club: string; insig
       )}
       <a className="os-cockpit__open" href="#os/interventions">
         {list === undefined
-          ? 'התערבויות…'
+          ? tx('os.Cockpit.20')
           : list === null
-            ? 'התערבויות (לא זמין)'
-            : `${open.length} התערבויות פתוחות${checking ? ` · ${checking} בבדיקת תוצאה` : ''}${overdue ? ` · ${overdue} באיחור` : ''}`}
+            ? tx('os.Cockpit.21')
+            : tx('os.Cockpit.22', { v0: open.length, v1: checking ? tx('os.Cockpit.43', { v0: checking }) : '', v2: overdue ? tx('os.Cockpit.44', { v0: overdue }) : '' })}
       </a>
       {opening && (
         <OpenSheet
@@ -206,34 +208,34 @@ function OpenSheet({ club, insight, onClose, onDone }: { club: string; insight: 
   };
 
   return (
-    <div className="os-sheet" role="dialog" aria-modal="true" aria-label="פתיחת התערבות">
+    <div className="os-sheet" role="dialog" aria-modal="true" aria-label={tx('os.Cockpit.19')}>
       <div className="os-sheet__panel">
         <div className="os-card__head">
-          <h2>פתיחת התערבות</h2>
-          <button type="button" className="os-icon-btn" aria-label="סגירה" onClick={onClose}>
+          <h2>{tx('os.Cockpit.19')}</h2>
+          <button type="button" className="os-icon-btn" aria-label={tx('os.Cockpit.23')} onClick={onClose}>
             ✕
           </button>
         </div>
         <p className="os-muted os-small">
-          מדד הבסיס נמדד עכשיו על ידי המערכת מהנתונים האמיתיים. אם אין נתונים, יירשם "אין נתון בסיס".
+          {tx('os.Cockpit.24')}
         </p>
         <form className="os-form os-iv__form" onSubmit={submit}>
           <label className="os-form__full">
-            מה ההחלטה
+            {tx('os.Cockpit.25')}
             <input value={title} onChange={(e) => setTitle(e.target.value)} required minLength={3} maxLength={160} />
           </label>
           <label className="os-form__full">
-            למה (התובנה)
+            {tx('os.Cockpit.26')}
             <textarea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} maxLength={1000} />
           </label>
           <label className="os-form__full">
-            מה עושים
+            {tx('os.Cockpit.27')}
             <textarea rows={3} value={plan} onChange={(e) => setPlan(e.target.value)} maxLength={1000} />
           </label>
           <label>
-            אחראי
+            {tx('os.Cockpit.28')}
             <select value={owner} onChange={(e) => setOwner(e.target.value)} disabled={!owners}>
-              <option value="">{owners ? 'בלי אחראי כרגע' : 'טוען…'}</option>
+              <option value="">{owners ? tx('os.Cockpit.29') : tx('os.Cockpit.30')}</option>
               {(owners ?? []).map((o) => (
                 <option key={o.user_id} value={o.user_id}>
                   {o.name} · {o.role}
@@ -242,16 +244,16 @@ function OpenSheet({ club, insight, onClose, onDone }: { club: string; insight: 
             </select>
           </label>
           <label>
-            תאריך יעד לבדיקה
+            {tx('os.Cockpit.31')}
             <input type="date" value={due} min={israelDate(0)} max={israelDate(180)} onChange={(e) => setDue(e.target.value)} required />
           </label>
           {error && <ErrorNote message={error} />}
           <div className="os-row os-form__full">
             <button type="submit" className="os-btn" disabled={busy}>
-              {busy ? 'פותח…' : 'פתיחה'}
+              {busy ? tx('os.Cockpit.32') : tx('os.Cockpit.33')}
             </button>
             <button type="button" className="os-btn os-btn--ghost" onClick={onClose}>
-              ביטול
+              {tx('os.Cockpit.34')}
             </button>
           </div>
         </form>
@@ -267,9 +269,9 @@ export function SetupGuide({ steps }: { steps: SetupStep[] }) {
   return (
     <section className="os-card os-setup" aria-labelledby="ck-setup">
       <div className="os-card__head">
-        <h2 id="ck-setup">מה חסר כדי לראות את התמונה המלאה</h2>
+        <h2 id="ck-setup">{tx('os.Cockpit.35')}</h2>
         <span className="os-setup__count">
-          {done} מתוך {steps.length}
+          {done}{' '}{tx('os.Cockpit.36')}{' '}{steps.length}
         </span>
       </div>
       <span className="os-bar" aria-hidden="true">
@@ -301,16 +303,16 @@ export function SetupGuide({ steps }: { steps: SetupStep[] }) {
 export function QuickLinks({ openCount }: { openCount: number | null }) {
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
-    <nav className="os-quick" aria-label="קיצורים">
-      <a href="#os/interventions">התערבויות{openCount ? ` (${openCount})` : ''}</a>
+    <nav className="os-quick" aria-label={tx('os.Cockpit.37')}>
+      <a href="#os/interventions">{tx('os.Cockpit.38')}{openCount ? ` (${openCount})` : ''}</a>
       <button type="button" onClick={() => scrollTo('ck-duel')}>
-        תחרות בין האזורים
+        {tx('os.Cockpit.39')}
       </button>
       <button type="button" onClick={() => scrollTo('ck-trends')}>
-        מגמות וגרפים
+        {tx('os.Cockpit.40')}
       </button>
-      <a href="#os/library">ספריית תרגילים</a>
-      <a href="#club/search">שיוך קבוצות</a>
+      <a href="#os/library">{tx('os.Cockpit.41')}</a>
+      <a href="#club/search">{tx('os.Cockpit.42')}</a>
     </nav>
   );
 }

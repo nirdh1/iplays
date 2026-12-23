@@ -1,0 +1,23 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App';
+import { LiveProvider } from './data/liveStore';
+import { AuthProvider } from './auth/AuthContext';
+import { InstallHint } from './components/InstallHint';
+import { PasswordNudge } from './components/PasswordSetup';
+import { studioDemo } from './lib/supabase';
+import { isNativeApp } from './lib/native';
+
+if (isNativeApp()) void import('./lib/nativeInit').then((m) => m.initNativeApp());
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <AuthProvider>
+      <LiveProvider>
+        <App />
+        {!studioDemo && <InstallHint />}
+        {!studioDemo && <PasswordNudge />}
+      </LiveProvider>
+    </AuthProvider>
+  </StrictMode>,
+);

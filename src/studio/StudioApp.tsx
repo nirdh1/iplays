@@ -14,6 +14,7 @@ import { MyDetailsScreen } from '../screens/MyDetailsScreen';
 import { FeedbackScreen } from '../screens/FeedbackScreen';
 import { Logo } from '../components/Logo';
 import './studio.css';
+import { tx } from '../i18n';
 
 /**
  * iPlays Studio: one app, a workspace per role. #studio opens the last
@@ -109,8 +110,8 @@ function leaveSharedPage() {
 function DemoBar() {
   return (
     <div className="st-demobar" dir="rtl" role="status">
-      <span><b>הדגמה</b> · {studioDemo === 'coach' ? 'כך נראית האפליקציה למאמן' : studioDemo === 'parent' ? 'כך נראית האפליקציה להורה' : 'כך נראית האפליקציה לשחקן'}. הנתונים בדויים ושום דבר לא נשמר.</span>
-      <button type="button" onClick={endStudioDemo}>יציאה מההדגמה</button>
+      <span><b>{tx('studio.StudioApp.0')}</b> · {studioDemo === 'coach' ? tx('studio.StudioApp.1') : studioDemo === 'parent' ? tx('studio.StudioApp.32') : tx('studio.StudioApp.2')}{tx('studio.StudioApp.3')}</span>
+      <button type="button" onClick={endStudioDemo}>{tx('studio.StudioApp.4')}</button>
     </div>
   );
 }
@@ -141,30 +142,30 @@ function Welcome() {
         <div className="cards" aria-hidden="true">
           <div className="st-pcard" style={{ position: 'absolute', width: 190, height: 270, top: 46, left: 30, transform: 'rotate(-8deg)', background: 'linear-gradient(160deg, #0f2a44, #0a1430)', borderColor: 'rgba(62,197,255,.35)', flexDirection: 'column', gap: 4, opacity: 0.9 }}>
             <span className="st-num" style={{ fontSize: 60, color: '#3ec5ff' }}>10</span>
-            <b style={{ fontSize: 17 }}>קשרית · 2013</b>
+            <b style={{ fontSize: 17 }}>{tx('studio.StudioApp.5')}</b>
             <span style={{ flex: 1 }} />
-            <span style={{ fontSize: 13, color: '#aeb6ce' }}>מסירות מדויקות</span>
+            <span style={{ fontSize: 13, color: '#aeb6ce' }}>{tx('studio.StudioApp.6')}</span>
             <b className="st-num" style={{ fontSize: 22 }}>18/20</b>
           </div>
           <div className="st-pcard st-stripes" style={{ position: 'absolute', width: 214, height: 306, top: 28, right: 28, transform: 'rotate(5deg)', flexDirection: 'column', gap: 4, boxShadow: '0 24px 50px rgba(0,0,0,.45)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <span className="no">7</span>
-              <span className="st-tag gold">שיא אישי</span>
+              <span className="st-tag gold">{tx('studio.StudioApp.7')}</span>
             </div>
-            <b style={{ fontSize: 20, marginTop: 6 }}>חלוץ · 2014</b>
+            <b style={{ fontSize: 20, marginTop: 6 }}>{tx('studio.StudioApp.8')}</b>
             <span style={{ flex: 1 }} />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>ספרינט 20 מ׳</small><b className="st-num" style={{ fontSize: 20 }}>3.42</b></div>
-              <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>רצף אימונים</small><b className="st-num" style={{ fontSize: 20 }}>12</b></div>
+              <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>{tx('studio.StudioApp.9')}</small><b className="st-num" style={{ fontSize: 20 }}>3.42</b></div>
+              <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '8px 10px', display: 'grid' }}><small style={{ color: '#e6deff' }}>{tx('studio.StudioApp.10')}</small><b className="st-num" style={{ fontSize: 20 }}>12</b></div>
             </div>
           </div>
         </div>
         <div className="copy">
-          <h1>מתאמנים כמו מקצוענים.<br /><span className="accent">ורואים כל שיפור.</span></h1>
-          <p>המאמן מנהל הרשמה ונוכחות בלחיצה. השחקן וההורים רואים את הנתונים, השיאים וההתקדמות.</p>
+          <h1>{tx('studio.StudioApp.11')}<br /><span className="accent">{tx('studio.StudioApp.12')}</span></h1>
+          <p>{tx('studio.StudioApp.13')}</p>
           <span style={{ flex: 1, minHeight: 12 }} />
-          <button type="button" className="st-btn big" onClick={() => pick('coach')}>אני מאמן, בוא נתחיל</button>
-          <button type="button" className="st-btn big line-dark" onClick={() => pick('family')}>אני הורה או שחקן</button>
+          <button type="button" className="st-btn big" onClick={() => pick('coach')}>{tx('studio.StudioApp.14')}</button>
+          <button type="button" className="st-btn big line-dark" onClick={() => pick('family')}>{tx('studio.StudioApp.15')}</button>
         </div>
       </div>
     </div>
@@ -199,21 +200,21 @@ export function WorkspaceMenu({ current, clubId, onClose }: { current: 'coach' |
     window.location.hash = hash;
   };
   return (
-    <div className="st-menu" role="dialog" aria-modal="true" aria-label="תפריט" onClick={onClose}>
+    <div className="st-menu" role="dialog" aria-modal="true" aria-label={tx('studio.StudioApp.16')} onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/staff')}>צוות מאמנים · הוספת מאמן לעסק</button>}
-        {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/settings')}>הגדרות העסק והמחירים</button>}
-        <button type="button" onClick={() => { onClose(); void shareApp(); }}>העבר לאחר · שיתוף iPlays</button>
-        {showCoach && <button type="button" onClick={() => go('studio/coach', 'coach')}>{roles?.clubs.length ? 'מעבר לעסק שלי' : 'מעבר לסביבת המאמן'}</button>}
-        {clubs.map((c) => <button key={c.id} type="button" onClick={() => go(`studio/club/${c.id}/calendar`, 'coach')}>מעבר למועדון: {c.name}</button>)}
-        {showFamily && <button type="button" onClick={() => go('studio/family', 'family')}>מעבר לסביבת ההורה והשחקן</button>}
-        {admin && current !== 'admin' && <button type="button" onClick={() => go('studio/admin')}>ניהול iPlays · מבט על</button>}
-        <button type="button" onClick={() => go('studio/me')}>הפרטים שלי</button>
-        <button type="button" onClick={() => go('studio/feedback')}>צור קשר · דיווח על תקלה</button>
-        <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? 'יציאה מההדגמה' : 'יציאה'}</button>
-        {offerFamily && <button type="button" onClick={() => go('studio/family', 'family')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם שחקן או הורה · פתיחת פרופיל שחקן</button>}
-        {offerCoach && <button type="button" onClick={() => go('studio/coach', 'coach')} style={{ color: '#7d86a6', fontSize: 14 }}>אני גם מאמן · פתיחת עסק</button>}
-        <button type="button" onClick={onClose} style={{ color: '#4a5170' }}>סגירה</button>
+        {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/staff')}>{tx('studio.StudioApp.17')}</button>}
+        {current === 'coach' && roles?.business && <button type="button" onClick={() => go('studio/coach/settings')}>{tx('studio.StudioApp.18')}</button>}
+        <button type="button" onClick={() => { onClose(); void shareApp(); }}>{tx('studio.StudioApp.19')}</button>
+        {showCoach && <button type="button" onClick={() => go('studio/coach', 'coach')}>{roles?.clubs.length ? tx('studio.StudioApp.20') : tx('studio.StudioApp.21')}</button>}
+        {clubs.map((c) => <button key={c.id} type="button" onClick={() => go(`studio/club/${c.id}/calendar`, 'coach')}>{tx('studio.StudioApp.22')}{' '}{c.name}</button>)}
+        {showFamily && <button type="button" onClick={() => go('studio/family', 'family')}>{tx('studio.StudioApp.23')}</button>}
+        {admin && current !== 'admin' && <button type="button" onClick={() => go('studio/admin')}>{tx('studio.StudioApp.24')}</button>}
+        <button type="button" onClick={() => go('studio/me')}>{tx('studio.StudioApp.25')}</button>
+        <button type="button" onClick={() => go('studio/feedback')}>{tx('studio.StudioApp.26')}</button>
+        <button type="button" onClick={() => (studioDemo ? endStudioDemo() : void signOut())}>{studioDemo ? tx('studio.StudioApp.4') : tx('studio.StudioApp.27')}</button>
+        {offerFamily && <button type="button" onClick={() => go('studio/family', 'family')} style={{ color: '#7d86a6', fontSize: 14 }}>{tx('studio.StudioApp.28')}</button>}
+        {offerCoach && <button type="button" onClick={() => go('studio/coach', 'coach')} style={{ color: '#7d86a6', fontSize: 14 }}>{tx('studio.StudioApp.29')}</button>}
+        <button type="button" onClick={onClose} style={{ color: '#4a5170' }}>{tx('studio.StudioApp.30')}</button>
       </div>
     </div>
   );
@@ -224,7 +225,7 @@ export const initials = initialsOf;
 /** "העבר לאחר": the phone's share sheet when there is one, else WhatsApp with a short line and the link. */
 export async function shareApp() {
   const url = 'https://iplays.io';
-  const text = 'iPlays: יומן, מתאמנים, תוכניות אימון ותשלומים למאמנים, והכול במקום אחד גם להורים ולשחקנים. כנסו והירשמו:';
+  const text = tx('studio.StudioApp.31');
   const nav = navigator as Navigator & { share?: (d: { title?: string; text?: string; url?: string }) => Promise<void> };
   if (nav.share) {
     try { await nav.share({ title: 'iPlays', text, url }); return; }

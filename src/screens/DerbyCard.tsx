@@ -9,6 +9,7 @@ import { Card, SectionHeader } from '../components/ui';
 import { supabase } from '../lib/supabase';
 import type { MyTeam, Player } from '../lib/api';
 import { AddTrainingButton } from './CalendarExtras';
+import { tx } from '../i18n';
 
 export interface DerbyArea {
   area: string;
@@ -40,9 +41,9 @@ export function derbyHeadline(d: Derby): string {
   const best = [...others].sort((a, b) => (b.personal_per_kid_week ?? 0) - (a.personal_per_kid_week ?? 0))[0];
   const diff = (best.personal_per_kid_week ?? 0) - (ours.personal_per_kid_week ?? 0);
   const perMonth = Math.round(Math.abs(diff) * 4 * 10) / 10;
-  if (perMonth < 0.5) return `צמוד! ${d.our_area} ו${best.area} מתאמנים אישית כמעט אותו דבר. אימון אחד נוסף השבוע יכריע.`;
-  if (diff > 0) return `ילדי ${best.area} עשו בממוצע ${perMonth} אימונים אישיים יותר בחודש מילדי ${d.our_area}. הגיע הזמן לסגור את הפער!`;
-  return `${d.our_area} מובילים! ילדי ${d.our_area} עשו בממוצע ${perMonth} אימונים אישיים יותר בחודש מילדי ${best.area}. שומרים על היתרון?`;
+  if (perMonth < 0.5) return tx('screens.DerbyCard.0', { v0: d.our_area, v1: best.area });
+  if (diff > 0) return tx('screens.DerbyCard.1', { v0: best.area, v1: perMonth, v2: d.our_area });
+  return tx('screens.DerbyCard.2', { v0: d.our_area, v1: d.our_area, v2: perMonth, v3: best.area });
 }
 
 const fmt = (v: number | null, digits = 1) => (v === null ? '—' : v.toFixed(digits));
@@ -64,7 +65,7 @@ export function DerbyHomeCard({ team, kids }: { team: MyTeam; kids: (Player & { 
   const myKids = kids.filter((k) => k.team.id === team.id);
   return (
     <section>
-      <SectionHeader title={`הדרבי של שנתון ${d.birth_year}: ${shown.map((a) => a.area).join(' מול ')}`} icon="trophy" />
+      <SectionHeader title={tx('screens.DerbyCard.3', { v0: d.birth_year, v1: shown.map((a) => a.area).join(tx('screens.DerbyCard.18')) })} icon="trophy" />
       <Card className="ip-derby">
         {headline && <p className="ip-derby-headline">{headline}</p>}
         <div className="ip-derby-areas">
@@ -77,40 +78,40 @@ export function DerbyHomeCard({ team, kids }: { team: MyTeam; kids: (Player & { 
                 <div className="ip-derby-row">
                   <strong>
                     {a.area}
-                    {a.area === d.our_area ? ' (אנחנו)' : ''}
+                    {a.area === d.our_area ? tx('screens.DerbyCard.4') : ''}
                   </strong>
-                  <span className="ip-derby-total">{fmt(total)} אימונים לילד בשבוע</span>
+                  <span className="ip-derby-total">{fmt(total)}{' '}{tx('screens.DerbyCard.5')}</span>
                 </div>
                 <div className="ip-derby-bar" aria-hidden="true">
                   <span className="ip-derby-bar-team" style={{ inlineSize: `${teamW}%` }} />
                   <span className="ip-derby-bar-personal" style={{ inlineSize: `${persW}%` }} />
                 </div>
                 <div className="ip-derby-sub">
-                  <span>קבוצתיים {fmt(a.team_per_week)}</span>
-                  <span>אישיים {fmt(a.personal_per_kid_week)}</span>
-                  <span>{a.pct_kids_personal ?? 0}% מהילדים מתאמנים גם אישית</span>
-                  <span>סה״כ {a.personal_total ?? 0} אימונים אישיים</span>
+                  <span>{tx('screens.DerbyCard.6')}{' '}{fmt(a.team_per_week)}</span>
+                  <span>{tx('screens.DerbyCard.7')}{' '}{fmt(a.personal_per_kid_week)}</span>
+                  <span>{a.pct_kids_personal ?? 0}{tx('screens.DerbyCard.8')}</span>
+                  <span>{tx('screens.DerbyCard.9')}{' '}{a.personal_total ?? 0}{' '}{tx('screens.DerbyCard.10')}</span>
                 </div>
               </div>
             );
           })}
         </div>
         <ul className="ip-derby-legend">
-          <li className="is-team">אימון קבוצתי</li>
-          <li className="is-personal">אימון אישי</li>
+          <li className="is-team">{tx('screens.DerbyCard.11')}</li>
+          <li className="is-personal">{tx('screens.DerbyCard.12')}</li>
         </ul>
         {(d.mine ?? []).map((k) => (
           <p key={k.player_id} className="ip-derby-mine">
             {k.personal > 0
-              ? `${k.first_name}: ${k.personal} אימונים אישיים ב־${d.weeks} השבועות האחרונים, וכולם נספרים ל${d.our_area}. כל אימון נוסף מקרב את ${d.our_area} לניצחון.`
-              : `${k.first_name}: עוד אין אימון אישי ב־${d.weeks} השבועות האחרונים. כל אימון אישי שתוסיפו נספר ל${d.our_area}.`}
+              ? tx('screens.DerbyCard.13', { v0: k.first_name, v1: k.personal, v2: d.weeks, v3: d.our_area, v4: d.our_area })
+              : tx('screens.DerbyCard.14', { v0: k.first_name, v1: d.weeks, v2: d.our_area })}
           </p>
         ))}
         {myKids.length > 0 && (
-          <AddTrainingButton teams={[team]} kids={myKids} onAdded={load} label="עשיתי אימון אישי? להוסיף כאן" variant="primary" logDone />
+          <AddTrainingButton teams={[team]} kids={myKids} onAdded={load} label={tx('screens.DerbyCard.15')} variant="primary" logDone />
         )}
         <p className="ip-muted ip-derby-note">
-          ממוצעים של כל השנתון ב־{d.weeks} השבועות האחרונים. אימונים אישיים נספרים כשהמשפחה מוסיפה אותם ליומן. אף ילד לא מוצג בשמו, ופרטי האימון האישי נשארים אצלכם.
+          {tx('screens.DerbyCard.16')}{d.weeks}{' '}{tx('screens.DerbyCard.17')}
         </p>
       </Card>
     </section>

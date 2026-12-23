@@ -25,6 +25,7 @@ import type { SignupMeta, SignupRole } from '../auth/signup';
 import { googleLoginAvailable, signInWithGoogle } from '../auth/google';
 import { SportCards } from '../components/SportCards';
 import type { CoachSport } from '../lib/coachSports';
+import { tx } from '../i18n';
 
 /** The one-time email code as a way in (older accounts, before they set a password). Turn off once all have one. */
 export const EMAIL_CODE_LOGIN = true;
@@ -36,7 +37,7 @@ export const phoneOk = (v: string) => { const d = v.replace(/\D/g, '').replace(/
 export function AuthScreen({ startMode = 'login' }: { startMode?: 'login' | 'signup' } = {}) {
   const { linkError } = useAuth();
   const invited = !!readPendingInvite() || !!pendingCoachInvite() || !!readFamilyInvite();
-  const [mode, setMode] = useState<Mode>(linkError && /איפוס/.test(linkError) ? 'forgot' : startMode);
+  const [mode, setMode] = useState<Mode>(linkError && linkError === tx('auth.remember.0') ? 'forgot' : startMode);
   const [email, setEmail] = useState(rememberedEmail() ?? '');
   const [error, setError] = useState<string | null>(linkError);
   const [info, setInfo] = useState<string | null>(null);
@@ -58,23 +59,23 @@ export function AuthScreen({ startMode = 'login' }: { startMode?: 'login' | 'sig
   return (
     <div className="ip-auth">
       <div className="ip-auth-hero">
-        {showHomeLink && <a className="ip-auth-home" href="#"><span aria-hidden="true">→</span> לעמוד הבית של iPlays</a>}
+        {showHomeLink && <a className="ip-auth-home" href="#"><span aria-hidden="true">→</span>{' '}{tx('screens.AuthScreen.97')}</a>}
         <Logo height={44} tone="white" />
-        <p className="ip-auth-tagline">המשחק שלהם. העולם שלך.</p>
+        <p className="ip-auth-tagline">{tx('screens.AuthScreen.0')}</p>
         {invited && (
           <p className="ip-auth-invite">
-            <Icon name="team" size={18} /> הוזמנתם ל-iPlays. היכנסו או הירשמו כדי להמשיך.
+            <Icon name="team" size={18} />{' '}{tx('screens.AuthScreen.1')}
           </p>
         )}
       </div>
       <div className="ip-auth-card">{body}</div>
       {(mode === 'login' || mode === 'signup') && (
         <div className="ip-auth-demo-row">
-          <span>רק רוצים להציץ? הדגמה עם נתונים בדויים:</span>
+          <span>{tx('screens.AuthScreen.2')}</span>
           <div>
-            <button type="button" onClick={() => startStudioDemo('coach')}>איך זה נראה למאמן</button>
-            <button type="button" onClick={() => startStudioDemo('parent')}>איך זה נראה להורה</button>
-            <button type="button" onClick={() => startStudioDemo('player')}>איך זה נראה לשחקן</button>
+            <button type="button" onClick={() => startStudioDemo('coach')}>{tx('screens.AuthScreen.3')}</button>
+            <button type="button" onClick={() => startStudioDemo('parent')}>{tx('screens.AuthScreen.98')}</button>
+            <button type="button" onClick={() => startStudioDemo('player')}>{tx('screens.AuthScreen.4')}</button>
           </div>
         </div>
       )}
@@ -93,7 +94,7 @@ export function PasswordField({ label, value, onChange, autoComplete, id }: {
       <span className="ip-pw">
         <input id={id} className="ip-input" type={show ? 'text' : 'password'} autoComplete={autoComplete} dir="ltr"
           value={value} onChange={(e) => onChange(e.target.value)} />
-        <button type="button" className="ip-pw-eye" onClick={() => setShow(!show)} aria-label={show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'} aria-pressed={show}>
+        <button type="button" className="ip-pw-eye" onClick={() => setShow(!show)} aria-label={show ? tx('screens.AuthScreen.5') : tx('screens.AuthScreen.6')} aria-pressed={show}>
           <Icon name={show ? 'lock' : 'eye'} size={18} />
         </button>
       </span>
@@ -102,9 +103,9 @@ export function PasswordField({ label, value, onChange, autoComplete, id }: {
 }
 
 export function PasswordRules({ pw, pw2 }: { pw: string; pw2?: string }) {
-  const rows = [...passwordRules.map((r) => ({ label: r.label, ok: r.ok(pw) })), ...(pw2 !== undefined ? [{ label: 'הסיסמאות זהות', ok: !!pw && pw === pw2 }] : [])];
+  const rows = [...passwordRules.map((r) => ({ label: r.label, ok: r.ok(pw) })), ...(pw2 !== undefined ? [{ label: tx('screens.AuthScreen.7'), ok: !!pw && pw === pw2 }] : [])];
   return (
-    <ul className="ip-pw-rules" aria-label="דרישות הסיסמה">
+    <ul className="ip-pw-rules" aria-label={tx('screens.AuthScreen.8')}>
       {rows.map((r) => (
         <li key={r.label} className={r.ok ? 'ok' : ''}><Icon name={r.ok ? 'check' : 'close'} size={14} /> {r.label}</li>
       ))}
@@ -115,7 +116,7 @@ export function PasswordRules({ pw, pw2 }: { pw: string; pw2?: string }) {
 function EmailField({ value, onChange, autoFocus }: { value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
   return (
     <label className="ip-field" htmlFor="auth-email">
-      <span>כתובת מייל</span>
+      <span>{tx('screens.AuthScreen.9')}</span>
       <input id="auth-email" className="ip-input" type="email" inputMode="email" autoComplete="username" dir="ltr" autoFocus={autoFocus}
         placeholder="name@example.com" value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
@@ -155,10 +156,10 @@ function GoogleSignIn({ label }: { label: string }) {
           if (err) { setBusy(false); setError(err); }
         }}>
         <GoogleMark />
-        <span>{busy ? 'עוברים ל-Google…' : label}</span>
+        <span>{busy ? tx('screens.AuthScreen.93') : label}</span>
       </button>
       <Err text={error} />
-      <div className="ip-auth-or" role="separator"><span>או עם מייל</span></div>
+      <div className="ip-auth-or" role="separator"><span>{tx('screens.AuthScreen.94')}</span></div>
     </>
   );
 }
@@ -179,8 +180,8 @@ function LoginForm({ email, setEmail, error: first, info, onForgot, onSignup, on
     setError(null);
     setUnconfirmed(false);
     const em = email.trim().toLowerCase();
-    if (!emailOk(em)) return setError('כתובת המייל לא תקינה');
-    if (!password) return setError('הקלידו סיסמה');
+    if (!emailOk(em)) return setError(tx('screens.AuthScreen.10'));
+    if (!password) return setError(tx('screens.AuthScreen.11'));
     setBusy(true);
     const { error: err } = await supabase!.auth.signInWithPassword({ email: em, password });
     setBusy(false);
@@ -196,35 +197,35 @@ function LoginForm({ email, setEmail, error: first, info, onForgot, onSignup, on
 
   return (
     <form onSubmit={submit} className="ip-form" noValidate>
-      <h1>{known ? 'ברוכים השבים' : 'כניסה ל-iPlays'}</h1>
-      <p className="ip-muted">נכנסים עם המייל והסיסמה. המכשיר זוכר אתכם, ולא צריך להתחבר בכל פתיחה.</p>
-      <GoogleSignIn label="המשך עם Google" />
+      <h1>{known ? tx('screens.AuthScreen.12') : tx('screens.AuthScreen.13')}</h1>
+      <p className="ip-muted">{tx('screens.AuthScreen.14')}</p>
+      <GoogleSignIn label={tx('screens.AuthScreen.95')} />
       <EmailField value={email} onChange={setEmail} />
-      <PasswordField id="auth-password" label="סיסמה" value={password} onChange={setPassword} autoComplete="current-password" />
+      <PasswordField id="auth-password" label={tx('screens.AuthScreen.15')} value={password} onChange={setPassword} autoComplete="current-password" />
       <Err text={error} />
       <Note text={info} />
       {unconfirmed && (
         <button type="button" className="ip-link" onClick={async () => {
           await supabase!.auth.resend({ type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: emailRedirectUrl() } }).catch(() => undefined);
           onUnconfirmed();
-        }}>שליחת קוד אימות חדש</button>
+        }}>{tx('screens.AuthScreen.16')}</button>
       )}
-      <Button type="submit" variant="primary" block disabled={busy || !email.trim() || !password}>{busy ? 'נכנסים…' : 'כניסה'}</Button>
+      <Button type="submit" variant="primary" block disabled={busy || !email.trim() || !password}>{busy ? tx('screens.AuthScreen.17') : tx('screens.AuthScreen.18')}</Button>
       <div className="ip-form-links">
-        <button type="button" className="ip-link" onClick={onForgot}>שכחתי סיסמה</button>
-        <button type="button" className="ip-link" onClick={onSignup}>אין לכם חשבון? הרשמה</button>
+        <button type="button" className="ip-link" onClick={onForgot}>{tx('screens.AuthScreen.19')}</button>
+        <button type="button" className="ip-link" onClick={onSignup}>{tx('screens.AuthScreen.20')}</button>
       </div>
       <div className="ip-auth-legacy">
-        <b>נרשמתם בעבר בלי סיסמה (עם קוד או קישור במייל)?</b>
-        <span>החשבון שלכם נשמר. הגדירו לו סיסמה פעם אחת, וכל המידע נשאר במקומו.</span>
+        <b>{tx('screens.AuthScreen.21')}</b>
+        <span>{tx('screens.AuthScreen.22')}</span>
         <div className="ip-form-links">
-          <button type="button" className="ip-link" onClick={onForgot}>הגדרת סיסמה לחשבון קיים</button>
-          {EMAIL_CODE_LOGIN && <button type="button" className="ip-link" onClick={onCode}>כניסה עם קוד חד-פעמי למייל</button>}
+          <button type="button" className="ip-link" onClick={onForgot}>{tx('screens.AuthScreen.23')}</button>
+          {EMAIL_CODE_LOGIN && <button type="button" className="ip-link" onClick={onCode}>{tx('screens.AuthScreen.24')}</button>}
         </div>
       </div>
       {known && (
         <div className="ip-form-links">
-          <button type="button" className="ip-link" onClick={() => { forgetEmail(); setEmail(''); }}>כניסה עם מייל אחר</button>
+          <button type="button" className="ip-link" onClick={() => { forgetEmail(); setEmail(''); }}>{tx('screens.AuthScreen.25')}</button>
         </div>
       )}
     </form>
@@ -233,9 +234,9 @@ function LoginForm({ email, setEmail, error: first, info, onForgot, onSignup, on
 
 /* ------------------------------------------------------------ sign up */
 export const signupRoles: { id: SignupRole; label: string; sub: string; icon: 'whistle' | 'family' | 'shield' }[] = [
-  { id: 'coach', label: 'מאמן/ת פרטי/ת', sub: 'אימונים אישיים או קבוצות, גם עסק עם כמה מאמנים', icon: 'whistle' },
-  { id: 'family', label: 'הורה או שחקן/ית', sub: 'נרשמים לאימונים, רואים לוח, תשלומים והתקדמות', icon: 'family' },
-  { id: 'club', label: 'מועדון או אקדמיה', sub: 'מועדון ספורט או אקדמיה פרטית (באישור iPlays)', icon: 'shield' },
+  { id: 'coach', label: tx('screens.AuthScreen.26'), sub: tx('screens.AuthScreen.27'), icon: 'whistle' },
+  { id: 'family', label: tx('screens.AuthScreen.28'), sub: tx('screens.AuthScreen.29'), icon: 'family' },
+  { id: 'club', label: tx('screens.AuthScreen.30'), sub: tx('screens.AuthScreen.31'), icon: 'shield' },
 ];
 
 function SignupForm({ email, setEmail, invited, onSent, onLogin }: {
@@ -256,14 +257,14 @@ function SignupForm({ email, setEmail, invited, onSent, onLogin }: {
     e.preventDefault();
     setError(null);
     const em = email.trim().toLowerCase();
-    if (name.trim().length < 2) return setError('כתבו שם מלא (לפחות 2 אותיות)');
-    if (!emailOk(em)) return setError('כתובת המייל לא תקינה');
-    if (!passwordOk(pw)) return setError('הסיסמה לא עומדת בדרישות שמתחת לשדה');
-    if (pw !== pw2) return setError('הסיסמאות לא זהות');
-    if (!phoneOk(phone)) return setError('מספר הטלפון לא תקין. לדוגמה: 050-1234567');
-    if (!role) return setError('בחרו איך אתם משתמשים ב-iPlays');
-    if (role === 'coach' && !sport) return setError('בחרו ענף: כדורגל או כדורסל');
-    if (!terms || !privacy) return setError('כדי להירשם צריך לאשר את תנאי השימוש ואת מדיניות הפרטיות');
+    if (name.trim().length < 2) return setError(tx('screens.AuthScreen.32'));
+    if (!emailOk(em)) return setError(tx('screens.AuthScreen.10'));
+    if (!passwordOk(pw)) return setError(tx('screens.AuthScreen.33'));
+    if (pw !== pw2) return setError(tx('screens.AuthScreen.34'));
+    if (!phoneOk(phone)) return setError(tx('screens.AuthScreen.35'));
+    if (!role) return setError(tx('screens.AuthScreen.36'));
+    if (role === 'coach' && !sport) return setError(tx('screens.AuthScreen.37'));
+    if (!terms || !privacy) return setError(tx('screens.AuthScreen.38'));
     setBusy(true);
     const now = new Date().toISOString();
     const data: SignupMeta = {
@@ -282,23 +283,23 @@ function SignupForm({ email, setEmail, invited, onSent, onLogin }: {
 
   return (
     <form onSubmit={submit} className="ip-form" noValidate>
-      <h1>הרשמה ל-iPlays</h1>
-      <p className="ip-muted">המייל הוא שם המשתמש. מאמתים אותו פעם אחת, ומאז נכנסים עם מייל וסיסמה.</p>
-      <GoogleSignIn label="הרשמה עם Google" />
+      <h1>{tx('screens.AuthScreen.39')}</h1>
+      <p className="ip-muted">{tx('screens.AuthScreen.40')}</p>
+      <GoogleSignIn label={tx('screens.AuthScreen.96')} />
       <label className="ip-field" htmlFor="su-name">
-        <span>שם מלא</span>
+        <span>{tx('screens.AuthScreen.41')}</span>
         <input id="su-name" className="ip-input" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <EmailField value={email} onChange={setEmail} />
-      <PasswordField id="su-pw" label="סיסמה" value={pw} onChange={setPw} autoComplete="new-password" />
-      <PasswordField id="su-pw2" label="אימות סיסמה" value={pw2} onChange={setPw2} autoComplete="new-password" />
+      <PasswordField id="su-pw" label={tx('screens.AuthScreen.15')} value={pw} onChange={setPw} autoComplete="new-password" />
+      <PasswordField id="su-pw2" label={tx('screens.AuthScreen.42')} value={pw2} onChange={setPw2} autoComplete="new-password" />
       <PasswordRules pw={pw} pw2={pw2} />
       <label className="ip-field" htmlFor="su-phone">
-        <span>טלפון נייד</span>
+        <span>{tx('screens.AuthScreen.43')}</span>
         <input id="su-phone" className="ip-input" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="050-1234567" value={phone} onChange={(e) => setPhone(e.target.value)} />
       </label>
       <fieldset className="ip-roles">
-        <legend>איך תשתמשו ב-iPlays?</legend>
+        <legend>{tx('screens.AuthScreen.44')}</legend>
         {signupRoles.map((r) => (
           <label key={r.id} className={role === r.id ? 'ip-role on' : 'ip-role'}>
             <input type="radio" name="su-role" checked={role === r.id} onChange={() => setRole(r.id)} />
@@ -309,23 +310,23 @@ function SignupForm({ email, setEmail, invited, onSent, onLogin }: {
       </fieldset>
       {role === 'coach' && (
         <div className="ip-field">
-          <span>הענף שלכם</span>
+          <span>{tx('screens.AuthScreen.45')}</span>
           <SportCards value={sport} onChange={setSport} />
-          <small className="ip-muted">ספריית התרגילים, המערכים והמדדים מותאמים לענף. אפשר לשנות אחר כך בהגדרות.</small>
+          <small className="ip-muted">{tx('screens.AuthScreen.46')}</small>
         </div>
       )}
       <label className="ip-check">
         <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-        <span>קראתי ואני מסכים/ה ל<a href="#terms" target="_blank" rel="noreferrer">תנאי השימוש</a></span>
+        <span>{tx('screens.AuthScreen.47')}<a href="#terms" target="_blank" rel="noreferrer">{tx('screens.AuthScreen.48')}</a></span>
       </label>
       <label className="ip-check">
         <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
-        <span>קראתי ואני מסכים/ה ל<a href="#privacy" target="_blank" rel="noreferrer">מדיניות הפרטיות</a></span>
+        <span>{tx('screens.AuthScreen.47')}<a href="#privacy" target="_blank" rel="noreferrer">{tx('screens.AuthScreen.49')}</a></span>
       </label>
       <Err text={error} />
-      <Button type="submit" variant="primary" block disabled={busy}>{busy ? 'נרשמים…' : 'יצירת חשבון'}</Button>
+      <Button type="submit" variant="primary" block disabled={busy}>{busy ? tx('screens.AuthScreen.50') : tx('screens.AuthScreen.51')}</Button>
       <div className="ip-form-links">
-        <button type="button" className="ip-link" onClick={onLogin}>כבר יש לכם חשבון? כניסה</button>
+        <button type="button" className="ip-link" onClick={onLogin}>{tx('screens.AuthScreen.52')}</button>
       </div>
     </form>
   );
@@ -350,26 +351,26 @@ function VerifyForm({ email, type, onBack }: { email: string; type: 'signup'; on
   }
   return (
     <form onSubmit={submit} className="ip-form" noValidate>
-      <h1>אימות המייל</h1>
+      <h1>{tx('screens.AuthScreen.53')}</h1>
       <p className="ip-muted">
-        שלחנו מייל ל-<bdi dir="ltr">{em}</bdi>. הקלידו כאן את הקוד מהמייל{standalone ? '.' : ', או לחצו במייל על "אימות החשבון".'} זה קורה פעם אחת בלבד.
+        {tx('screens.AuthScreen.54')}<bdi dir="ltr">{em}</bdi>{tx('screens.AuthScreen.55')}{standalone ? '.' : tx('screens.AuthScreen.56')}{' '}{tx('screens.AuthScreen.57')}
       </p>
       <label className="ip-field" htmlFor="auth-code">
-        <span>קוד אימות</span>
+        <span>{tx('screens.AuthScreen.58')}</span>
         <input id="auth-code" className="ip-input ip-input--otp" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={8}
           placeholder="••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))} autoFocus />
       </label>
       <Err text={error} />
       <Note text={info} />
-      <Button type="submit" variant="primary" block disabled={busy || code.length < 6}>{busy ? 'בודקים…' : 'אימות וכניסה'}</Button>
-      <p className="ip-muted ip-small">לא הגיע מייל? בדקו בתיבת הספאם. אם כבר נרשמתם בעבר עם המייל הזה, לא יישלח קוד: היכנסו עם הסיסמה או לחצו על "שכחתי סיסמה".</p>
+      <Button type="submit" variant="primary" block disabled={busy || code.length < 6}>{busy ? tx('screens.AuthScreen.59') : tx('screens.AuthScreen.60')}</Button>
+      <p className="ip-muted ip-small">{tx('screens.AuthScreen.61')}</p>
       <div className="ip-form-links">
         <button type="button" className="ip-link" disabled={busy} onClick={async () => {
           setError(null);
           const { error: err } = await supabase!.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: emailRedirectUrl() } });
-          if (err) setError(passwordError(err)); else setInfo('שלחנו קוד חדש.');
-        }}>שליחת קוד חדש</button>
-        <button type="button" className="ip-link" onClick={onBack}>חזרה לכניסה</button>
+          if (err) setError(passwordError(err)); else setInfo(tx('screens.AuthScreen.62'));
+        }}>{tx('screens.AuthScreen.63')}</button>
+        <button type="button" className="ip-link" onClick={onBack}>{tx('screens.AuthScreen.64')}</button>
       </div>
     </form>
   );
@@ -386,7 +387,7 @@ function ForgotForm({ email, setEmail, sent, onSent, onBack, firstError }: {
   async function send(e?: FormEvent) {
     e?.preventDefault();
     setError(null);
-    if (!emailOk(em)) return setError('כתובת המייל לא תקינה');
+    if (!emailOk(em)) return setError(tx('screens.AuthScreen.10'));
     setBusy(true);
     const { error: err } = await supabase!.auth.resetPasswordForEmail(em, { redirectTo: emailRedirectUrl() });
     setBusy(false);
@@ -407,30 +408,30 @@ function ForgotForm({ email, setEmail, sent, onSent, onBack, firstError }: {
   if (sent)
     return (
       <form onSubmit={verify} className="ip-form" noValidate>
-        <h1>בדקו את המייל</h1>
-        <p className="ip-muted">אם <bdi dir="ltr">{em}</bdi> רשום ב-iPlays, שלחנו אליו קישור וקוד להגדרת סיסמה. הקישור פותח מסך הגדרת סיסמה; אפשר גם להקליד כאן את הקוד.</p>
+        <h1>{tx('screens.AuthScreen.65')}</h1>
+        <p className="ip-muted">{tx('screens.AuthScreen.66')}{' '}<bdi dir="ltr">{em}</bdi>{' '}{tx('screens.AuthScreen.67')}</p>
         <label className="ip-field" htmlFor="auth-code">
-          <span>קוד מהמייל</span>
+          <span>{tx('screens.AuthScreen.68')}</span>
           <input id="auth-code" className="ip-input ip-input--otp" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={8}
             placeholder="••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))} />
         </label>
         <Err text={error} />
-        <Button type="submit" variant="primary" block disabled={busy || code.length < 6}>{busy ? 'בודקים…' : 'המשך להגדרת סיסמה'}</Button>
+        <Button type="submit" variant="primary" block disabled={busy || code.length < 6}>{busy ? tx('screens.AuthScreen.59') : tx('screens.AuthScreen.69')}</Button>
         <div className="ip-form-links">
-          <button type="button" className="ip-link" disabled={busy} onClick={() => void send()}>שליחה חוזרת</button>
-          <button type="button" className="ip-link" onClick={onBack}>חזרה לכניסה</button>
+          <button type="button" className="ip-link" disabled={busy} onClick={() => void send()}>{tx('screens.AuthScreen.70')}</button>
+          <button type="button" className="ip-link" onClick={onBack}>{tx('screens.AuthScreen.64')}</button>
         </div>
       </form>
     );
   return (
     <form onSubmit={send} className="ip-form" noValidate>
-      <h1>שכחתי סיסמה</h1>
-      <p className="ip-muted">נשלח למייל קישור וקוד להגדרת סיסמה חדשה. כך מגדירים גם סיסמה ראשונה לחשבון שנפתח בעבר בלי סיסמה.</p>
+      <h1>{tx('screens.AuthScreen.19')}</h1>
+      <p className="ip-muted">{tx('screens.AuthScreen.71')}</p>
       <EmailField value={email} onChange={setEmail} autoFocus />
       <Err text={error} />
-      <Button type="submit" variant="primary" block disabled={busy || !email.trim()}>{busy ? 'שולחים…' : 'שליחת קישור'}</Button>
+      <Button type="submit" variant="primary" block disabled={busy || !email.trim()}>{busy ? tx('screens.AuthScreen.72') : tx('screens.AuthScreen.73')}</Button>
       <div className="ip-form-links">
-        <button type="button" className="ip-link" onClick={onBack}>חזרה לכניסה</button>
+        <button type="button" className="ip-link" onClick={onBack}>{tx('screens.AuthScreen.64')}</button>
       </div>
     </form>
   );
@@ -445,7 +446,7 @@ function CodeLogin({ email, setEmail, sent, onSent, onBack }: { email: string; s
   async function send(e?: FormEvent) {
     e?.preventDefault();
     setError(null);
-    if (!emailOk(em)) return setError('כתובת המייל לא תקינה');
+    if (!emailOk(em)) return setError(tx('screens.AuthScreen.10'));
     setBusy(true);
     // existing accounts only: new accounts sign up with a password
     const { error: err } = await supabase!.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: emailRedirectUrl() } });
@@ -465,30 +466,30 @@ function CodeLogin({ email, setEmail, sent, onSent, onBack }: { email: string; s
   if (sent)
     return (
       <form onSubmit={verify} className="ip-form" noValidate>
-        <h1>הקלידו את הקוד מהמייל</h1>
-        <p className="ip-muted">אם יש חשבון ל-<bdi dir="ltr">{em}</bdi>, שלחנו אליו קוד כניסה. אחרי הכניסה כדאי להגדיר סיסמה.</p>
+        <h1>{tx('screens.AuthScreen.74')}</h1>
+        <p className="ip-muted">{tx('screens.AuthScreen.75')}<bdi dir="ltr">{em}</bdi>{tx('screens.AuthScreen.76')}</p>
         <label className="ip-field" htmlFor="auth-code">
-          <span>קוד</span>
+          <span>{tx('screens.AuthScreen.77')}</span>
           <input id="auth-code" className="ip-input ip-input--otp" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={8}
             placeholder="••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))} autoFocus />
         </label>
         <Err text={error} />
-        <Button type="submit" variant="primary" block disabled={busy || code.length < 6}>{busy ? 'בודקים…' : 'כניסה'}</Button>
+        <Button type="submit" variant="primary" block disabled={busy || code.length < 6}>{busy ? tx('screens.AuthScreen.59') : tx('screens.AuthScreen.18')}</Button>
         <div className="ip-form-links">
-          <button type="button" className="ip-link" disabled={busy} onClick={() => void send()}>שליחת קוד חדש</button>
-          <button type="button" className="ip-link" onClick={onBack}>חזרה לכניסה עם סיסמה</button>
+          <button type="button" className="ip-link" disabled={busy} onClick={() => void send()}>{tx('screens.AuthScreen.63')}</button>
+          <button type="button" className="ip-link" onClick={onBack}>{tx('screens.AuthScreen.78')}</button>
         </div>
       </form>
     );
   return (
     <form onSubmit={send} className="ip-form" noValidate>
-      <h1>כניסה עם קוד חד-פעמי</h1>
-      <p className="ip-muted">לחשבונות שנפתחו לפני שהיו סיסמאות. אחרי הכניסה תתבקשו להגדיר סיסמה.</p>
+      <h1>{tx('screens.AuthScreen.79')}</h1>
+      <p className="ip-muted">{tx('screens.AuthScreen.80')}</p>
       <EmailField value={email} onChange={setEmail} autoFocus />
       <Err text={error} />
-      <Button type="submit" variant="primary" block disabled={busy || !email.trim()}>{busy ? 'שולחים…' : 'שליחת קוד'}</Button>
+      <Button type="submit" variant="primary" block disabled={busy || !email.trim()}>{busy ? tx('screens.AuthScreen.72') : tx('screens.AuthScreen.81')}</Button>
       <div className="ip-form-links">
-        <button type="button" className="ip-link" onClick={onBack}>חזרה לכניסה עם סיסמה</button>
+        <button type="button" className="ip-link" onClick={onBack}>{tx('screens.AuthScreen.78')}</button>
       </div>
     </form>
   );
@@ -505,8 +506,8 @@ export function ResetPasswordScreen() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!passwordOk(pw)) return setError('הסיסמה לא עומדת בדרישות');
-    if (pw !== pw2) return setError('הסיסמאות לא זהות');
+    if (!passwordOk(pw)) return setError(tx('screens.AuthScreen.82'));
+    if (pw !== pw2) return setError(tx('screens.AuthScreen.34'));
     setBusy(true);
     const { error: err } = await supabase!.auth.updateUser({ password: pw, data: { has_password: true } });
     setBusy(false);
@@ -520,22 +521,22 @@ export function ResetPasswordScreen() {
       <div className="ip-auth-card">
         {done ? (
           <div className="ip-form">
-            <h1>הסיסמה נשמרה</h1>
-            <p className="ip-muted">מעכשיו נכנסים עם <bdi dir="ltr">{session?.user.email}</bdi> והסיסמה החדשה. החשבון וכל המידע נשארו כמו שהיו.</p>
-            <Button variant="primary" block onClick={endRecovery}>המשך לאפליקציה</Button>
+            <h1>{tx('screens.AuthScreen.83')}</h1>
+            <p className="ip-muted">{tx('screens.AuthScreen.84')}{' '}<bdi dir="ltr">{session?.user.email}</bdi>{' '}{tx('screens.AuthScreen.85')}</p>
+            <Button variant="primary" block onClick={endRecovery}>{tx('screens.AuthScreen.86')}</Button>
           </div>
         ) : (
           <form onSubmit={submit} className="ip-form" noValidate>
-            <h1>הגדרת סיסמה חדשה</h1>
-            <p className="ip-muted">לחשבון <bdi dir="ltr">{session?.user.email}</bdi>.</p>
+            <h1>{tx('screens.AuthScreen.87')}</h1>
+            <p className="ip-muted">{tx('screens.AuthScreen.88')}{' '}<bdi dir="ltr">{session?.user.email}</bdi>.</p>
             <input type="email" autoComplete="username" value={session?.user.email ?? ''} readOnly hidden />
-            <PasswordField id="rp-pw" label="סיסמה חדשה" value={pw} onChange={setPw} autoComplete="new-password" />
-            <PasswordField id="rp-pw2" label="אימות סיסמה" value={pw2} onChange={setPw2} autoComplete="new-password" />
+            <PasswordField id="rp-pw" label={tx('screens.AuthScreen.89')} value={pw} onChange={setPw} autoComplete="new-password" />
+            <PasswordField id="rp-pw2" label={tx('screens.AuthScreen.42')} value={pw2} onChange={setPw2} autoComplete="new-password" />
             <PasswordRules pw={pw} pw2={pw2} />
             <Err text={error} />
-            <Button type="submit" variant="primary" block disabled={busy}>{busy ? 'שומרים…' : 'שמירת הסיסמה'}</Button>
+            <Button type="submit" variant="primary" block disabled={busy}>{busy ? tx('screens.AuthScreen.90') : tx('screens.AuthScreen.91')}</Button>
             <div className="ip-form-links">
-              <button type="button" className="ip-link" onClick={() => void signOut()}>ביטול ויציאה</button>
+              <button type="button" className="ip-link" onClick={() => void signOut()}>{tx('screens.AuthScreen.92')}</button>
             </div>
           </form>
         )}

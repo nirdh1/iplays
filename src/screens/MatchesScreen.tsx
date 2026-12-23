@@ -51,9 +51,11 @@ import { IfaMatchOverrides } from './MatchOverrides';
 import { ScheduleImportSheet } from './ScheduleImport';
 import { IfaUpdateIcon } from '../components/IfaSteps';
 import { FEDERATION } from '../lib/features';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  new Date(iso).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
 const errText = (e: unknown) => matchError(e) ?? friendlyError(e);
 
 type LiveTotals = Map<string, { home: number; away: number }>;
@@ -99,8 +101,8 @@ export function MatchesScreen({ teamId, matchId, onBack }: { teamId: string; mat
   if (!team) {
     return (
       <div className="ip-stack">
-        <Back onBack={onBack} title="משחקים" />
-        <EmptyState icon="team" title="הקבוצה לא נמצאה" text="ייתכן שהקישור שגוי." />
+        <Back onBack={onBack} title={tx('screens.MatchesScreen.0')} />
+        <EmptyState icon="team" title={tx('screens.MatchesScreen.1')} text={tx('screens.MatchesScreen.2')} />
       </div>
     );
   }
@@ -130,16 +132,16 @@ export function MatchesScreen({ teamId, matchId, onBack }: { teamId: string; mat
 
   return (
     <div className="ip-stack">
-      <Back onBack={onBack} title={`${profile.hasMatches ? 'משחקים' : 'נוכחות'} · ${team.name}`} />
+      <Back onBack={onBack} title={`${profile.hasMatches ? tx('screens.MatchesScreen.0') : tx('screens.MatchesScreen.3')} · ${team.name}`} />
       {staff && profile.hasMatches && (
         <Segmented
           items={[
-            { id: 'matches', label: 'משחקים' },
-            { id: 'attendance', label: 'נוכחות' },
+            { id: 'matches', label: tx('screens.MatchesScreen.0') },
+            { id: 'attendance', label: tx('screens.MatchesScreen.3') },
           ]}
           value={tab}
           onChange={setTab}
-          label="משחקים ונוכחות"
+          label={tx('screens.MatchesScreen.4')}
         />
       )}
       {error && <p className="ip-error" role="alert">{error}</p>}
@@ -147,28 +149,28 @@ export function MatchesScreen({ teamId, matchId, onBack }: { teamId: string; mat
       {tab === 'attendance' ? (
         <AttendanceSummary teamId={teamId} />
       ) : matches === null ? (
-        <p className="ip-muted ip-pad">טוען…</p>
+        <p className="ip-muted ip-pad">{tx('screens.MatchesScreen.5')}</p>
       ) : (
         <>
           {/* staff and any parent of the team add games (owner, 2026-11-02) */}
           <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
-            הוספת משחק
+            {tx('screens.MatchesScreen.6')}
           </Button>
           {/* staff and any member of the team (a parent too) can load a schedule */}
           {profile.hasMatches && (
             <Button variant="secondary" icon="calendar" onClick={() => setImporting(true)}>
-              טעינת לוח משחקים מקובץ
+              {tx('screens.MatchesScreen.7')}
             </Button>
           )}
           <section>
             <SectionHeader
-              title="משחקים קרובים"
+              title={tx('screens.MatchesScreen.8')}
               icon="calendar"
-              extra={profile.hasMatches ? <IfaUpdateIcon label="עדכון המשחקים מההתאחדות" onClick={() => setImporting(true)} /> : undefined}
+              extra={profile.hasMatches ? <IfaUpdateIcon label={tx('screens.MatchesScreen.9')} onClick={() => setImporting(true)} /> : undefined}
             />
             {upcoming.length === 0 ? (
               <Card>
-                <EmptyState icon="ball" title="אין משחקים קרובים" text={staff ? 'הוסיפו משחק או טענו לוח משחקים מקובץ.' : 'אפשר לטעון את לוח המשחקים מצילום מסך או מקובץ.'} />
+                <EmptyState icon="ball" title={tx('screens.MatchesScreen.10')} text={staff ? tx('screens.MatchesScreen.11') : tx('screens.MatchesScreen.12')} />
               </Card>
             ) : (
               <div className="ip-stack ip-stack--tight">
@@ -180,7 +182,7 @@ export function MatchesScreen({ teamId, matchId, onBack }: { teamId: string; mat
           </section>
           {past.length > 0 && (
             <section>
-              <SectionHeader title="תוצאות" icon="trophy" />
+              <SectionHeader title={tx('screens.MatchesScreen.13')} icon="trophy" />
               <div className="ip-stack ip-stack--tight">
                 {past.map((m) => (
                   <MatchCard key={m.id} m={m} profile={profile} live={liveTotals.get(m.id)} onOpen={() => setOpen(m)} />
@@ -216,7 +218,7 @@ export function MatchesScreen({ teamId, matchId, onBack }: { teamId: string; mat
 function Back({ onBack, title }: { onBack: () => void; title: string }) {
   return (
     <div className="ip-backbar">
-      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+      <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.MatchesScreen.14')} onClick={onBack}>
         <Icon name="back" size={20} />
       </button>
       <h1>{title}</h1>
@@ -243,10 +245,10 @@ function MatchCard({ m, profile, live, onOpen }: { m: Match; profile: SportProfi
     <button type="button" className={`ip-card ip-card--padded ip-match-card ${m.status === 'canceled' ? 'is-canceled' : ''}`} onClick={onOpen}>
       <div className="ip-carpool-head">
         <strong>
-          {m.home ? 'בית' : 'חוץ'} · נגד {m.opponent}
+          {m.home ? tx('screens.MatchesScreen.15') : tx('screens.MatchesScreen.16')}{' '}{tx('screens.MatchesScreen.17')}{' '}{m.opponent}
         </strong>
         {m.status === 'canceled' ? (
-          <Tag tone="warning">בוטל</Tag>
+          <Tag tone="warning">{tx('screens.MatchesScreen.18')}</Tag>
         ) : onNow ? (
           <Tag tone="live" icon="live">
             LIVE
@@ -262,14 +264,14 @@ function MatchCard({ m, profile, live, onOpen }: { m: Match; profile: SportProfi
         ) : m.score_for != null ? (
           <Score m={m} />
         ) : (
-          <Tag tone="blue">{m.source === 'ifa' ? 'ליגה' : competitionLabel[m.competition]}</Tag>
+          <Tag tone="blue">{m.source === 'ifa' ? tx('screens.MatchesScreen.19') : competitionLabel[m.competition]}</Tag>
         )}
       </div>
       <MetaRow icon="clock">
         {fmtDate(m.starts_at)} · {matchTimeLabel(m)}
       </MetaRow>
       {matchVenueLabel(m) && <MetaRow icon="pin">{matchVenueLabel(m)}</MetaRow>}
-      {profile.lineup && m.lineup_size && <span className="ip-list-row-sub">הרכב של {m.lineup_size}</span>}
+      {profile.lineup && m.lineup_size && <span className="ip-list-row-sub">{tx('screens.MatchesScreen.20')}{' '}{m.lineup_size}</span>}
     </button>
   );
 }
@@ -312,33 +314,33 @@ function VenueCard({ match }: { match: Match }) {
     <Card>
       <div className="ip-venue">
         <div className="ip-venue-text">
-          <strong>{guess ? `כנראה: ${name}` : name}</strong>
+          <strong>{guess ? tx('screens.MatchesScreen.21', { v0: name }) : name}</strong>
           <span className="ip-list-row-sub">
-            {loc?.address ? loc.address : 'עוד אין כתובת שמורה למגרש הזה'}
-            {guess && ' · מגרש הבית הרגיל של הקבוצה המארחת, לא אושר'}
+            {loc?.address ? loc.address : tx('screens.MatchesScreen.22')}
+            {guess && tx('screens.MatchesScreen.23')}
           </span>
         </div>
         <a className="ip-btn ip-btn--primary ip-btn--sm" href={wazeUrl(name, loc)} target="_blank" rel="noopener noreferrer">
           <Icon name="navigate" size={18} />
-          <span>נווט ב־Waze</span>
+          <span>{tx('screens.MatchesScreen.24')}</span>
         </a>
       </div>
       {!editing ? (
         <button type="button" className="ip-link-btn" onClick={() => { setAddress(loc?.address ?? ''); setEditing(true); }}>
-          {loc?.address ? 'הכתובת לא נכונה? עדכון' : 'יודעים איפה זה? הוספת כתובת'}
+          {loc?.address ? tx('screens.MatchesScreen.25') : tx('screens.MatchesScreen.26')}
         </button>
       ) : (
         <form className="ip-form" onSubmit={(e) => void save(e)}>
-          <Field label={`כתובת המגרש "${name}" (תישמר לכל המשחקים הבאים בו)`}>
-            <input id="venue-address" className="ip-input" value={address} onChange={(e) => setAddress(e.target.value.slice(0, 200))} placeholder="רחוב, מספר, עיר" />
+          <Field label={tx('screens.MatchesScreen.27', { v0: name })}>
+            <input id="venue-address" className="ip-input" value={address} onChange={(e) => setAddress(e.target.value.slice(0, 200))} placeholder={tx('screens.MatchesScreen.28')} />
           </Field>
           <Err error={error} />
           <div className="ip-btn-row">
             <Button type="submit" variant="primary" size="sm" disabled={busy || address.trim().length < 3}>
-              {busy ? 'שומרים…' : 'שמירה'}
+              {busy ? tx('screens.MatchesScreen.29') : tx('screens.MatchesScreen.30')}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-              ביטול
+              {tx('screens.MatchesScreen.31')}
             </Button>
           </div>
         </form>
@@ -407,24 +409,24 @@ function MatchDetail({
 
   return (
     <div className="ip-stack">
-      <Back onBack={onBack} title={`נגד ${match.opponent}`} />
+      <Back onBack={onBack} title={tx('screens.MatchesScreen.32', { v0: match.opponent })} />
       <Card tone="navy" className="ip-team-hero">
         <div className="ip-match-hero">
           <span>
-            {match.home ? 'משחק בית' : 'משחק חוץ'} · {competitionLabel[match.competition]}
-            {FEDERATION && match.source === 'ifa' && ' · לפי אתר ההתאחדות'}
+            {match.home ? tx('screens.MatchesScreen.33') : tx('screens.MatchesScreen.34')} · {competitionLabel[match.competition]}
+            {FEDERATION && match.source === 'ifa' && tx('screens.MatchesScreen.35')}
           </span>
           <strong>
             {fmtDate(match.starts_at)} · {matchTimeLabel(match)}
           </strong>
           {matchVenueLabel(match) && <span className="ip-on-navy-muted">{matchVenueLabel(match)}</span>}
-          {match.ifa_status === 'postponed' && <Tag tone="warning">המשחק נדחה</Tag>}
+          {match.ifa_status === 'postponed' && <Tag tone="warning">{tx('screens.MatchesScreen.36')}</Tag>}
           {match.score_for != null && match.score_against != null && (
             <strong className="ip-match-score" dir="ltr">
               {match.score_for} : {match.score_against}
             </strong>
           )}
-          {match.status === 'canceled' && <Tag tone="warning">המשחק בוטל</Tag>}
+          {match.status === 'canceled' && <Tag tone="warning">{tx('screens.MatchesScreen.37')}</Tag>}
         </div>
       </Card>
       {error && <p className="ip-error" role="alert">{error}</p>}
@@ -442,11 +444,11 @@ function MatchDetail({
             <IfaMatchOverrides match={match} onChanged={onChanged} limited />
           ) : (
             <>
-              <p className="ip-muted">שינוי במשחק נשלח כהתראה לכל הקבוצה.</p>
+              <p className="ip-muted">{tx('screens.MatchesScreen.38')}</p>
               <div className="ip-btn-row">
                 {match.status !== 'canceled' && (
                   <Button variant="secondary" size="sm" icon="calendar" onClick={() => setEditing(true)}>
-                    עריכת המשחק
+                    {tx('screens.MatchesScreen.39')}
                   </Button>
                 )}
                 <Button
@@ -454,14 +456,14 @@ function MatchDetail({
                   size="sm"
                   icon={match.status === 'canceled' ? 'undo' : 'close'}
                   onClick={() =>
-                    (match.status === 'canceled' || confirm('לבטל את המשחק? כל הקבוצה תקבל התראה.')) &&
+                    (match.status === 'canceled' || confirm(tx('screens.MatchesScreen.40'))) &&
                     void run(async () => {
                       await updateMatch(match.id, { status: match.status === 'canceled' ? 'scheduled' : 'canceled' });
                       await onChanged();
                     })
                   }
                 >
-                  {match.status === 'canceled' ? 'החזרת המשחק' : 'ביטול המשחק'}
+                  {match.status === 'canceled' ? tx('screens.MatchesScreen.41') : tx('screens.MatchesScreen.42')}
                 </Button>
               </div>
             </>
@@ -488,24 +490,24 @@ function MatchDetail({
               });
             }}
           >
-            <Field label={`אנחנו (${profile.scoreLabel})`}>
+            <Field label={tx('screens.MatchesScreen.43', { v0: profile.scoreLabel })}>
               <input id="sc-for" className="ip-input" inputMode="numeric" dir="ltr" value={score.f} onChange={(e) => setScore({ ...score, f: e.target.value.replace(/\D/g, '').slice(0, 3) })} />
             </Field>
             <Field label={match.opponent}>
               <input id="sc-against" className="ip-input" inputMode="numeric" dir="ltr" value={score.a} onChange={(e) => setScore({ ...score, a: e.target.value.replace(/\D/g, '').slice(0, 3) })} />
             </Field>
             <Button type="submit" variant="secondary" size="sm">
-              שמירת תוצאה
+              {tx('screens.MatchesScreen.44')}
             </Button>
           </form>
           )}
           <div className="ip-btn-row">
             <Button variant="secondary" size="sm" icon="check" onClick={() => setAttOpen(true)}>
-              נוכחות במשחק
+              {tx('screens.MatchesScreen.45')}
             </Button>
             {match.source !== 'ifa' && match.status !== 'canceled' && (
               <Button variant="secondary" size="sm" icon="calendar" onClick={() => setEditing(true)}>
-                עריכת המשחק
+                {tx('screens.MatchesScreen.39')}
               </Button>
             )}
             {match.source !== 'ifa' && (
@@ -518,7 +520,7 @@ function MatchDetail({
                 await onChanged();
               })}
             >
-              {match.status === 'canceled' ? 'החזרת המשחק' : 'ביטול המשחק'}
+              {match.status === 'canceled' ? tx('screens.MatchesScreen.41') : tx('screens.MatchesScreen.42')}
             </Button>
             )}
           </div>
@@ -527,12 +529,12 @@ function MatchDetail({
 
       {profile.lineup && match.lineup_size && (
         <section>
-          <SectionHeader title="הרכבים" icon="team" />
+          <SectionHeader title={tx('screens.MatchesScreen.46')} icon="team" />
           {lineups === null ? (
-            <p className="ip-muted ip-pad">טוען…</p>
+            <p className="ip-muted ip-pad">{tx('screens.MatchesScreen.5')}</p>
           ) : lineups.length === 0 ? (
             <Card>
-              <EmptyState icon="team" title={staff ? 'עוד אין הרכב' : 'ההרכב עוד לא פורסם'} text={staff ? `אפשר לבנות כמה הרכבים, למשל שתי קבוצות של ${match.lineup_size}.` : 'כשהמאמן יפרסם את ההרכב הוא יופיע כאן.'} />
+              <EmptyState icon="team" title={staff ? tx('screens.MatchesScreen.47') : tx('screens.MatchesScreen.48')} text={staff ? tx('screens.MatchesScreen.49', { v0: match.lineup_size }) : tx('screens.MatchesScreen.50')} />
             </Card>
           ) : (
             <div className="ip-stack ip-stack--tight">
@@ -548,7 +550,7 @@ function MatchDetail({
                     expected={expected}
                     onSave={(players, label) => run(() => saveLineup(l.id, players, label))}
                     onPublish={(p) => run(() => publishLineup(l.id, p))}
-                    onRemove={() => confirm(`להסיר את "${l.label}"?`) && run(() => removeLineup(l.id))}
+                    onRemove={() => confirm(tx('screens.MatchesScreen.51', { v0: l.label })) && run(() => removeLineup(l.id))}
                   />
                 ) : (
                   <LineupView key={l.id} lineup={l} profile={profile} names={names} mine={mine} />
@@ -559,14 +561,14 @@ function MatchDetail({
           {staff && (
             <div className="ip-btn-row">
               <Button variant="secondary" icon="plus" onClick={() => void run(() => addLineup(match.id))}>
-                {lineups?.length ? 'הרכב נוסף' : 'בניית הרכב'}
+                {lineups?.length ? tx('screens.MatchesScreen.52') : tx('screens.MatchesScreen.53')}
               </Button>
             </div>
           )}
         </section>
       )}
 
-      {!staff && <p className="ip-footnote">לא מגיעים? מדווחים בלוח המאמן ← "דיווח איחור / אי־הגעה" לפי תאריך המשחק.</p>}
+      {!staff && <p className="ip-footnote">{tx('screens.MatchesScreen.54')}</p>}
 
       <MatchSheet
         open={editing}
@@ -583,11 +585,11 @@ function MatchDetail({
             lineup_size: m.lineupSize,
           });
           setEditing(false);
-          setSaved('המשחק עודכן. כל הקבוצה קיבלה התראה.');
+          setSaved(tx('screens.MatchesScreen.55'));
           await onChanged();
         }}
       />
-      {attOpen && <AttendanceSheet kind="match" eventId={match.id} title={`נוכחות · נגד ${match.opponent}`} onClose={() => { setAttOpen(false); void load(); }} />}
+      {attOpen && <AttendanceSheet kind="match" eventId={match.id} title={tx('screens.MatchesScreen.56', { v0: match.opponent })} onClose={() => { setAttOpen(false); void load(); }} />}
     </div>
   );
 }
@@ -597,26 +599,26 @@ function LineupView({ lineup, profile, names, mine }: { lineup: Lineup; profile:
   const bench = lineup.players.filter((p) => p.slot == null);
   const name = (id: string) => {
     const p = names.get(id);
-    return p ? `${p.first_name} ${p.last_name}`.trim() : 'שחקן';
+    return p ? `${p.first_name} ${p.last_name}`.trim() : tx('screens.MatchesScreen.57');
   };
   return (
     <Card>
       <div className="ip-carpool-head">
         <strong>{lineup.label}</strong>
-        <Tag tone="lime" icon="check">פורסם</Tag>
+        <Tag tone="lime" icon="check">{tx('screens.MatchesScreen.58')}</Tag>
       </div>
       <ol className="ip-lineup">
         {starters.map((p) => (
           <li key={p.player_id} className={mine.has(p.player_id) ? 'is-mine' : ''}>
             <span className="ip-lineup-slot">{p.position || slotLabel(profile, p.slot!)}</span>
             <strong>{name(p.player_id)}</strong>
-            {mine.has(p.player_id) && <Tag tone="lime">הילד שלי</Tag>}
+            {mine.has(p.player_id) && <Tag tone="lime">{tx('screens.MatchesScreen.59')}</Tag>}
           </li>
         ))}
       </ol>
       {bench.length > 0 && (
         <p className="ip-muted">
-          מחליפים: {bench.map((p) => name(p.player_id)).join(', ')}
+          {tx('screens.MatchesScreen.60')}{' '}{bench.map((p) => name(p.player_id)).join(', ')}
         </p>
       )}
     </Card>
@@ -663,7 +665,7 @@ function LineupEditor({
   const used = new Set([...slots.filter(Boolean), ...bench]);
   const note = (id: string) => {
     const r = expected.get(id);
-    return r && r.effective !== 'coming' && r.effective !== 'present' ? ` (${r.effective === 'late' ? 'איחור' : 'לא מגיע'})` : '';
+    return r && r.effective !== 'coming' && r.effective !== 'present' ? ` (${r.effective === 'late' ? tx('screens.MatchesScreen.61') : tx('screens.MatchesScreen.62')})` : '';
   };
   const label_ = (p: Player) => `${p.shirt_number != null ? `${p.shirt_number} · ` : ''}${p.first_name} ${p.last_name}${note(p.id)}`;
   const free = roster.filter((p) => !elsewhere.has(p.id));
@@ -679,13 +681,13 @@ function LineupEditor({
         <input
           className="ip-input ip-lineup-label"
           value={label}
-          aria-label="שם ההרכב"
+          aria-label={tx('screens.MatchesScreen.63')}
           onChange={(e) => {
             setLabel(e.target.value.slice(0, 30));
             setDirty(true);
           }}
         />
-        {lineup.published_at ? <Tag tone="lime" icon="check">פורסם</Tag> : <Tag>טיוטה</Tag>}
+        {lineup.published_at ? <Tag tone="lime" icon="check">{tx('screens.MatchesScreen.58')}</Tag> : <Tag>{tx('screens.MatchesScreen.64')}</Tag>}
       </div>
       <ol className="ip-lineup">
         {slots.map((id, i) => (
@@ -696,7 +698,7 @@ function LineupEditor({
             <select
               className="ip-input ip-club-select"
               value={id}
-              aria-label={`עמדה ${i + 1}`}
+              aria-label={tx('screens.MatchesScreen.65', { v0: i + 1 })}
               onChange={(e) => {
                 const v = e.target.value;
                 setSlots((s) => s.map((x, j) => (j === i ? v : x)));
@@ -716,7 +718,7 @@ function LineupEditor({
           </li>
         ))}
       </ol>
-      <p className="ip-list-row-sub">מחליפים</p>
+      <p className="ip-list-row-sub">{tx('screens.MatchesScreen.66')}</p>
       <div className="ip-lineup-bench">
         {free
           .filter((p) => !slots.includes(p.id))
@@ -740,14 +742,14 @@ function LineupEditor({
       </div>
       <div className="ip-btn-row">
         <Button variant="primary" size="sm" disabled={!dirty} onClick={() => onSave(players, label)}>
-          שמירה
+          {tx('screens.MatchesScreen.30')}
         </Button>
         <Button variant="secondary" size="sm" disabled={dirty} onClick={() => onPublish(!lineup.published_at)}>
-          {lineup.published_at ? 'ביטול פרסום' : 'פרסום להורים'}
+          {lineup.published_at ? tx('screens.MatchesScreen.67') : tx('screens.MatchesScreen.68')}
         </Button>
         {!lineup.published_at && (
           <Button variant="ghost" size="sm" onClick={onRemove}>
-            הסרה
+            {tx('screens.MatchesScreen.69')}
           </Button>
         )}
       </div>
@@ -813,33 +815,33 @@ function MatchSheet({
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={initial ? 'עריכת המשחק' : 'משחק חדש'}>
+    <BottomSheet open={open} onClose={onClose} title={initial ? tx('screens.MatchesScreen.39') : tx('screens.MatchesScreen.70')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="יריבה">
-          <input id="m-opp" className="ip-input" value={f.opponent} onChange={(e) => setF({ ...f, opponent: e.target.value.slice(0, 60) })} placeholder="לדוגמה: הפועל מזרח" required />
+        <Field label={tx('screens.MatchesScreen.71')}>
+          <input id="m-opp" className="ip-input" value={f.opponent} onChange={(e) => setF({ ...f, opponent: e.target.value.slice(0, 60) })} placeholder={tx('screens.MatchesScreen.72')} required />
         </Field>
         <div className="ip-field-row">
-          <Field label="תאריך">
+          <Field label={tx('screens.MatchesScreen.73')}>
             <input id="m-date" className="ip-input" type="date" dir="ltr" value={f.date} min={ymd(new Date(Date.now() - 365 * 864e5))} onChange={(e) => setF({ ...f, date: e.target.value })} required />
           </Field>
-          <Field label="שעה">
+          <Field label={tx('screens.MatchesScreen.74')}>
             <input id="m-time" className="ip-input" type="time" dir="ltr" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} required />
           </Field>
         </div>
         <Segmented
           items={[
-            { id: 'home', label: 'בית' },
-            { id: 'away', label: 'חוץ' },
+            { id: 'home', label: tx('screens.MatchesScreen.15') },
+            { id: 'away', label: tx('screens.MatchesScreen.16') },
           ]}
           value={f.home ? 'home' : 'away'}
           onChange={(v) => setF({ ...f, home: v === 'home' })}
-          label="בית או חוץ"
+          label={tx('screens.MatchesScreen.75')}
         />
-        <Field label="מגרש / אולם">
-          <input id="m-venue" className="ip-input" value={f.venue} onChange={(e) => setF({ ...f, venue: e.target.value.slice(0, 80) })} placeholder="לא חובה" />
+        <Field label={tx('screens.MatchesScreen.76')}>
+          <input id="m-venue" className="ip-input" value={f.venue} onChange={(e) => setF({ ...f, venue: e.target.value.slice(0, 80) })} placeholder={tx('screens.MatchesScreen.77')} />
         </Field>
         <div className="ip-field-row">
-          <Field label="סוג">
+          <Field label={tx('screens.MatchesScreen.78')}>
             <select id="m-comp" className="ip-input" value={f.competition} onChange={(e) => setF({ ...f, competition: e.target.value as Competition })}>
               {(Object.keys(competitionLabel) as Competition[]).map((c) => (
                 <option key={c} value={c}>
@@ -849,7 +851,7 @@ function MatchSheet({
             </select>
           </Field>
           {profile.lineup && profile.lineup.sizes.length > 1 && (
-            <Field label="שחקנים בהרכב">
+            <Field label={tx('screens.MatchesScreen.79')}>
               <select id="m-size" className="ip-input" value={f.size} onChange={(e) => setF({ ...f, size: Number(e.target.value) })}>
                 {profile.lineup.sizes.map((s) => (
                   <option key={s} value={s}>
@@ -862,7 +864,7 @@ function MatchSheet({
         </div>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy || !f.opponent.trim()}>
-          {busy ? 'שומרים…' : initial ? 'שמירת השינויים' : 'הוספת המשחק'}
+          {busy ? tx('screens.MatchesScreen.29') : initial ? tx('screens.MatchesScreen.80') : tx('screens.MatchesScreen.81')}
         </Button>
       </form>
     </BottomSheet>
@@ -949,31 +951,31 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
     <section className="ip-stack ip-stack--tight">
       <Segmented
         items={[
-          { id: '7', label: 'שבוע' },
-          { id: '30', label: '30 יום' },
-          { id: '90', label: '90 יום' },
-          { id: '365', label: 'שנה' },
+          { id: '7', label: tx('screens.MatchesScreen.82') },
+          { id: '30', label: tx('screens.MatchesScreen.83') },
+          { id: '90', label: tx('screens.MatchesScreen.84') },
+          { id: '365', label: tx('screens.MatchesScreen.85') },
         ]}
         value={days}
         onChange={setDays}
-        label="תקופה"
+        label={tx('screens.MatchesScreen.86')}
       />
       {!legacy && (
         <>
           <Segmented
             items={[
-              { id: 'all', label: 'הכול' },
-              { id: 'training', label: 'אימונים' },
-              { id: 'match', label: 'משחקים' },
+              { id: 'all', label: tx('screens.MatchesScreen.87') },
+              { id: 'training', label: tx('screens.MatchesScreen.88') },
+              { id: 'match', label: tx('screens.MatchesScreen.0') },
             ]}
             value={kind}
             onChange={setKind}
-            label="סוג פעילות"
+            label={tx('screens.MatchesScreen.89')}
           />
           <div className="ip-field-row">
-            <Field label="שחקן">
+            <Field label={tx('screens.MatchesScreen.57')}>
               <select className="ip-input" value={player} onChange={(e) => setPlayer(e.target.value)}>
-                <option value="all">כל השחקנים</option>
+                <option value="all">{tx('screens.MatchesScreen.90')}</option>
                 {players.map(([id, name]) => (
                   <option key={id} value={id}>
                     {name}
@@ -981,13 +983,13 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
                 ))}
               </select>
             </Field>
-            <Field label="סיבת היעדרות">
+            <Field label={tx('screens.MatchesScreen.91')}>
               <select className="ip-input" value={reason} onChange={(e) => setReason(e.target.value as 'all' | AbsenceReason)}>
-                <option value="all">כל הסיבות</option>
+                <option value="all">{tx('screens.MatchesScreen.92')}</option>
                 {(Object.keys(reasonLabel) as AbsenceReason[]).map((r) => (
                   <option key={r} value={r}>
                     {reasonLabel[r]}
-                    {reasonsSeen.includes(r) ? '' : ' (אין)'}
+                    {reasonsSeen.includes(r) ? '' : tx('screens.MatchesScreen.93')}
                   </option>
                 ))}
               </select>
@@ -995,16 +997,16 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
           </div>
           {cells && cells.length > 0 && (
             <p className="ip-muted">
-              נוכחות כללית: <strong>{teamRate == null ? '–' : `${teamRate}%`}</strong> · {filtered.length} רישומים
+              {tx('screens.MatchesScreen.94')}{' '}<strong>{teamRate == null ? '–' : `${teamRate}%`}</strong> · {filtered.length}{' '}{tx('screens.MatchesScreen.95')}
             </p>
           )}
         </>
       )}
-      <p className="ip-footnote">אימונים ומשחקים שהתקיימו. בלי סימון ובלי דיווח הורה, השחקן נספר כנוכח. אימונים אישיים של משפחות לא נכללים.</p>
+      <p className="ip-footnote">{tx('screens.MatchesScreen.96')}</p>
       {error && <p className="ip-error" role="alert">{error}</p>}
       <Card padded={false}>
         {cells === null ? (
-          <p className="ip-muted ip-pad">טוען…</p>
+          <p className="ip-muted ip-pad">{tx('screens.MatchesScreen.5')}</p>
         ) : legacy ? (
           <ul className="ip-att-summary">
             {legacy.map((r) => (
@@ -1014,7 +1016,7 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
                     {r.first_name} {r.last_name}
                   </span>
                   <span className="ip-list-row-sub">
-                    {r.events} אירועים · {r.present} נוכח · {r.late} איחור · {r.absent} חסר
+                    {r.events}{' '}{tx('screens.MatchesScreen.97')}{' '}{r.present}{' '}{tx('screens.MatchesScreen.98')}{' '}{r.late}{' '}{tx('screens.MatchesScreen.99')}{' '}{r.absent}{' '}{tx('screens.MatchesScreen.100')}
                   </span>
                 </span>
                 <strong className={`ip-att-rate ${r.rate != null && r.rate < 70 ? 'is-low' : ''}`}>{r.rate == null ? '–' : `${r.rate}%`}</strong>
@@ -1022,7 +1024,7 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
             ))}
           </ul>
         ) : rows.length === 0 ? (
-          <p className="ip-muted ip-pad">אין נתונים לסינון הזה.</p>
+          <p className="ip-muted ip-pad">{tx('screens.MatchesScreen.101')}</p>
         ) : (
           <ul className="ip-att-summary">
             {rows.map((r) => (
@@ -1031,7 +1033,7 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
                   <span className="ip-list-row-text">
                     <span className="ip-list-row-title">{r.name}</span>
                     <span className="ip-list-row-sub">
-                      {r.events} אירועים · {r.present} נוכח · {r.late} איחור · {r.absent} חסר
+                      {r.events}{' '}{tx('screens.MatchesScreen.97')}{' '}{r.present}{' '}{tx('screens.MatchesScreen.98')}{' '}{r.late}{' '}{tx('screens.MatchesScreen.99')}{' '}{r.absent}{' '}{tx('screens.MatchesScreen.100')}
                       {reason !== 'all' ? ` · ${r.byReason} ${reasonLabel[reason]}` : ''}
                     </span>
                   </span>
@@ -1039,15 +1041,15 @@ function AttendanceSummary({ teamId }: { teamId: string }) {
                 </button>
                 {open === r.id && (
                   <ul className="ip-att-missed">
-                    {r.missed.length === 0 && <li className="ip-muted">לא החסיר אף פעילות בתקופה.</li>}
+                    {r.missed.length === 0 && <li className="ip-muted">{tx('screens.MatchesScreen.102')}</li>}
                     {r.missed
                       .filter((c) => reason === 'all' || c.reason === reason)
                       .map((c) => (
                         <li key={c.kind + c.event_id}>
-                          {new Date(c.starts_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} · {c.kind === 'match' ? 'משחק' : 'אימון'} · {c.title}
+                          {new Date(c.starts_at).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'numeric' })} · {c.kind === 'match' ? tx('screens.MatchesScreen.103') : tx('screens.MatchesScreen.104')} · {c.title}
                           {' · '}
-                          {c.status === 'excused' ? 'פטור' : 'חסר'}
-                          {c.reason ? ` (${reasonLabel[c.reason] ?? c.reason})` : c.source === 'mark' ? ' (סימון מאמן)' : ''}
+                          {c.status === 'excused' ? tx('screens.MatchesScreen.105') : tx('screens.MatchesScreen.100')}
+                          {c.reason ? ` (${reasonLabel[c.reason] ?? c.reason})` : c.source === 'mark' ? tx('screens.MatchesScreen.106') : ''}
                         </li>
                       ))}
                   </ul>

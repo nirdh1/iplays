@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { PrivateCoachSchedule } from './PrivateCoachSchedule';
 import { siteBase } from '../lib/native';
+import { tx } from '../i18n';
 
 type Business = { id: string; name: string };
 export function PrivateCoachScreen() {
@@ -25,7 +26,7 @@ export function PrivateCoachScreen() {
         const { data, error } = await supabase!.from('coaching_businesses').select('id,name').eq('owner_id', userId).order('created_at');
         if (error) throw error;
         if (active) setBusinesses(data ?? []);
-      } catch { if (active) setError('לא ניתן לטעון את העסק כרגע. נסו שוב מאוחר יותר.'); }
+      } catch { if (active) setError(tx('screens.PrivateCoachScreen.0')); }
       finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
@@ -38,15 +39,15 @@ export function PrivateCoachScreen() {
       if (error) throw error;
       setBusinesses(old => [...old, data]);
       setName('');
-    } catch { setError('פתיחת העסק נכשלה. רעננו את המסך ונסו שוב.'); }
+    } catch { setError(tx('screens.PrivateCoachScreen.1')); }
     finally { setSaving(false); }
   }
   return (
     <main dir="rtl" className="ip-app" style={{ padding: 24, maxWidth: 720, margin: '0 auto' }}>
-      <a href="#home">חזרה ל-iPlays</a>
-      <h1>העסק שלי</h1>
-      <p>ניהול אימוני כדורגל אישיים וקבוצתיים</p>
-      {!userId ? <p>יש להתחבר כדי לפתוח עסק.</p> : loading ? <p role="status">טוען...</p> : <>
+      <a href="#home">{tx('screens.PrivateCoachScreen.2')}</a>
+      <h1>{tx('screens.PrivateCoachScreen.3')}</h1>
+      <p>{tx('screens.PrivateCoachScreen.4')}</p>
+      {!userId ? <p>{tx('screens.PrivateCoachScreen.5')}</p> : loading ? <p role="status">{tx('screens.PrivateCoachScreen.6')}</p> : <>
         {error && <p role="alert">{error}</p>}
         {businesses.map(b => <section key={b.id} style={{ border: '1px solid currentColor', borderRadius: 12, padding: 16, marginBlock: 12 }}>
           <h2>{b.name}</h2>
@@ -55,9 +56,9 @@ export function PrivateCoachScreen() {
           <PrivateCoachDevelopment businessId={b.id} />
         </section>)}
         {!error && <form onSubmit={e => { e.preventDefault(); void createBusiness(); }}>
-          <label htmlFor="coaching-name">שם העסק</label>
+          <label htmlFor="coaching-name">{tx('screens.PrivateCoachScreen.7')}</label>
           <input id="coaching-name" value={name} onChange={e => setName(e.target.value)} maxLength={120} required style={{ display: 'block', width: '100%', marginBlock: 12, padding: 12 }} />
-          <button type="submit" disabled={saving || !name.trim()}>{saving ? 'שומר...' : 'פתיחת עסק אימונים'}</button>
+          <button type="submit" disabled={saving || !name.trim()}>{saving ? tx('screens.PrivateCoachScreen.8') : tx('screens.PrivateCoachScreen.9')}</button>
         </form>}
       </>}
     </main>
@@ -77,7 +78,7 @@ function CoachingRoster({ businessId }: { businessId: string }) {
    if (!supabase) return;
    void supabase.rpc('coaching_roster',{p_business:businessId}).then(({data,error})=>{
      if (!active) return;
-     if (error) setError('טעינת המתאמנים נכשלה');
+     if (error) setError(tx('screens.PrivateCoachScreen.10'));
      else {setPlayers(data ?? []);setLoaded(true);}
    });
    return ()=>{active=false;};
@@ -89,14 +90,14 @@ function CoachingRoster({ businessId }: { businessId: string }) {
      const {data,error}=await supabase.rpc('create_coaching_invite',{p_business:businessId});
      if(error || !data) throw error;
      setLink(siteBase()+'#private-coach/join/'+data);
-   } catch {setError('יצירת הזמנה נכשלה');} finally {setBusy(false);}
+   } catch {setError(tx('screens.PrivateCoachScreen.11'));} finally {setBusy(false);}
  }
  return <div>
-   <h3>מתאמנים {loaded ? '· '+players.length : ''}</h3>
-   {loaded && players.length===0 && <p>עדיין אין מתאמנים בעסק.</p>}
+   <h3>{tx('screens.PrivateCoachScreen.12')}{' '}{loaded ? '· '+players.length : ''}</h3>
+   {loaded && players.length===0 && <p>{tx('screens.PrivateCoachScreen.13')}</p>}
    {players.map(p=><p key={p.player_id}>{p.first_name} {p.last_name}</p>)}
    {error && <p role="alert">{error}</p>}
-   <button type="button" disabled={busy} onClick={()=>void invite()}>יצירת קישור הזמנה להורה</button>
-   {link && <p><label>קישור בתוקף לשבעה ימים<input readOnly value={link} onFocus={e=>e.target.select()} style={{width:'100%'}} /></label></p>}
+   <button type="button" disabled={busy} onClick={()=>void invite()}>{tx('screens.PrivateCoachScreen.14')}</button>
+   {link && <p><label>{tx('screens.PrivateCoachScreen.15')}<input readOnly value={link} onFocus={e=>e.target.select()} style={{width:'100%'}} /></label></p>}
  </div>;
 }

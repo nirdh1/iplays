@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listTopics, type Topic } from './exercisesApi';
+import { tx } from '../i18n';
 
 let cache: Promise<Topic[]> | null = null;
 
@@ -55,7 +56,7 @@ export function TopicChips({
         })}
         {value.length > 0 && (
           <button type="button" className="os-topic os-topic--clear" onClick={() => onChange([])}>
-            ניקוי
+            {tx('os.TopicChips.0')}
           </button>
         )}
       </div>

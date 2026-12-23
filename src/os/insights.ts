@@ -1,3 +1,4 @@
+import { tx } from '../i18n';
 /**
  * Cockpit insights (phase A). Pure functions over the dashboard RPCs, so they
  * can be unit-tested and so every insight has a stable key that matches the
@@ -137,11 +138,11 @@ export function allInsights(dash: Dash, results: TeamResult[], trends: Trends | 
     const n = noMarks.reduce((s, x) => s + x.held - x.held_marked, 0);
     out.push({
       key: insightKey('missing_marks', null), kind: 'missing_marks', teamId: null, level: 'critical',
-      title: `נוכחות לא סומנה ב־${n} אימונים`,
-      what: `ב־${dash.days} הימים האחרונים ${n} אימונים שהתקיימו בלי אף סימון נוכחות. קבוצות: ${noMarks.map((x) => x.name).join(', ')}.`,
-      why: 'בלי סימון אי אפשר לדעת מי מגיע ומי נושר, וכל מדד הנוכחות במועדון לא אמין.',
-      todo: 'לבקש מהמאמנים לסמן נוכחות בסוף כל אימון, ולבדוק שוב בעוד שבועיים.',
-      cta: 'ללוח האימונים', href: '#os/calendar',
+      title: tx('os.insights.0', { v0: n }),
+      what: tx('os.insights.1', { v0: dash.days, v1: n, v2: noMarks.map((x) => x.name).join(', ') }),
+      why: tx('os.insights.2'),
+      todo: tx('os.insights.3'),
+      cta: tx('os.insights.4'), href: '#os/calendar',
     });
   }
   // a team whose attendance dropped 10+ points over the last weeks
@@ -153,11 +154,11 @@ export function allInsights(dash: Dash, results: TeamResult[], trends: Trends | 
     const { t, d } = drops[0];
     out.push({
       key: insightKey('attendance_drop', t.team_id), kind: 'attendance_drop', teamId: t.team_id, level: 'critical',
-      title: `הנוכחות ב${t.name} יורדת`,
-      what: `ירידה של ${-d!} נקודות בשבועיים האחרונים לעומת השבועיים שלפניהם (מסימוני הצוות).`,
-      why: 'ירידה מתמשכת בנוכחות היא סימן מוקדם לנשירה של ילדים.',
-      todo: 'שיחה עם המאמן על הסיבה (שעה, עומס, אווירה) ופנייה להורים של מי שהפסיק להגיע.',
-      cta: 'לפרטי הקבוצה', href: '#os/calendar',
+      title: tx('os.insights.5', { v0: t.name }),
+      what: tx('os.insights.6', { v0: -d! }),
+      why: tx('os.insights.7'),
+      todo: tx('os.insights.8'),
+      cta: tx('os.insights.9'), href: '#os/calendar',
     });
   }
   const falling = results.filter((r) => trend(r) === 'down');
@@ -167,21 +168,21 @@ export function allInsights(dash: Dash, results: TeamResult[], trends: Trends | 
     const season = r.played ? r.points! / r.played : null;
     out.push({
       key: insightKey('results_down', r.team_id), kind: 'results_down', teamId: r.team_id, level: 'warn',
-      title: `${r.name} במגמת ירידה במשחקים`,
-      what: `ב־${r.form.length} המשחקים האחרונים ${recent!.toFixed(1)} נקודות למשחק, לעומת ${season!.toFixed(1)} בעונה כולה (טבלת הליגה).${falling.length > 1 ? ` עוד ${falling.length - 1} קבוצות באותו מצב.` : ''}`,
-      why: 'ירידה בתוצאות אחרי פתיחה טובה מצביעה לרוב על עומס, פציעות או תוכנית אימון שלא מתאימה לשלב העונה.',
-      todo: 'לצפות באימון, לעבור עם המאמן על תוכנית השבועות הקרובים ועל נושאי האימון.',
-      cta: 'למאזנים', href: '#os/dashboard',
+      title: tx('os.insights.10', { v0: r.name }),
+      what: tx('os.insights.11', { v0: r.form.length, v1: recent!.toFixed(1), v2: season!.toFixed(1), v3: falling.length > 1 ? tx('os.insights.54', { v0: falling.length - 1 }) : '' }),
+      why: tx('os.insights.12'),
+      todo: tx('os.insights.13'),
+      cta: tx('os.insights.14'), href: '#os/dashboard',
     });
   }
   if (transfer && transfer.drills.length && transfer.to.teamIds[0]) {
     out.push({
       key: insightKey('drill_transfer', transfer.to.teamIds[0]), kind: 'drill_transfer', teamId: transfer.to.teamIds[0], level: 'chance',
-      title: `להעביר תרגילים מ${transfer.from.name} ל${transfer.to.name}`,
-      what: `${transfer.drills.length} תרגילים ש${transfer.from.name} משתמש בהם הכי הרבה ו${transfer.to.name} עוד לא ניסה: ${transfer.drills.map((d) => d.title).join(', ')}.`,
-      why: 'העברת ידע בין מאמנים היא הדרך הזולה והמהירה לשפר אימון.',
-      todo: `לבקש מ${transfer.to.name} לשלב את התרגילים בשבועיים הקרובים, ואם אפשר לצפות באימון של ${transfer.from.name}.`,
-      cta: 'לתרגילים', href: `#os/library/${transfer.drills[0].exercise_id}`,
+      title: tx('os.insights.15', { v0: transfer.from.name, v1: transfer.to.name }),
+      what: tx('os.insights.16', { v0: transfer.drills.length, v1: transfer.from.name, v2: transfer.to.name, v3: transfer.drills.map((d) => d.title).join(', ') }),
+      why: tx('os.insights.17'),
+      todo: tx('os.insights.18', { v0: transfer.to.name, v1: transfer.from.name }),
+      cta: tx('os.insights.19'), href: `#os/library/${transfer.drills[0].exercise_id}`,
       context: { exercise_ids: transfer.drills.map((d) => d.exercise_id), from_team_id: transfer.from.teamIds[0] ?? null },
     });
   }
@@ -189,22 +190,22 @@ export function allInsights(dash: Dash, results: TeamResult[], trends: Trends | 
   if (byMissing.length) {
     out.push({
       key: insightKey('missing_reports', null), kind: 'missing_reports', teamId: null, level: 'warn',
-      title: `${dash.totals.missing_reports} אימונים בלי דוח`,
-      what: `הכי הרבה חסרים: ${byMissing[0].name} (${byMissing[0].missing_reports}).`,
-      why: 'דוח של דקה בסוף אימון הוא מה שמראה למנהל מה עובד ומה לא.',
-      todo: 'להזכיר למאמנים את הדוח בסוף אימון במסך "יום האימון", ולבדוק שוב בעוד שבועיים.',
-      cta: 'למצב אימון', href: '#os/day',
+      title: tx('os.insights.20', { v0: dash.totals.missing_reports }),
+      what: tx('os.insights.21', { v0: byMissing[0].name, v1: byMissing[0].missing_reports }),
+      why: tx('os.insights.22'),
+      todo: tx('os.insights.23'),
+      cta: tx('os.insights.24'), href: '#os/day',
     });
   }
   const noPlan = dash.teams.filter((x) => x.upcoming_no_plan > 0).sort((a, b) => b.upcoming_no_plan - a.upcoming_no_plan);
   if (noPlan.length) {
     out.push({
       key: insightKey('no_plan', null), kind: 'no_plan', teamId: null, level: 'warn',
-      title: `${dash.totals.upcoming_no_plan} אימונים קרובים בלי מערך`,
-      what: `הכי הרבה: ${noPlan[0].name} (${noPlan[0].upcoming_no_plan}).`,
-      why: 'אימון בלי מערך הוא אימון מאולתר, וקשה לבדוק אחריו מה עבד.',
-      todo: 'לבקש מהמאמנים לשייך מערך לכל אימון של השבוע הבא.',
-      cta: 'לבניית מערך', href: '#os/plans',
+      title: tx('os.insights.25', { v0: dash.totals.upcoming_no_plan }),
+      what: tx('os.insights.26', { v0: noPlan[0].name, v1: noPlan[0].upcoming_no_plan }),
+      why: tx('os.insights.27'),
+      todo: tx('os.insights.28'),
+      cta: tx('os.insights.29'), href: '#os/plans',
     });
   }
   const rank = { critical: 0, warn: 1, chance: 2 };
@@ -239,43 +240,43 @@ export function setupSteps(dash: Dash, results: TeamResult[], areaOfName: (name:
   const teams = dash.teams;
   const steps: SetupStep[] = [];
   steps.push({
-    id: 'teams', label: 'לשייך את קבוצות המועדון', cta: 'לחיפוש ושיוך',
+    id: 'teams', label: tx('os.insights.30'), cta: tx('os.insights.31'),
     href: '#club/search', done: teams.length >= 2,
-    detail: teams.length === 0 ? 'עדיין אין קבוצות משויכות' : `משויכות ${teams.length} קבוצות`,
+    detail: teams.length === 0 ? tx('os.insights.32') : tx('os.insights.33', { v0: teams.length }),
   });
   const areas = [...new Set(teams.map((t) => areaOfName(t.name)).filter((a): a is string => !!a))];
   if (areas.length > 0 || teams.length === 0) {
     steps.push({
-      id: 'areas', label: 'קבוצות מכמה אזורים (צפון, דרום) לתחרות', cta: 'לשיוך קבוצות',
+      id: 'areas', label: tx('os.insights.34'), cta: tx('os.insights.35'),
       href: '#club/search', done: areas.length >= 2,
-      detail: areas.length ? `יש קבוצות מ: ${areas.join(', ')}` : 'אין עדיין קבוצות עם אזור בשם',
+      detail: areas.length ? tx('os.insights.36', { v0: areas.join(', ') }) : tx('os.insights.37'),
     });
   }
   const withCoach = results.filter((r) => r.app_coaches.length > 0).length;
   steps.push({
-    id: 'coaches', label: 'המאמנים מחוברים לאפליקציה', cta: 'לפאנל המועדון',
+    id: 'coaches', label: tx('os.insights.38'), cta: tx('os.insights.39'),
     href: '#club', done: teams.length > 0 && withCoach >= teams.length,
-    detail: teams.length ? `${withCoach} מתוך ${teams.length} קבוצות עם מאמן רשום` : 'אין קבוצות',
+    detail: teams.length ? tx('os.insights.40', { v0: withCoach, v1: teams.length }) : tx('os.insights.41'),
   });
   const held = teams.reduce((s, t) => s + t.held, 0);
   const marked = teams.reduce((s, t) => s + t.held_marked, 0);
   steps.push({
-    id: 'attendance', label: 'המאמנים מסמנים נוכחות', cta: 'ליומן',
+    id: 'attendance', label: tx('os.insights.42'), cta: tx('os.insights.43'),
     href: '#os/calendar', done: held > 0 && marked === held,
-    detail: held === 0 ? `לא התקיימו אימונים ב־${dash.days} הימים האחרונים` : `${marked} מתוך ${held} אימונים סומנו`,
+    detail: held === 0 ? tx('os.insights.44', { v0: dash.days }) : tx('os.insights.45', { v0: marked, v1: held }),
   });
   const upcoming = teams.reduce((s, t) => s + t.upcoming, 0);
   const noPlan = teams.reduce((s, t) => s + t.upcoming_no_plan, 0);
   steps.push({
-    id: 'plans', label: 'לכל אימון קרוב יש מערך', cta: 'למערכי אימון',
+    id: 'plans', label: tx('os.insights.46'), cta: tx('os.insights.47'),
     href: '#os/plans', done: upcoming > 0 && noPlan === 0,
-    detail: upcoming === 0 ? 'אין אימונים ביומן לשבוע הקרוב' : `${upcoming - noPlan} מתוך ${upcoming} עם מערך`,
+    detail: upcoming === 0 ? tx('os.insights.48') : tx('os.insights.49', { v0: upcoming - noPlan, v1: upcoming }),
   });
   const missing = teams.reduce((s, t) => s + t.missing_reports, 0);
   steps.push({
-    id: 'reports', label: 'דוח של דקה אחרי כל אימון', cta: 'ליום האימון',
+    id: 'reports', label: tx('os.insights.50'), cta: tx('os.insights.51'),
     href: '#os/day', done: held > 0 && missing === 0,
-    detail: held === 0 ? 'אין עדיין אימונים לדווח עליהם' : `${held - missing} מתוך ${held} עם דוח`,
+    detail: held === 0 ? tx('os.insights.52') : tx('os.insights.53', { v0: held - missing, v1: held }),
   });
   return steps;
 }

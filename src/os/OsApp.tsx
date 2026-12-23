@@ -18,6 +18,7 @@ import { TrainingDayScreen } from './TrainingDayScreen';
 import { DashboardScreen } from './DashboardScreen';
 import { InterventionsScreen } from './InterventionsScreen';
 import './obsidian.css';
+import { tx } from '../i18n';
 
 function readOsHash() {
   const [, section, param, sub] = window.location.hash.replace('#', '').split('/');
@@ -132,11 +133,11 @@ export function OsApp() {
     <div className="os" dir="rtl" data-theme={theme}>
       {envLabel && (
         <div className="os-envbar" role="note">
-          סביבת {envLabel} · נתונים בדויים בלבד
+          {tx('os.OsApp.0')}{' '}{envLabel}{' '}{tx('os.OsApp.1')}
         </div>
       )}
       <div className="os-layout">
-        <nav className="os-side" aria-label="ניווט Club OS">
+        <nav className="os-side" aria-label={tx('os.OsApp.2')}>
           <div className="os-brand">
             iPlays <span>Club OS</span>
           </div>
@@ -147,10 +148,10 @@ export function OsApp() {
               <NavItem key={m.id} m={m} active={m.id === active.id} onClick={() => go(m.id)} />
             ))}
           <a className="os-side__v1" href="#os/status">
-            מה עובד ומה עוד לא
+            {tx('os.OsApp.3')}
           </a>
           <a className="os-side__v1" href="#home">
-            חזרה ל-iPlays הרגיל
+            {tx('os.OsApp.4')}
           </a>
         </nav>
 
@@ -161,15 +162,15 @@ export function OsApp() {
               <StatusBadge status={active.status} />
             </div>
             <button type="button" className="os-theme-btn" onClick={toggleTheme} aria-pressed={theme === 'light'}>
-              {theme === 'dark' ? 'תצוגה בהירה' : 'תצוגה כהה'}
+              {theme === 'dark' ? tx('os.OsApp.5') : tx('os.OsApp.6')}
             </button>
             {staffTeams.length > 0 && (
               <label className="os-teampick">
-                <span className="os-muted">קבוצה</span>
+                <span className="os-muted">{tx('os.OsApp.7')}</span>
                 <select value={team?.id} onChange={(e) => pickTeam(e.target.value)}>
                   {staffTeams.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} · {clubOnly.has(t.id) ? 'הנהלת מועדון' : roleLabel[t.role]}
+                      {t.name} · {clubOnly.has(t.id) ? tx('os.OsApp.8') : roleLabel[t.role]}
                     </option>
                   ))}
                 </select>
@@ -180,15 +181,15 @@ export function OsApp() {
           <main className="os-main">
             {noTeam && !teamFreeScreens.has(active.id) ? (
               <section className="os-state">
-                <h2>המסך הזה שייך לקבוצה</h2>
+                <h2>{tx('os.OsApp.9')}</h2>
                 <p className="os-muted">
-                  החשבון הזה לא רשום כמאמן, עוזר או מנהל באף קבוצה, ולכן אין כאן סגל, יומן או מערכי אימון.
-                  {' '}ספריית התרגילים ודשבורד המנהל פתוחים גם בלי קבוצה.
-                  {envLabel && ' ב-Staging: הרץ את staging_make_me_staff עם האימייל שלך.'}
+                  {tx('os.OsApp.10')}
+                  {' '}{tx('os.OsApp.11')}
+                  {envLabel && tx('os.OsApp.12')}
                 </p>
                 <div className="os-state__actions">
-                  <a className="os-btn" href="#os/dashboard">קוקפיט מנהל</a>
-                  <a className="os-btn" href="#os/library">ספריית תרגילים</a>
+                  <a className="os-btn" href="#os/dashboard">{tx('os.OsApp.13')}</a>
+                  <a className="os-btn" href="#os/library">{tx('os.OsApp.14')}</a>
                 </div>
               </section>
             ) : active.id === 'teams' ? (
@@ -198,7 +199,7 @@ export function OsApp() {
             ) : active.id === 'calendar' ? (
               <CalendarScreen key={team!.id} team={team!} sessionId={param} />
             ) : active.id === 'player' ? (
-              param ? <PlayerScreen playerId={param} /> : <NoData>בחר שחקן מהסגל (קבוצות וסגל)</NoData>
+              param ? <PlayerScreen playerId={param} /> : <NoData>{tx('os.OsApp.15')}</NoData>
             ) : active.id === 'library' ? (
               <LibraryScreen key={`${param ?? ''}/${sub ?? ''}`} param={param} sub={sub} />
             ) : active.id === 'plans' ? (
@@ -219,7 +220,7 @@ export function OsApp() {
         </div>
       </div>
 
-      <nav className="os-bottom" aria-label="ניווט Club OS">
+      <nav className="os-bottom" aria-label={tx('os.OsApp.2')}>
         {modules
           .filter((m) => (noTeam || managerOnly ? navIds : ['teams', 'home', 'calendar', 'plans', 'library']).includes(m.id))
           .sort((a, b) => navIds.indexOf(a.id) - navIds.indexOf(b.id))

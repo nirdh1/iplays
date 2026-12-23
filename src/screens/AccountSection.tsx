@@ -27,6 +27,7 @@ import { isPlatformAdmin } from '../lib/ifaApi';
 import '../theme/coach.css';
 import { GoogleLinkCard, PasswordCard } from '../components/PasswordSetup';
 import { disablePush, enablePush, getPrefs, pushState, savePrefs, type NotificationPrefs, type PushState } from '../lib/push';
+import { tx } from '../i18n';
 
 /** Notifications: push on this device on/off, and what to get (bell and push alike). */
 function NotificationsSection() {
@@ -44,7 +45,7 @@ function NotificationsSection() {
     try {
       setState(state === 'on' ? await disablePush() : await enablePush());
     } catch {
-      setError('לא הצלחנו להפעיל התראות במכשיר הזה.');
+      setError(tx('screens.AccountSection.0'));
     }
   }
 
@@ -53,43 +54,43 @@ function NotificationsSection() {
     try {
       await savePrefs(p);
     } catch {
-      setError('ההעדפה לא נשמרה. נסו שוב.');
+      setError(tx('screens.AccountSection.1'));
     }
   }
 
   const note: Record<PushState, string> = {
-    unsupported: 'הדפדפן הזה לא תומך בהתראות. באייפון: קודם "הוספה למסך הבית", ואז פותחים את iPlays מהאייקון.',
-    'not-configured': 'התראות למכשיר עוד לא הופעלו בשרת. העדכונים מופיעים בינתיים באפליקציה.',
-    denied: 'ההתראות חסומות בהגדרות הדפדפן של המכשיר.',
-    off: 'ההתראות מופיעות בפעמון למעלה. אפשר לקבל אותן גם כהודעה במכשיר.',
-    on: 'ההתראות פעילות במכשיר הזה.',
+    unsupported: tx('screens.AccountSection.2'),
+    'not-configured': tx('screens.AccountSection.3'),
+    denied: tx('screens.AccountSection.4'),
+    off: tx('screens.AccountSection.5'),
+    on: tx('screens.AccountSection.6'),
   };
 
   return (
     <section>
-      <SectionHeader title="התראות" icon="bell" />
+      <SectionHeader title={tx('screens.AccountSection.7')} icon="bell" />
       <Card>
         <div className="ip-form">
           {state && <p className="ip-muted">{note[state]}</p>}
           {(state === 'on' || state === 'off') && (
             <Button variant={state === 'on' ? 'secondary' : 'primary'} size="sm" icon="bell" onClick={() => void toggle()}>
-              {state === 'on' ? 'כיבוי התראות במכשיר הזה' : 'הפעלת התראות במכשיר הזה'}
+              {state === 'on' ? tx('screens.AccountSection.8') : tx('screens.AccountSection.9')}
             </Button>
           )}
           {prefs && (
             <>
               <label className="ip-check">
                 <input type="checkbox" checked={prefs.match_changes} onChange={(e) => void change({ ...prefs, match_changes: e.target.checked })} />
-                <span>שינויים במועד או במגרש</span>
+                <span>{tx('screens.AccountSection.10')}</span>
               </label>
               <label className="ip-check">
                 <input type="checkbox" checked={prefs.match_results} onChange={(e) => void change({ ...prefs, match_results: e.target.checked })} />
-                <span>תוצאות משחקים</span>
+                <span>{tx('screens.AccountSection.11')}</span>
               </label>
               {prefs.team_updates !== undefined && (
                 <label className="ip-check">
                   <input type="checkbox" checked={prefs.team_updates} onChange={(e) => void change({ ...prefs, team_updates: e.target.checked })} />
-                  <span>עדכוני קבוצה: אימונים, הודעות והיעדרויות</span>
+                  <span>{tx('screens.AccountSection.12')}</span>
                 </label>
               )}
             </>
@@ -134,28 +135,28 @@ export function SelfClaimsSection() {
     <>
       {toReview.length > 0 && (
         <section>
-          <SectionHeader title={`שחקנים שמבקשים את הפרופיל שלהם · ${toReview.length}`} icon="user" />
+          <SectionHeader title={tx('screens.AccountSection.13', { v0: toReview.length })} icon="user" />
           <Card padded={false}>
             {toReview.map((r) => (
               <div key={r.id} className="ip-member ip-request">
-                <InitialsAvatar name={r.player_name || 'שחקן'} size={40} tone="lime" />
+                <InitialsAvatar name={r.player_name || tx('screens.AccountSection.14')} size={40} tone="lime" />
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    {`${r.requester || r.requester_email || 'משתמש'} אומר/ת: "זה אני, ${r.player_name}"`}
+                    {tx('screens.AccountSection.15', { v0: r.requester || r.requester_email || tx('screens.AccountSection.57'), v1: r.player_name })}
                   </span>
                   <span className="ip-list-row-sub">
-                    {[r.team_names.join(', '), r.birth_year && `שנתון ${r.birth_year}`, r.requester_email, r.message].filter(Boolean).join(' · ')}
+                    {[r.team_names.join(', '), r.birth_year && tx('screens.AccountSection.16', { v0: r.birth_year }), r.requester_email, r.message].filter(Boolean).join(' · ')}
                   </span>
                   <span className="ip-list-row-sub">
-                    אחרי אישור השחקן/ית יראה את הקבוצה והלוח ויעדכן את הקריירה. מדדי גוף, תשלומים וניהול המשפחה נשארים להורים.
+                    {tx('screens.AccountSection.17')}
                   </span>
                 </span>
                 <span className="ip-find-actions">
                   <Button variant="primary" size="sm" disabled={busy === r.id} onClick={() => act(r.id, () => reviewPlayerSelf(r.id, true))}>
-                    אישור
+                    {tx('screens.AccountSection.18')}
                   </Button>
                   <Button variant="ghost" size="sm" disabled={busy === r.id} onClick={() => act(r.id, () => reviewPlayerSelf(r.id, false))}>
-                    דחייה
+                    {tx('screens.AccountSection.19')}
                   </Button>
                 </span>
               </div>
@@ -165,22 +166,22 @@ export function SelfClaimsSection() {
       )}
       {mine.length > 0 && (
         <section>
-          <SectionHeader title="הפרופיל שלי כשחקן/ית" icon="clock" />
+          <SectionHeader title={tx('screens.AccountSection.20')} icon="clock" />
           <Card padded={false}>
             {mine.map((r) => (
               <div key={r.id} className="ip-member">
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">{r.player_name}</span>
                   <span className="ip-list-row-sub">
-                    {r.status === 'pending' ? `ממתין לאישור של ${selfApproverLabel[r.approver]}` : 'הבקשה לא אושרה. אפשר לפנות להורה או למאמן.'}
+                    {r.status === 'pending' ? tx('screens.AccountSection.21', { v0: selfApproverLabel[r.approver] }) : tx('screens.AccountSection.22')}
                   </span>
                 </span>
                 {r.status === 'pending' ? (
                   <Button variant="ghost" size="sm" disabled={busy === r.id} onClick={() => act(r.id, () => cancelPlayerSelf(r.id))}>
-                    ביטול
+                    {tx('screens.AccountSection.23')}
                   </Button>
                 ) : (
-                  <Tag tone="warning">לא אושר</Tag>
+                  <Tag tone="warning">{tx('screens.AccountSection.24')}</Tag>
                 )}
               </div>
             ))}
@@ -222,23 +223,23 @@ export function RequestsSection() {
     <>
       {claims.length > 0 && (
         <section>
-          <SectionHeader title={`מאמנים שמבקשים לנהל קבוצה · ${claims.length}`} icon="whistle" />
+          <SectionHeader title={tx('screens.AccountSection.25', { v0: claims.length })} icon="whistle" />
           <Card padded={false}>
             {claims.map((r) => (
               <div key={r.id} className="ip-member ip-request">
-                <InitialsAvatar name={r.requester || 'מאמן'} size={40} tone="navy" />
+                <InitialsAvatar name={r.requester || tx('screens.AccountSection.26')} size={40} tone="navy" />
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    {r.requester || 'מאמן'} · {r.team_name}
+                    {r.requester || tx('screens.AccountSection.26')} · {r.team_name}
                   </span>
                   <span className="ip-list-row-sub">{[r.club_name, r.message].filter(Boolean).join(' · ')}</span>
                 </span>
                 <span className="ip-find-actions">
                   <Button variant="primary" size="sm" onClick={() => reviewClaim(r.id, true)}>
-                    אישור
+                    {tx('screens.AccountSection.18')}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => reviewClaim(r.id, false)}>
-                    דחייה
+                    {tx('screens.AccountSection.19')}
                   </Button>
                 </span>
               </div>
@@ -249,25 +250,25 @@ export function RequestsSection() {
       )}
       {follow.length > 0 && (
         <section>
-          <SectionHeader title={`בקשות לאישורך · ${follow.length}`} icon="bell" />
+          <SectionHeader title={tx('screens.AccountSection.27', { v0: follow.length })} icon="bell" />
           <Card padded={false}>
             {follow.map((r) => (
               <div key={r.id} className="ip-member ip-request">
-                <InitialsAvatar name={r.requester || 'בן משפחה'} size={40} tone="blue" />
+                <InitialsAvatar name={r.requester || tx('screens.AccountSection.28')} size={40} tone="blue" />
                 <span className="ip-list-row-text">
                   <span className="ip-list-row-title">
-                    {r.relation === 'parent' ? `${r.requester || 'משתמש'} הצהיר/ה שהוא/היא הורה של ${r.child_name}` : `${r.requester || 'בן משפחה'} רוצה לעקוב אחרי ${r.child_name}`}
+                    {r.relation === 'parent' ? tx('screens.AccountSection.29', { v0: r.requester || tx('screens.AccountSection.57'), v1: r.child_name }) : tx('screens.AccountSection.30', { v0: r.requester || tx('screens.AccountSection.28'), v1: r.child_name })}
                   </span>
                   <span className="ip-list-row-sub">
-                    {r.relation === 'parent' ? r.message || 'את/ה ההורה הרשום/ה של הילד ולכן יכול/ה לאשר. אפשר גם להזמין הורה שני ישירות, בקישור מ"בני משפחה והרשאות".' : r.message || 'צפייה בילד ובלוח הקבוצה, בלי עריכה'}
+                    {r.relation === 'parent' ? r.message || tx('screens.AccountSection.31') : r.message || tx('screens.AccountSection.32')}
                   </span>
                 </span>
                 <span className="ip-find-actions">
                   <Button variant="primary" size="sm" onClick={() => review(r.id, true)}>
-                    אישור
+                    {tx('screens.AccountSection.18')}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => review(r.id, false)}>
-                    דחייה
+                    {tx('screens.AccountSection.19')}
                   </Button>
                 </span>
               </div>
@@ -278,15 +279,15 @@ export function RequestsSection() {
       )}
       {mine.length > 0 && (
         <section>
-          <SectionHeader title="הבקשות שלי" icon="clock" />
+          <SectionHeader title={tx('screens.AccountSection.33')} icon="clock" />
           <Card padded={false}>
             {mine.map((r) => (
               <ListRow
                 key={r.id}
                 icon="clock"
                 title={`${r.child_name} · ${r.team_name}`}
-                subtitle={r.relation === 'parent' ? 'ממתין לאישור מאמן הקבוצה, או ההורה שכבר רשום לילד' : 'ממתין לאישור ההורה'}
-                trailing={<Tag tone="warning">ממתין</Tag>}
+                subtitle={r.relation === 'parent' ? tx('screens.AccountSection.34') : tx('screens.AccountSection.35')}
+                trailing={<Tag tone="warning">{tx('screens.AccountSection.36')}</Tag>}
                 onClick={() => (window.location.hash = `t/${r.team_id}`)}
               />
             ))}
@@ -311,14 +312,14 @@ export function AccountSection() {
     setKindError(null);
     updateMyAccountTypes(auth.session.user.id, next)
       .then(() => auth.refresh())
-      .catch(() => setKindError('לא נשמר. ייתכן שעדיין לא הורץ עדכון השרת (account_types).'));
+      .catch(() => setKindError(tx('screens.AccountSection.37')));
   };
 
   if (!auth.enabled) {
     return (
       <Card className="ip-account-demo">
-        <Tag tone="warning">מצב הדגמה</Tag>
-        <p className="ip-muted">כל הנתונים באפליקציה הם להדגמה. ההרשמה תיפתח אחרי שהשרת יחובר.</p>
+        <Tag tone="warning">{tx('screens.AccountSection.38')}</Tag>
+        <p className="ip-muted">{tx('screens.AccountSection.39')}</p>
       </Card>
     );
   }
@@ -326,22 +327,22 @@ export function AccountSection() {
   if (!auth.session) {
     return (
       <Card className="ip-account-demo">
-        <Tag tone="warning">מצב הדגמה</Tag>
-        <p className="ip-muted">אתם צופים בנתוני הדגמה. כדי לפתוח קבוצה או להצטרף לקבוצה של הילד, היכנסו עם הטלפון.</p>
+        <Tag tone="warning">{tx('screens.AccountSection.38')}</Tag>
+        <p className="ip-muted">{tx('screens.AccountSection.40')}</p>
         <Button variant="primary" block onClick={() => auth.setDemo(false)}>
-          כניסה או הרשמה
+          {tx('screens.AccountSection.41')}
         </Button>
       </Card>
     );
   }
 
-  const name = auth.profile?.full_name || 'החשבון שלי';
+  const name = auth.profile?.full_name || tx('screens.AccountSection.42');
   const contact = auth.profile?.phone ? `+${auth.profile.phone.replace(/^\+/, '')}` : auth.profile?.email ?? auth.session.user.email ?? '';
 
   return (
     <>
       <section>
-        <SectionHeader title="החשבון שלי" icon="user" />
+        <SectionHeader title={tx('screens.AccountSection.42')} icon="user" />
         <Card>
           <div className="ip-account">
             <InitialsAvatar name={name} size={48} />
@@ -352,7 +353,7 @@ export function AccountSection() {
               </bdi>
             </span>
             <Button variant="ghost" size="sm" onClick={() => void auth.signOut()}>
-              יציאה
+              {tx('screens.AccountSection.43')}
             </Button>
           </div>
         </Card>
@@ -363,7 +364,7 @@ export function AccountSection() {
       <SelfClaimsSection />
       <NotificationsSection />
       <section>
-        <SectionHeader title="הקבוצות שלי" icon="team" />
+        <SectionHeader title={tx('screens.AccountSection.44')} icon="team" />
         <Card padded={false}>
           {auth.teams.map((t) => (
             <ListRow
@@ -378,14 +379,14 @@ export function AccountSection() {
           <ListRow
             icon="plus"
             iconTone="lime"
-            title="הוספת ילד או קבוצה"
-            subtitle="חיפוש הילד לפי שם ושנתון, או חיפוש מועדון"
+            title={tx('screens.AccountSection.45')}
+            subtitle={tx('screens.AccountSection.46')}
             onClick={() => (window.location.hash = 'find')}
           />
         </Card>
       </section>
       <section>
-        <SectionHeader title="סוג החשבון" icon="user" />
+        <SectionHeader title={tx('screens.AccountSection.47')} icon="user" />
         <Card>
           <AccountTypePicker value={kinds} onToggle={toggleKind} />
           {kindError && <p className="ip-error" role="alert">{kindError}</p>}
@@ -393,14 +394,14 @@ export function AccountSection() {
       </section>
       {(kinds.includes('club') || superAdmin) && (
       <section>
-        <SectionHeader title={kinds.includes('club') ? 'מועדון' : 'ניהול'} icon="shield" />
+        <SectionHeader title={kinds.includes('club') ? tx('screens.AccountSection.48') : tx('screens.AccountSection.49')} icon="shield" />
         <Card padded={false}>
           {kinds.includes('club') && (
           <ListRow
             icon="shield"
             iconTone="navy"
-            title="ניהול מועדון"
-            subtitle="קבוצות ליגה ואקדמיה, שחקנים ומעברים"
+            title={tx('screens.AccountSection.50')}
+            subtitle={tx('screens.AccountSection.51')}
             onClick={() => (window.location.hash = 'club')}
           />
           )}
@@ -408,8 +409,8 @@ export function AccountSection() {
             <ListRow
               icon="shield"
               iconTone="lime"
-              title="פאנל ניהול על"
-              subtitle="מנהלי מערכת בלבד: מועדונים ומשתמשים"
+              title={tx('screens.AccountSection.52')}
+              subtitle={tx('screens.AccountSection.53')}
               onClick={() => (window.location.hash = 'admin')}
             />
           )}
@@ -417,13 +418,13 @@ export function AccountSection() {
       </section>
       )}
       <section>
-        <SectionHeader title="עזרה ומשוב" icon="chat" />
+        <SectionHeader title={tx('screens.AccountSection.54')} icon="chat" />
         <Card padded={false}>
           <ListRow
             icon="chat"
             iconTone="lime"
-            title="צור קשר · דיווח על תקלה · הצעת ייעול"
-            subtitle="כתבו לנו, והתשובה תגיע להתראות"
+            title={tx('screens.AccountSection.55')}
+            subtitle={tx('screens.AccountSection.56')}
             onClick={() => (window.location.hash = 'feedback')}
           />
         </Card>

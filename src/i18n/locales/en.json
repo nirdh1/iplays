@@ -1,0 +1,40 @@
+{
+  "common": {
+    "language": "Language"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home",
+    "team": "Team",
+    "calendar": "Calendar",
+    "career": "Career",
+    "account": "Account"
+  },
+  "userMenu": {
+    "title": "My account",
+    "demo": "Demo mode",
+    "kind": {
+      "parent": "Parent",
+      "player": "Player",
+      "club": "Club manager",
+      "admin": "System admin"
+    },
+    "me": "My details",
+    "meSub": "Phone, WhatsApp, email and address, and what other parents see",
+    "family": "Account and family",
+    "familySub": "Children, family members, teams and password",
+    "club": "Club management",
+    "clubSub": "Teams, players and staff",
+    "private": "My private training",
+    "privateSub": "Book sessions with a private coach",
+    "coach": "I'm a coach · manage my business",
+    "coachSub": "Trainees, sessions and attendance",
+    "admin": "Super admin panel",
+    "adminSub": "System admins only",
+    "contact": "Contact us · report a problem",
+    "contactSub": "Or suggest an improvement. The reply arrives in your notifications",
+    "contactSubGuest": "Or suggest an improvement",
+    "signOut": "Sign out",
+    "signIn": "Sign in or sign up"
+  }
+}

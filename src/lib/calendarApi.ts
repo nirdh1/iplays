@@ -5,6 +5,7 @@
  */
 import { supabase } from './supabase';
 import { isMissing, type AbsenceReason, type TrainingAudience, type TrainingKind } from './coachApi';
+import { tx } from '../i18n';
 
 function db() {
   if (!supabase) throw new Error('backend not configured');
@@ -16,8 +17,8 @@ export const isGoalkeeperPosition = (position: string | null | undefined) => !!p
 
 export const trainingTypeLabel = (kind?: TrainingKind, audience?: TrainingAudience): string | null => {
   if (!kind || kind === 'team') return null;
-  if (kind === 'personal') return 'אימון אישי';
-  return audience === 'goalkeepers' ? 'שוערים · קבוצתי' : 'שוערים';
+  if (kind === 'personal') return tx('lib.calendarApi.0');
+  return audience === 'goalkeepers' ? tx('lib.calendarApi.1') : tx('lib.calendarApi.2');
 };
 
 /* ------------------------------------------------------------ trainings */
@@ -51,15 +52,15 @@ export async function createTrainings(t: NewTraining): Promise<void> {
 
 export function calendarError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? '';
-  if (isMissing(e)) return 'האפשרות הזו תפעל אחרי עדכון מסד הנתונים (קובץ SQL של היומן המאוחד).';
-  if (msg.includes('include your own child')) return 'צריך לבחור לפחות ילד אחד שלכם.';
-  if (msg.includes('only for parents of a goalkeeper')) return 'אימון שוערים קבוצתי פתוח להורים של שוערים בקבוצה.';
-  if (msg.includes('pick 1 to 40 players')) return 'בחרו לפחות שחקן אחד (עד 40).';
-  if (msg.includes('player not in this team')) return 'אחד השחקנים כבר לא בקבוצה.';
-  if (msg.includes('between 1 and 52 dates')) return 'אפשר להוסיף עד 52 מועדים בבת אחת.';
-  if (msg.includes('not allowed')) return 'אין לך הרשאה לפעולה הזו.';
-  if (msg.includes('player_absences_reason_check')) return 'הסיבה הזו תפעל אחרי עדכון מסד הנתונים.';
-  if (msg.includes('mime') || msg.includes('size_bytes') || msg.includes('Payload too large')) return 'אפשר לצרף תמונה או PDF עד 10MB.';
+  if (isMissing(e)) return tx('lib.calendarApi.3');
+  if (msg.includes('include your own child')) return tx('lib.calendarApi.4');
+  if (msg.includes('only for parents of a goalkeeper')) return tx('lib.calendarApi.5');
+  if (msg.includes('pick 1 to 40 players')) return tx('lib.calendarApi.6');
+  if (msg.includes('player not in this team')) return tx('lib.calendarApi.7');
+  if (msg.includes('between 1 and 52 dates')) return tx('lib.calendarApi.8');
+  if (msg.includes('not allowed')) return tx('lib.calendarApi.9');
+  if (msg.includes('player_absences_reason_check')) return tx('lib.calendarApi.10');
+  if (msg.includes('mime') || msg.includes('size_bytes') || msg.includes('Payload too large')) return tx('lib.calendarApi.11');
   return null;
 }
 

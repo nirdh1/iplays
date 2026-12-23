@@ -21,8 +21,9 @@ import {
   type MatchOverride,
 } from '../lib/matchApi';
 import { FEDERATION } from '../lib/features';
+import { tx } from '../i18n';
 
-const CONFLICT_TEXT = 'שים לב, נמצאה סתירה בין הנתונים שהגדרת לבין נתוני ההתאחדות לכדורגל.';
+const CONFLICT_TEXT = tx('screens.MatchOverrides.0');
 
 /** "2026-12-12T10:00" in Israel time, for <input type="datetime-local">. */
 function localInput(iso: string): string {
@@ -94,7 +95,7 @@ export function IfaMatchOverrides({
       }
       const f = form.f === '' ? null : Number(form.f);
       const a = form.a === '' ? null : Number(form.a);
-      if ((f == null) !== (a == null)) throw new Error('יש למלא את שתי התוצאות, או להשאיר את שתיהן ריקות.');
+      if ((f == null) !== (a == null)) throw new Error(tx('screens.MatchOverrides.1'));
       if (f !== match.score_for || a !== match.score_against) {
         await setMatchOverride(match.id, 'score', [f, a]);
         if (f != null && match.status !== 'played') await setMatchOverride(match.id, 'status', 'played');
@@ -117,20 +118,20 @@ export function IfaMatchOverrides({
           <p className="ip-muted">{OVERRIDE_FIELD_LABEL[o.field]}</p>
           <div className="ip-conflict-versions">
             <span>
-              <small className="ip-muted">ההגדרה שלך</small>
+              <small className="ip-muted">{tx('screens.MatchOverrides.2')}</small>
               <strong>{overrideValueLabel(o.field, o.value)}</strong>
             </span>
             <span>
-              <small className="ip-muted">ההתאחדות</small>
+              <small className="ip-muted">{tx('screens.MatchOverrides.3')}</small>
               <strong>{overrideValueLabel(o.field, o.conflict_ifa_value)}</strong>
             </span>
           </div>
           <div className="ip-btn-row">
             <Button variant="primary" size="sm" disabled={busy} onClick={() => void run(() => resolveMatchConflict(match.id, o.field, true))}>
-              השאר את ההגדרה שלי
+              {tx('screens.MatchOverrides.4')}
             </Button>
             <Button variant="secondary" size="sm" disabled={busy} onClick={() => void run(() => resolveMatchConflict(match.id, o.field, false))}>
-              עדכן לפי ההתאחדות
+              {tx('screens.MatchOverrides.5')}
             </Button>
           </div>
         </div>
@@ -141,10 +142,10 @@ export function IfaMatchOverrides({
           {quiet.map((o) => (
             <li key={o.field}>
               <span>
-                {OVERRIDE_FIELD_LABEL[o.field]} שונה ידנית · בהתאחדות: {overrideValueLabel(o.field, o.ifa_value)}
+                {OVERRIDE_FIELD_LABEL[o.field]}{' '}{tx('screens.MatchOverrides.6')}{' '}{overrideValueLabel(o.field, o.ifa_value)}
               </span>
               <Button variant="ghost" size="sm" icon="undo" disabled={busy} onClick={() => void run(() => releaseMatchOverride(match.id, o.field))}>
-                חזרה להתאחדות
+                {tx('screens.MatchOverrides.7')}
               </Button>
             </li>
           ))}
@@ -155,28 +156,28 @@ export function IfaMatchOverrides({
         <>
           <p className="ip-muted">
             {!FEDERATION
-              ? (limited ? 'משחק ליגה. אפשר לעדכן מועד ומגרש; השינוי נשלח כהתראה לכל הקבוצה.' : 'משחק ליגה. אפשר לעדכן כאן מועד, מגרש ותוצאה.')
+              ? (limited ? tx('screens.MatchOverrides.8') : tx('screens.MatchOverrides.9'))
               : limited
-              ? 'משחק ליגה של ההתאחדות. אפשר לעדכן מועד ומגרש; השינוי נשלח כהתראה לכל הקבוצה.'
-              : 'מועד, מגרש ותוצאה מתעדכנים מאתר ההתאחדות. שינוי שתעשה כאן גובר על ההתאחדות בשדה ששינית בלבד.'}
+              ? tx('screens.MatchOverrides.10')
+              : tx('screens.MatchOverrides.11')}
           </p>
           <div className="ip-btn-row">
             <Button variant="secondary" size="sm" icon={limited ? 'calendar' : 'whistle'} onClick={() => setEditing(true)}>
-              {limited ? 'עדכון מועד או מגרש' : 'שינוי ידני'}
+              {limited ? tx('screens.MatchOverrides.12') : tx('screens.MatchOverrides.13')}
             </Button>
           </div>
         </>
       ) : (
         <form className="ip-stack ip-stack--tight" onSubmit={(e) => void save(e)}>
-          <Field label="מועד">
+          <Field label={tx('screens.MatchOverrides.14')}>
             <input className="ip-input" type="datetime-local" dir="ltr" value={form.when} onChange={(e) => setForm({ ...form, when: e.target.value })} />
           </Field>
-          <Field label="מגרש">
+          <Field label={tx('screens.MatchOverrides.15')}>
             <input className="ip-input" maxLength={80} value={form.venue} onChange={(e) => setForm({ ...form, venue: e.target.value })} />
           </Field>
           {!limited && (
           <div className="ip-match-score-form">
-            <Field label="אנחנו">
+            <Field label={tx('screens.MatchOverrides.16')}>
               <input className="ip-input" inputMode="numeric" dir="ltr" value={form.f} onChange={(e) => setForm({ ...form, f: e.target.value.replace(/\D/g, '').slice(0, 3) })} />
             </Field>
             <Field label={match.opponent}>
@@ -186,10 +187,10 @@ export function IfaMatchOverrides({
           )}
           <div className="ip-btn-row">
             <Button type="submit" variant="primary" size="sm" disabled={busy}>
-              שמירה
+              {tx('screens.MatchOverrides.17')}
             </Button>
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setEditing(false)}>
-              ביטול
+              {tx('screens.MatchOverrides.18')}
             </Button>
           </div>
         </form>
@@ -217,9 +218,9 @@ function MatchConflictsHomeCardImpl() {
         <Icon name="ball" size={20} />
       </span>
       <span className="ip-list-row-text">
-        <span className="ip-list-row-title">סתירה מול נתוני ההתאחדות · {rows.length}</span>
+        <span className="ip-list-row-title">{tx('screens.MatchOverrides.19')}{' '}{rows.length}</span>
         <span className="ip-list-row-sub">
-          {first.team_name} נגד {first.opponent} · {OVERRIDE_FIELD_LABEL[first.field]}
+          {first.team_name}{' '}{tx('screens.MatchOverrides.20')}{' '}{first.opponent} · {OVERRIDE_FIELD_LABEL[first.field]}
         </span>
       </span>
       <Icon name="chevron" size={18} className="ip-muted" />

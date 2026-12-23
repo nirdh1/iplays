@@ -19,6 +19,7 @@ import {
   type PushMode,
 } from '../lib/ifaApi';
 import { changeFieldLabel, TIME_TBD, VENUE_TBD } from '../lib/matchApi';
+import { tx } from '../i18n';
 
 const showDate = (ymd: string) => ymd.split('-').reverse().join('/');
 
@@ -42,7 +43,7 @@ export function IfaGamesAdmin({ onImported }: { onImported: () => void }) {
     // "טרום" first: in "ליגת ילדים טרום ב'" the age group is "טרום ב׳", not "ילדים ט"
     const name = p?.leagueName ?? '';
     const m = /(טרום [א-ת])['׳]/.exec(name) ?? /(ילדים [א-ת]|נערים [א-ת]|ילדות [א-ת]|נערות [א-ת])['׳]/.exec(name) ?? /(נוער)/.exec(name);
-    if (m) setCategory(/\s[א-ת]$/.test(m[1]) ? `${m[1]}׳` : m[1]);
+    if (m) setCategory(/\s[א-ת]$/.test(m[1]) ? tx('screens.IfaGamesAdmin.0', { v0: m[1] }) : m[1]);
   }, [gamesHtml, leagueHtml]);
 
   const read = (set: (s: string | null) => void) => async (e: ChangeEvent<HTMLInputElement>) => {
@@ -80,31 +81,31 @@ export function IfaGamesAdmin({ onImported }: { onImported: () => void }) {
 
   return (
     <section>
-      <SectionHeader title="ייבוא משחקים מדף שמור" icon="calendar" />
+      <SectionHeader title={tx('screens.IfaGamesAdmin.1')} icon="calendar" />
       <Card>
         <div className="ip-form">
-          <Field label='דף "כל משחקי קבוצה" או דף משחקי ליגה (Ctrl+S)'>
+          <Field label={tx('screens.IfaGamesAdmin.2')}>
             <input id="ifa-games-file" className="ip-input" type="file" accept=".html,.htm,text/html" onChange={(e) => void read(setGamesHtml)(e)} />
           </Field>
-          <Field label="דף משחקי הליגה, בשביל מזהי הקבוצות (מהתפריט שבו)">
+          <Field label={tx('screens.IfaGamesAdmin.3')}>
             <input id="ifa-league-file" className="ip-input" type="file" accept=".html,.htm,text/html" onChange={(e) => void read(setLeagueHtml)(e)} />
           </Field>
 
           {parsed && (
             <>
               <p className="ip-muted">
-                {parsed.teamId ? `דף קבוצה ${parsed.teamId}` : 'דף ליגה'} · עונה {parsed.seasonId ?? '?'}
-                {parsed.leagueId ? ` · ליגה ${parsed.leagueId}` : ''}. <strong>{parsed.games.length}</strong> משחקים מתוך {parsed.rows} שורות,{' '}
-                {parsed.games.filter((g) => g.ifa_game_id !== '-1').length} עם מזהה משחק,{' '}
-                {parsed.games.filter((g) => !g.time || g.time === '00:00').length} בלי שעה, {parsed.games.filter((g) => !g.venue).length} בלי מגרש.{' '}
-                {parsed.teamsInDropdown} קבוצות בתפריט.
+                {parsed.teamId ? tx('screens.IfaGamesAdmin.4', { v0: parsed.teamId }) : tx('screens.IfaGamesAdmin.5')}{' '}{tx('screens.IfaGamesAdmin.6')}{' '}{parsed.seasonId ?? '?'}
+                {parsed.leagueId ? tx('screens.IfaGamesAdmin.7', { v0: parsed.leagueId }) : ''}. <strong>{parsed.games.length}</strong>{' '}{tx('screens.IfaGamesAdmin.8')}{' '}{parsed.rows}{' '}{tx('screens.IfaGamesAdmin.9')}{' '}
+                {parsed.games.filter((g) => g.ifa_game_id !== '-1').length}{' '}{tx('screens.IfaGamesAdmin.10')}{' '}
+                {parsed.games.filter((g) => !g.time || g.time === '00:00').length}{' '}{tx('screens.IfaGamesAdmin.11')}{' '}{parsed.games.filter((g) => !g.venue).length}{' '}{tx('screens.IfaGamesAdmin.12')}{' '}
+                {parsed.teamsInDropdown}{' '}{tx('screens.IfaGamesAdmin.13')}
               </p>
-              {parsed.teamsInDropdown === 0 && <p className="ip-error">אין מזהי קבוצות: צרפו גם את דף משחקי הליגה.</p>}
+              {parsed.teamsInDropdown === 0 && <p className="ip-error">{tx('screens.IfaGamesAdmin.14')}</p>}
               {(parsed.unmatched.length > 0 || parsed.problems.length > 0) && (
                 <ul className="ip-ifa-problems">
                   {parsed.unmatched.map((u) => (
                     <li key={`${u.date}${u.home}`}>
-                      לא נמצא מזהה קבוצה: {u.date} {u.home} - {u.away} (לא ייובא)
+                      {tx('screens.IfaGamesAdmin.15')}{' '}{u.date} {u.home} - {u.away}{' '}{tx('screens.IfaGamesAdmin.16')}
                     </li>
                   ))}
                   {parsed.problems.map((p) => (
@@ -123,7 +124,7 @@ export function IfaGamesAdmin({ onImported }: { onImported: () => void }) {
                         {g.home_name} <small dir="ltr">({g.home_ifa_team_id})</small> – {g.away_name} <small dir="ltr">({g.away_ifa_team_id})</small>
                       </span>
                       <span className="ip-muted">
-                        {g.venue || VENUE_TBD} · {g.ifa_game_id === '-1' ? 'אין עדיין מזהה משחק' : `משחק ${g.ifa_game_id}`}
+                        {g.venue || VENUE_TBD} · {g.ifa_game_id === '-1' ? tx('screens.IfaGamesAdmin.17') : tx('screens.IfaGamesAdmin.18', { v0: g.ifa_game_id })}
                       </span>
                     </li>
                   ))}
@@ -131,13 +132,13 @@ export function IfaGamesAdmin({ onImported }: { onImported: () => void }) {
               )}
               <div className="ip-btn-row">
                 <Button variant="secondary" disabled={!ok || busy} onClick={() => void run(false)}>
-                  בדיקה בלי לשמור
+                  {tx('screens.IfaGamesAdmin.19')}
                 </Button>
                 <Button variant="primary" disabled={!ok || !dry || busy || dry.errors.length > 0} onClick={() => void run(true)}>
-                  {busy ? 'רגע…' : 'ייבוא'}
+                  {busy ? tx('screens.IfaGamesAdmin.20') : tx('screens.IfaGamesAdmin.21')}
                 </Button>
               </div>
-              {!dry && <p className="ip-footnote">קודם בודקים. הייבוא נפתח רק אחרי בדיקה בלי שגיאות.</p>}
+              {!dry && <p className="ip-footnote">{tx('screens.IfaGamesAdmin.22')}</p>}
             </>
           )}
           <Err error={error} />
@@ -146,15 +147,15 @@ export function IfaGamesAdmin({ onImported }: { onImported: () => void }) {
 
           {parsed?.teamId && parsed.seasonId && (
             <div className="ip-field-row">
-              <Field label={`קטגוריית גיל לקבוצה ${parsed.teamId} (למשל טרום ב׳)`}>
+              <Field label={tx('screens.IfaGamesAdmin.23', { v0: parsed.teamId })}>
                 <input id="ifa-category" className="ip-input" value={category} onChange={(e) => setCategory(e.target.value.slice(0, 30))} />
               </Field>
               <Button variant="secondary" size="sm" disabled={!category.trim()} onClick={() => void saveCategory()}>
-                שמירה
+                {tx('screens.IfaGamesAdmin.24')}
               </Button>
             </div>
           )}
-          {label && <Tag tone="lime" icon="check">יוצג כ: {label}</Tag>}
+          {label && <Tag tone="lime" icon="check">{tx('screens.IfaGamesAdmin.25')}{' '}{label}</Tag>}
         </div>
       </Card>
     </section>
@@ -166,19 +167,19 @@ function ImportSummary({ r }: { r: GamesImportResult }) {
   return (
     <div className="ip-find-sent">
       <Tag tone={r.errors.length ? 'warning' : 'lime'} icon="check">
-        {r.applied ? 'יובא' : 'בדיקה בלבד, לא נשמר'}
+        {r.applied ? tx('screens.IfaGamesAdmin.26') : tx('screens.IfaGamesAdmin.27')}
       </Tag>
       <p>
-        {r.new} חדשים, {r.changed} שהשתנו, {r.unchanged} ללא שינוי.
-        {r.applied && ` ${r.queued} התראות נכנסו לתור.`}
-        {r.not_in_payload.length > 0 && ` ${r.not_in_payload.length} משחקים שמורים לא הופיעו בדף ולא נמחקו.`}
+        {r.new}{' '}{tx('screens.IfaGamesAdmin.28')}{' '}{r.changed}{' '}{tx('screens.IfaGamesAdmin.29')}{' '}{r.unchanged}{' '}{tx('screens.IfaGamesAdmin.30')}
+        {r.applied && tx('screens.IfaGamesAdmin.31', { v0: r.queued })}
+        {r.not_in_payload.length > 0 && tx('screens.IfaGamesAdmin.32', { v0: r.not_in_payload.length })}
       </p>
       {updated.length > 0 && (
         <ul className="ip-change-list">
           {updated.map((c, i) => (
             <li key={`${c.pairing}-${i}`}>
-              {c.pairing}: {c.fields?.map((f) => `${changeFieldLabel[f.field] ?? f.field} ${f.old ?? 'אין'} ← ${f.new ?? 'אין'}`).join(', ')}
-              {c.notify ? ' · התראה' : ''}
+              {c.pairing}: {c.fields?.map((f) => `${changeFieldLabel[f.field] ?? f.field} ${f.old ?? tx('screens.IfaGamesAdmin.33')} ← ${f.new ?? tx('screens.IfaGamesAdmin.33')}`).join(', ')}
+              {c.notify ? tx('screens.IfaGamesAdmin.34') : ''}
             </li>
           ))}
         </ul>
@@ -217,28 +218,28 @@ export function PushControl() {
     }
   }
 
-  const statusLabel: Record<string, string> = { pending: 'ממתינות', sending: 'בשליחה', sent: 'נשלחו', failed: 'נכשלו', skipped: 'דולגו' };
+  const statusLabel: Record<string, string> = { pending: tx('screens.IfaGamesAdmin.35'), sending: tx('screens.IfaGamesAdmin.36'), sent: tx('screens.IfaGamesAdmin.37'), failed: tx('screens.IfaGamesAdmin.38'), skipped: tx('screens.IfaGamesAdmin.39') };
   return (
     <section>
-      <SectionHeader title="התראות Push" icon="bell" />
+      <SectionHeader title={tx('screens.IfaGamesAdmin.40')} icon="bell" />
       <Card>
         <div className="ip-form">
           {mode && (
             <Segmented
-              label="שליחת התראות"
+              label={tx('screens.IfaGamesAdmin.41')}
               value={mode}
               onChange={(m) => void change(m)}
               items={[
-                { id: 'off', label: 'כבוי' },
-                { id: 'admins', label: 'בדיקה: רק מנהלים' },
-                { id: 'all', label: 'לכולם' },
+                { id: 'off', label: tx('screens.IfaGamesAdmin.42') },
+                { id: 'admins', label: tx('screens.IfaGamesAdmin.43') },
+                { id: 'all', label: tx('screens.IfaGamesAdmin.44') },
               ]}
             />
           )}
           <p className="ip-muted">
-            {stats.length === 0 ? 'התור ריק.' : stats.map((s) => `${statusLabel[s.status] ?? s.status}: ${s.n}`).join(' · ')}
+            {stats.length === 0 ? tx('screens.IfaGamesAdmin.45') : stats.map((s) => `${statusLabel[s.status] ?? s.status}: ${s.n}`).join(' · ')}
           </p>
-          <p className="ip-footnote">התראות שחיכו יותר מ־24 שעות לא נשלחות באיחור. ההתראות נכנסות לתור גם כשהשליחה כבויה, ונראות להורים באפליקציה.</p>
+          <p className="ip-footnote">{tx('screens.IfaGamesAdmin.46')}</p>
           <Err error={error} />
         </div>
       </Card>

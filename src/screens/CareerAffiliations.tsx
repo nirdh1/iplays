@@ -21,6 +21,7 @@ import {
   type StrongFoot,
   type TeamAffiliation,
 } from '../lib/careerApi';
+import { tx } from '../i18n';
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 
@@ -50,23 +51,23 @@ export function PositionsSection({ career, extra, onChanged }: { career: Career;
   const editable = extra.can_edit;
   return (
     <section>
-      <SectionHeader title="עמדות ופרטי שחקן" icon="user" action={editable ? 'עריכה' : undefined} onAction={() => setOpen(true)} />
+      <SectionHeader title={tx('screens.CareerAffiliations.0')} icon="user" action={editable ? tx('screens.CareerAffiliations.1') : undefined} onAction={() => setOpen(true)} />
       <Card>
         <div className="ip-profile-facts">
           <div>
-            <span>עמדה ראשית</span>
+            <span>{tx('screens.CareerAffiliations.2')}</span>
             <strong>{extra.position || NO_POSITION}</strong>
           </div>
           {showFoot && (
             <div>
-              <span>רגל חזקה</span>
-              <strong>{p.strong_foot ? footLabel[p.strong_foot] : 'לא צוין'}</strong>
+              <span>{tx('screens.CareerAffiliations.3')}</span>
+              <strong>{p.strong_foot ? footLabel[p.strong_foot] : tx('screens.CareerAffiliations.4')}</strong>
             </div>
           )}
         </div>
         {extra.secondary_positions.length > 0 && (
           <div className="ip-position-tags">
-            <span>עמדות משניות</span>
+            <span>{tx('screens.CareerAffiliations.5')}</span>
             <div>
               {extra.secondary_positions.map((x) => (
                 <Tag key={x}>{x}</Tag>
@@ -134,9 +135,9 @@ function PositionsSheet({
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={`עמדות: ${p.first_name}`}>
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.CareerAffiliations.6', { v0: p.first_name })}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="עמדה ראשית">
+        <Field label={tx('screens.CareerAffiliations.2')}>
           {options.length ? (
             <select className="ip-input" value={primary} onChange={(e) => setPrimary(e.target.value)}>
               <option value="">{NO_POSITION}</option>
@@ -151,8 +152,8 @@ function PositionsSheet({
           )}
         </Field>
         {options.length > 0 && (
-          <Field label="עמדות משניות (אפשר כמה)">
-            <div className="ip-chip-row" role="group" aria-label="עמדות משניות">
+          <Field label={tx('screens.CareerAffiliations.7')}>
+            <div className="ip-chip-row" role="group" aria-label={tx('screens.CareerAffiliations.5')}>
               {options
                 .filter((o) => o !== primary)
                 .map((o) => (
@@ -164,13 +165,13 @@ function PositionsSheet({
           </Field>
         )}
         {showFoot && (
-          <Field label="רגל חזקה">
+          <Field label={tx('screens.CareerAffiliations.3')}>
             <Segmented
-              label="רגל חזקה"
+              label={tx('screens.CareerAffiliations.3')}
               items={[
-                { id: 'right', label: 'ימין' },
-                { id: 'left', label: 'שמאל' },
-                { id: 'both', label: 'שתיהן' },
+                { id: 'right', label: tx('screens.CareerAffiliations.8') },
+                { id: 'left', label: tx('screens.CareerAffiliations.9') },
+                { id: 'both', label: tx('screens.CareerAffiliations.10') },
               ]}
               value={foot as StrongFoot}
               onChange={(v) => setFoot(v === foot ? '' : v)}
@@ -179,7 +180,7 @@ function PositionsSheet({
         )}
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.CareerAffiliations.11') : tx('screens.CareerAffiliations.12')}
         </Button>
       </form>
     </BottomSheet>
@@ -205,7 +206,7 @@ export function LeaveTeamSection({ career, extra, onChanged }: { career: Career;
         <div className="ip-btn-row">
           {active.map((t) => (
             <Button key={`${t.team_id}-${t.started_on}`} variant="secondary" size="sm" onClick={() => setLeaving(t)}>
-              {active.length > 1 ? `עזיבת ${t.team_name}` : 'עזיבת הקבוצה'}
+              {active.length > 1 ? tx('screens.CareerAffiliations.13', { v0: t.team_name }) : tx('screens.CareerAffiliations.14')}
             </Button>
           ))}
         </div>
@@ -265,37 +266,37 @@ function LeaveSheet({
   }
 
   return (
-    <BottomSheet open={team !== null} onClose={onClose} title={team ? `${career.player.first_name} עזב/ה את ${team.team_name}` : 'עזיבת קבוצה'}>
+    <BottomSheet open={team !== null} onClose={onClose} title={team ? tx('screens.CareerAffiliations.15', { v0: career.player.first_name, v1: team.team_name }) : tx('screens.CareerAffiliations.16')}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
         {confirming && team ? (
           <>
             <p>
-              <strong>{self ? `אתה בטוח שאתה רוצה לעזוב את ${team.team_name}?` : `בטוחים ש${career.player.first_name} עוזב/ת את ${team.team_name}?`}</strong>
+              <strong>{self ? tx('screens.CareerAffiliations.17', { v0: team.team_name }) : tx('screens.CareerAffiliations.18', { v0: career.player.first_name, v1: team.team_name })}</strong>
             </p>
             <p className="ip-footnote">
-              שום מידע לא נמחק: הפרופיל, הסטטיסטיקות, הנוכחות, המשחקים וההיסטוריה בקבוצה נשמרים, וממשיכים איתם לקבוצה הבאה. הצוות של הקבוצה יקבל הודעה.
+              {tx('screens.CareerAffiliations.19')}
             </p>
             <Err error={error} />
             <Button type="submit" variant="primary" block disabled={busy}>
-              {busy ? 'שומרים…' : 'כן, לעזוב את הקבוצה'}
+              {busy ? tx('screens.CareerAffiliations.11') : tx('screens.CareerAffiliations.20')}
             </Button>
             <Button type="button" variant="secondary" block disabled={busy} onClick={() => setConfirming(false)}>
-              ביטול
+              {tx('screens.CareerAffiliations.21')}
             </Button>
           </>
         ) : (
           <>
-            <Field label="לאיזה מועדון עבר/ה? (לא חובה)">
-              <input className="ip-input" value={moved} onChange={(e) => setMoved(e.target.value.slice(0, 80))} placeholder="לדוגמה: מכבי יפו" />
+            <Field label={tx('screens.CareerAffiliations.22')}>
+              <input className="ip-input" value={moved} onChange={(e) => setMoved(e.target.value.slice(0, 80))} placeholder={tx('screens.CareerAffiliations.23')} />
             </Field>
-            <Field label="מתאריך">
+            <Field label={tx('screens.CareerAffiliations.24')}>
               <input className="ip-input" type="date" dir="ltr" value={date} onChange={(e) => setDate(e.target.value)} required />
             </Field>
             <p className="ip-footnote">
-              ההיסטוריה של {career.player.first_name} בקבוצה נשמרת, והצוות שלה יקבל הודעה. אם הקבוצה החדשה נמצאת ב-iPlays, אפשר להצטרף אליה אחר כך דרך החיפוש.
+              {tx('screens.CareerAffiliations.25')}{' '}{career.player.first_name}{' '}{tx('screens.CareerAffiliations.26')}
             </p>
             <Button type="submit" variant="primary" block>
-              המשך
+              {tx('screens.CareerAffiliations.27')}
             </Button>
           </>
         )}

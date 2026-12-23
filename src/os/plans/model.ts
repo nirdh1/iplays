@@ -4,6 +4,7 @@
  * transition, because all groups rotate together (no double counting).
  */
 import type { Diagram, PitchPreset } from '../pitch/model';
+import { tx } from '../../i18n';
 
 export interface PlanExercise {
   id: string;
@@ -48,8 +49,8 @@ export interface PlanBlock {
 }
 export type Phase = 'warmup' | 'technical' | 'skill' | 'tactical' | 'game' | 'cooldown';
 export const PHASES: { id: Phase; label: string }[] = [
-  { id: 'warmup', label: 'חימום' }, { id: 'technical', label: 'תרגול טכני' }, { id: 'skill', label: 'תרגול מקצועי' },
-  { id: 'tactical', label: 'תרגול טקטי' }, { id: 'game', label: 'משחקון' }, { id: 'cooldown', label: 'סיום ושחרור' },
+  { id: 'warmup', label: tx('os.plans.model.0') }, { id: 'technical', label: tx('os.plans.model.1') }, { id: 'skill', label: tx('os.plans.model.2') },
+  { id: 'tactical', label: tx('os.plans.model.3') }, { id: 'game', label: tx('os.plans.model.4') }, { id: 'cooldown', label: tx('os.plans.model.5') },
 ];
 export const phaseLabel = (p: Phase | null | undefined) => PHASES.find((x) => x.id === p)?.label ?? '';
 /** Coach studio plan details (Club OS plans leave them empty). */
@@ -90,7 +91,7 @@ export function newBlock(kind: BlockKind, exercise: PlanExercise | null = null, 
   return {
     key: newKey(),
     kind,
-    title: kind === 'break' ? 'הפסקת שתייה' : '',
+    title: kind === 'break' ? tx('os.plans.model.6') : '',
     goal: '',
     exercise,
     duration_min: kind === 'break' ? 3 : duration,
@@ -105,15 +106,15 @@ export function newBlock(kind: BlockKind, exercise: PlanExercise | null = null, 
 /** Problems that block saving, in Hebrew. Empty = OK. */
 export function validate(p: Plan): string[] {
   const out: string[] = [];
-  if (p.title.trim().length < 2) out.push('צריך שם למערך');
-  if (p.blocks.length > 30) out.push('עד 30 שלבים במערך');
+  if (p.title.trim().length < 2) out.push(tx('os.plans.model.7'));
+  if (p.blocks.length > 30) out.push(tx('os.plans.model.8'));
   p.blocks.forEach((b, i) => {
-    const n = `שלב ${i + 1}`;
-    if (b.kind === 'exercise' && !b.exercise && !b.title.trim()) out.push(`${n}: בחר תרגיל או כתוב כותרת`);
+    const n = tx('os.plans.model.9', { v0: i + 1 });
+    if (b.kind === 'exercise' && !b.exercise && !b.title.trim()) out.push(tx('os.plans.model.10', { v0: n }));
     if (b.kind === 'stations') {
-      if (b.stations.length < 2 || b.stations.length > 8) out.push(`${n}: 2 עד 8 תחנות`);
-      if (b.rounds > b.stations.length) out.push(`${n}: יותר סבבים מתחנות`);
-      if (b.stations.some((s) => !s.exercise && !s.title.trim())) out.push(`${n}: לכל תחנה צריך תרגיל או כותרת`);
+      if (b.stations.length < 2 || b.stations.length > 8) out.push(tx('os.plans.model.11', { v0: n }));
+      if (b.rounds > b.stations.length) out.push(tx('os.plans.model.12', { v0: n }));
+      if (b.stations.some((s) => !s.exercise && !s.title.trim())) out.push(tx('os.plans.model.13', { v0: n }));
     }
   });
   return out;

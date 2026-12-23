@@ -13,6 +13,7 @@ import { competitionLabel, type Competition, type Match } from '../lib/matchApi'
 import { ACCEPT, applyGameUpdates, changeLabel, importGames, markDuplicates, readScheduleFile, ScheduleReadError, type DraftGame } from '../lib/scheduleImport';
 import { UploadIntro } from '../components/IfaSteps';
 import '../theme/coach.css';
+import { tx } from '../i18n';
 
 export function ScheduleImportSheet({
   open,
@@ -74,7 +75,7 @@ export function ScheduleImportSheet({
       const r = await readScheduleFile(file, teamName, setProgress, ifaName ? [ifaName] : []);
       setGames(markDuplicates(r.games, existing));
       setWarning(r.warning);
-      if (r.games.length === 0) setError(`לא מצאנו בקובץ משחקים של ${teamName}.`);
+      if (r.games.length === 0) setError(tx('screens.ScheduleImport.0', { v0: teamName }));
     } catch (e) {
       setError(e instanceof ScheduleReadError ? e.message : friendlyError(e));
     } finally {
@@ -107,23 +108,23 @@ export function ScheduleImportSheet({
   }
 
   return (
-    <BottomSheet open={open} onClose={close} title="טעינת לוח משחקים מקובץ">
+    <BottomSheet open={open} onClose={close} title={tx('screens.ScheduleImport.1')}>
       <div className="ip-form ip-form--sheet">
         <input ref={fileRef} type="file" accept={ACCEPT} hidden onChange={(e) => void pick(e.target.files?.[0])} />
 
         {result ? (
           <>
             <p className="ip-success" role="status">
-              {result.added > 0 || result.updated === 0 ? `נוספו ${result.added} משחקים ללוח של ${teamName}.` : ''}
-              {result.updated > 0 && ` עודכנו ${result.updated} משחקים שכבר היו בלוח.`}
-              {result.skipped > 0 && ` ${result.skipped} כבר היו בלוח ודולגו.`}
-              {result.failed > 0 && ` ${result.failed} עדכונים לא נשמרו (אין הרשאה לשנות את המשחק).`}
+              {result.added > 0 || result.updated === 0 ? tx('screens.ScheduleImport.2', { v0: result.added, v1: teamName }) : ''}
+              {result.updated > 0 && tx('screens.ScheduleImport.3', { v0: result.updated })}
+              {result.skipped > 0 && tx('screens.ScheduleImport.4', { v0: result.skipped })}
+              {result.failed > 0 && tx('screens.ScheduleImport.5', { v0: result.failed })}
             </p>
             <Button variant="secondary" block onClick={reset}>
-              טעינת קובץ נוסף
+              {tx('screens.ScheduleImport.6')}
             </Button>
             <Button variant="primary" block onClick={close}>
-              סיום
+              {tx('screens.ScheduleImport.7')}
             </Button>
           </>
         ) : !games ? (
@@ -135,20 +136,20 @@ export function ScheduleImportSheet({
               progress={progress}
               fileName={fileName}
               onPick={() => fileRef.current?.click()}
-              fallback={`צלמו מסך של לוח המשחקים, או בחרו PDF, אקסל או CSV. הקובץ נקרא בטלפון, בחינם. נציג את המשחקים של ${teamName} ותוכלו לתקן לפני השמירה.`}
+              fallback={tx('screens.ScheduleImport.8', { v0: teamName })}
             />
           </>
         ) : (
           <>
             <p className="ip-muted">
-              מצאנו {games.length} משחקים ב{fileName ? `־${fileName}` : 'קובץ'}. בדקו תאריך, שעה ויריבה. משחק בלי שעה יופיע כ"שעה טרם נקבעה".
+              {tx('screens.ScheduleImport.9')}{' '}{games.length}{' '}{tx('screens.ScheduleImport.10')}{fileName ? tx('screens.ScheduleImport.11', { v0: fileName }) : tx('screens.ScheduleImport.12')}{tx('screens.ScheduleImport.13')}
             </p>
             {known.length > 0 && (
               <p className="ip-muted" role="status">
-                {known.length} כבר בלוח:{' '}
+                {known.length}{' '}{tx('screens.ScheduleImport.14')}{' '}
                 {withChanges === 0
-                  ? 'אין בהם שינוי.'
-                  : `${unchanged > 0 ? `${unchanged} בלי שינוי, ` : ''}ב־${withChanges} יש פרטים חדשים (מסומנים בצהוב).`}
+                  ? tx('screens.ScheduleImport.15')
+                  : tx('screens.ScheduleImport.16', { v0: unchanged > 0 ? tx('screens.ScheduleImport.40', { v0: unchanged }) : '', v1: withChanges })}
               </p>
             )}
             {warning && <p className="ip-muted">{warning}</p>}
@@ -159,10 +160,10 @@ export function ScheduleImportSheet({
             </div>
             <Err error={error} />
             <Button variant="primary" block disabled={!!busy || chosen.length + updates.length === 0} onClick={() => void save()}>
-              {busy === 'saving' ? 'שומרים…' : saveLabel(chosen.length, updates.length)}
+              {busy === 'saving' ? tx('screens.ScheduleImport.17') : saveLabel(chosen.length, updates.length)}
             </Button>
             <Button variant="ghost" block disabled={!!busy} onClick={reset}>
-              קובץ אחר
+              {tx('screens.ScheduleImport.18')}
             </Button>
           </>
         )}
@@ -173,13 +174,13 @@ export function ScheduleImportSheet({
 }
 
 function saveLabel(add: number, upd: number) {
-  if (add && upd) return `הוספת ${add} משחקים ועדכון ${upd}`;
-  if (upd) return upd === 1 ? 'עדכון משחק אחד בלוח' : `עדכון ${upd} משחקים בלוח`;
-  if (!add) return 'אין מה לשמור';
-  return `הוספת ${add} משחקים ללוח`;
+  if (add && upd) return tx('screens.ScheduleImport.19', { v0: add, v1: upd });
+  if (upd) return upd === 1 ? tx('screens.ScheduleImport.20') : tx('screens.ScheduleImport.21', { v0: upd });
+  if (!add) return tx('screens.ScheduleImport.22');
+  return tx('screens.ScheduleImport.23', { v0: add });
 }
 
-const roundLabel = (r: string) => (/^\d+$/.test(r) ? `מחזור ${r}` : r);
+const roundLabel = (r: string) => (/^\d+$/.test(r) ? tx('screens.ScheduleImport.24', { v0: r }) : r);
 
 function GameRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<DraftGame>) => void }) {
   if (g.duplicate) return <KnownGameRow g={g} onChange={onChange} />;
@@ -187,23 +188,23 @@ function GameRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<DraftGam
     <div className="ip-card ip-card--default ip-card--padded" style={{ opacity: g.include ? 1 : 0.6 }}>
       <label className="ip-check">
         <input type="checkbox" checked={g.include} onChange={(e) => onChange({ include: e.target.checked })} />
-        <strong>{g.opponent || 'יריבה'}</strong>
+        <strong>{g.opponent || tx('screens.ScheduleImport.25')}</strong>
         {g.round && <Tag>{roundLabel(g.round)}</Tag>}
-        <Tag tone="lime">חדש</Tag>
+        <Tag tone="lime">{tx('screens.ScheduleImport.26')}</Tag>
       </label>
       {g.include && (
         <div className="ip-stack ip-stack--tight">
           <div className="ip-field-row">
-            <input className="ip-input" type="date" dir="ltr" aria-label="תאריך" value={g.date} onChange={(e) => onChange({ date: e.target.value })} />
-            <input className="ip-input" type="time" dir="ltr" aria-label="שעה" value={g.time} onChange={(e) => onChange({ time: e.target.value })} />
+            <input className="ip-input" type="date" dir="ltr" aria-label={tx('screens.ScheduleImport.27')} value={g.date} onChange={(e) => onChange({ date: e.target.value })} />
+            <input className="ip-input" type="time" dir="ltr" aria-label={tx('screens.ScheduleImport.28')} value={g.time} onChange={(e) => onChange({ time: e.target.value })} />
           </div>
-          <input className="ip-input" aria-label="יריבה" value={g.opponent} onChange={(e) => onChange({ opponent: e.target.value.slice(0, 60) })} placeholder="יריבה" />
+          <input className="ip-input" aria-label={tx('screens.ScheduleImport.25')} value={g.opponent} onChange={(e) => onChange({ opponent: e.target.value.slice(0, 60) })} placeholder={tx('screens.ScheduleImport.25')} />
           <div className="ip-field-row">
-            <select className="ip-input" aria-label="בית או חוץ" value={g.home ? 'home' : 'away'} onChange={(e) => onChange({ home: e.target.value === 'home' })}>
-              <option value="home">בית</option>
-              <option value="away">חוץ</option>
+            <select className="ip-input" aria-label={tx('screens.ScheduleImport.29')} value={g.home ? 'home' : 'away'} onChange={(e) => onChange({ home: e.target.value === 'home' })}>
+              <option value="home">{tx('screens.ScheduleImport.30')}</option>
+              <option value="away">{tx('screens.ScheduleImport.31')}</option>
             </select>
-            <select className="ip-input" aria-label="סוג" value={g.competition} onChange={(e) => onChange({ competition: e.target.value as Competition })}>
+            <select className="ip-input" aria-label={tx('screens.ScheduleImport.32')} value={g.competition} onChange={(e) => onChange({ competition: e.target.value as Competition })}>
               {(Object.keys(competitionLabel) as Competition[]).map((c) => (
                 <option key={c} value={c}>
                   {competitionLabel[c]}
@@ -211,7 +212,7 @@ function GameRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<DraftGam
               ))}
             </select>
           </div>
-          <input className="ip-input" aria-label="מגרש" value={g.venue} onChange={(e) => onChange({ venue: e.target.value.slice(0, 80) })} placeholder="מגרש / אולם (לא חובה)" />
+          <input className="ip-input" aria-label={tx('screens.ScheduleImport.33')} value={g.venue} onChange={(e) => onChange({ venue: e.target.value.slice(0, 80) })} placeholder={tx('screens.ScheduleImport.34')} />
         </div>
       )}
     </div>
@@ -225,15 +226,15 @@ function KnownGameRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<Dra
   return (
     <div className="ip-card ip-card--default ip-card--padded" style={{ opacity: changes.length && g.update ? 1 : 0.75 }}>
       <div className="ip-check">
-        <strong>{g.opponent || 'יריבה'}</strong>
+        <strong>{g.opponent || tx('screens.ScheduleImport.25')}</strong>
         {g.round && <Tag>{roundLabel(g.round)}</Tag>}
-        {changes.length ? <Tag tone="warning">יש עדכון</Tag> : <Tag>כבר בלוח · ללא שינוי</Tag>}
+        {changes.length ? <Tag tone="warning">{tx('screens.ScheduleImport.35')}</Tag> : <Tag>{tx('screens.ScheduleImport.36')}</Tag>}
       </div>
       {changes.length === 0 ? (
         <p className="ip-muted">
           {day}
           {g.time ? ` · ${g.time}` : ''}
-          {g.venue ? ` · ${g.venue}` : ''}: כמו בלוח.
+          {g.venue ? ` · ${g.venue}` : ''}{tx('screens.ScheduleImport.37')}
         </p>
       ) : (
         <div className="ip-stack ip-stack--tight">
@@ -246,11 +247,11 @@ function KnownGameRow({ g, onChange }: { g: DraftGame; onChange: (p: Partial<Dra
           </ul>
           <label className="ip-check">
             <input type="checkbox" checked={!!g.update} onChange={(e) => onChange({ update: e.target.checked })} />
-            לעדכן את המשחק בלוח
+            {tx('screens.ScheduleImport.38')}
           </label>
           {g.moved && (
             <Button variant="ghost" size="sm" onClick={() => onChange({ duplicate: false, match: undefined, changes: undefined, update: false, moved: false, include: true })}>
-              זה משחק אחר? להוסיף כחדש
+              {tx('screens.ScheduleImport.39')}
             </Button>
           )}
         </div>

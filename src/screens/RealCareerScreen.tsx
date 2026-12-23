@@ -38,6 +38,7 @@ import { SelfStatsSection } from './CareerSelfStats';
 import { IfaStatsSection } from './CareerIfaStats';
 import { PlayerContactsSection } from './ContactsSection';
 import { IfaTeamGamesLink } from './LeagueTable';
+import { tx } from '../i18n';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
@@ -69,22 +70,22 @@ export function RealCareerScreen({ playerId, onShowSample }: { playerId?: string
 
   return (
     <div className="ip-stack">
-      <ScreenTitle title="קריירה" />
+      <ScreenTitle title={tx('screens.RealCareerScreen.0')} />
       {!teams.length && !direct && !myKids.length ? (
         <NoTeam onShowSample={onShowSample} />
       ) : kids === null && !direct && !myKids.length ? (
-        <p className="ip-muted">טוען…</p>
+        <p className="ip-muted">{tx('screens.RealCareerScreen.1')}</p>
       ) : !selected ? (
         <Card>
           <EmptyState
             icon="career"
-            title="עוד אין ילד מקושר אליך"
-            text={staffTeam ? 'כדי לראות קריירה של שחקן או להזין הערכה ומבדק כושר, פתחו את השחקן מהסגל בדף הקבוצה.' : 'הוסיפו את הילד שלכם לקבוצה, והקריירה שלו תופיע כאן.'}
+            title={tx('screens.RealCareerScreen.2')}
+            text={staffTeam ? tx('screens.RealCareerScreen.3') : tx('screens.RealCareerScreen.4')}
           />
           {staffTeam && (
             <div className="ip-btn-row">
               <Button variant="primary" icon="team" onClick={() => (window.location.hash = `myteam/${staffTeam.id}`)}>
-                לסגל של {staffTeam.name}
+                {tx('screens.RealCareerScreen.5')}{' '}{staffTeam.name}
               </Button>
             </div>
           )}
@@ -92,7 +93,7 @@ export function RealCareerScreen({ playerId, onShowSample }: { playerId?: string
       ) : (
         <>
           {!direct && myKids.length > 1 && (
-            <Segmented label="בחירת ילד" items={myKids.map((k) => ({ id: k.id, label: k.first_name }))} value={selected} onChange={setPicked} />
+            <Segmented label={tx('screens.RealCareerScreen.6')} items={myKids.map((k) => ({ id: k.id, label: k.first_name }))} value={selected} onChange={setPicked} />
           )}
           <PlayerCareer key={selected} playerId={selected} />
         </>
@@ -106,10 +107,10 @@ function careerLoadError(e: unknown): string {
   const err = e as { code?: string; message?: string };
   const code = err?.code ?? '';
   const msg = err?.message ?? String(e);
-  if (code === 'PGRST202' || /Could not find the function/.test(msg)) return 'מסך הקריירה מחכה לעדכון מסד הנתונים (iplays-player-career.sql).';
-  if (code === '42P01' || /does not exist/.test(msg)) return `חסרה טבלה במסד הנתונים: ${msg}`;
+  if (code === 'PGRST202' || /Could not find the function/.test(msg)) return tx('screens.RealCareerScreen.7');
+  if (code === '42P01' || /does not exist/.test(msg)) return tx('screens.RealCareerScreen.8', { v0: msg });
   if (/Failed to fetch/.test(msg)) return friendlyError(e);
-  return `לא הצלחנו לטעון את הקריירה. ${code ? `(${code}) ` : ''}${msg}`;
+  return tx('screens.RealCareerScreen.9', { v0: code ? `(${code}) ` : '', v1: msg });
 }
 
 function PlayerCareer({ playerId }: { playerId: string }) {
@@ -136,17 +137,17 @@ function PlayerCareer({ playerId }: { playerId: string }) {
         <Err error={error} />
         <div className="ip-btn-row">
           <Button variant="secondary" size="sm" onClick={() => void load()}>
-            לנסות שוב
+            {tx('screens.RealCareerScreen.10')}
           </Button>
         </div>
       </Card>
     );
   }
-  if (career === undefined) return <p className="ip-muted">טוען…</p>;
+  if (career === undefined) return <p className="ip-muted">{tx('screens.RealCareerScreen.1')}</p>;
   if (career === null) {
     return (
       <Card>
-        <EmptyState icon="career" title="אין גישה לשחקן הזה" text="רק ההורים של הילד וחברי הקבוצה שלו רואים את הקריירה שלו." />
+        <EmptyState icon="career" title={tx('screens.RealCareerScreen.11')} text={tx('screens.RealCareerScreen.12')} />
       </Card>
     );
   }
@@ -155,7 +156,7 @@ function PlayerCareer({ playerId }: { playerId: string }) {
   const sport = career.sport ?? p.sport ?? 'football';
   const scoring = sport === 'football' || sport === 'basketball';
   const isBasket = sport === 'basketball';
-  const goalsLabel = isBasket ? 'נקודות' : 'שערים';
+  const goalsLabel = isBasket ? tx('screens.RealCareerScreen.13') : tx('screens.RealCareerScreen.14');
   const goals = isBasket ? career.totals.points : career.totals.goals;
   const t = career.totals;
   const rate = t.trainings ? Math.round((t.trainings_attended / t.trainings) * 100) : null;
@@ -177,7 +178,7 @@ function PlayerCareer({ playerId }: { playerId: string }) {
         <div className="ip-career-hero-stats">
           <div>
             <strong>{t.appearances}</strong>
-            <span>הופעות</span>
+            <span>{tx('screens.RealCareerScreen.15')}</span>
           </div>
           {scoring && (
             <div>
@@ -187,7 +188,7 @@ function PlayerCareer({ playerId }: { playerId: string }) {
           )}
           <div>
             <strong>{rate == null ? '–' : `${rate}%`}</strong>
-            <span>נוכחות באימונים</span>
+            <span>{tx('screens.RealCareerScreen.16')}</span>
           </div>
         </div>
         {p.club && <span className="ip-on-navy-muted">{p.club}</span>}
@@ -222,11 +223,11 @@ function NoCurrentTeam({ name }: { name: string }) {
   return (
     <Card>
       <p>
-        <strong>{name} לא בקבוצה כרגע.</strong> הפרופיל, הקריירה וההיסטוריה נשמרים. מצאו את הקבוצה החדשה ובקשו להצטרף &quot;עם הפרופיל הקיים&quot;.
+        <strong>{name}{' '}{tx('screens.RealCareerScreen.17')}</strong>{' '}{tx('screens.RealCareerScreen.18')}
       </p>
       <div className="ip-btn-row">
         <Button variant="primary" icon="team" onClick={() => (window.location.hash = 'find')}>
-          חיפוש הקבוצה החדשה
+          {tx('screens.RealCareerScreen.19')}
         </Button>
       </div>
     </Card>
@@ -242,12 +243,12 @@ function MonthlyTrend({ career, sport }: { career: Career; sport: string }) {
   const isBasket = sport === 'basketball';
   const series: ChartSeries[] = scoring
     ? [
-        { label: isBasket ? 'נקודות' : 'שערים', color: CHART_BLUE },
-        { label: 'הופעות', color: CHART_LIME },
+        { label: isBasket ? tx('screens.RealCareerScreen.13') : tx('screens.RealCareerScreen.14'), color: CHART_BLUE },
+        { label: tx('screens.RealCareerScreen.15'), color: CHART_LIME },
       ]
     : [
-        { label: 'אימונים שהגיע', color: CHART_BLUE },
-        { label: 'הופעות', color: CHART_LIME },
+        { label: tx('screens.RealCareerScreen.20'), color: CHART_BLUE },
+        { label: tx('screens.RealCareerScreen.15'), color: CHART_LIME },
       ];
   const data = months.map((m) => ({
     month: monthLabel(m.month),
@@ -257,22 +258,22 @@ function MonthlyTrend({ career, sport }: { career: Career; sport: string }) {
   const last = months[months.length - 1];
   return (
     <section>
-      <SectionHeader title="מגמה לפי חודש" icon="career" />
+      <SectionHeader title={tx('screens.RealCareerScreen.21')} icon="career" />
       <Card>
         {nothing ? (
-          <p className="ip-muted">עוד אין משחקים או אימונים בחודשים האחרונים.</p>
+          <p className="ip-muted">{tx('screens.RealCareerScreen.22')}</p>
         ) : (
           <>
             <BarChart data={data} series={series} />
             {last && last.trainings > 0 && (
               <div className="ip-stats ip-stats--compact">
-                <StatTile value={`${last.trainings_attended}/${last.trainings}`} label={`אימונים ב${monthLabel(last.month)}`} />
-                <StatTile value={last.appearances} label={`משחקים ב${monthLabel(last.month)}`} />
+                <StatTile value={`${last.trainings_attended}/${last.trainings}`} label={tx('screens.RealCareerScreen.23', { v0: monthLabel(last.month) })} />
+                <StatTile value={last.appearances} label={tx('screens.RealCareerScreen.24', { v0: monthLabel(last.month) })} />
               </div>
             )}
           </>
         )}
-        <p className="ip-footnote">{scoring ? 'שערים מדיווח השערים במשחק. הופעה = סימון נוכחות או הרכב שפורסם.' : 'לפי סימון הנוכחות של הצוות.'}</p>
+        <p className="ip-footnote">{scoring ? tx('screens.RealCareerScreen.25') : tx('screens.RealCareerScreen.26')}</p>
       </Card>
     </section>
   );
@@ -282,18 +283,18 @@ function Seasons({ career, scoring, goalsLabel, isBasket }: { career: Career; sc
   if (!career.seasons.length) return null;
   return (
     <section>
-      <SectionHeader title="לפי עונה" icon="calendar" />
+      <SectionHeader title={tx('screens.RealCareerScreen.27')} icon="calendar" />
       <Card padded={false}>
         <ul className="ip-career-seasons">
           {career.seasons.map((s) => (
             <li key={s.season + s.team_id}>
               <span className="ip-list-row-text">
                 <span className="ip-list-row-title">{s.team_name}</span>
-                <span className="ip-list-row-sub">עונת {s.season}</span>
+                <span className="ip-list-row-sub">{tx('screens.RealCareerScreen.28')}{' '}{s.season}</span>
               </span>
               <span className="ip-career-season-nums">
                 <span>
-                  <strong>{s.appearances}</strong> הופעות
+                  <strong>{s.appearances}</strong>{' '}{tx('screens.RealCareerScreen.15')}
                 </span>
                 {scoring && (
                   <span>
@@ -319,7 +320,7 @@ function Athletic({ career, onAdd, onChanged }: { career: Career; onAdd: (s: 'as
   const lastDate = assessments.length ? assessments[assessments.length - 1].date : null;
 
   async function remove(kind: 'assessment' | 'fitness', id: string) {
-    if (!window.confirm('למחוק את הרישום הזה?')) return;
+    if (!window.confirm(tx('screens.RealCareerScreen.29'))) return;
     try {
       await removeMetric(kind, id);
       await onChanged();
@@ -330,10 +331,10 @@ function Athletic({ career, onAdd, onChanged }: { career: Career; onAdd: (s: 'as
 
   return (
     <section>
-      <SectionHeader title="התקדמות אתלטית" icon="bolt" action={editable && (assessments.length || tests.length) ? (manage ? 'סיום' : 'ניהול') : undefined} onAction={() => setManage((v) => !v)} />
+      <SectionHeader title={tx('screens.RealCareerScreen.30')} icon="bolt" action={editable && (assessments.length || tests.length) ? (manage ? tx('screens.RealCareerScreen.31') : tx('screens.RealCareerScreen.32')) : undefined} onAction={() => setManage((v) => !v)} />
       <Card>
         {!attrs.length && !tests.length ? (
-          <p className="ip-muted">{editable ? 'עוד לא הוזנו הערכה או מבדק כושר.' : 'המאמן עוד לא הזין הערכה או מבדק כושר.'}</p>
+          <p className="ip-muted">{editable ? tx('screens.RealCareerScreen.33') : tx('screens.RealCareerScreen.34')}</p>
         ) : (
           <>
             {attrs.length > 0 && (
@@ -343,7 +344,7 @@ function Athletic({ career, onAdd, onChanged }: { career: Career; onAdd: (s: 'as
                 ))}
               </div>
             )}
-            {lastDate && <p className="ip-footnote">הערכת המאמן מ-{dayLabel(lastDate)} · השינוי מוצג ביחס להערכה הקודמת</p>}
+            {lastDate && <p className="ip-footnote">{tx('screens.RealCareerScreen.35')}{dayLabel(lastDate)}{' '}{tx('screens.RealCareerScreen.36')}</p>}
             {tests.length > 0 && (
               <ul className="ip-fitness-list">
                 {tests.map((f) => (
@@ -352,13 +353,13 @@ function Athletic({ career, onAdd, onChanged }: { career: Career; onAdd: (s: 'as
                       <span className="ip-list-row-title">{f.label}</span>
                       <span className="ip-list-row-sub">
                         {dayLabel(f.date)}
-                        {f.count > 1 && !f.isBest && ` · שיא: ${fmt(f.best.value)}`}
+                        {f.count > 1 && !f.isBest && tx('screens.RealCareerScreen.37', { v0: fmt(f.best.value) })}
                       </span>
                     </span>
                     <span className="ip-fitness-value">
                       <strong dir="ltr">{fmt(f.value)}</strong> {f.unit}
                       {f.isBest ? (
-                        <Tag tone="lime" icon="star">שיא אישי</Tag>
+                        <Tag tone="lime" icon="star">{tx('screens.RealCareerScreen.38')}</Tag>
                       ) : f.change != null && f.change !== 0 ? (
                         <Tag tone={f.better ? 'lime' : 'neutral'}>{`${f.change > 0 ? '+' : '−'}${fmt(Math.abs(f.change))}`}</Tag>
                       ) : null}
@@ -374,12 +375,12 @@ function Athletic({ career, onAdd, onChanged }: { career: Career; onAdd: (s: 'as
             {[...assessments].reverse().map((a) => (
               <li key={a.id}>
                 <span className="ip-list-row-text">
-                  <span className="ip-list-row-title">הערכה · {dayLabel(a.date)}</span>
+                  <span className="ip-list-row-title">{tx('screens.RealCareerScreen.39')}{' '}{dayLabel(a.date)}</span>
                   <span className="ip-list-row-sub">
                     {attributeLabels.filter((x) => a[x.key] != null).map((x) => `${x.label} ${a[x.key]}`).join(' · ')}
                   </span>
                 </span>
-                <button type="button" className="ip-icon-btn" aria-label="מחיקת ההערכה" onClick={() => remove('assessment', a.id)}>
+                <button type="button" className="ip-icon-btn" aria-label={tx('screens.RealCareerScreen.40')} onClick={() => remove('assessment', a.id)}>
                   <Icon name="close" size={18} />
                 </button>
               </li>
@@ -392,7 +393,7 @@ function Athletic({ career, onAdd, onChanged }: { career: Career; onAdd: (s: 'as
                     {fmt(f.value)} {f.unit}
                   </span>
                 </span>
-                <button type="button" className="ip-icon-btn" aria-label="מחיקת התוצאה" onClick={() => remove('fitness', f.id)}>
+                <button type="button" className="ip-icon-btn" aria-label={tx('screens.RealCareerScreen.41')} onClick={() => remove('fitness', f.id)}>
                   <Icon name="close" size={18} />
                 </button>
               </li>
@@ -403,14 +404,14 @@ function Athletic({ career, onAdd, onChanged }: { career: Career; onAdd: (s: 'as
         {editable && (
           <div className="ip-btn-row">
             <Button variant="secondary" size="sm" icon="plus" onClick={() => onAdd('assessment')}>
-              הערכה חדשה
+              {tx('screens.RealCareerScreen.42')}
             </Button>
             <Button variant="secondary" size="sm" icon="plus" onClick={() => onAdd('fitness')}>
-              תוצאת מבדק
+              {tx('screens.RealCareerScreen.43')}
             </Button>
           </div>
         )}
-        {!editable && <p className="ip-footnote">רק ההורים של הילד וצוות הקבוצה רואים את החלק הזה.</p>}
+        {!editable && <p className="ip-footnote">{tx('screens.RealCareerScreen.44')}</p>}
       </Card>
     </section>
   );
@@ -423,25 +424,25 @@ function Highlights({ career, isBasket }: { career: Career; isBasket: boolean })
   const gm = career.goal_matches;
   if (gm.length) {
     const first = gm[0];
-    items.push({ date: first.date, title: isBasket ? 'הסל הראשון' : 'שער ראשון', detail: `מול ${first.opponent}`, icon: 'goal' });
+    items.push({ date: first.date, title: isBasket ? tx('screens.RealCareerScreen.45') : tx('screens.RealCareerScreen.46'), detail: tx('screens.RealCareerScreen.47', { v0: first.opponent }), icon: 'goal' });
   }
   if (isBasket) {
     const best = gm.reduce<(typeof gm)[number] | null>((b, m) => (!b || m.points > b.points ? m : b), null);
-    if (best && gm.length > 1) items.push({ date: best.date, title: `שיא נקודות: ${best.points}`, detail: `מול ${best.opponent}`, icon: 'star' });
+    if (best && gm.length > 1) items.push({ date: best.date, title: tx('screens.RealCareerScreen.48', { v0: best.points }), detail: tx('screens.RealCareerScreen.47', { v0: best.opponent }), icon: 'star' });
   } else {
     for (const m of gm) {
-      if (m.goals >= 3) items.push({ date: m.date, title: m.goals === 3 ? 'שלושער' : `${m.goals} שערים במשחק`, detail: `מול ${m.opponent}`, icon: 'star' });
-      else if (m.goals === 2) items.push({ date: m.date, title: 'צמד', detail: `מול ${m.opponent}`, icon: 'goal' });
+      if (m.goals >= 3) items.push({ date: m.date, title: m.goals === 3 ? tx('screens.RealCareerScreen.49') : tx('screens.RealCareerScreen.50', { v0: m.goals }), detail: tx('screens.RealCareerScreen.47', { v0: m.opponent }), icon: 'star' });
+      else if (m.goals === 2) items.push({ date: m.date, title: tx('screens.RealCareerScreen.51'), detail: tx('screens.RealCareerScreen.47', { v0: m.opponent }), icon: 'goal' });
     }
   }
   for (const f of fitnessSummary(career.fitness ?? [])) {
-    if (f.isBest) items.push({ date: f.date, title: `שיא אישי ב${f.label}`, detail: `${fmt(f.value)} ${f.unit}`, icon: 'bolt' });
+    if (f.isBest) items.push({ date: f.date, title: tx('screens.RealCareerScreen.52', { v0: f.label }), detail: `${fmt(f.value)} ${f.unit}`, icon: 'bolt' });
   }
   if (!items.length) return null;
   items.sort((a, b) => b.date.localeCompare(a.date));
   return (
     <section>
-      <SectionHeader title="רגעים מיוחדים" icon="star" />
+      <SectionHeader title={tx('screens.RealCareerScreen.53')} icon="star" />
       <Card padded={false}>
         <ol className="ip-timeline">
           {items.slice(0, 6).map((h) => (
@@ -480,7 +481,7 @@ function AssessmentSheet({ open, playerId, teamId, name, onClose, onSaved }: { o
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!attributeLabels.some((a) => vals[a.key] != null)) {
-      setError('דרגו לפחות תכונה אחת.');
+      setError(tx('screens.RealCareerScreen.54'));
       return;
     }
     setBusy(true);
@@ -506,9 +507,9 @@ function AssessmentSheet({ open, playerId, teamId, name, onClose, onSaved }: { o
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={`הערכה ל${name}`}>
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.RealCareerScreen.55', { v0: name })}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <p className="ip-footnote">דרגו מ-1 עד 10. אפשר לדלג על תכונה. ההורים של {name} יראו את ההערכה.</p>
+        <p className="ip-footnote">{tx('screens.RealCareerScreen.56')}{' '}{name}{' '}{tx('screens.RealCareerScreen.57')}</p>
         {attributeLabels.map((a) => (
           <div key={a.key} className="ip-rate-row">
             <span>{a.label}</span>
@@ -528,15 +529,15 @@ function AssessmentSheet({ open, playerId, teamId, name, onClose, onSaved }: { o
             </span>
           </div>
         ))}
-        <Field label="תאריך">
+        <Field label={tx('screens.RealCareerScreen.58')}>
           <input className="ip-input" type="date" dir="ltr" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
-        <Field label="הערה">
-          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 300))} placeholder="לא חובה" />
+        <Field label={tx('screens.RealCareerScreen.59')}>
+          <input className="ip-input" value={note} onChange={(e) => setNote(e.target.value.slice(0, 300))} placeholder={tx('screens.RealCareerScreen.60')} />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.RealCareerScreen.61') : tx('screens.RealCareerScreen.62')}
         </Button>
       </form>
     </BottomSheet>
@@ -568,7 +569,7 @@ function FitnessSheet({ open, playerId, teamId, name, onClose, onSaved }: { open
     e.preventDefault();
     const v = Number(value.replace(',', '.'));
     if (!test || !value || !Number.isFinite(v) || v < 0) {
-      setError('הזינו תוצאה במספרים.');
+      setError(tx('screens.RealCareerScreen.63'));
       return;
     }
     setBusy(true);
@@ -585,9 +586,9 @@ function FitnessSheet({ open, playerId, teamId, name, onClose, onSaved }: { open
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={`תוצאת מבדק ל${name}`}>
+    <BottomSheet open={open} onClose={onClose} title={tx('screens.RealCareerScreen.64', { v0: name })}>
       <form className="ip-form ip-form--sheet" onSubmit={submit}>
-        <Field label="מבדק">
+        <Field label={tx('screens.RealCareerScreen.65')}>
           <select className="ip-input" value={test} onChange={(e) => setTest(e.target.value)}>
             {types.map((t) => (
               <option key={t.code} value={t.code}>
@@ -596,15 +597,15 @@ function FitnessSheet({ open, playerId, teamId, name, onClose, onSaved }: { open
             ))}
           </select>
         </Field>
-        <Field label={unit ? `תוצאה (${unit})` : 'תוצאה'}>
-          <input className="ip-input" inputMode="decimal" dir="ltr" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.,]/g, '').slice(0, 8))} placeholder="לדוגמה: 5.2" required />
+        <Field label={unit ? tx('screens.RealCareerScreen.66', { v0: unit }) : tx('screens.RealCareerScreen.67')}>
+          <input className="ip-input" inputMode="decimal" dir="ltr" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.,]/g, '').slice(0, 8))} placeholder={tx('screens.RealCareerScreen.68')} required />
         </Field>
-        <Field label="תאריך">
+        <Field label={tx('screens.RealCareerScreen.58')}>
           <input className="ip-input" type="date" dir="ltr" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <Err error={error} />
         <Button type="submit" variant="primary" block disabled={busy}>
-          {busy ? 'שומרים…' : 'שמירה'}
+          {busy ? tx('screens.RealCareerScreen.61') : tx('screens.RealCareerScreen.62')}
         </Button>
       </form>
     </BottomSheet>

@@ -1,3 +1,4 @@
+// i18n-ignore-file (parser or demo data: Hebrew here is data)
 /**
  * Fictional Hebrew demo content. All people, clubs and venues are invented.
  * Shapes here mirror what the real API should return per child.

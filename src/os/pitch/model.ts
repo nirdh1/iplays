@@ -1,3 +1,4 @@
+import { tx } from '../../i18n';
 /**
  * Diagram model shared by exercises and (later) lineups. Coordinates are in
  * metres: x along the length of the area (0..length), y across it (0..width).
@@ -50,14 +51,14 @@ export const presetsFor = (sport: DiagramSport): PitchPreset[] =>
 export const isCourt = (p: PitchPreset) => p === 'court' || p === 'halfcourt';
 
 export const presetLabel: Record<PitchPreset, string> = {
-  '11v11': 'מגרש 11 (105×68)',
-  '9v9': 'מגרש 9 (70×50)',
-  '7v7': 'מגרש 7 (55×35)',
-  half: 'חצי מגרש',
-  third: 'שליש מגרש',
-  court: 'מגרש כדורסל מלא (28×15)',
-  halfcourt: 'חצי מגרש כדורסל',
-  custom: 'שטח מותאם',
+  '11v11': tx('os.pitch.model.0'),
+  '9v9': tx('os.pitch.model.1'),
+  '7v7': tx('os.pitch.model.2'),
+  half: tx('os.pitch.model.3'),
+  third: tx('os.pitch.model.4'),
+  court: tx('os.pitch.model.5'),
+  halfcourt: tx('os.pitch.model.6'),
+  custom: tx('os.pitch.model.7'),
 };
 
 export function areaOf(preset: PitchPreset, w?: number | null, l?: number | null): { l: number; w: number } {
@@ -80,14 +81,14 @@ export const MAX_ITEMS = 200;
 export function describe(d: Diagram): string {
   const count = (t: ElementType) => d.elements.filter((e) => e.type === t).length;
   const parts = [
-    count('player') && `${count('player')} שחקנים`,
-    count('gk') && `${count('gk')} שוערים`,
-    count('ball') && `${count('ball')} כדורים`,
-    count('cone') && `${count('cone')} קונוסים`,
-    count('goal') + count('minigoal') && `${count('goal') + count('minigoal')} שערים`,
-    count('hoop') && `${count('hoop')} סלים`,
-    d.lines.filter((l) => l.type === 'pass').length && `${d.lines.filter((l) => l.type === 'pass').length} מסירות`,
-    d.lines.filter((l) => l.type !== 'pass').length && `${d.lines.filter((l) => l.type !== 'pass').length} תנועות`,
+    count('player') && tx('os.pitch.model.8', { v0: count('player') }),
+    count('gk') && tx('os.pitch.model.9', { v0: count('gk') }),
+    count('ball') && tx('os.pitch.model.10', { v0: count('ball') }),
+    count('cone') && tx('os.pitch.model.11', { v0: count('cone') }),
+    count('goal') + count('minigoal') && tx('os.pitch.model.12', { v0: count('goal') + count('minigoal') }),
+    count('hoop') && tx('os.pitch.model.13', { v0: count('hoop') }),
+    d.lines.filter((l) => l.type === 'pass').length && tx('os.pitch.model.14', { v0: d.lines.filter((l) => l.type === 'pass').length }),
+    d.lines.filter((l) => l.type !== 'pass').length && tx('os.pitch.model.15', { v0: d.lines.filter((l) => l.type !== 'pass').length }),
   ].filter(Boolean);
-  return parts.length ? `שרטוט: ${parts.join(', ')}` : 'שרטוט ריק';
+  return parts.length ? tx('os.pitch.model.16', { v0: parts.join(', ') }) : tx('os.pitch.model.17');
 }

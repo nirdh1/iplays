@@ -5,6 +5,7 @@
  * the browser so the static preview stays fully clickable.
  */
 import { supabase } from './supabase';
+import { tx } from '../i18n';
 
 export type AbsenceKind = 'absent' | 'late';
 export type AbsenceReason = 'family_event' | 'vacation' | 'sick' | 'injury' | 'school' | 'other';
@@ -12,14 +13,14 @@ export type AbsenceReason = 'family_event' | 'vacation' | 'sick' | 'injury' | 's
 export type AbsenceScope = 'all' | 'training' | 'match';
 
 export const reasonLabel: Record<AbsenceReason, string> = {
-  sick: 'מחלה',
-  injury: 'פציעה',
-  vacation: 'חופשה / נסיעה',
-  family_event: 'אירוע משפחתי',
-  school: 'לימודים / מבחן',
-  other: 'סיבה אחרת',
+  sick: tx('lib.coachApi.0'),
+  injury: tx('lib.coachApi.1'),
+  vacation: tx('lib.coachApi.2'),
+  family_event: tx('lib.coachApi.3'),
+  school: tx('lib.coachApi.4'),
+  other: tx('lib.coachApi.5'),
 };
-export const scopeLabel: Record<AbsenceScope, string> = { all: 'כל הפעילויות', training: 'רק אימונים', match: 'רק משחקים' };
+export const scopeLabel: Record<AbsenceScope, string> = { all: tx('lib.coachApi.6'), training: tx('lib.coachApi.7'), match: tx('lib.coachApi.8') };
 
 /** team = the whole team; goalkeepers = the team's goalkeepers; players = picked players */
 export type TrainingKind = 'team' | 'personal' | 'goalkeeper';
@@ -178,7 +179,7 @@ async function namesFor(ids: (string | null)[]): Promise<Map<string, string>> {
   if (!unique.length) return new Map();
   const { data, error } = await db().from('profiles').select('id, full_name').in('id', unique);
   if (error) throw error;
-  return new Map((data ?? []).map((p) => [p.id, p.full_name || 'ללא שם']));
+  return new Map((data ?? []).map((p) => [p.id, p.full_name || tx('lib.coachApi.9')]));
 }
 
 export function supabaseCoach(teamId: string): CoachBackend {
@@ -209,7 +210,7 @@ export function supabaseCoach(teamId: string): CoachBackend {
         team_id: teamId,
         starts_at,
         duration_min: input.duration_min,
-        title: input.title.trim() || 'אימון קבוצתי',
+        title: input.title.trim() || tx('lib.coachApi.10'),
         location: input.location.trim(),
         note: input.note.trim(),
       }));
@@ -270,7 +271,7 @@ export function supabaseCoach(teamId: string): CoachBackend {
         .limit(50);
       if (error) throw error;
       const names = await namesFor((data ?? []).map((a) => a.author_id));
-      return (data ?? []).map(({ author_id, ...a }) => ({ ...a, author_name: (author_id && names.get(author_id)) || 'הצוות המקצועי' }));
+      return (data ?? []).map(({ author_id, ...a }) => ({ ...a, author_name: (author_id && names.get(author_id)) || tx('lib.coachApi.11') }));
     },
     async postAnnouncement(a) {
       const { data: u } = await db().auth.getUser();
@@ -305,7 +306,7 @@ export function supabaseCoach(teamId: string): CoachBackend {
           kind: a.kind as AbsenceKind,
           reason: a.reason as AbsenceReason,
           applies_to: ((a as { applies_to?: string }).applies_to ?? 'all') as AbsenceScope,
-          player_name: p ? `${p.first_name} ${p.last_name}`.trim() : 'שחקן',
+          player_name: p ? `${p.first_name} ${p.last_name}`.trim() : tx('lib.coachApi.12'),
           reported_by_name: (reported_by && names.get(reported_by)) || '',
         };
       });
@@ -383,7 +384,7 @@ async function legacyAbsences(teamId: string): Promise<Absence[]> {
       kind: a.kind as AbsenceKind,
       reason: a.reason as AbsenceReason,
       applies_to: 'all' as AbsenceScope,
-      player_name: p ? `${p.first_name} ${p.last_name}`.trim() : 'שחקן',
+      player_name: p ? `${p.first_name} ${p.last_name}`.trim() : tx('lib.coachApi.12'),
       reported_by_name: (reported_by && names.get(reported_by)) || '',
     };
   });
@@ -437,28 +438,28 @@ function seed(s: DemoSeed): DemoTeam {
         id: uid(),
         starts_at: localIso(ymd(d), slot.time),
         duration_min: slot.duration,
-        title: slot.title ?? 'אימון קבוצתי',
+        title: slot.title ?? tx('lib.coachApi.10'),
         location: slot.location,
         note: '',
         canceled: false,
       });
     }
   }
-  if (sessions[1]) sessions[1].note = 'להביא בקבוק מים ונעלי קט-רגל';
+  if (sessions[1]) sessions[1].note = tx('lib.coachApi.13');
   const ago = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
   const announcements: Announcement[] = [
     {
       id: uid(),
-      title: 'ברוכים הבאים ללוח המאמן',
-      body: 'כאן אפרסם עדכונים, שינויים בלוח האימונים ותזכורות. אם הילד לא יכול להגיע או מאחר, דווחו בכפתור "דיווח איחור / אי־הגעה". אירועים ידועים מראש (חתונה, טיול) אפשר לסמן כבר עכשיו.',
+      title: tx('lib.coachApi.14'),
+      body: tx('lib.coachApi.15'),
       pinned: true,
       author_name: s.coach,
       created_at: ago(72),
     },
     {
       id: uid(),
-      title: 'תזכורת: אישורי רפואה',
-      body: 'מי שעוד לא העביר אישור בדיקה רפואית לעונה, נא להביא לאימון הקרוב.',
+      title: tx('lib.coachApi.16'),
+      body: tx('lib.coachApi.17'),
       pinned: false,
       author_name: s.coach,
       created_at: ago(20),
@@ -476,10 +477,10 @@ function seed(s: DemoSeed): DemoTeam {
       to_date: sessionDate(sessions[0]),
       session_id: sessions[0].id,
       reason: 'school',
-      note: 'חוזר מחוג',
+      note: tx('lib.coachApi.18'),
       minutes_late: 15,
       applies_to: 'all',
-      reported_by_name: 'הורה',
+      reported_by_name: tx('lib.coachApi.19'),
       created_at: ago(5),
     });
   }
@@ -494,10 +495,10 @@ function seed(s: DemoSeed): DemoTeam {
       to_date: addDays(from, 2),
       session_id: null,
       reason: 'family_event',
-      note: 'חתונה של בן דוד',
+      note: tx('lib.coachApi.20'),
       minutes_late: null,
       applies_to: 'all',
-      reported_by_name: 'הורה',
+      reported_by_name: tx('lib.coachApi.19'),
       created_at: ago(30),
     });
   }
@@ -525,7 +526,7 @@ export function demoCoach(key: string, s: DemoSeed, me: { name: string; players:
           id: uid(),
           starts_at: localIso(addDays(input.date, i * 7), input.time),
           duration_min: input.duration_min,
-          title: input.title.trim() || 'אימון קבוצתי',
+          title: input.title.trim() || tx('lib.coachApi.10'),
           location: input.location.trim(),
           note: input.note.trim(),
           canceled: false,
@@ -580,7 +581,7 @@ export function demoCoach(key: string, s: DemoSeed, me: { name: string; players:
         applies_to: a.applies_to ?? 'all',
         note: a.note.trim(),
         id,
-        player_name: me.players.get(a.player_id) ?? s.others.find((o) => o.id === a.player_id)?.name ?? 'שחקן',
+        player_name: me.players.get(a.player_id) ?? s.others.find((o) => o.id === a.player_id)?.name ?? tx('lib.coachApi.12'),
         reported_by_name: me.name,
         created_at: new Date().toISOString(),
       });

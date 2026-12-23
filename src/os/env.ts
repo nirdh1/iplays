@@ -1,3 +1,4 @@
+import { tx } from '../i18n';
 /**
  * iPlays 2.0 (Club OS) switches. V2 lives under #os/... and is OFF unless the
  * build sets VITE_V2_OS=1.
@@ -26,8 +27,8 @@ export const v2Pilot = v2Flag && onProductionBackend;
 
 /** Why Club OS is off in this build, for the #os notice (no secrets: host only). */
 export function v2OffReason(): string {
-  if (onProductionBackend && v2Flag) return 'Club OS נמצא בפיילוט, והחשבון הזה עוד לא צורף אליו.';
-  if (!v2Flag) return `המשתנה VITE_V2_OS לא הגיע לבנייה (ערך שהתקבל: "${rawFlag || 'ריק'}"). צריך להגדיר VITE_V2_OS=1 בסביבת Preview ולבנות מחדש.`;
+  if (onProductionBackend && v2Flag) return tx('os.env.0');
+  if (!v2Flag) return tx('os.env.1', { v0: rawFlag || tx('os.env.2') });
   return '';
 }
 export const backendHost = (() => {

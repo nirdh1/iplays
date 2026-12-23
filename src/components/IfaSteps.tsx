@@ -13,6 +13,7 @@ import { Button } from './ui';
 import { getTeamLeagueTable, ifaLeagueGamesUrl, ifaLeagueTableUrl, ifaTeamGamesUrl } from '../lib/leagueApi';
 import { teamIfaLink } from '../lib/ifaApi';
 import { FEDERATION } from '../lib/features';
+import { tx } from '../i18n';
 
 export type IfaPageKind = 'table' | 'roster' | 'games' | 'player';
 
@@ -25,15 +26,15 @@ async function pagesFor(teamId: string, kind: IfaPageKind): Promise<PageLink[]> 
   if (kind === 'player') return [];
   if (kind === 'roster') {
     const href = await teamIfaLink(teamId).catch(() => null);
-    return href ? [{ label: 'דף הסגל של הקבוצה', href }] : [];
+    return href ? [{ label: tx('components.IfaSteps.0'), href }] : [];
   }
   const t = await getTeamLeagueTable(teamId).catch(() => null);
   if (!t) return [];
   const out: PageLink[] = [];
-  if (kind === 'table') out.push({ label: 'טבלת הליגה', href: ifaLeagueTableUrl(t.ifa_league_id, t.ifa_season_id) });
+  if (kind === 'table') out.push({ label: tx('components.IfaSteps.1'), href: ifaLeagueTableUrl(t.ifa_league_id, t.ifa_season_id) });
   if (kind === 'games') {
-    out.push({ label: 'משחקי המחזור בליגה', href: ifaLeagueGamesUrl(t.ifa_league_id, t.ifa_season_id) });
-    if (t.our_ifa_team_id) out.push({ label: 'כל משחקי הקבוצה בעונה', href: ifaTeamGamesUrl(t.our_ifa_team_id, t.ifa_season_id) });
+    out.push({ label: tx('components.IfaSteps.2'), href: ifaLeagueGamesUrl(t.ifa_league_id, t.ifa_season_id) });
+    if (t.our_ifa_team_id) out.push({ label: tx('components.IfaSteps.3'), href: ifaTeamGamesUrl(t.our_ifa_team_id, t.ifa_season_id) });
   }
   return out;
 }
@@ -59,7 +60,7 @@ function IfaUpdateIconImpl({ label, onClick }: { label: string; onClick: () => v
       type="button"
       className={`ip-ifa-icon${fresh ? ' is-fresh' : ''}`}
       aria-label={label}
-      title={`${label}: פותחים את הדף באתר ההתאחדות, מצלמים מסך ובוחרים אותו כאן`}
+      title={tx('components.IfaSteps.4', { v0: label })}
       onClick={() => {
         setFresh(false);
         onClick();
@@ -86,16 +87,16 @@ function IconExplainer() {
       <span className="ip-ifa-icon" aria-hidden>
         <Icon name="sync" size={16} strokeWidth={2.2} />
       </span>
-      האייקון הזה מופיע ליד כל נתון שאפשר לעדכן מאתר ההתאחדות: הטבלה, הסגל, המשחקים ונתוני השחקן. תמיד באותה דרך, בשלושה צעדים:
+      {tx('components.IfaSteps.5')}
     </p>
   );
 }
 
 const WHAT: Record<IfaPageKind, { title: string; what: string }> = {
-  table: { title: 'צלמו את טבלת הליגה', what: 'הטבלה' },
-  roster: { title: 'צלמו את רשימת השחקנים', what: 'רשימת השחקנים' },
-  games: { title: 'צלמו את משחקי המחזור', what: 'המשחקים' },
-  player: { title: 'צלמו את הנתונים הסטטיסטיים של השחקן', what: 'הנתונים' },
+  table: { title: tx('components.IfaSteps.6'), what: tx('components.IfaSteps.7') },
+  roster: { title: tx('components.IfaSteps.8'), what: tx('components.IfaSteps.9') },
+  games: { title: tx('components.IfaSteps.10'), what: tx('components.IfaSteps.11') },
+  player: { title: tx('components.IfaSteps.12'), what: tx('components.IfaSteps.13') },
 };
 
 /**
@@ -152,10 +153,10 @@ export function UploadIntro({
     };
   }, [opened]);
 
-  const pickLabel = busy ? `קוראים את ${fileName || 'הצילום'}…` : back ? 'בחירת הצילום שצילמתם עכשיו' : 'בחירת צילום מסך';
+  const pickLabel = busy ? tx('components.IfaSteps.14', { v0: fileName || tx('components.IfaSteps.26') }) : back ? tx('components.IfaSteps.15') : tx('components.IfaSteps.16');
   const status = busy && (
     <p className="ip-muted" role="status">
-      {progress || 'קוראים…'} מתמונה זה יכול לקחת עד דקה.
+      {progress || tx('components.IfaSteps.17')}{' '}{tx('components.IfaSteps.18')}
     </p>
   );
 
@@ -164,7 +165,7 @@ export function UploadIntro({
       <>
         <p className="ip-muted">{fallback}</p>
         <Button variant="primary" icon="photo" block disabled={busy} onClick={onPick}>
-          {busy ? `קוראים את ${fileName || 'הקובץ'}…` : 'בחירת צילום מסך או קובץ'}
+          {busy ? tx('components.IfaSteps.14', { v0: fileName || tx('components.IfaSteps.27') }) : tx('components.IfaSteps.19')}
         </Button>
         {status}
       </>
@@ -188,22 +189,22 @@ export function UploadIntro({
                 rel="noopener noreferrer"
                 onClick={() => setOpened(true)}
               >
-                <span>פתיחת {l.label} באתר ההתאחדות</span>
+                <span>{tx('components.IfaSteps.20')}{' '}{l.label}{' '}{tx('components.IfaSteps.21')}</span>
                 <Icon name="external" size={16} />
               </a>
             ))}
           </span>
         </li>
         <li className={back ? 'is-done' : ''}>
-          שם, צלמו מסך של {w.what}. הצילום נשמר לבד בתמונות של הטלפון (באלבום "צילומי מסך").
+          {tx('components.IfaSteps.22')}{' '}{w.what}{tx('components.IfaSteps.23')}
         </li>
-        <li className={back ? 'is-next' : ''}>חזרו לכאן ובחרו אותו. הצילום האחרון מופיע ראשון.</li>
+        <li className={back ? 'is-next' : ''}>{tx('components.IfaSteps.24')}</li>
       </ol>
       <Button variant={opened ? 'primary' : 'secondary'} icon="photo" block disabled={busy} onClick={onPick}>
         {pickLabel}
       </Button>
       {status}
-      <p className="ip-footnote">אפשר גם לבחור PDF, אקסל או CSV.</p>
+      <p className="ip-footnote">{tx('components.IfaSteps.25')}</p>
     </>
   );
 }

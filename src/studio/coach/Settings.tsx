@@ -10,6 +10,8 @@ import {
   addAvailability, applyCoupon, availability, myPlan, planLocked, LAUNCH_FREE, type MyPlan, deleteAvailability, friendly, money, updateBusiness,
   type Availability, type Business,
 } from '../data';
+import { intlLocale } from '../../i18n/format';
+import { tx } from '../../i18n';
 
 const minutes = [30, 45, 60, 75, 90, 120];
 
@@ -42,15 +44,15 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
     <div className="st-cols">
       <div>
         <section className="st-card">
-          <h2>פרטי העסק</h2>
+          <h2>{tx('studio.coach.Settings.0')}</h2>
           <form className="st-form" onSubmit={async (e) => {
             e.preventDefault();
             setError('');
-            if (!f.name.trim()) return setError('צריך שם לעסק');
+            if (!f.name.trim()) return setError(tx('studio.coach.Settings.1'));
             const bit = f.bit.trim();
             const paybox = f.paybox.trim();
-            if (bit && !/^[0-9+\- ]{9,20}$/.test(bit)) return setError('מספר הביט לא תקין. למשל 050-1234567');
-            if (paybox && !/^https:\/\/\S{4,290}$/.test(paybox)) return setError('קישור PayBox צריך להתחיל ב-https://');
+            if (bit && !/^[0-9+\- ]{9,20}$/.test(bit)) return setError(tx('studio.coach.Settings.2'));
+            if (paybox && !/^https:\/\/\S{4,290}$/.test(paybox)) return setError(tx('studio.coach.Settings.3'));
             setBusy(true);
             try {
               const b = await updateBusiness(business.id, {
@@ -61,73 +63,73 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
                 ...(business.pay_cash !== undefined ? { pay_bit_phone: bit, pay_paybox_url: paybox, pay_cash: f.cash } : {}),
               });
               onSaved(b);
-              setMsg('נשמר');
+              setMsg(tx('studio.coach.Settings.4'));
             } catch (x) {
               setError(friendly(x));
             } finally {
               setBusy(false);
             }
           }}>
-            <label>שם העסק (כך ההורים רואים אותך)<input maxLength={120} value={f.name} onChange={set('name')} /></label>
+            <label>{tx('studio.coach.Settings.5')}<input maxLength={120} value={f.name} onChange={set('name')} /></label>
             <div style={{ display: 'grid', gap: 6 }}>
-              <b style={{ fontSize: 14 }}>ענף</b>
+              <b style={{ fontSize: 14 }}>{tx('studio.coach.Settings.6')}</b>
               <SportCards value={isCoachSport(f.sport) ? f.sport : null} onChange={(v) => setF((o) => ({ ...o, sport: v }))} />
-              <span className="st-mut">ספריית התרגילים, המערכים והמדדים מותאמים לענף. שינוי הענף לא מוחק מידע.</span>
+              <span className="st-mut">{tx('studio.coach.Settings.7')}</span>
             </div>
             <div className="st-grid2">
-              <label>טלפון<input dir="ltr" type="tel" inputMode="tel" maxLength={30} placeholder="050-0000000" value={f.phone} onChange={set('phone')} /></label>
+              <label>{tx('studio.coach.Settings.8')}<input dir="ltr" type="tel" inputMode="tel" maxLength={30} placeholder="050-0000000" value={f.phone} onChange={set('phone')} /></label>
             </div>
-            <label>כמה מילים עליך (לא חובה)<textarea rows={3} maxLength={600} placeholder="מאמן כדורגל מוסמך, 10 שנות ניסיון עם ילדים" value={f.bio} onChange={set('bio')} /></label>
+            <label>{tx('studio.coach.Settings.9')}<textarea rows={3} maxLength={600} placeholder={tx('studio.coach.Settings.10')} value={f.bio} onChange={set('bio')} /></label>
 
-            <h2 style={{ margin: '8px 0 0' }}>ברירות מחדל לאימון חדש</h2>
-            <label>משך<select value={f.minutes} onChange={set('minutes')}>{minutes.map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
-            <span className="st-mut">מחיר האימון נקבע במחירון.</span>
-            <label>מקום קבוע<input maxLength={250} placeholder="מגרש הדר יוסף" value={f.venue} onChange={set('venue')} /></label>
+            <h2 style={{ margin: '8px 0 0' }}>{tx('studio.coach.Settings.11')}</h2>
+            <label>{tx('studio.coach.Settings.12')}<select value={f.minutes} onChange={set('minutes')}>{minutes.map((m) => <option key={m} value={m}>{m}{' '}{tx('studio.coach.Settings.13')}</option>)}</select></label>
+            <span className="st-mut">{tx('studio.coach.Settings.14')}</span>
+            <label>{tx('studio.coach.Settings.15')}<input maxLength={250} placeholder={tx('studio.coach.Settings.16')} value={f.venue} onChange={set('venue')} /></label>
 
-            <h2 style={{ margin: '8px 0 0' }}>מדיניות ביטול</h2>
-            <label>ביטול בלי חיוב עד<select value={f.cancelHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, cancelHours: Number(e.target.value) })); }}>
-              {[0, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? 'אין מגבלה' : `${h} שעות לפני האימון`}</option>)}
+            <h2 style={{ margin: '8px 0 0' }}>{tx('studio.coach.Settings.17')}</h2>
+            <label>{tx('studio.coach.Settings.18')}<select value={f.cancelHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, cancelHours: Number(e.target.value) })); }}>
+              {[0, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? tx('studio.coach.Settings.19') : tx('studio.coach.Settings.20', { v0: h })}</option>)}
             </select></label>
             {f.cancelHours > 0 && (
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
                 <input type="checkbox" checked={f.lateCharge} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, lateCharge: e.target.checked })); }} style={{ width: 20, height: 20 }} />
-                ביטול מאוחר מחויב כמו אימון (ניקוב בכרטיסייה או מחיר האימון)
+                {tx('studio.coach.Settings.21')}
               </label>
             )}
-            <span className="st-mut">ההורים רואים את המדיניות לפני שהם מבטלים. אם מישהו מרשימת ההמתנה תופס את המקום, הביטול לא מחויב. אפשר גם לוותר על חיוב באימון עצמו.</span>
+            <span className="st-mut">{tx('studio.coach.Settings.22')}</span>
 
             {business.remind_hours !== undefined && (
               <>
-                <h2 style={{ margin: '8px 0 0' }}>תזכורת לפני אימון</h2>
-                <label>ההורים מקבלים תזכורת<select value={f.remindHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, remindHours: Number(e.target.value) })); }}>
-                  {[0, 2, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? 'בלי תזכורת' : h === 24 ? 'יום לפני (24 שעות)' : `${h} שעות לפני`}</option>)}
+                <h2 style={{ margin: '8px 0 0' }}>{tx('studio.coach.Settings.23')}</h2>
+                <label>{tx('studio.coach.Settings.24')}<select value={f.remindHours} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, remindHours: Number(e.target.value) })); }}>
+                  {[0, 2, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h === 0 ? tx('studio.coach.Settings.25') : h === 24 ? tx('studio.coach.Settings.26') : tx('studio.coach.Settings.27', { v0: h })}</option>)}
                 </select></label>
               </>
             )}
 
             {business.pay_cash !== undefined && (
               <>
-                <h2 style={{ margin: '8px 0 0' }}>איך משלמים לי</h2>
-                <span className="st-mut">ההורים יראו כפתורי תשלום לפי מה שתמלא כאן. אחרי שהם משלמים הם לוחצים "שילמתי", אתה מקבל התראה ומאשר. רק אחרי האישור התשלום נרשם אצלך.</span>
+                <h2 style={{ margin: '8px 0 0' }}>{tx('studio.coach.Settings.28')}</h2>
+                <span className="st-mut">{tx('studio.coach.Settings.29')}</span>
                 <div className="st-grid2">
-                  <label>מספר לביט<input dir="ltr" type="tel" inputMode="tel" maxLength={20} placeholder="050-0000000" value={f.bit} onChange={set('bit')} /></label>
-                  <label>קישור PayBox<input dir="ltr" type="text" inputMode="url" maxLength={300} placeholder="https://payboxapp.page.link/…" value={f.paybox} onChange={set('paybox')} /></label>
+                  <label>{tx('studio.coach.Settings.30')}<input dir="ltr" type="tel" inputMode="tel" maxLength={20} placeholder="050-0000000" value={f.bit} onChange={set('bit')} /></label>
+                  <label>{tx('studio.coach.Settings.31')}<input dir="ltr" type="text" inputMode="url" maxLength={300} placeholder="https://payboxapp.page.link/…" value={f.paybox} onChange={set('paybox')} /></label>
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
                   <input type="checkbox" checked={f.cash} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, cash: e.target.checked })); }} style={{ width: 20, height: 20 }} />
-                  מקבל גם מזומן
+                  {tx('studio.coach.Settings.32')}
                 </label>
               </>
             )}
 
-            <h2 style={{ margin: '8px 0 0' }}>קביעת אימון עצמית</h2>
+            <h2 style={{ margin: '8px 0 0' }}>{tx('studio.coach.Settings.33')}</h2>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexDirection: 'row' }}>
               <input type="checkbox" checked={f.selfBooking} onChange={(e) => { setMsg(''); setF((o) => ({ ...o, selfBooking: e.target.checked })); }} style={{ width: 20, height: 20 }} />
-              מתאמנים יכולים לקבוע אימון אישי בשעות הפנויות שלי
+              {tx('studio.coach.Settings.34')}
             </label>
             <ErrorLine text={error} />
             <div className="st-actions">
-              <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'שמירה'}</button>
+              <button className="st-btn" disabled={busy}>{busy ? tx('studio.coach.Settings.35') : tx('studio.coach.Settings.36')}</button>
               {msg && <span className="st-tag sky"><Icon name="check" size={14} /> {msg}</span>}
             </div>
           </form>
@@ -140,11 +142,11 @@ export function CoachSettings({ business, onSaved }: { business: Business; onSav
         <StaffCard business={business} />
         <FreeHours business={business} />
         <section className="st-card" style={{ display: 'grid', gap: 8 }}>
-          <b>איפה עורכים מה</b>
-          <span className="st-mut">אימון: ביומן לוחצים על האימון ואז "עריכה".</span>
-          <span className="st-mut">שחקן: בלשונית שחקנים לוחצים על השחקן, ושם יש "פרטים אצל המאמן" עם טלפון, מחיר והערות.</span>
-          <span className="st-mut">כסף: ליד כל רישום יש עיפרון לתיקון.</span>
-          <span className="st-mut">תמונות: ביומן, בתוך האימון, "גלריית האימון".</span>
+          <b>{tx('studio.coach.Settings.37')}</b>
+          <span className="st-mut">{tx('studio.coach.Settings.38')}</span>
+          <span className="st-mut">{tx('studio.coach.Settings.39')}</span>
+          <span className="st-mut">{tx('studio.coach.Settings.40')}</span>
+          <span className="st-mut">{tx('studio.coach.Settings.41')}</span>
         </section>
       </div>
     </div>
@@ -157,28 +159,28 @@ function PlanCard({ business }: { business: Business }) {
   useEffect(() => { myPlan(business.id).then(setPlan).catch(() => setPlan(null)); }, [business.id]);
   if (!plan) return null; // loading, or before the plan SQL runs: no card
   if (LAUNCH_FREE) return (
-    <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
+    <section className="st-card" aria-label={tx('studio.coach.Settings.42')} style={{ display: 'grid', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <h2 style={{ margin: 0, flex: 1 }}>המנוי שלי ב-iPlays</h2>
-        <b className="st-num" style={{ fontSize: 24 }}>חינם</b>
+        <h2 style={{ margin: 0, flex: 1 }}>{tx('studio.coach.Settings.43')}</h2>
+        <b className="st-num" style={{ fontSize: 24 }}>{tx('studio.coach.Settings.44')}</b>
       </div>
-      <span className="st-mut">הכול פתוח, בלי הגבלה, בלי תשלום ובלי כרטיס אשראי.</span>
+      <span className="st-mut">{tx('studio.coach.Settings.45')}</span>
     </section>
   );
   return (
-    <section className="st-card" aria-label="המנוי שלי" style={{ display: 'grid', gap: 10 }}>
-      <PlanPrice plan={plan} title="המנוי שלי ב-iPlays" />
+    <section className="st-card" aria-label={tx('studio.coach.Settings.42')} style={{ display: 'grid', gap: 10 }}>
+      <PlanPrice plan={plan} title={tx('studio.coach.Settings.43')} />
       {plan.status === 'trial' && plan.trial_ends_at && (
-        <span><span className="st-tag gold">התנסות חינם עד {endDay(plan.trial_ends_at)} · עוד {plan.days_left} ימים</span></span>
+        <span><span className="st-tag gold">{tx('studio.coach.Settings.46')}{' '}{endDay(plan.trial_ends_at)}{' '}{tx('studio.coach.Settings.47')}{' '}{plan.days_left}{' '}{tx('studio.coach.Settings.48')}</span></span>
       )}
-      {plan.coupon && <span><span className="st-tag gold">קופון {plan.coupon.toUpperCase()}{plan.percent_off > 0 ? ` · ${plan.percent_off}% הנחה` : plan.trial_days ? ` · ${plan.trial_days} ימי התנסות` : ''}</span></span>}
+      {plan.coupon && <span><span className="st-tag gold">{tx('studio.coach.Settings.49')}{' '}{plan.coupon.toUpperCase()}{plan.percent_off > 0 ? tx('studio.coach.Settings.50', { v0: plan.percent_off }) : plan.trial_days ? tx('studio.coach.Settings.51', { v0: plan.trial_days }) : ''}</span></span>}
       {!plan.coupon && plan.status && <CouponForm business={business} onPlan={setPlan} />}
-      <span className="st-mut">בלי כרטיס אשראי ובלי חיוב אוטומטי.</span>
+      <span className="st-mut">{tx('studio.coach.Settings.52')}</span>
     </section>
   );
 }
 
-const endDay = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' });
+const endDay = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' });
 
 function CouponForm({ business, onPlan, autoFocus, needsFree }: { business: Business; onPlan: (p: MyPlan) => void; autoFocus?: boolean; needsFree?: boolean }) {
   const [code, setCode] = useState('');
@@ -188,17 +190,17 @@ function CouponForm({ business, onPlan, autoFocus, needsFree }: { business: Busi
     setError(''); setBusy(true);
     try {
       const p = await applyCoupon(business.id, code);
-      if (needsFree && planLocked(p)) setError(p.status ? 'הקוד הזה כבר לא פותח את המערכת. פנו אלינו.' : 'הקופון הזה לא פותח את המערכת. צריך קוד מלא מ-iPlays.');
+      if (needsFree && planLocked(p)) setError(p.status ? tx('studio.coach.Settings.53') : tx('studio.coach.Settings.54'));
       onPlan(p);
     } catch (e) { setError(friendly(e)); } finally { setBusy(false); }
   };
   return (
     <>
       <form className="st-form" style={{ display: 'flex', gap: 8, alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); if (code.trim() && !busy) void apply(); }}>
-        <label style={{ flex: 1 }}>קוד קופון
-          <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder="הקוד שקיבלתם" autoFocus={autoFocus} />
+        <label style={{ flex: 1 }}>{tx('studio.coach.Settings.55')}
+          <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" autoCapitalize="none" autoComplete="off" maxLength={32} placeholder={tx('studio.coach.Settings.56')} autoFocus={autoFocus} />
         </label>
-        <button className="st-btn" disabled={busy || !code.trim()}>{busy ? 'בודק…' : needsFree ? 'כניסה' : 'הפעלה'}</button>
+        <button className="st-btn" disabled={busy || !code.trim()}>{busy ? tx('studio.coach.Settings.57') : needsFree ? tx('studio.coach.Settings.58') : tx('studio.coach.Settings.59')}</button>
       </form>
       <ErrorLine text={error} />
     </>
@@ -211,7 +213,7 @@ function PlanPrice({ plan, title }: { plan: MyPlan; title: string }) {
       <h2 style={{ margin: 0, flex: 1 }}>{title}</h2>
       {plan.percent_off > 0 && <s className="st-mut"><bdi dir="ltr">{money(plan.monthly_price)}</bdi></s>}
       <b className="st-num" style={{ fontSize: 24 }}><bdi dir="ltr">{money(plan.net_price)}</bdi></b>
-      <span className="st-mut">לחודש</span>
+      <span className="st-mut">{tx('studio.coach.Settings.60')}</span>
     </div>
   );
 }
@@ -225,23 +227,23 @@ export function CoachLocked({ business, plan, onPlan, onMenu }: { business: Busi
   return (
     <div className="st" dir="rtl">
       <div className="st-flow" style={{ gap: 14, paddingTop: 'calc(env(safe-area-inset-top, 0px) + 24px)' }}>
-        <h1 style={{ margin: 0 }}>{ended ? 'תקופת ההתנסות הסתיימה' : 'כדי להתחיל, מזינים קוד קופון'}</h1>
+        <h1 style={{ margin: 0 }}>{ended ? tx('studio.coach.Settings.61') : tx('studio.coach.Settings.62')}</h1>
         <p className="st-mut" style={{ margin: 0 }}>{ended
-          ? 'כל הנתונים שלך שמורים, וההורים ממשיכים לראות את האימונים. כדי להמשיך לנהל, פנו אלינו או הזינו קוד שקיבלתם.'
-          : 'סביבת המאמן ב-iPlays פתוחה למאמנים עם קוד הצטרפות. אין לכם קוד? פנו אלינו ונשלח לכם.'}</p>
-        <section className="st-card" aria-label="פתיחת סביבת המאמן" style={{ display: 'grid', gap: 12 }}>
+          ? tx('studio.coach.Settings.63')
+          : tx('studio.coach.Settings.64')}</p>
+        <section className="st-card" aria-label={tx('studio.coach.Settings.65')} style={{ display: 'grid', gap: 12 }}>
           <PlanPrice plan={plan} title={business.name} />
           <CouponForm business={business} onPlan={onPlan} autoFocus needsFree />
-          <span className="st-mut">אין חיוב אוטומטי. שום דבר לא יחויב בלי הסכמה שלך.</span>
+          <span className="st-mut">{tx('studio.coach.Settings.66')}</span>
         </section>
-        <a className="st-btn plain" href="#studio/feedback">{ended ? 'צור קשר' : 'אין לי קוד · צור קשר'}</a>
-        <button type="button" className="st-btn plain" onClick={onMenu}>תפריט · יציאה או מעבר לסביבת ההורה</button>
+        <a className="st-btn plain" href="#studio/feedback">{ended ? tx('studio.coach.Settings.67') : tx('studio.coach.Settings.68')}</a>
+        <button type="button" className="st-btn plain" onClick={onMenu}>{tx('studio.coach.Settings.69')}</button>
       </div>
     </div>
   );
 }
 
-const days = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+const days = [tx('studio.coach.Settings.70'), tx('studio.coach.Settings.71'), tx('studio.coach.Settings.72'), tx('studio.coach.Settings.73'), tx('studio.coach.Settings.74'), tx('studio.coach.Settings.75'), tx('studio.coach.Settings.76')];
 const hhmm = (t: string) => t.slice(0, 5);
 
 /** The coach's weekly free hours, cut into slots that trainees can book (when self booking is on). */
@@ -255,24 +257,24 @@ function FreeHours({ business }: { business: Business }) {
   useEffect(load, [load]);
   return (
     <section className="st-card" style={{ display: 'grid', gap: 10 }}>
-      <h2 style={{ margin: 0 }}>שעות פנויות לקביעה עצמית</h2>
-      {!business.self_booking && <span className="st-tag amber" style={{ justifySelf: 'start' }}>כבוי. מדליקים ב"קביעת אימון עצמית" ושומרים</span>}
-      {!list ? null : list.length === 0 ? <span className="st-mut">עוד לא הוגדרו שעות. למשל: ראשון ורביעי 16:00 עד 19:00, אימון של שעה.</span> : list.map((a) => (
+      <h2 style={{ margin: 0 }}>{tx('studio.coach.Settings.77')}</h2>
+      {!business.self_booking && <span className="st-tag amber" style={{ justifySelf: 'start' }}>{tx('studio.coach.Settings.78')}</span>}
+      {!list ? null : list.length === 0 ? <span className="st-mut">{tx('studio.coach.Settings.79')}</span> : list.map((a) => (
         <div key={a.id} className="st-row">
           <span className="grow" style={{ display: 'grid' }}>
-            <b>יום {days[a.weekday]} · <bdi dir="ltr">{hhmm(a.start_time)}–{hhmm(a.end_time)}</bdi></b>
-            <span className="st-mut">{a.slot_minutes} דק׳ לאימון{a.venue ? ` · ${a.venue}` : ''}{a.price != null ? ` · ${money(Number(a.price))}` : ''}</span>
+            <b>{tx('studio.coach.Settings.80')}{' '}{days[a.weekday]} · <bdi dir="ltr">{hhmm(a.start_time)}–{hhmm(a.end_time)}</bdi></b>
+            <span className="st-mut">{a.slot_minutes}{' '}{tx('studio.coach.Settings.81')}{a.venue ? ` · ${a.venue}` : ''}{a.price != null ? ` · ${money(Number(a.price))}` : ''}</span>
           </span>
-          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={async () => { await deleteAvailability(a.id).catch(() => undefined); load(); }}>הסרה</button>
+          <button type="button" className="st-btn plain" style={{ minHeight: 34 }} onClick={async () => { await deleteAvailability(a.id).catch(() => undefined); load(); }}>{tx('studio.coach.Settings.82')}</button>
         </div>
       ))}
       {adding ? (
         <form className="st-form" onSubmit={async (e) => {
           e.preventDefault();
           const price = f.price.trim() === '' ? null : Number(f.price.replace(',', '.'));
-          if (!f.days.length) return setError('בחרו לפחות יום אחד');
-          if (f.to <= f.from) return setError('שעת הסיום לפני ההתחלה');
-          if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError('מחיר לא תקין');
+          if (!f.days.length) return setError(tx('studio.coach.Settings.83'));
+          if (f.to <= f.from) return setError(tx('studio.coach.Settings.84'));
+          if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) return setError(tx('studio.coach.Settings.85'));
           setBusy(true);
           setError('');
           try {
@@ -290,28 +292,28 @@ function FreeHours({ business }: { business: Business }) {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {days.map((d, i) => (
               <button key={d} type="button" className={f.days.includes(i) ? 'st-toggle on' : 'st-toggle'} aria-pressed={f.days.includes(i)}
-                onClick={() => setF((o) => ({ ...o, days: o.days.includes(i) ? o.days.filter((x) => x !== i) : [...o.days, i] }))}>יום {d}</button>
+                onClick={() => setF((o) => ({ ...o, days: o.days.includes(i) ? o.days.filter((x) => x !== i) : [...o.days, i] }))}>{tx('studio.coach.Settings.80')}{' '}{d}</button>
             ))}
           </div>
           <div className="st-grid2">
-            <label>משעה<input type="time" value={f.from} onChange={(e) => setF((o) => ({ ...o, from: e.target.value }))} /></label>
-            <label>עד שעה<input type="time" value={f.to} onChange={(e) => setF((o) => ({ ...o, to: e.target.value }))} /></label>
+            <label>{tx('studio.coach.Settings.86')}<input type="time" value={f.from} onChange={(e) => setF((o) => ({ ...o, from: e.target.value }))} /></label>
+            <label>{tx('studio.coach.Settings.87')}<input type="time" value={f.to} onChange={(e) => setF((o) => ({ ...o, to: e.target.value }))} /></label>
           </div>
           <div className="st-grid2">
-            <label>אורך אימון<select value={f.slot} onChange={(e) => setF((o) => ({ ...o, slot: Number(e.target.value) }))}>{[30, 45, 60, 75, 90].map((m) => <option key={m} value={m}>{m} דק׳</option>)}</select></label>
-            <label>מחיר (₪, לא חובה)<input inputMode="decimal" value={f.price} onChange={(e) => setF((o) => ({ ...o, price: e.target.value }))} /></label>
+            <label>{tx('studio.coach.Settings.88')}<select value={f.slot} onChange={(e) => setF((o) => ({ ...o, slot: Number(e.target.value) }))}>{[30, 45, 60, 75, 90].map((m) => <option key={m} value={m}>{m}{' '}{tx('studio.coach.Settings.13')}</option>)}</select></label>
+            <label>{tx('studio.coach.Settings.89')}<input inputMode="decimal" value={f.price} onChange={(e) => setF((o) => ({ ...o, price: e.target.value }))} /></label>
           </div>
-          <label>מקום (לא חובה)<input maxLength={250} value={f.venue} onChange={(e) => setF((o) => ({ ...o, venue: e.target.value }))} /></label>
+          <label>{tx('studio.coach.Settings.90')}<input maxLength={250} value={f.venue} onChange={(e) => setF((o) => ({ ...o, venue: e.target.value }))} /></label>
           <ErrorLine text={error} />
           <div className="st-actions">
-            <button className="st-btn" disabled={busy}>{busy ? 'שומר…' : 'הוספה'}</button>
-            <button type="button" className="st-btn plain" onClick={() => setAdding(false)}>ביטול</button>
+            <button className="st-btn" disabled={busy}>{busy ? tx('studio.coach.Settings.35') : tx('studio.coach.Settings.91')}</button>
+            <button type="button" className="st-btn plain" onClick={() => setAdding(false)}>{tx('studio.coach.Settings.92')}</button>
           </div>
         </form>
       ) : (
-        <button type="button" className="st-btn line" onClick={() => setAdding(true)}><Icon name="plus" size={16} /> הוספת שעות</button>
+        <button type="button" className="st-btn line" onClick={() => setAdding(true)}><Icon name="plus" size={16} />{' '}{tx('studio.coach.Settings.93')}</button>
       )}
-      <small className="st-mut">שעה שכבר יש בה אימון ביומן לא מוצעת. כל קביעה יוצרת אימון אישי ביומן ושולחת לך הודעה.</small>
+      <small className="st-mut">{tx('studio.coach.Settings.94')}</small>
     </section>
   );
 }

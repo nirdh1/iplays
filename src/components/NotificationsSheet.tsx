@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import { EmptyState } from './ui';
 import { inboxIcon, listInbox, markAllRead, timeAgo, unreadCount, type InboxItem } from '../lib/inbox';
 import type { ChildNotification } from '../data/demo';
+import { tx } from '../i18n';
 
 const POLL_MS = 60_000;
 
@@ -57,7 +58,7 @@ export function NotificationsSheet({ open, onClose, demo, onRead }: { open: bool
   };
 
   return (
-    <BottomSheet open={open} onClose={onClose} title="התראות">
+    <BottomSheet open={open} onClose={onClose} title={tx('components.NotificationsSheet.0')}>
       {demo ? (
         <ul className="ip-inbox">
           {demo.map((n) => (
@@ -75,9 +76,9 @@ export function NotificationsSheet({ open, onClose, demo, onRead }: { open: bool
           ))}
         </ul>
       ) : items === null ? (
-        <p className="ip-muted ip-inbox-loading">טוען…</p>
+        <p className="ip-muted ip-inbox-loading">{tx('components.NotificationsSheet.1')}</p>
       ) : items.length === 0 ? (
-        <EmptyState icon="bell" title="אין התראות" text="כאן יופיעו שינויים באימונים ובמשחקים, הודעות מהקבוצה ובקשות שממתינות לך." />
+        <EmptyState icon="bell" title={tx('components.NotificationsSheet.2')} text={tx('components.NotificationsSheet.3')} />
       ) : (
         <ul className="ip-inbox">
           {items.map((n) => (

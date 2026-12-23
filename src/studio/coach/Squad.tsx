@@ -10,19 +10,20 @@ import { AddTrainee } from './AddTrainee';
 import { ImportTrainees } from './ImportTrainees';
 import { TrainingGroups } from './Groups';
 import { TrialInbox } from './PublicPage';
+import { tx } from '../../i18n';
 
 const lines = [
-  { id: 'gk', label: 'שוערים', color: 'var(--st-gold)' },
-  { id: 'def', label: 'הגנה', color: 'var(--st-sky)' },
-  { id: 'mid', label: 'קישור', color: 'var(--st-vio)' },
-  { id: 'att', label: 'התקפה', color: '#ff8f9a' },
+  { id: 'gk', label: tx('studio.coach.Squad.0'), color: 'var(--st-gold)' },
+  { id: 'def', label: tx('studio.coach.Squad.1'), color: 'var(--st-sky)' },
+  { id: 'mid', label: tx('studio.coach.Squad.2'), color: 'var(--st-vio)' },
+  { id: 'att', label: tx('studio.coach.Squad.3'), color: '#ff8f9a' },
 ] as const;
 
 type Data = { list: Trainee[]; prof: Map<string, RosterProfile>; games: RosterGame[]; sessions: Session[]; bookings: Booking[]; came: Map<string, { n: number; last: number }> };
 type Line = 'all' | 'gk' | 'def' | 'mid' | 'att' | 'none';
 type Sort = 'name' | 'number' | 'attendance';
 type Tab = 'all' | 'active' | 'inactive' | 'groups' | 'requests';
-const tabs: [Tab, string][] = [['all', 'כולם'], ['active', 'פעילים'], ['inactive', 'לא פעילים'], ['groups', 'קבוצות אימון'], ['requests', 'בקשות הצטרפות']];
+const tabs: [Tab, string][] = [['all', tx('studio.coach.Squad.4')], ['active', tx('studio.coach.Squad.5')], ['inactive', tx('studio.coach.Squad.6')], ['groups', tx('studio.coach.Squad.7')], ['requests', tx('studio.coach.Squad.8')]];
 
 /** The coach's trainees: list, search, filters, groups and join requests. */
 export function Squad({ business, focus = '' }: { business: Business; focus?: string }) {
@@ -60,7 +61,7 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
       });
       const upIds = new Set(upcoming.map((s) => s.id));
       if (live) setD({ list, prof: new Map(prof.map((p) => [p.player_id, p])), games, sessions: upcoming, bookings: all.filter((b) => upIds.has(b.session_id)), came });
-    })().catch(() => live && setError('טעינת הסגל נכשלה'));
+    })().catch(() => live && setError(tx('studio.coach.Squad.9')));
     return () => {
       live = false;
     };
@@ -112,7 +113,7 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
   const total = d.list.length;
 
   const tabBar = (
-    <div className="st-chips" role="tablist" aria-label="תצוגת מתאמנים" style={{ marginBottom: 12 }}>
+    <div className="st-chips" role="tablist" aria-label={tx('studio.coach.Squad.10')} style={{ marginBottom: 12 }}>
       {tabs.map(([k, l]) => (
         <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'st-chip on' : 'st-chip'}
           onClick={() => { setTab(k); window.history.replaceState(null, '', `#studio/coach/trainees${k === 'all' || k === 'active' ? '' : '/' + k}`); }}>
@@ -125,8 +126,8 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
   if (tab === 'requests') return (
     <div>{tabBar}
       <section className="st-card" style={{ display: 'grid', gap: 8 }}>
-        <h2 style={{ margin: 0 }}>בקשות הצטרפות</h2>
-        <span className="st-mut">בקשות לאימון ניסיון מהעמוד הציבורי שלך. אישור מוסיף את המתאמן לרשימה.</span>
+        <h2 style={{ margin: 0 }}>{tx('studio.coach.Squad.8')}</h2>
+        <span className="st-mut">{tx('studio.coach.Squad.11')}</span>
         <TrialInbox business={business} />
       </section>
       <InviteCard />
@@ -141,13 +142,13 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
         {total > 0 && tab === 'all' && (
           <section className="st-hero vio" style={{ display: 'grid', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-              <b style={{ fontSize: 18 }}>{view.football ? 'תמהיל המתאמנים' : 'המתאמנים'}</b>
-              <span className="st-num" style={{ fontSize: 30 }}>{total} <span className="st-k">מתאמנים</span></span>
+              <b style={{ fontSize: 18 }}>{view.football ? tx('studio.coach.Squad.12') : tx('studio.coach.Squad.13')}</b>
+              <span className="st-num" style={{ fontSize: 30 }}>{total} <span className="st-k">{tx('studio.coach.Squad.14')}</span></span>
             </div>
             {view.football && (
               <>
                 <div style={{ display: 'flex', height: 14, borderRadius: 8, overflow: 'hidden', background: 'rgba(0,0,0,.3)' }} role="img"
-                  aria-label={view.mix.map((m) => `${m.label} ${m.n}`).join(', ') + (view.noPos ? `, ללא עמדה ${view.noPos}` : '')}>
+                  aria-label={view.mix.map((m) => `${m.label} ${m.n}`).join(', ') + (view.noPos ? tx('studio.coach.Squad.15', { v0: view.noPos }) : '')}>
                   {view.mix.map((m) => m.n > 0 && <i key={m.id} style={{ width: `${(m.n / total) * 100}%`, background: m.color }} />)}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
@@ -158,35 +159,35 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
                     </div>
                   ))}
                 </div>
-                {view.mix.find((m) => m.id === 'gk')!.n === 0 && <span className="st-tag gold" style={{ justifySelf: 'start' }}>אין שוער בסגל</span>}
+                {view.mix.find((m) => m.id === 'gk')!.n === 0 && <span className="st-tag gold" style={{ justifySelf: 'start' }}>{tx('studio.coach.Squad.16')}</span>}
               </>
             )}
             {view.football && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="st-k" style={{ color: '#c3aeff' }}>רגל חזקה</span>
+              <span className="st-k" style={{ color: '#c3aeff' }}>{tx('studio.coach.Squad.17')}</span>
               {view.feet.map((x) => <span key={x.f} className="st-tag" style={{ background: 'rgba(0,0,0,.25)', color: '#fff' }}>{footLabel[x.f]} {x.n}</span>)}
-              {view.noFoot > 0 && <span className="st-mut" style={{ fontSize: 13 }}>{view.noFoot} לא עדכנו</span>}
+              {view.noFoot > 0 && <span className="st-mut" style={{ fontSize: 13 }}>{view.noFoot}{' '}{tx('studio.coach.Squad.18')}</span>}
             </div>}
             {view.years.length > 0 && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                <span className="st-k" style={{ color: '#c3aeff' }}>שנתונים</span>
+                <span className="st-k" style={{ color: '#c3aeff' }}>{tx('studio.coach.Squad.19')}</span>
                 {view.years.map(([y, n]) => <span key={y} className="st-tag" style={{ background: 'rgba(0,0,0,.25)', color: '#fff' }}><bdi dir="ltr">{y}</bdi> · {n}</span>)}
               </div>
             )}
-            {view.noPos > 0 && <small style={{ color: '#c9cfea' }}>{view.noPos} מתאמנים עוד לא בחרו עמדה. ההורים מעדכנים עמדה ורגל חזקה בפרופיל.</small>}
+            {view.noPos > 0 && <small style={{ color: '#c9cfea' }}>{view.noPos}{' '}{tx('studio.coach.Squad.20')}</small>}
           </section>
         )}
 
         {view.next && (
           <section className="st-card" style={{ display: 'grid', gap: 8 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <h2 style={{ margin: 0 }}>מי מגיע · {sameDay(new Date(view.next.starts_at), new Date()) ? 'היום' : fmtDay(view.next.starts_at)} <span className="st-num">{fmtTime(view.next.starts_at)}</span></h2>
+              <h2 style={{ margin: 0 }}>{tx('studio.coach.Squad.21')}{' '}{sameDay(new Date(view.next.starts_at), new Date()) ? tx('studio.coach.Squad.22') : fmtDay(view.next.starts_at)} <span className="st-num">{fmtTime(view.next.starts_at)}</span></h2>
               <span className={view.coming.length >= view.next.capacity ? 'st-tag gold' : 'st-tag'}>{view.coming.length}/{view.next.capacity}</span>
             </div>
             <span className="st-mut">{view.next.title} · {view.next.venue}</span>
-            {view.coming.length === 0 ? <span className="st-mut">עוד אין נרשמים</span> : (
+            {view.coming.length === 0 ? <span className="st-mut">{tx('studio.coach.Squad.23')}</span> : (
               <>
                 {view.football && (
-                  <span className="st-k">{lines.map((l) => ({ l, n: view.coming.filter((t) => lineOf(t.position) === l.id).length })).filter((x) => x.n).map((x) => `${x.n} ${x.l.label}`).join(' · ') || 'עמדות לא עודכנו'}</span>
+                  <span className="st-k">{lines.map((l) => ({ l, n: view.coming.filter((t) => lineOf(t.position) === l.id).length })).filter((x) => x.n).map((x) => `${x.n} ${x.l.label}`).join(' · ') || tx('studio.coach.Squad.24')}</span>
                 )}
                 {view.coming.map((t) => {
                   const g = view.gameNear(t.player_id, new Date(view.next!.starts_at));
@@ -196,14 +197,14 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
                       <Jersey number={t.shirt_number} name={`${t.first_name} ${t.last_name}`} />
                       <span className="grow" style={{ display: 'grid' }}>
                         <b>{t.first_name} {t.last_name}</b>
-                        <span className="st-mut">{[t.position, foot ? `רגל ${footLabel[foot]}` : ''].filter(Boolean).join(' · ') || ' '}</span>
+                        <span className="st-mut">{[t.position, foot ? tx('studio.coach.Squad.25', { v0: footLabel[foot] }) : ''].filter(Boolean).join(' · ') || ' '}</span>
                       </span>
-                      {g && <span className="st-tag gold" title={`${g.team_name} מול ${g.opponent}`}>משחק {sameDay(new Date(g.starts_at), new Date(view.next!.starts_at)) ? 'באותו יום' : new Date(g.starts_at) > new Date(view.next!.starts_at) ? 'למחרת' : 'אתמול'}</span>}
+                      {g && <span className="st-tag gold" title={tx('studio.coach.Squad.26', { v0: g.team_name, v1: g.opponent })}>{tx('studio.coach.Squad.27')}{' '}{sameDay(new Date(g.starts_at), new Date(view.next!.starts_at)) ? tx('studio.coach.Squad.28') : new Date(g.starts_at) > new Date(view.next!.starts_at) ? tx('studio.coach.Squad.29') : tx('studio.coach.Squad.30')}</span>}
                     </a>
                   );
                 })}
                 {view.coming.some((t) => view.gameNear(t.player_id, new Date(view.next!.starts_at))) && (
-                  <small className="st-mut">שחקן שמשחק סמוך לאימון: עומס מופחת, בלי ספרינטים מקסימליים, דגש על טכניקה והתאוששות.</small>
+                  <small className="st-mut">{tx('studio.coach.Squad.31')}</small>
                 )}
               </>
             )}
@@ -212,42 +213,42 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
 
         <section className="st-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-            <h2 style={{ margin: 0 }}>{total ? `${total} מתאמנים` : 'מתאמנים'}</h2>
-            {filtered && <span className="st-mut">מציג {shown.length} מתוך {total}</span>}
+            <h2 style={{ margin: 0 }}>{total ? tx('studio.coach.Squad.32', { v0: total }) : tx('studio.coach.Squad.14')}</h2>
+            {filtered && <span className="st-mut">{tx('studio.coach.Squad.33')}{' '}{shown.length}{' '}{tx('studio.coach.Squad.34')}{' '}{total}</span>}
           </div>
           <AddTrainee business={business} startOpen={focus === 'add'} />
           <ImportTrainees business={business} existing={d.list} onDone={() => setTick((t) => t + 1)} />
           {total > 0 && (
             <div className="st-form" style={{ display: 'grid', gap: 8, margin: '10px 0 6px' }}>
-              <input type="search" aria-label="חיפוש מתאמן" placeholder="חיפוש לפי שם, מספר, עמדה או קבוצה" value={q} onChange={(e) => setQ(e.target.value)} />
-              {view.football && <div className="st-chips" role="group" aria-label="סינון לפי עמדה">
-                {([['all', 'כולם'], ['gk', 'שוערים'], ['def', 'הגנה'], ['mid', 'קישור'], ['att', 'התקפה'], ['none', 'ללא עמדה']] as [Line, string][]).map(([k, l]) => (
+              <input type="search" aria-label={tx('studio.coach.Squad.35')} placeholder={tx('studio.coach.Squad.36')} value={q} onChange={(e) => setQ(e.target.value)} />
+              {view.football && <div className="st-chips" role="group" aria-label={tx('studio.coach.Squad.37')}>
+                {([['all', tx('studio.coach.Squad.4')], ['gk', tx('studio.coach.Squad.0')], ['def', tx('studio.coach.Squad.1')], ['mid', tx('studio.coach.Squad.2')], ['att', tx('studio.coach.Squad.3')], ['none', tx('studio.coach.Squad.38')]] as [Line, string][]).map(([k, l]) => (
                   <button key={k} type="button" className={line === k ? 'st-chip on' : 'st-chip'} aria-pressed={line === k} onClick={() => setLine(k)}>{l}</button>
                 ))}
               </div>}
-              <div className="st-chips" role="group" aria-label="סינונים נוספים">
-                <button type="button" className={gameSoon ? 'st-chip on' : 'st-chip'} aria-pressed={gameSoon} onClick={() => setGameSoon((x) => !x)}>משחק השבוע</button>
-                <button type="button" className={away ? 'st-chip on' : 'st-chip'} aria-pressed={away} onClick={() => setAway((x) => !x)}>לא הגיעו 3 שבועות</button>
+              <div className="st-chips" role="group" aria-label={tx('studio.coach.Squad.39')}>
+                <button type="button" className={gameSoon ? 'st-chip on' : 'st-chip'} aria-pressed={gameSoon} onClick={() => setGameSoon((x) => !x)}>{tx('studio.coach.Squad.40')}</button>
+                <button type="button" className={away ? 'st-chip on' : 'st-chip'} aria-pressed={away} onClick={() => setAway((x) => !x)}>{tx('studio.coach.Squad.41')}</button>
               </div>
               <div className="st-grid2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-                <label>שנתון<select value={year} onChange={(e) => setYear(Number(e.target.value))}>
-                  <option value={0}>הכל</option>
+                <label>{tx('studio.coach.Squad.42')}<select value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                  <option value={0}>{tx('studio.coach.Squad.43')}</option>
                   {view.years.map(([y]) => <option key={y} value={y}>{y}</option>)}
                 </select></label>
-                {view.football && <label>רגל<select value={foot} onChange={(e) => setFoot(e.target.value as typeof foot)}>
-                  <option value="">הכל</option>
+                {view.football && <label>{tx('studio.coach.Squad.44')}<select value={foot} onChange={(e) => setFoot(e.target.value as typeof foot)}>
+                  <option value="">{tx('studio.coach.Squad.43')}</option>
                   {(['right', 'left', 'both'] as const).map((f) => <option key={f} value={f}>{footLabel[f]}</option>)}
                 </select></label>}
-                <label>מיון<select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-                  <option value="name">שם</option>
-                  <option value="number">מספר</option>
-                  <option value="attendance">הכי מתמידים</option>
+                <label>{tx('studio.coach.Squad.45')}<select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+                  <option value="name">{tx('studio.coach.Squad.46')}</option>
+                  <option value="number">{tx('studio.coach.Squad.47')}</option>
+                  <option value="attendance">{tx('studio.coach.Squad.48')}</option>
                 </select></label>
               </div>
-              {filtered && <button type="button" className="st-btn plain" style={{ justifySelf: 'start', minHeight: 36 }} onClick={() => { setQ(''); setTab('all'); setLine('all'); setYear(0); setFoot(''); setGameSoon(false); setAway(false); }}>ניקוי סינון</button>}
+              {filtered && <button type="button" className="st-btn plain" style={{ justifySelf: 'start', minHeight: 36 }} onClick={() => { setQ(''); setTab('all'); setLine('all'); setYear(0); setFoot(''); setGameSoon(false); setAway(false); }}>{tx('studio.coach.Squad.49')}</button>}
             </div>
           )}
-          {shown.length === 0 ? <Empty>{total ? 'לא נמצא' : tab === 'inactive' ? 'אין מתאמנים לא פעילים' : tab === 'active' ? 'אין מתאמנים פעילים ב-60 הימים האחרונים' : 'עדיין אין מתאמנים. הוסיפו מתאמן או שלחו קישור הרשמה.'}</Empty> : shown.map((t) => {
+          {shown.length === 0 ? <Empty>{total ? tx('studio.coach.Squad.50') : tab === 'inactive' ? tx('studio.coach.Squad.51') : tab === 'active' ? tx('studio.coach.Squad.52') : tx('studio.coach.Squad.53')}</Empty> : shown.map((t) => {
             const p = d.prof.get(t.player_id);
             const g = view.nextGame(t.player_id);
             return (
@@ -255,10 +256,10 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
                 <Jersey number={t.shirt_number} name={`${t.first_name} ${t.last_name}`} />
                 <span className="grow" style={{ display: 'grid' }}>
                   <b>{t.first_name} {t.last_name}</b>
-                  <span className="st-mut">{[t.position, view.football && p?.strong_foot ? `רגל ${footLabel[p.strong_foot]}` : '', p?.team_names[0], t.birth_year].filter(Boolean).join(' · ') || ' '}</span>
+                  <span className="st-mut">{[t.position, view.football && p?.strong_foot ? tx('studio.coach.Squad.25', { v0: footLabel[p.strong_foot] }) : '', p?.team_names[0], t.birth_year].filter(Boolean).join(' · ') || ' '}</span>
                 </span>
-                {g && <span className="st-tag">משחק {fmtDay(g.starts_at)}</span>}
-                <span className="st-mut" style={{ fontSize: 12, minWidth: 44, textAlign: 'center' }} title="אימונים ב-60 הימים האחרונים"><b className="st-num" style={{ fontSize: 18, color: 'var(--st-ink)' }}>{d.came.get(t.player_id)?.n ?? 0}</b><br />אימונים</span>
+                {g && <span className="st-tag">{tx('studio.coach.Squad.27')}{' '}{fmtDay(g.starts_at)}</span>}
+                <span className="st-mut" style={{ fontSize: 12, minWidth: 44, textAlign: 'center' }} title={tx('studio.coach.Squad.54')}><b className="st-num" style={{ fontSize: 18, color: 'var(--st-ink)' }}>{d.came.get(t.player_id)?.n ?? 0}</b><br />{tx('studio.coach.Squad.55')}</span>
                 <Icon name="chevron" size={18} />
               </a>
             );
@@ -269,10 +270,10 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
         <section className="st-card" style={{ display: 'grid', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Icon name="ball" size={20} />
-            <h2 style={{ margin: 0 }}>משחקים של המתאמנים · שבועיים</h2>
+            <h2 style={{ margin: 0 }}>{tx('studio.coach.Squad.56')}</h2>
           </div>
           {view.byDay.size === 0 ? (
-            <span className="st-mut">אין משחקים קרובים. משחקי הקבוצה מופיעים כאן כשההורים מחברים את השחקן לקבוצה שלו בפרופיל.</span>
+            <span className="st-mut">{tx('studio.coach.Squad.57')}</span>
           ) : [...view.byDay.entries()].map(([k, gs]) => (
             <div key={k} style={{ display: 'grid', gap: 4, borderTop: '1px solid var(--st-line)', paddingTop: 8 }}>
               <span className="st-k">{fmtDay(gs[0].starts_at)}</span>
@@ -281,14 +282,14 @@ export function Squad({ business, focus = '' }: { business: Business; focus?: st
                   <b className="st-num" style={{ fontSize: 18, minWidth: 48 }}>{fmtTime(g.starts_at)}</b>
                   <span style={{ flex: 1, display: 'grid' }}>
                     <b>{name(g.player_id)}</b>
-                    <span className="st-mut">{g.team_name} {g.home ? 'נגד' : 'אצל'} {g.opponent}</span>
+                    <span className="st-mut">{g.team_name} {g.home ? tx('studio.coach.Squad.58') : tx('studio.coach.Squad.59')} {g.opponent}</span>
                   </span>
-                  <span className="st-tag muted">{g.home ? 'בית' : 'חוץ'}</span>
+                  <span className="st-tag muted">{g.home ? tx('studio.coach.Squad.60') : tx('studio.coach.Squad.61')}</span>
                 </div>
               ))}
             </div>
           ))}
-          <small className="st-mut">רק התאריך והיריבה. בלי מיקום ובלי פרטי ילדים אחרים.</small>
+          <small className="st-mut">{tx('studio.coach.Squad.62')}</small>
         </section>
         <InviteCard />
       </div>

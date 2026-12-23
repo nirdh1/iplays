@@ -28,6 +28,8 @@ import { RosterReviewHomeCard } from './RosterReview';
 import { MatchConflictsHomeCard } from './MatchOverrides';
 import { LeagueHomeCard } from './LeagueTable';
 import { LiveNowSection } from './LiveNow';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 const goFind = () => (window.location.hash = 'find');
 const goTeam = (id: string) => (window.location.hash = `myteam/${id}`);
@@ -64,9 +66,9 @@ export function RealChildPill() {
   if (kids === null) return null;
   if (!kids.length) {
     return (
-      <button type="button" className="ip-child-pill ip-child-pill--compact" onClick={goFind} aria-label="הוספת הילד שלי">
+      <button type="button" className="ip-child-pill ip-child-pill--compact" onClick={goFind} aria-label={tx('screens.RealScreens.0')}>
         <Icon name="plus" size={18} />
-        <span className="ip-child-pill-name">הוספת ילד</span>
+        <span className="ip-child-pill-name">{tx('screens.RealScreens.1')}</span>
       </button>
     );
   }
@@ -77,7 +79,7 @@ export function RealChildPill() {
       type="button"
       className="ip-child-pill ip-child-pill--compact"
       onClick={() => (more ? (window.location.hash = 'family') : goTeam(k.team.id))}
-      aria-label={more ? 'הילדים שלי' : `${k.first_name}: דף הקבוצה`}
+      aria-label={more ? tx('screens.RealScreens.2') : tx('screens.RealScreens.3', { v0: k.first_name })}
     >
       <InitialsAvatar name={`${k.first_name} ${k.last_name}`} size={32} tone="lime" />
       <span className="ip-child-pill-name">
@@ -93,7 +95,7 @@ export function SignInPill({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="ip-child-pill ip-child-pill--compact" onClick={onClick}>
       <Icon name="user" size={18} />
-      <span className="ip-child-pill-name">כניסה</span>
+      <span className="ip-child-pill-name">{tx('screens.RealScreens.4')}</span>
     </button>
   );
 }
@@ -106,15 +108,15 @@ function teamSub(t: MyTeam) {
 export function NoTeam({ onShowSample }: { onShowSample: () => void }) {
   return (
     <Card>
-      <EmptyState icon="team" title="עוד לא הצטרפת לקבוצה" text="חפשו את הקבוצה של הילד (לפי שם או שנתון) והצהירו שזה הילד שלכם. כאן יופיעו האימונים, המשחקים וההודעות של הקבוצה." />
+      <EmptyState icon="team" title={tx('screens.RealScreens.5')} text={tx('screens.RealScreens.6')} />
       <div className="ip-btn-row">
         <Button variant="primary" icon="eye" onClick={goFind}>
-          חיפוש הקבוצה או הילד
+          {tx('screens.RealScreens.7')}
         </Button>
       </div>
       <p className="ip-footnote ip-center">
         <button type="button" className="ip-link" onClick={onShowSample}>
-          הצגה לדוגמה: איך האפליקציה נראית עם נתונים
+          {tx('screens.RealScreens.8')}
         </button>
       </p>
     </Card>
@@ -135,9 +137,9 @@ function TeamsList({ teams }: { teams: MyTeam[] }) {
 function TeamShortcuts({ team, showName }: { team: MyTeam; showName?: boolean }) {
   const matches = sportProfile(team.sport).hasMatches;
   const items: { icon: 'whistle' | 'ball' | 'check' | 'team'; tone: string; title: string; sub: string; href: string }[] = [
-    { icon: 'whistle', tone: 'lime', title: 'לוח הקבוצה', sub: 'אימונים, הודעות מהמאמן, דיווח איחור / אי־הגעה', href: `coach/${team.id}` },
-    { icon: matches ? 'ball' : 'check', tone: 'blue', title: matches ? 'משחקים והרכבים' : 'נוכחות', sub: matches ? 'לוח משחקים, הרכבים ותוצאות' : 'נוכחות באימונים', href: `matches/${team.id}` },
-    { icon: 'team', tone: 'blue', title: 'דף הקבוצה', sub: 'הילד שלי, ציוד, הסגל וההורים', href: `myteam/${team.id}` },
+    { icon: 'whistle', tone: 'lime', title: tx('screens.RealScreens.9'), sub: tx('screens.RealScreens.10'), href: `coach/${team.id}` },
+    { icon: matches ? 'ball' : 'check', tone: 'blue', title: matches ? tx('screens.RealScreens.11') : tx('screens.RealScreens.12'), sub: matches ? tx('screens.RealScreens.13') : tx('screens.RealScreens.14'), href: `matches/${team.id}` },
+    { icon: 'team', tone: 'blue', title: tx('screens.RealScreens.15'), sub: tx('screens.RealScreens.16'), href: `myteam/${team.id}` },
   ];
   return (
     <section className="ip-stack ip-stack--tight">
@@ -169,12 +171,12 @@ function ChildHero({ k }: { k: Player & { team: MyTeam } }) {
         <div>
           <h1>{name}</h1>
           <p>{k.team.name}</p>
-          <p className="ip-on-navy-muted">{[k.team.league, k.birth_year && `שנתון ${k.birth_year}`, k.shirt_number != null && `חולצה ${k.shirt_number}`].filter(Boolean).join(' · ')}</p>
+          <p className="ip-on-navy-muted">{[k.team.league, k.birth_year && tx('screens.RealScreens.17', { v0: k.birth_year }), k.shirt_number != null && tx('screens.RealScreens.18', { v0: k.shirt_number })].filter(Boolean).join(' · ')}</p>
         </div>
       </button>
       {superAdmin && (
         <button type="button" className="ip-link ip-hero-admin" onClick={() => (window.location.hash = 'admin')}>
-          <Icon name="shield" size={16} /> פאנל ניהול על
+          <Icon name="shield" size={16} />{' '}{tx('screens.RealScreens.19')}
         </button>
       )}
     </Card>
@@ -198,7 +200,7 @@ export function RealHomeScreen({ onShowSample }: { onShowSample: () => void }) {
   const isParent = !profile?.account_types?.length || profile.account_types.includes('parent') || profile.account_types.includes('player');
   return (
     <div className="ip-stack">
-      <ScreenTitle title={first ? `שלום ${first}` : 'שלום'} subtitle={teams.length ? 'הקבוצות והילדים שלך' : undefined} />
+      <ScreenTitle title={first ? tx('screens.RealScreens.20', { v0: first }) : tx('screens.RealScreens.21')} subtitle={teams.length ? tx('screens.RealScreens.22') : undefined} />
       <RequestsSection />
       <SelfClaimsSection />
       {(isClub || teams.some((t) => isStaffRole(t.role))) && (
@@ -213,8 +215,8 @@ export function RealHomeScreen({ onShowSample }: { onShowSample: () => void }) {
             <Icon name="shield" size={20} />
           </span>
           <span className="ip-list-row-text">
-            <span className="ip-list-row-title">ניהול מועדון</span>
-            <span className="ip-list-row-sub">קבוצות ליגה ואקדמיה, צוות, שחקנים ומעברים</span>
+            <span className="ip-list-row-title">{tx('screens.RealScreens.23')}</span>
+            <span className="ip-list-row-sub">{tx('screens.RealScreens.24')}</span>
           </span>
           <Icon name="chevron" size={18} className="ip-muted" />
         </button>
@@ -237,7 +239,7 @@ export function RealHomeScreen({ onShowSample }: { onShowSample: () => void }) {
           ))}
           {kids && kids.length > 1 && (
             <section>
-              <SectionHeader title="הילדים שלי" icon="user" />
+              <SectionHeader title={tx('screens.RealScreens.2')} icon="user" />
               <Card padded={false}>
                 {kids.map((k) => (
                   <ListRow
@@ -245,7 +247,7 @@ export function RealHomeScreen({ onShowSample }: { onShowSample: () => void }) {
                     icon="user"
                     iconTone="lime"
                     title={`${k.first_name} ${k.last_name}`.trim()}
-                    subtitle={[k.team.name, k.birth_year && `שנתון ${k.birth_year}`, k.shirt_number != null && `חולצה ${k.shirt_number}`].filter(Boolean).join(' · ')}
+                    subtitle={[k.team.name, k.birth_year && tx('screens.RealScreens.17', { v0: k.birth_year }), k.shirt_number != null && tx('screens.RealScreens.18', { v0: k.shirt_number })].filter(Boolean).join(' · ')}
                     trailing={<InitialsAvatar name={`${k.first_name} ${k.last_name}`} size={36} tone="lime" />}
                     onClick={() => goTeam(k.team.id)}
                   />
@@ -255,16 +257,16 @@ export function RealHomeScreen({ onShowSample }: { onShowSample: () => void }) {
           )}
           {(!kids || teams.some((t) => !kids.some((k) => k.team.id === t.id))) && (
             <section>
-              <SectionHeader title="הקבוצות שלי" icon="team" />
+              <SectionHeader title={tx('screens.RealScreens.25')} icon="team" />
               <TeamsList teams={kids ? teams.filter((t) => !kids.some((k) => k.team.id === t.id)) : teams} />
             </section>
           )}
           {kids && kids.length === 0 && (
             <Card>
-              <p className="ip-muted">עוד לא סימנת את הילד שלך בקבוצה.</p>
+              <p className="ip-muted">{tx('screens.RealScreens.26')}</p>
               <div className="ip-btn-row">
                 <Button variant="primary" icon="user" onClick={() => goTeam(teams[0].id)}>
-                  סימון הילד שלי
+                  {tx('screens.RealScreens.27')}
                 </Button>
               </div>
             </Card>
@@ -281,7 +283,7 @@ export function RealTeamsScreen({ onShowSample }: { onShowSample: () => void }) 
   if (teams.length === 1) return <MyTeamScreen teamId={teams[0].id} onBack={() => (window.location.hash = 'home')} />;
   return (
     <div className="ip-stack">
-      <ScreenTitle title="הקבוצות שלי" />
+      <ScreenTitle title={tx('screens.RealScreens.25')} />
       {!teams.length ? (
         <NoTeam onShowSample={onShowSample} />
       ) : (
@@ -289,7 +291,7 @@ export function RealTeamsScreen({ onShowSample }: { onShowSample: () => void }) 
           <TeamsList teams={teams} />
           <div className="ip-btn-row">
             <Button variant="secondary" icon="plus" onClick={goFind}>
-              הצטרפות לקבוצה נוספת
+              {tx('screens.RealScreens.28')}
             </Button>
           </div>
         </>
@@ -319,8 +321,8 @@ type TeamEvent = {
   training?: TrainingSession;
 };
 
-const dayFmt = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
-const hhmm = (d: Date) => d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+const dayFmt = { format: (v: Date) => new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric' }).format(v) };
+const hhmm = (d: Date) => d.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 
 /** Upcoming trainings and matches (club + IFA league games) of all my teams. */
 function useTeamEvents(teams: MyTeam[]): [TeamEvent[] | null, () => void] {
@@ -348,7 +350,7 @@ function useTeamEvents(teams: MyTeam[]): [TeamEvent[] | null, () => void] {
             rides: rideOf('match', m.id),
             at: new Date(m.starts_at).getTime(),
             endsAt: matchEndsAt(m),
-            title: `${m.home ? 'נגד' : 'אצל'} ${m.opponent}`,
+            title: `${m.home ? tx('screens.RealScreens.29') : tx('screens.RealScreens.30')} ${m.opponent}`,
             time: matchTimeLabel(m),
             place: matchVenueLabel(m),
             navigateTo: matchVenueName(m),
@@ -367,7 +369,7 @@ function useTeamEvents(teams: MyTeam[]): [TeamEvent[] | null, () => void] {
             rides: rideOf('training', x.id),
             at: d.getTime(),
             endsAt: d.getTime() + (x.duration_min || 90) * 60_000,
-            title: x.title || 'אימון',
+            title: x.title || tx('screens.RealScreens.31'),
             time: hhmm(d),
             place: x.location || null,
             navigateTo: x.location || '',
@@ -424,7 +426,7 @@ function RidesLine({ e, onOpen }: { e: TeamEvent; onOpen: () => void }) {
   return (
     <button type="button" className="ip-rides-line" onClick={onOpen}>
       <Icon name="car" size={16} />
-      <span>{label ? `הסעות: ${label}` : 'הסעות: מציעים או מבקשים הסעה'}</span>
+      <span>{label ? tx('screens.RealScreens.32', { v0: label }) : tx('screens.RealScreens.33')}</span>
     </button>
   );
 }
@@ -435,7 +437,7 @@ function EventCard({ label, e, onRides }: { label: string; e: TeamEvent; onRides
       <div className="ip-next-event-head">
         {e.live ? (
           <Tag tone="live" icon="live">
-            LIVE · דיווח גולים
+            {tx('screens.RealScreens.34')}
           </Tag>
         ) : (
           <Tag tone={e.kind === 'match' ? 'blue' : 'lime'} icon={e.kind === 'match' ? 'ball' : 'whistle'}>
@@ -443,7 +445,7 @@ function EventCard({ label, e, onRides }: { label: string; e: TeamEvent; onRides
           </Tag>
         )}
         {e.tag && <Tag>{e.tag}</Tag>}
-        {e.canceled && <Tag tone="warning">בוטל</Tag>}
+        {e.canceled && <Tag tone="warning">{tx('screens.RealScreens.35')}</Tag>}
       </div>
       <button type="button" className="ip-next-event-body" onClick={() => (window.location.hash = e.href)}>
         <strong>{e.title}</strong>
@@ -455,7 +457,7 @@ function EventCard({ label, e, onRides }: { label: string; e: TeamEvent; onRides
       </button>
       {e.navigateTo && (
         <a className="ip-link" href={wazeUrl(e.navigateTo)} target="_blank" rel="noreferrer">
-          <Icon name="navigate" size={16} /> ניווט ב-Waze
+          <Icon name="navigate" size={16} />{' '}{tx('screens.RealScreens.36')}
         </a>
       )}
       <RidesLine e={e} onOpen={onRides} />
@@ -467,22 +469,22 @@ function EventCard({ label, e, onRides }: { label: string; e: TeamEvent; onRides
 function NextUp({ teams }: { teams: MyTeam[] }) {
   const [events, reload] = useTeamEvents(teams);
   const [sheet, openRides] = useRidesSheet(reload);
-  if (events === null) return <p className="ip-muted">טוען את האימון והמשחק הקרובים…</p>;
+  if (events === null) return <p className="ip-muted">{tx('screens.RealScreens.37')}</p>;
   const training = events.find((e) => e.kind === 'training' && !e.canceled);
   const match = events.find((e) => e.kind === 'match');
   return (
     <section>
-      <SectionHeader title="הקרוב" icon="calendar" />
+      <SectionHeader title={tx('screens.RealScreens.38')} icon="calendar" />
       <div className="ip-stack">
-        {training ? <EventCard label="האימון הקרוב" e={training} onRides={() => openRides(training)} /> : <Card>
-            <p className="ip-muted">עוד אין אימון קרוב ביומן.</p>
+        {training ? <EventCard label={tx('screens.RealScreens.39')} e={training} onRides={() => openRides(training)} /> : <Card>
+            <p className="ip-muted">{tx('screens.RealScreens.40')}</p>
             <div className="ip-btn-row">
               <Button variant="secondary" icon="whistle" onClick={() => (window.location.hash = `coach/${teams[0].id}`)}>
-                ללוח האימונים
+                {tx('screens.RealScreens.41')}
               </Button>
             </div>
           </Card>}
-        {match ? <EventCard label="המשחק הקרוב" e={match} onRides={() => openRides(match)} /> : <Card><p className="ip-muted">אין משחק קרוב ביומן.</p></Card>}
+        {match ? <EventCard label={tx('screens.RealScreens.42')} e={match} onRides={() => openRides(match)} /> : <Card><p className="ip-muted">{tx('screens.RealScreens.43')}</p></Card>}
       </div>
       {sheet}
     </section>
@@ -529,7 +531,7 @@ function Agenda({ teams }: { teams: MyTeam[] }) {
   const kids = useMyKids() ?? [];
   const absences = useTeamAbsences(teams);
   const [only, setOnly] = useState<string>('all');
-  if (events === null) return <p className="ip-muted">טוען…</p>;
+  if (events === null) return <p className="ip-muted">{tx('screens.RealScreens.44')}</p>;
 
   const uniqueKids = [...new Map(kids.map((k) => [k.id, k])).values()];
   const kidsOf = new Map(events.map((e) => [e.key, kidsAt(e, kids)]));
@@ -563,9 +565,9 @@ function Agenda({ teams }: { teams: MyTeam[] }) {
       <AddTrainingButton teams={teams} kids={kids} onAdded={reload} />
       <ImportScheduleButton teams={teams} kids={kids} onAdded={reload} />
       {uniqueKids.length > 1 && (
-        <div className="ip-player-chips" role="group" aria-label="סינון לפי ילד">
+        <div className="ip-player-chips" role="group" aria-label={tx('screens.RealScreens.45')}>
           <button type="button" className={only === 'all' ? 'is-on' : ''} aria-pressed={only === 'all'} onClick={() => setOnly('all')}>
-            כל הילדים
+            {tx('screens.RealScreens.46')}
           </button>
           {uniqueKids.map((k) => (
             <button key={k.id} type="button" className={only === k.id ? 'is-on' : ''} aria-pressed={only === k.id} onClick={() => setOnly(k.id)}>
@@ -577,11 +579,11 @@ function Agenda({ teams }: { teams: MyTeam[] }) {
       {clashCount > 0 && (
         <Card className="ip-clash-banner">
           <p>
-            <strong>יש התנגשות ביומן:</strong> {clashCount} פעילויות חופפות בזמן{uniqueKids.length ? ' לאותו ילד' : ''}. הן מסומנות למטה.
+            <strong>{tx('screens.RealScreens.47')}</strong> {clashCount}{' '}{tx('screens.RealScreens.48')}{uniqueKids.length ? tx('screens.RealScreens.49') : ''}{tx('screens.RealScreens.50')}
           </p>
         </Card>
       )}
-      {!shown.length && <EmptyState icon="calendar" title="היומן ריק" text="אימונים ומשחקים של הקבוצות שלך יופיעו כאן, כולל משחקי ליגה ואימונים אישיים." />}
+      {!shown.length && <EmptyState icon="calendar" title={tx('screens.RealScreens.51')} text={tx('screens.RealScreens.52')} />}
       {[...days.entries()].map(([day, list]) => (
         <section key={day}>
           <SectionHeader title={day} />
@@ -600,12 +602,12 @@ function Agenda({ teams }: { teams: MyTeam[] }) {
                   <ListRow
                     icon={e.kind === 'match' ? 'ball' : e.training?.kind === 'personal' ? 'user' : 'whistle'}
                     iconTone={e.kind === 'match' ? 'blue' : e.training?.kind && e.training.kind !== 'team' ? 'navy' : 'lime'}
-                    title={e.canceled ? `${e.title} (בוטל)` : e.title}
+                    title={e.canceled ? tx('screens.RealScreens.53', { v0: e.title }) : e.title}
                     subtitle={sub.filter(Boolean).join(' · ')}
                     trailing={
                       <span className="ip-agenda-tags">
-                        {clash.has(e.key) && <Tag tone="warning">התנגשות</Tag>}
-                        {away.length > 0 && <Tag tone="navy">{who.length > 1 ? `${away.map((k) => k.first_name).join(', ')} לא מגיע/ה` : 'לא מגיע/ה'}</Tag>}
+                        {clash.has(e.key) && <Tag tone="warning">{tx('screens.RealScreens.54')}</Tag>}
+                        {away.length > 0 && <Tag tone="navy">{who.length > 1 ? tx('screens.RealScreens.55', { v0: away.map((k) => k.first_name).join(', ') }) : tx('screens.RealScreens.56')}</Tag>}
                         {e.tag && <Tag>{e.tag}</Tag>}
                       </span>
                     }
@@ -628,7 +630,7 @@ export function RealCalendarScreen({ onShowSample }: { onShowSample: () => void 
   const { teams } = useAuth();
   return (
     <div className="ip-stack">
-      <ScreenTitle title="יומן" subtitle={teams.length ? 'כל האימונים והמשחקים של הילדים במקום אחד' : undefined} />
+      <ScreenTitle title={tx('screens.RealScreens.57')} subtitle={teams.length ? tx('screens.RealScreens.58') : undefined} />
       {!teams.length ? <NoTeam onShowSample={onShowSample} /> : <Agenda teams={teams} />}
     </div>
   );
@@ -639,14 +641,14 @@ export function RealFamilyScreen() {
   const { profile } = useAuth();
   return (
     <div className="ip-stack">
-      <ScreenTitle title="החשבון שלי" subtitle={profile?.full_name || undefined} />
+      <ScreenTitle title={tx('screens.RealScreens.59')} subtitle={profile?.full_name || undefined} />
       <FamilyInviteCard />
       <Card padded={false}>
-        <ListRow icon="wallet" iconTone="lime" title="תשלומים ומחנות" subtitle="חיובים מהמועדון, דיווח תשלום והרשמה למחנות וקייטנות" onClick={() => (window.location.hash = 'pay')} />
+        <ListRow icon="wallet" iconTone="lime" title={tx('screens.RealScreens.60')} subtitle={tx('screens.RealScreens.61')} onClick={() => (window.location.hash = 'pay')} />
       </Card>
       {kids && kids.length > 0 && (
         <section>
-          <SectionHeader title="הוצאות" icon="wallet" />
+          <SectionHeader title={tx('screens.RealScreens.62')} icon="wallet" />
           <Card padded={false}>
             {kids
               .filter((k, i) => kids.findIndex((o) => o.id === k.id) === i)
@@ -655,8 +657,8 @@ export function RealFamilyScreen() {
                   key={k.id}
                   icon="wallet"
                   iconTone="lime"
-                  title={`ההוצאות על ${k.first_name}`.trim()}
-                  subtitle="דמי מנוי, ציוד והוצאות נוספות. רק אתם רואים"
+                  title={tx('screens.RealScreens.63', { v0: k.first_name }).trim()}
+                  subtitle={tx('screens.RealScreens.64')}
                   onClick={() => (window.location.hash = `costs/${k.id}`)}
                 />
               ))}
@@ -665,7 +667,7 @@ export function RealFamilyScreen() {
       )}
       <AccountSection />
       <section>
-        <SectionHeader title="הילדים" />
+        <SectionHeader title={tx('screens.RealScreens.65')} />
         {kids && kids.length > 0 ? (
           <Card padded={false}>
             {kids.map((k) => (
@@ -681,10 +683,10 @@ export function RealFamilyScreen() {
           </Card>
         ) : (
           <Card>
-            <p className="ip-muted">עוד אין ילדים מקושרים אליך.</p>
+            <p className="ip-muted">{tx('screens.RealScreens.66')}</p>
             <div className="ip-btn-row">
               <Button variant="secondary" icon="eye" onClick={goFind}>
-                חיפוש הקבוצה או הילד
+                {tx('screens.RealScreens.7')}
               </Button>
             </div>
           </Card>

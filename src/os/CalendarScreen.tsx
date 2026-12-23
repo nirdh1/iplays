@@ -7,6 +7,7 @@ import { reasonLabel, type AbsenceReason } from '../lib/coachApi';
 import { SessionPlanCard } from './SessionPlanCard';
 import { dayLabel, sessionsBetween, timeLabel } from './data';
 import { ErrorNote, Loading, NoData, SourceTag } from './StateView';
+import { tx } from '../i18n';
 
 /** Team calendar (14 days back, 28 ahead) and, with a session id, that training's page. */
 export function CalendarScreen({ team, sessionId }: { team: MyTeam; sessionId?: string }) {
@@ -30,7 +31,7 @@ export function CalendarScreen({ team, sessionId }: { team: MyTeam; sessionId?: 
 
   if (sessionId) {
     const s = sessions.find((x) => x.id === sessionId);
-    if (!s) return <NoData>האימון לא נמצא בטווח של היומן (14 ימים אחורה, 28 קדימה)</NoData>;
+    if (!s) return <NoData>{tx('os.CalendarScreen.0')}</NoData>;
     return <SessionPage team={team} session={s} onChanged={load} />;
   }
 
@@ -44,9 +45,9 @@ export function CalendarScreen({ team, sessionId }: { team: MyTeam; sessionId?: 
   return (
     <div className="os-stack">
       <div className="os-row">
-        <span className="os-muted">14 ימים אחורה, 28 קדימה</span>
+        <span className="os-muted">{tx('os.CalendarScreen.1')}</span>
         <button type="button" className="os-btn" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
-          {adding ? 'סגירה' : '+ אימון חדש'}
+          {adding ? tx('os.CalendarScreen.2') : tx('os.CalendarScreen.3')}
         </button>
       </div>
       {adding && (
@@ -58,16 +59,16 @@ export function CalendarScreen({ team, sessionId }: { team: MyTeam; sessionId?: 
           }}
         />
       )}
-      {sessions.length === 0 && <NoData>אין אימונים בטווח הזה</NoData>}
+      {sessions.length === 0 && <NoData>{tx('os.CalendarScreen.4')}</NoData>}
       {[...byDay.entries()].map(([d, list]) => (
         <section key={d} className={`os-day${d === today ? ' is-today' : ''}`}>
-          <h3>{d === today ? 'היום · ' : ''}{dayLabel(list[0].starts_at)}</h3>
+          <h3>{d === today ? tx('os.CalendarScreen.5') : ''}{dayLabel(list[0].starts_at)}</h3>
           <ul className="os-list">
             {list.map((s) => (
               <li key={s.id}>
                 <a href={`#os/calendar/${s.id}`}>
                   <span>
-                    <strong>{timeLabel(s.starts_at)}</strong> {s.title} · {s.duration_min} דק׳
+                    <strong>{timeLabel(s.starts_at)}</strong> {s.title} · {s.duration_min}{' '}{tx('os.CalendarScreen.6')}
                     {s.location ? <span className="os-muted"> · {venueText(s.location)}</span> : null}
                   </span>
                   <SessionChip s={s} />
@@ -82,16 +83,16 @@ export function CalendarScreen({ team, sessionId }: { team: MyTeam; sessionId?: 
 }
 
 function SessionChip({ s }: { s: TrainingSession }) {
-  if (s.canceled) return <span className="os-chip os-chip--off">בוטל</span>;
-  if (new Date(s.starts_at).getTime() > Date.now()) return <span className="os-chip">מתוכנן</span>;
-  return <span className="os-chip os-chip--done">התקיים</span>;
+  if (s.canceled) return <span className="os-chip os-chip--off">{tx('os.CalendarScreen.7')}</span>;
+  if (new Date(s.starts_at).getTime() > Date.now()) return <span className="os-chip">{tx('os.CalendarScreen.8')}</span>;
+  return <span className="os-chip os-chip--done">{tx('os.CalendarScreen.9')}</span>;
 }
 
 function NewSessionForm({ team, onDone }: { team: MyTeam; onDone: () => void }) {
   const [date, setDate] = useState(todayYmd());
   const [time, setTime] = useState('17:30');
   const [duration, setDuration] = useState(90);
-  const [title, setTitle] = useState('אימון קבוצתי');
+  const [title, setTitle] = useState(tx('os.CalendarScreen.10'));
   const [location, setLocation] = useState('');
   const [weeks, setWeeks] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -101,7 +102,7 @@ function NewSessionForm({ team, onDone }: { team: MyTeam; onDone: () => void }) 
     setBusy(true);
     setError(null);
     try {
-      await supabaseCoach(team.id).addSessions({ date, time, duration_min: duration, title: title.trim() || 'אימון קבוצתי', location: location.trim(), note: '', repeatWeeks: weeks });
+      await supabaseCoach(team.id).addSessions({ date, time, duration_min: duration, title: title.trim() || tx('os.CalendarScreen.10'), location: location.trim(), note: '', repeatWeeks: weeks });
       onDone();
     } catch (err) {
       setError(friendlyError(err));
@@ -112,37 +113,37 @@ function NewSessionForm({ team, onDone }: { team: MyTeam; onDone: () => void }) 
   return (
     <form className="os-card os-form" onSubmit={submit}>
       <label>
-        תאריך
+        {tx('os.CalendarScreen.11')}
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
       </label>
       <label>
-        שעה
+        {tx('os.CalendarScreen.12')}
         <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
       </label>
       <label>
-        משך (דק׳)
+        {tx('os.CalendarScreen.13')}
         <input type="number" min={15} max={300} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value))} required />
       </label>
       <label>
-        כותרת
+        {tx('os.CalendarScreen.14')}
         <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label>
-        מקום
+        {tx('os.CalendarScreen.15')}
         <input value={location} maxLength={80} onChange={(e) => setLocation(e.target.value)} />
       </label>
       <label>
-        חזרה שבועית
+        {tx('os.CalendarScreen.16')}
         <select value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
-          <option value={1}>פעם אחת</option>
-          <option value={4}>4 שבועות</option>
-          <option value={8}>8 שבועות</option>
-          <option value={12}>12 שבועות</option>
+          <option value={1}>{tx('os.CalendarScreen.17')}</option>
+          <option value={4}>{tx('os.CalendarScreen.18')}</option>
+          <option value={8}>{tx('os.CalendarScreen.19')}</option>
+          <option value={12}>{tx('os.CalendarScreen.20')}</option>
         </select>
       </label>
       {error && <ErrorNote message={error} />}
       <button type="submit" className="os-btn" disabled={busy}>
-        {busy ? 'שומר…' : 'שמירה'}
+        {busy ? tx('os.CalendarScreen.21') : tx('os.CalendarScreen.22')}
       </button>
     </form>
   );
@@ -170,7 +171,7 @@ function SessionPage({ team, session: s, onChanged }: { team: MyTeam; session: T
   return (
     <div className="os-stack">
       <a className="os-back" href="#os/calendar">
-        → ליומן
+        {tx('os.CalendarScreen.23')}
       </a>
       <section className="os-card">
         <div className="os-card__head">
@@ -180,15 +181,15 @@ function SessionPage({ team, session: s, onChanged }: { team: MyTeam; session: T
           <SessionChip s={s} />
         </div>
         <p className="os-muted">
-          {s.duration_min} דק׳{s.location ? ` · ${venueText(s.location)}` : ''}
+          {s.duration_min}{' '}{tx('os.CalendarScreen.6')}{s.location ? ` · ${venueText(s.location)}` : ''}
           {s.note ? ` · ${s.note}` : ''}
         </p>
         <div className="os-row">
           <button type="button" className="os-btn os-btn--ghost" onClick={() => setEditing((v) => !v)} disabled={busy}>
-            {editing ? 'סגירת עריכה' : 'עריכה'}
+            {editing ? tx('os.CalendarScreen.24') : tx('os.CalendarScreen.25')}
           </button>
           <button type="button" className="os-btn os-btn--ghost" onClick={toggleCancel} disabled={busy}>
-            {s.canceled ? 'החזרת האימון' : 'ביטול האימון'}
+            {s.canceled ? tx('os.CalendarScreen.26') : tx('os.CalendarScreen.27')}
           </button>
         </div>
         {error && <ErrorNote message={error} />}
@@ -204,7 +205,7 @@ function SessionPage({ team, session: s, onChanged }: { team: MyTeam; session: T
         )}
       </section>
       {!s.canceled && <SessionPlanCard sessionId={s.id} />}
-      {!s.canceled && (started ? <AttendanceCard session={s} /> : <NoData>סימון נוכחות נפתח שעה לפני האימון</NoData>)}
+      {!s.canceled && (started ? <AttendanceCard session={s} /> : <NoData>{tx('os.CalendarScreen.28')}</NoData>)}
     </div>
   );
 }
@@ -236,47 +237,47 @@ function EditSession({ team, s, onDone }: { team: MyTeam; s: TrainingSession; on
   return (
     <form className="os-form os-form--inline" onSubmit={submit}>
       <label>
-        תאריך
+        {tx('os.CalendarScreen.11')}
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
       </label>
       <label>
-        שעה
+        {tx('os.CalendarScreen.12')}
         <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
       </label>
       <label>
-        משך
+        {tx('os.CalendarScreen.29')}
         <input type="number" min={15} max={300} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value))} />
       </label>
       <label>
-        כותרת
+        {tx('os.CalendarScreen.14')}
         <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label>
-        מקום
+        {tx('os.CalendarScreen.15')}
         <input value={location} maxLength={80} onChange={(e) => setLocation(e.target.value)} />
       </label>
       <label>
-        הערה
+        {tx('os.CalendarScreen.30')}
         <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
       </label>
       {s.series_id && (
         <label className="os-check">
           <input type="checkbox" checked={following} onChange={(e) => setFollowing(e.target.checked)} />
-          גם לאימונים הבאים בסדרה
+          {tx('os.CalendarScreen.31')}
         </label>
       )}
       {error && <ErrorNote message={error} />}
       <button type="submit" className="os-btn" disabled={busy}>
-        {busy ? 'שומר…' : 'שמירת שינויים'}
+        {busy ? tx('os.CalendarScreen.21') : tx('os.CalendarScreen.32')}
       </button>
     </form>
   );
 }
 
 const marks: { v: MarkStatus; label: string }[] = [
-  { v: 'present', label: 'הגיע' },
-  { v: 'late', label: 'איחר' },
-  { v: 'absent', label: 'לא הגיע' },
+  { v: 'present', label: tx('os.CalendarScreen.33') },
+  { v: 'late', label: tx('os.CalendarScreen.34') },
+  { v: 'absent', label: tx('os.CalendarScreen.35') },
 ];
 
 /** Fast attendance: one tap per player, saved immediately through mark_attendance. */
@@ -321,15 +322,15 @@ export function AttendanceCard({ session }: { session: TrainingSession }) {
   return (
     <section className="os-card">
       <div className="os-card__head">
-        <h2>נוכחות</h2>
+        <h2>{tx('os.CalendarScreen.36')}</h2>
         <SourceTag source="coach" />
       </div>
       <p className="os-muted">
-        הגיעו {counts.present} · איחרו {counts.late} · לא הגיעו {counts.absent} · לא סומנו {counts.open}
+        {tx('os.CalendarScreen.37')}{' '}{counts.present}{' '}{tx('os.CalendarScreen.38')}{' '}{counts.late}{' '}{tx('os.CalendarScreen.39')}{' '}{counts.absent}{' '}{tx('os.CalendarScreen.40')}{' '}{counts.open}
       </p>
       {unmarked.length > 0 && (
         <button type="button" className="os-btn" onClick={() => mark(unmarked, 'present')}>
-          סמן את כל השאר "הגיע" ({unmarked.length})
+          {tx('os.CalendarScreen.41')}{unmarked.length})
         </button>
       )}
       {error && <ErrorNote message={error} />}
@@ -341,12 +342,12 @@ export function AttendanceCard({ session }: { session: TrainingSession }) {
               {r.first_name} {r.last_name}
               {r.expected !== 'coming' && (
                 <small className="os-chip os-chip--warn">
-                  דווח: {markLabel[r.expected]}
+                  {tx('os.CalendarScreen.42')}{' '}{markLabel[r.expected]}
                   {r.reason ? ` · ${reasonLabel[r.reason as AbsenceReason] ?? r.reason}` : ''}
                 </small>
               )}
             </span>
-            <span className="os-seg" role="group" aria-label={`נוכחות ${r.first_name}`}>
+            <span className="os-seg" role="group" aria-label={tx('os.CalendarScreen.43', { v0: r.first_name })}>
               {marks.map((m) => (
                 <button key={m.v} type="button" className={r.status === m.v ? `is-on is-${m.v}` : undefined} aria-pressed={r.status === m.v} onClick={() => mark([r.player_id], r.status === m.v ? null : m.v)}>
                   {m.label}

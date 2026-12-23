@@ -11,12 +11,13 @@ import { isPlatformAdmin } from '../lib/ifaApi';
 import { timeAgo } from '../lib/inbox';
 import { adminFeedbackList, adminUpdateFeedback, feedbackError, kindLabel, statusLabel, type AdminFeedback, type FeedbackStatus } from '../lib/feedbackApi';
 import '../theme/coach.css';
+import { tx } from '../i18n';
 
 type Filter = 'open' | FeedbackStatus | 'all';
 const filters: { id: Filter; label: string }[] = [
-  { id: 'open', label: 'פתוחות' },
-  { id: 'done', label: 'טופלו' },
-  { id: 'all', label: 'הכל' },
+  { id: 'open', label: tx('screens.AdminFeedbackScreen.0') },
+  { id: 'done', label: tx('screens.AdminFeedbackScreen.1') },
+  { id: 'all', label: tx('screens.AdminFeedbackScreen.2') },
 ];
 const statuses: { id: FeedbackStatus; label: string }[] = (['new', 'in_progress', 'done'] as FeedbackStatus[]).map((id) => ({ id, label: statusLabel[id] }));
 
@@ -72,11 +73,11 @@ function FeedbackCard({ f, onSaved }: { f: AdminFeedback; onSaved: () => void })
             {[f.page, f.user_agent].filter(Boolean).join(' · ')}
           </p>
         )}
-        <Segmented items={statuses} value={status} onChange={setStatus} label="סטטוס" />
-        <textarea className="ip-input ip-textarea" rows={3} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="תשובה לפונה (תגיע להתראות שלו/ה). לא חובה" />
+        <Segmented items={statuses} value={status} onChange={setStatus} label={tx('screens.AdminFeedbackScreen.3')} />
+        <textarea className="ip-input ip-textarea" rows={3} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={tx('screens.AdminFeedbackScreen.4')} />
         <Err error={error} />
         <Button variant="primary" size="sm" disabled={busy || !dirty} onClick={() => void save()}>
-          {busy ? 'שומר…' : 'שמירה'}
+          {busy ? tx('screens.AdminFeedbackScreen.5') : tx('screens.AdminFeedbackScreen.6')}
         </Button>
       </div>
     </Card>
@@ -110,28 +111,28 @@ export function AdminFeedbackScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="ip-stack">
       <div className="ip-backbar">
-        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label="חזרה" onClick={onBack}>
+        <button type="button" className="ip-icon-btn ip-icon-btn--soft" aria-label={tx('screens.AdminFeedbackScreen.7')} onClick={onBack}>
           <Icon name="back" size={20} />
         </button>
-        <h1>פניות משתמשים</h1>
+        <h1>{tx('screens.AdminFeedbackScreen.8')}</h1>
         <span />
       </div>
       {allowed === null ? (
-        <p className="ip-muted ip-pad">טוען…</p>
+        <p className="ip-muted ip-pad">{tx('screens.AdminFeedbackScreen.9')}</p>
       ) : !allowed ? (
         <Card>
-          <EmptyState icon="shield" title="אין גישה" text="המסך הזה מיועד למנהלי המערכת בלבד." />
+          <EmptyState icon="shield" title={tx('screens.AdminFeedbackScreen.10')} text={tx('screens.AdminFeedbackScreen.11')} />
         </Card>
       ) : (
         <section className="ip-stack ip-stack--tight">
-          <Segmented items={filters} value={filter} onChange={setFilter} label="סינון פניות" />
+          <Segmented items={filters} value={filter} onChange={setFilter} label={tx('screens.AdminFeedbackScreen.12')} />
           <Err error={error} />
           {items === null ? (
-            <p className="ip-muted ip-pad">טוען…</p>
+            <p className="ip-muted ip-pad">{tx('screens.AdminFeedbackScreen.9')}</p>
           ) : items.length === 0 ? (
             !error && (
               <Card>
-                <EmptyState icon="chat" title="אין פניות" text="פניות, דיווחי תקלות והצעות ייעול מהמשתמשים יופיעו כאן." />
+                <EmptyState icon="chat" title={tx('screens.AdminFeedbackScreen.13')} text={tx('screens.AdminFeedbackScreen.14')} />
               </Card>
             )
           ) : (

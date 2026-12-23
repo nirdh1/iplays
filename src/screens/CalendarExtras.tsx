@@ -13,10 +13,11 @@ import { TrainingSheet, type RosterRef } from './TrainingSheet';
 import { ScheduleImportSheet } from './ScheduleImport';
 import { getMatches, type Match } from '../lib/matchApi';
 import { sportProfile } from '../lib/sports';
+import { tx } from '../i18n';
 
 type Kid = Player & { team: MyTeam };
 
-export function AddTrainingButton({ teams, kids, onAdded, label = 'הוספת אימון ליומן', variant = 'secondary', logDone }: { teams: MyTeam[]; kids: Kid[]; onAdded: () => void; label?: string; variant?: 'primary' | 'secondary'; logDone?: boolean }) {
+export function AddTrainingButton({ teams, kids, onAdded, label = tx('screens.CalendarExtras.0'), variant = 'secondary', logDone }: { teams: MyTeam[]; kids: Kid[]; onAdded: () => void; label?: string; variant?: 'primary' | 'secondary'; logDone?: boolean }) {
   const [pick, setPick] = useState(false);
   const [team, setTeam] = useState<MyTeam | null>(null);
   const [roster, setRoster] = useState<RosterRef[]>([]);
@@ -42,7 +43,7 @@ export function AddTrainingButton({ teams, kids, onAdded, label = 'הוספת א
           {label}
         </Button>
       </div>
-      <BottomSheet open={pick} onClose={() => setPick(false)} title="לאיזו קבוצה?">
+      <BottomSheet open={pick} onClose={() => setPick(false)} title={tx('screens.CalendarExtras.1')}>
         <div className="ip-stack ip-stack--tight">
           {teams.map((t) => {
             const names = kids.filter((k) => k.team.id === t.id).map((k) => k.first_name);
@@ -109,21 +110,21 @@ export function KidsAttendance({ kids }: { kids: Kid[] }) {
 
   return (
     <section>
-      <SectionHeader title="סטטיסטיקת נוכחות" icon="check" />
+      <SectionHeader title={tx('screens.CalendarExtras.2')} icon="check" />
       <Segmented
         items={[
-          { id: '30', label: '30 יום' },
-          { id: '90', label: '90 יום' },
+          { id: '30', label: tx('screens.CalendarExtras.3') },
+          { id: '90', label: tx('screens.CalendarExtras.4') },
         ]}
         value={days}
         onChange={setDays}
-        label="תקופה"
+        label={tx('screens.CalendarExtras.5')}
       />
       <div className="ip-stack ip-stack--tight">
         {kids.map((k) => {
           const c = cells[k.id];
           if (c === null) return null;
-          if (c === undefined) return <p key={k.id} className="ip-muted">טוען…</p>;
+          if (c === undefined) return <p key={k.id} className="ip-muted">{tx('screens.CalendarExtras.6')}</p>;
           const tr = c.filter((x) => x.kind === 'training');
           const mt = c.filter((x) => x.kind === 'match');
           const rate = rateOf(c);
@@ -131,16 +132,16 @@ export function KidsAttendance({ kids }: { kids: Kid[] }) {
             <Card key={k.id}>
               <strong>{k.first_name}</strong>
               <div className="ip-stats ip-att-stats">
-                <StatTile value={rate == null ? '–' : `${rate}%`} label="נוכחות" accent />
-                <StatTile value={`${tr.filter((x) => attended(x.status)).length}/${tr.length}`} label="אימונים" />
-                <StatTile value={`${mt.filter((x) => attended(x.status)).length}/${mt.length}`} label="משחקים" />
+                <StatTile value={rate == null ? '–' : `${rate}%`} label={tx('screens.CalendarExtras.7')} accent />
+                <StatTile value={`${tr.filter((x) => attended(x.status)).length}/${tr.length}`} label={tx('screens.CalendarExtras.8')} />
+                <StatTile value={`${mt.filter((x) => attended(x.status)).length}/${mt.length}`} label={tx('screens.CalendarExtras.9')} />
               </div>
-              {c.some((x) => x.status === 'late') && <p className="ip-muted">{c.filter((x) => x.status === 'late').length} איחורים</p>}
+              {c.some((x) => x.status === 'late') && <p className="ip-muted">{c.filter((x) => x.status === 'late').length}{' '}{tx('screens.CalendarExtras.10')}</p>}
             </Card>
           );
         })}
       </div>
-      <p className="ip-footnote">פעילויות שהתקיימו. בלי סימון של המאמן ובלי דיווח שלכם, הילד נספר כנוכח.</p>
+      <p className="ip-footnote">{tx('screens.CalendarExtras.11')}</p>
     </section>
   );
 }
@@ -160,10 +161,10 @@ export function ImportScheduleButton({ teams, kids, onAdded }: { teams: MyTeam[]
     <>
       <div className="ip-btn-row">
         <Button variant="secondary" icon="calendar" onClick={() => (withMatches.length === 1 ? setTeam(withMatches[0]) : setPick(true))}>
-          טעינת לוח משחקים מקובץ
+          {tx('screens.CalendarExtras.12')}
         </Button>
       </div>
-      <BottomSheet open={pick} onClose={() => setPick(false)} title="לאיזו קבוצה?">
+      <BottomSheet open={pick} onClose={() => setPick(false)} title={tx('screens.CalendarExtras.1')}>
         <div className="ip-stack ip-stack--tight">
           {withMatches.map((t) => {
             const names = kids.filter((k) => k.team.id === t.id).map((k) => k.first_name);

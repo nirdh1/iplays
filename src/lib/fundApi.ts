@@ -5,24 +5,26 @@
  * gave and the app tracks who paid.
  */
 import { supabase } from './supabase';
+import { intlLocale } from '../i18n/format';
+import { tx } from '../i18n';
 
 export type PayMethod = 'bit' | 'paybox' | 'transfer' | 'cash' | 'other';
 export type PayStatus = 'reported' | 'confirmed' | 'rejected' | 'exempt';
 export type CollectionStatus = 'open' | 'closed' | 'cancelled';
 
 export const methodLabel: Record<PayMethod, string> = {
-  bit: 'ביט',
-  paybox: 'פייבוקס',
-  transfer: 'העברה בנקאית',
-  cash: 'מזומן',
-  other: 'אחר',
+  bit: tx('lib.fundApi.0'),
+  paybox: tx('lib.fundApi.1'),
+  transfer: tx('lib.fundApi.2'),
+  cash: tx('lib.fundApi.3'),
+  other: tx('lib.fundApi.4'),
 };
 
 export const statusLabel: Record<PayStatus, string> = {
-  reported: 'ממתין לאישור',
-  confirmed: 'שולם',
-  rejected: 'לא נמצא תשלום',
-  exempt: 'פטור',
+  reported: tx('lib.fundApi.5'),
+  confirmed: tx('lib.fundApi.6'),
+  rejected: tx('lib.fundApi.7'),
+  exempt: tx('lib.fundApi.8'),
 };
 
 export interface Collection {
@@ -175,16 +177,16 @@ export async function removeTreasurer(teamId: string, userId: string) {
 
 export function fundError(e: unknown): string | null {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (msg.includes('not_allowed') || msg.includes('row-level security')) return 'אין לך הרשאה לפעולה הזו.';
-  if (/Could not find the (table|function)|does not exist|PGRST202|PGRST205|42P01/.test(msg)) return 'הקופה עוד לא הופעלה בשרת. צריך להריץ את קובץ ה-SQL של הקופה ב-Supabase.';
-  if (msg.includes('collection_closed')) return 'הגבייה הזו כבר נסגרה.';
-  if (msg.includes('not_your_child')) return 'אפשר לדווח תשלום רק על הילדים שלך.';
-  if (msg.includes('not_in_team')) return 'הילד לא בסגל הקבוצה.';
-  if (msg.includes('not_a_member')) return 'רק חברי הקבוצה יכולים להיות גזברים.';
+  if (msg.includes('not_allowed') || msg.includes('row-level security')) return tx('lib.fundApi.9');
+  if (/Could not find the (table|function)|does not exist|PGRST202|PGRST205|42P01/.test(msg)) return tx('lib.fundApi.10');
+  if (msg.includes('collection_closed')) return tx('lib.fundApi.11');
+  if (msg.includes('not_your_child')) return tx('lib.fundApi.12');
+  if (msg.includes('not_in_team')) return tx('lib.fundApi.13');
+  if (msg.includes('not_a_member')) return tx('lib.fundApi.14');
   return null;
 }
 
-export const shekel = (n: number) => `₪${n.toLocaleString('he-IL', { maximumFractionDigits: 2 })}`;
+export const shekel = (n: number) => `₪${n.toLocaleString(intlLocale(), { maximumFractionDigits: 2 })}`;
 
 /** What a collection aims to raise: its goal, or amount × children in the team. */
 export const collectionTarget = (c: Collection, s?: Summary) => c.goal ?? c.amount_per_child * (s?.children ?? 0);
@@ -194,13 +196,13 @@ export const collectionTarget = (c: Collection, s?: Summary) => c.goal ?? c.amou
 export type CostKind = 'annual_fee' | 'fee_payment' | 'kit' | 'tournament' | 'transport' | 'medical' | 'other';
 
 export const costKindLabel: Record<CostKind, string> = {
-  annual_fee: 'עלות שנתית למסגרת',
-  fee_payment: 'תשלום על חשבון העלות השנתית',
-  kit: 'ציוד ובגדים',
-  tournament: 'טורנירים ומחנות',
-  transport: 'נסיעות',
-  medical: 'בדיקות ואישור רפואי',
-  other: 'אחר',
+  annual_fee: tx('lib.fundApi.15'),
+  fee_payment: tx('lib.fundApi.16'),
+  kit: tx('lib.fundApi.17'),
+  tournament: tx('lib.fundApi.18'),
+  transport: tx('lib.fundApi.19'),
+  medical: tx('lib.fundApi.20'),
+  other: tx('lib.fundApi.4'),
 };
 
 export interface ChildCost {
@@ -235,7 +237,7 @@ export async function loadChildCosts(playerId: string): Promise<{ costs: ChildCo
     costs: ((c.data ?? []) as ChildCost[]).map((x) => ({ ...x, amount: num(x.amount) })),
     fund: (f.data ?? []).map((x) => {
       const col = x.fund_collections as unknown as { title: string; team_id: string } | null;
-      return { id: x.id as string, title: col?.title ?? 'קופת הקבוצה', team_id: col?.team_id ?? '', amount: num(x.amount), at: (x.reviewed_at as string | null) ?? null };
+      return { id: x.id as string, title: col?.title ?? tx('lib.fundApi.21'), team_id: col?.team_id ?? '', amount: num(x.amount), at: (x.reviewed_at as string | null) ?? null };
     }),
   };
 }
@@ -251,4 +253,4 @@ export async function deleteChildCost(id: string) {
 }
 
 /** Ready-made titles for a shared collection. */
-export const collectionPresets = ['אוכל אחרי משחק', 'מתנה למאמנים', 'אירוע סוף עונה', 'טורניר', 'חולצות / ציוד לקבוצה'];
+export const collectionPresets = [tx('lib.fundApi.22'), tx('lib.fundApi.23'), tx('lib.fundApi.24'), tx('lib.fundApi.25'), tx('lib.fundApi.26')];
